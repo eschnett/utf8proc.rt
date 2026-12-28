@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved on 2026-12-28. Milestone 0 is in progress.
+Status: approved on 2026-12-28. Milestones 0 and 1 are in progress.
 
 ## Goal
 
@@ -40,7 +40,15 @@ Each ends with a proved build, tests against the C library, a comparison of time
 - The table layout, and the program that makes the tables
 - Lookup functions
 
-*Done when* it is proved that each lookup gives the property that the files state, for every code point, and tables take at most 335 KiB.
+*Done when* it is proved that each lookup gives the property that the files state, for every code point.
+
+**Changed on 2026-12-28:** the tables for decomposition, composition and case folding move to milestones 4, 5 and 6. They should hold finished results, such as a full decomposition, and their layout depends on those algorithms. The specs of the mappings themselves are in milestone 1. The limit of 335 KiB holds for all tables together:
+
+| Tables | Size |
+|---|---|
+| Category, combining class, bidi class, mirroring, grapheme and conjunct class, ignorable, pictographic, width | 53.0 KiB |
+| Simple upper, lower and title case | 9.9 KiB |
+| Decomposition, composition, case folding | up to 272 KiB left |
 
 ### 2. UTF-8
 - Decoding and encoding one character, and whole strings
