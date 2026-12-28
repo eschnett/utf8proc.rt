@@ -66,13 +66,12 @@ def cases():
     return found, list(ids)
 
 
-def pack(found):
-    """The page of each 256 code points, and the pages' classes in words."""
+def split(found):
+    """The page of each 256 code points, and the pages' classes."""
     pages = {}
     page = [pages.setdefault(tuple(found[i:i + 256]), len(pages)) for i in range(0, len(found), 256)]
     assert len(pages) <= 256
-    flat = bytes(value for one in pages for value in one)
-    return page, [int.from_bytes(flat[i:i + 8], 'little') for i in range(0, len(flat), 8)]
+    return page, bytes(value for one in pages for value in one)
 
 
 def rows(values):
@@ -93,11 +92,12 @@ def static(name, kind, values, comment):
 def main():
     found, ids = classes()
     assert len(ids) <= 256
-    page, words = pack(found)
+    page, flat = split(found)
+    words = [int.from_bytes(flat[i:i + 8], 'little') for i in range(0, len(flat), 8)]
     cased, shifts = cases()
     assert len(shifts) <= 256
     limit = max(i for i in range(COUNT) if cased[i]) // 256 * 256 + 256
-    case_page, case_words = pack(cased[:limit])
+    case_page, case_flat = split(cased[:limit])
     flag = lambda values: ['true' if value else 'false' for value in values]
     column = lambda n: [key[n] for key in ids]
     parts = [
@@ -117,7 +117,7 @@ def main():
     ]
     parts += [
         static('CASE_PAGE', 'u8', case_page, 'The same for case mappings. Later code points have none.'),
-        static('CASE_WORDS', 'u64', [hex(word) for word in case_words], 'The classes for case mappings.'),
+        static('CASE_CLASS', 'u8', case_flat, 'The classes of each page for case mappings.'),
         static('TO_UPPER', 'u32', [shift[0] for shift in shifts], 'What to add for the upper case, modulo 2^32.'),
         static('TO_LOWER', 'u32', [shift[1] for shift in shifts], 'What to add for the lower case, modulo 2^32.'),
         static('TO_TITLE', 'u32', [shift[2] for shift in shifts], 'What to add for the title case, modulo 2^32.'),
@@ -138,9 +138,9 @@ def main():
             out.write('    ' + ' '.join(lines[i:i + 5]) + '\n')
         out.write('    []\n')
     size = len(page) + 8 * len(words) + 10 * len(ids)
-    case_size = len(case_page) + 8 * len(case_words) + 12 * len(shifts)
+    case_size = len(case_page) + len(case_flat) + 12 * len(shifts)
     print(f'{len(ids)} classes, {len(words)} words, {size / 1024:.1f} KiB')
-    print(f'case: {len(shifts)} classes, limit {limit:#x}, {len(case_words)} words, {len(lines)} runs, {case_size / 1024:.1f} KiB')
+    print(f'case: {len(shifts)} classes, limit {limit:#x}, {len(lines)} runs, {case_size / 1024:.1f} KiB')
 
 
 if __name__ == '__main__':

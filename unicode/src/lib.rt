@@ -5,12 +5,27 @@ mod tables;
 pub mod types;
 
 use tables::{
-    BIDI, CASE_PAGE, CASE_WORDS, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_AMBIGUOUS, IS_IGNORABLE, IS_MIRRORED,
+    BIDI, CASE_CLASS, CASE_PAGE, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_AMBIGUOUS, IS_IGNORABLE, IS_MIRRORED,
     IS_PICTOGRAPHIC, PAGE, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
 };
 use types::{Bidi, Category, Conjunct, GraphemeBreak};
 
+/// The class of a code point. All code points of a class have the same properties, except for their mappings. Look it up once
+/// to read several properties.
+#[derive(Clone, Copy)]
+pub struct Class {
+    index: usize,
+}
+
 /// The class of a code point. Any other number has that of an unassigned one.
+#[inline]
+pub fn class(code: u32) -> Class
+    ensures { result.index ≡ specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS code }
+    ensures bound { result.index < 251 }
+{
+    Class { index: class_of(code) }
+}
+
 #[inline]
 fn class_of(code: u32) -> usize
     ensures { result ≡ specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS code }
@@ -26,84 +41,184 @@ fn class_of(code: u32) -> usize
 /// The class of a code point by its case mappings.
 #[inline]
 fn case_class(code: u32) -> usize
-    ensures { result ≡ specs.class_of 0x1EA00 types.tables-CASE_PAGE types.tables-CASE_WORDS code }
+    ensures { result ≡ specs.case_class_of 0x1EA00 types.tables-CASE_PAGE types.tables-CASE_CLASS code }
 {
     if code >= 0x1ea00 {
         return 0;
     }
-    let page = CASE_PAGE[(code >> 8) as usize] as usize;
-    let low = (code & 0xff) as usize;
-    (CASE_WORDS[page * 32 + low / 8] >> (low % 8 * 8) & 0xff) as usize
+    CASE_CLASS[CASE_PAGE[(code >> 8) as usize] as usize * 256 + (code & 0xff) as usize] as usize
+}
+
+impl Class {
+    /// The general category.
+    #[inline]
+    pub fn category(self) -> Category
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.category (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        CATEGORY[self.index]
+    }
+
+    /// The canonical combining class.
+    #[inline]
+    pub fn combining_class(self) -> u8
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.combining_class (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        COMBINING_CLASS[self.index]
+    }
+
+    /// The bidirectional class, or `None` for an unassigned code point.
+    #[inline]
+    pub fn bidi_class(self) -> Option<Bidi>
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.bidi_class (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        BIDI[self.index]
+    }
+
+    /// Bidi_Mirrored: whether right-to-left text shows its mirror image.
+    #[inline]
+    pub fn is_mirrored(self) -> bool
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.is_mirrored (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        IS_MIRRORED[self.index]
+    }
+
+    /// Grapheme_Cluster_Break.
+    #[inline]
+    pub fn grapheme_break(self) -> GraphemeBreak
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.grapheme_break (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        GRAPHEME_BREAK[self.index]
+    }
+
+    /// Indic_Conjunct_Break.
+    #[inline]
+    pub fn conjunct(self) -> Conjunct
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.conjunct (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        CONJUNCT[self.index]
+    }
+
+    /// Default_Ignorable_Code_Point.
+    #[inline]
+    pub fn is_default_ignorable(self) -> bool
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.is_default_ignorable (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        IS_IGNORABLE[self.index]
+    }
+
+    /// Extended_Pictographic.
+    #[inline]
+    pub fn is_pictographic(self) -> bool
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.is_pictographic (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        IS_PICTOGRAPHIC[self.index]
+    }
+
+    /// How many columns it takes in a terminal, by utf8proc's rules.
+    #[inline]
+    pub fn width(self) -> u8
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.width (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        WIDTH[self.index]
+    }
+
+    /// Whether East Asian text shows it in one column or two, depending on the context.
+    #[inline]
+    pub fn is_ambiguous(self) -> bool
+        requires { self.index < 251 }
+        ensures { specs.Gives specs.is_ambiguous (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+    {
+        IS_AMBIGUOUS[self.index]
+    }
 }
 
 /// The general category.
+#[inline]
 pub fn category(code: u32) -> Category
     ensures { result ≡ specs.category code }
 {
-    CATEGORY[class_of(code)]
+    class(code).category()
 }
 
 /// The canonical combining class.
+#[inline]
 pub fn combining_class(code: u32) -> u8
     ensures { result ≡ specs.combining_class code }
 {
-    COMBINING_CLASS[class_of(code)]
+    class(code).combining_class()
 }
 
 /// The bidirectional class, or `None` for an unassigned code point.
+#[inline]
 pub fn bidi_class(code: u32) -> Option<Bidi>
     ensures { result ≡ specs.bidi_class code }
 {
-    BIDI[class_of(code)]
+    class(code).bidi_class()
 }
 
 /// Bidi_Mirrored: whether right-to-left text shows its mirror image.
+#[inline]
 pub fn is_mirrored(code: u32) -> bool
     ensures { result ≡ specs.is_mirrored code }
 {
-    IS_MIRRORED[class_of(code)]
+    class(code).is_mirrored()
 }
 
 /// Grapheme_Cluster_Break.
+#[inline]
 pub fn grapheme_break(code: u32) -> GraphemeBreak
     ensures { result ≡ specs.grapheme_break code }
 {
-    GRAPHEME_BREAK[class_of(code)]
+    class(code).grapheme_break()
 }
 
 /// Indic_Conjunct_Break.
+#[inline]
 pub fn conjunct(code: u32) -> Conjunct
     ensures { result ≡ specs.conjunct code }
 {
-    CONJUNCT[class_of(code)]
+    class(code).conjunct()
 }
 
 /// Default_Ignorable_Code_Point.
+#[inline]
 pub fn is_default_ignorable(code: u32) -> bool
     ensures { result ≡ specs.is_default_ignorable code }
 {
-    IS_IGNORABLE[class_of(code)]
+    class(code).is_default_ignorable()
 }
 
 /// Extended_Pictographic.
+#[inline]
 pub fn is_pictographic(code: u32) -> bool
     ensures { result ≡ specs.is_pictographic code }
 {
-    IS_PICTOGRAPHIC[class_of(code)]
+    class(code).is_pictographic()
 }
 
 /// How many columns it takes in a terminal, by utf8proc's rules.
+#[inline]
 pub fn width(code: u32) -> u8
     ensures { result ≡ specs.width code }
 {
-    WIDTH[class_of(code)]
+    class(code).width()
 }
 
 /// Whether East Asian text shows it in one column or two, depending on the context.
+#[inline]
 pub fn is_ambiguous(code: u32) -> bool
     ensures { result ≡ specs.is_ambiguous code }
 {
-    IS_AMBIGUOUS[class_of(code)]
+    class(code).is_ambiguous()
 }
 
 /// The simple upper case, which is the code point itself if it has none.

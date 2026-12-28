@@ -5,7 +5,8 @@ from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌/◌, ◌<◌, ◌^◌, ◌
 from Prim.Native.String use String
 from Rattle.unicode.crate.contracts {𝓁} use
     tables-CATEGORY-value, tables-IS_AMBIGUOUS-value, tables-PAGE-value, tables-WIDTH-value, tables-WORDS-value
-from Rattle.unicode.crate.needs {𝓁} use is_ambiguous-returns-goal, width-returns-goal
+from Rattle.unicode.crate.needs {𝓁} use
+    impl-Class-width-returns-goal, impl-Class-is_ambiguous-returns-goal
 from Rattle.unicode.crate.proofs.AllRuns use runs
 from Rattle.unicode.crate.proofs.Compared {𝓁} use key_of, lookup
 from Rattle.unicode.crate.proofs.Found {𝓁} use category_found, got, same_bool, same_bool_sound, same_number, same_number_sound
@@ -131,10 +132,10 @@ width_found c less =
     ∙ same_number_sound _ _ (each_at is_right runs all_right c key found)
     ∙ ap (λ k. get_or tables-WIDTH-value k 0) is
 
-pub width-returns : width-returns-goal
-width-returns known =
-    sym (got tables-WIDTH-value known.class_of.result known.element-value.value 0 known.element-value.is)
-    ∙ ap (λ k. get_or tables-WIDTH-value k 0) known.class_of.ensures.value ∙ sym (width_found known.args.code known.ranges.code)
+pub impl-Class-width-returns : impl-Class-width-returns-goal
+impl-Class-width-returns known c less is =
+    sym (got tables-WIDTH-value known.args.self.index known.element-value.value 0 known.element-value.is)
+    ∙ ap (λ k. get_or tables-WIDTH-value k 0) is ∙ sym (width_found c less)
 
 ambiguous_found : (c : ℕ) → c < 2 ^ 32
     → is_ambiguous c ≡ get_or tables-IS_AMBIGUOUS-value (class_of 0x110000 tables-PAGE-value tables-WORDS-value c) false
@@ -143,8 +144,7 @@ ambiguous_found c less =
     lookup same_bool same_bool_sound (λ o. same (east_asian_of o) "A") (λ k. get_or tables-IS_AMBIGUOUS-value k false)
       (rows (concat east_asian_width)) refl refl c less
 
-pub is_ambiguous-returns : is_ambiguous-returns-goal
-is_ambiguous-returns known =
-    sym (got tables-IS_AMBIGUOUS-value known.class_of.result known.element-value.value false known.element-value.is)
-    ∙ ap (λ k. get_or tables-IS_AMBIGUOUS-value k false) known.class_of.ensures.value
-    ∙ sym (ambiguous_found known.args.code known.ranges.code)
+pub impl-Class-is_ambiguous-returns : impl-Class-is_ambiguous-returns-goal
+impl-Class-is_ambiguous-returns known c less is =
+    sym (got tables-IS_AMBIGUOUS-value known.args.self.index known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_AMBIGUOUS-value k false) is ∙ sym (ambiguous_found c less)

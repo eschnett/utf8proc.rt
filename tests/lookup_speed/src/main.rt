@@ -23,7 +23,8 @@ fn codes(kind: usize) -> Vec<u32> {
 fn two(codes: &[u32]) -> u32 {
     let mut sum = 0u32;
     for code in codes {
-        sum = sum.wrapping_add(unicode::combining_class(*code) as u32 + unicode::width(*code) as u32);
+        let class = unicode::class(*code);
+        sum = sum.wrapping_add(class.combining_class() as u32 + class.width() as u32);
     }
     sum
 }

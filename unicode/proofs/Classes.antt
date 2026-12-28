@@ -1,14 +1,11 @@
 from RattleGenerated.Prelude use ThisTarget
 mod Classes {𝓁} ⦃this_target : ThisTarget⦄ where
-from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
-from Rattle.unicode.crate.contracts {𝓁} use tables-CASE_PAGE-value, tables-CASE_WORDS-value, tables-PAGE-value, tables-WORDS-value
+from Prim.Native.Nat use bit_and, ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.unicode.crate.contracts {𝓁} use tables-CASE_CLASS-value, tables-CASE_PAGE-value, tables-PAGE-value, tables-WORDS-value
 from Rattle.unicode.crate.needs {𝓁} use
-    case_class-in_bounds-value-2-goal, case_class-returns-goal, class_of-in_bounds-value-2-goal, class_of-returns-goal,
-    is_ambiguous-in_bounds-value-goal, width-in_bounds-value-goal,
-    category-in_bounds-value-goal, combining_class-in_bounds-value-goal, bidi_class-in_bounds-value-goal,
-    is_mirrored-in_bounds-value-goal, grapheme_break-in_bounds-value-goal, conjunct-in_bounds-value-goal,
-    is_default_ignorable-in_bounds-value-goal, is_pictographic-in_bounds-value-goal
-from Rattle.unicode.specs.Class use byte_at, class_of
+    case_class-in_bounds-value-2-goal, case_class-returns-goal, class-returns-clause-bound-goal, class_of-in_bounds-value-2-goal,
+    class_of-returns-goal
+from Rattle.unicode.specs.Class use byte_at, case_class_of, class_of
 from native.Bits use bit_and-le_right, bit_and-two-pow-sub-one, two-pow-pos
 from native.Bool use leb, ltb
 from native.List use get_elem?, get_or, length
@@ -78,19 +75,20 @@ class_of-returns known =
     ∙ sym (inside 0x110000 tables-PAGE-value tables-WORDS-value c p (known.if-code-ge1114112.is)
       (got tables-PAGE-value (c / 256) p known.element-value.is))
 
+abbrev bit_and-by : ℕ → ℕ
+bit_and-by c = bit_and c 255
+
 pub case_class-returns : case_class-returns-goal
 case_class-returns known =
     let c = known.args.code in
     let p = known.element-value.value in
-    let w = known.element-value-2.value in
-    let low = known.low.result in
-    let is_low : low ≡ c % 256 = known.low.is ∙ bit_and-two-pow-sub-one 8 c in
-    let found : get_elem? tables-CASE_WORDS-value (p * 32 + low / 8) ≡ some w =
-      ap (λ q. get_elem? tables-CASE_WORDS-value (q * 32 + low / 8)) (sym known.page.is) ∙ known.element-value-2.is in
-    bit_and-two-pow-sub-one 8 (w / 2 ^ (low % 8 * 8))
-    ∙ sym (one_byte tables-CASE_WORDS-value p low c w is_low found)
-    ∙ sym (inside 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c p (known.if-code-ge125440.is)
-      (got tables-CASE_PAGE-value (c / 256) p known.element-value.is))
+    let place : p * 256 + bit_and-by c ≡ get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256 =
+      ap (λ low. p * 256 + low) (bit_and-two-pow-sub-one 8 c)
+      ∙ ap (λ q. q * 256 + c % 256) (sym (got tables-CASE_PAGE-value (c / 256) p known.element-value.is)) in
+    let no : leb 0x1EA00 c ≡ false = grind_qf only (known.if-code-ge125440.is) in
+    sym (got tables-CASE_CLASS-value (p * 256 + bit_and-by c) known.element-value-2.value known.element-value-2.is)
+    ∙ ap (λ i. get_or tables-CASE_CLASS-value i 0) place
+    ∙ sym (ap (λ b. cond b 0 (get_or tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) 0)) no)
 
 -- ---- Each byte is a class
 
@@ -133,41 +131,25 @@ class_below limit n page words some_ all c = by_side (leb limit c)
 words_under : all_under 251 tables-WORDS-value ≡ true
 words_under = refl
 
-case_words_under : all_under 189 tables-CASE_WORDS-value ≡ true
-case_words_under = refl
+case_classes_under : under 189 tables-CASE_CLASS-value ≡ true
+case_classes_under = refl
 
 pub class_under : (c : ℕ) → class_of 0x110000 tables-PAGE-value tables-WORDS-value c < 251
 class_under = class_below 0x110000 251 tables-PAGE-value tables-WORDS-value (omega) words_under
 
-pub case_under : (c : ℕ) → class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c < 189
-case_under = class_below 0x1EA00 189 tables-CASE_PAGE-value tables-CASE_WORDS-value (omega) case_words_under
+below : (n : ℕ) (xs : List ℕ) (i : ℕ) → 0 < n → under n xs ≡ true → get_or xs i 0 < n
+below n [] i some_ all = some_
+below n (x ∷ xs) zero some_ all = grind_qf
+below n (x ∷ xs) (suc i) some_ all = below n xs i some_ (grind_qf)
 
-pub category-in_bounds-value : category-in_bounds-value-goal
-category-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
+pub case_under : (c : ℕ) → case_class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_CLASS-value c < 189
+case_under c = by_side (leb 0x1EA00 c)
+  where
+    by_side : (b : Bool)
+        → cond b 0 (get_or tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) 0) < 189
+    by_side true = omega
+    by_side false =
+      below 189 tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) (omega) case_classes_under
 
-pub combining_class-in_bounds-value : combining_class-in_bounds-value-goal
-combining_class-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub bidi_class-in_bounds-value : bidi_class-in_bounds-value-goal
-bidi_class-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub is_mirrored-in_bounds-value : is_mirrored-in_bounds-value-goal
-is_mirrored-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub grapheme_break-in_bounds-value : grapheme_break-in_bounds-value-goal
-grapheme_break-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub conjunct-in_bounds-value : conjunct-in_bounds-value-goal
-conjunct-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub is_default_ignorable-in_bounds-value : is_default_ignorable-in_bounds-value-goal
-is_default_ignorable-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub is_pictographic-in_bounds-value : is_pictographic-in_bounds-value-goal
-is_pictographic-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub width-in_bounds-value : width-in_bounds-value-goal
-width-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
-
-pub is_ambiguous-in_bounds-value : is_ambiguous-in_bounds-value-goal
-is_ambiguous-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
+pub class-returns-clause-bound : class-returns-clause-bound-goal
+class-returns-clause-bound known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)

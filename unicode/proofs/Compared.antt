@@ -2,11 +2,12 @@
 from RattleGenerated.Prelude use ThisTarget
 mod Compared {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
-from Rattle.unicode.crate.contracts {𝓁} use tables-CASE_PAGE-value, tables-CASE_WORDS-value, tables-PAGE-value, tables-WORDS-value
+from Rattle.unicode.crate.contracts {𝓁} use tables-CASE_CLASS-value, tables-CASE_PAGE-value, tables-PAGE-value, tables-WORDS-value
 from Rattle.unicode.crate.proofs.AllRuns use case_runs, runs
-from Rattle.unicode.crate.proofs.Pages use HasClass, over_pages, pages_follow
+from Rattle.unicode.crate.proofs.Pages use
+    Follows, HasClass, lists_follow, over_lists, over_pages, pages_follow
 from Rattle.unicode.crate.proofs.Runs use Key, Run, agrees, agrees_sound, ascends, run_at
-from Rattle.unicode.specs.Class use byte_at, class_of
+from Rattle.unicode.specs.Class use byte_at, case_class_of, class_of
 from Rattle.unicode.specs.Read use Row, at
 from Prim.Native.String use String
 from native.Bool use leb
@@ -25,31 +26,28 @@ with_key : (o : Option Key) (x : ℕ) → HasClass o x → (key : Key) × (o ≡
 with_key none x has = absurd has
 with_key (some key) x has = (key, refl, has)
 
-mod _ (limit : ℕ) (page words : List ℕ) (those : List Run) (size : length page * 256 ≡ limit)
-    (compared : over_pages words 0 page those ≡ some beyond) where
-  its_run : (c : ℕ) → c < 2 ^ 32 → (key : Key) × (run_at those c ≡ some key) × (key.0 ≡ class_of limit page words c)
+-- `f` gives the class of a code point below `limit`.
+mod _ (limit : ℕ) (f : ℕ → ℕ) (those : List Run) (all : Follows 0 limit f those beyond) where
+  its_run : (c : ℕ) → c < 2 ^ 32 → (key : Key) × (run_at those c ≡ some key) × (key.0 ≡ cond (leb limit c) 0 (f c))
   its_run c less =
-      let all = pages_follow words 0 page those beyond compared in
       let way : (c < limit) ⊎ (limit ≤ c) = omega in
-      let formula : ℕ = byte_at words (get_or page (c / 256) 0 * 256 + c % 256) in
       elim way [
         | inl near ↦
-          let there : HasClass (run_at those c) formula =
-            subst (λ x. HasClass (run_at those x) formula) (omega) (all.0 c (omega)) in
+          let there : HasClass (run_at those c) (f c) = subst (λ x. HasClass (run_at those x) (f c)) (omega) (all.0 c near) in
           let (key, found, is) = with_key _ _ there in
           let no : leb limit c ≡ false = grind_qf in
-          (key, found, is ∙ sym (ap (λ b. cond b 0 formula) no))
+          (key, found, is ∙ sym (ap (λ b. cond b 0 (f c)) no))
         | inr far ↦
           let yes : leb limit c ≡ true = grind_qf in
           let last : leb c 4294967295 ≡ true = grind_qf in
-          ((0, 0), all.1 c (omega) ∙ ap (λ b. cond b (some (0, 0)) none) last, sym (ap (λ b. cond b 0 formula) yes))
+          ((0, 0), all.1 c (omega) ∙ ap (λ b. cond b (some (0, 0)) none) last, sym (ap (λ b. cond b 0 (f c)) yes))
       ]
 
   -- What is right for the runs is right for the lookup. `column` gives the value of a class.
   lookup_in : {V : Type 0} (same : V → V → Bool) (sound : (x y : V) → same x y ≡ true → x ≡ y) (value : Option String → V)
       (column : ℕ → V) (rows : List Row) → ascends 0 rows ≡ true
       → agrees same sound value (λ key. column key.0) 200000 0 those rows ≡ true
-      → (c : ℕ) → c < 2 ^ 32 → value (at rows c) ≡ column (class_of limit page words c)
+      → (c : ℕ) → c < 2 ^ 32 → value (at rows c) ≡ column (cond (leb limit c) 0 (f c))
   lookup_in same sound value column rows up all c less =
       let (key, found, is) = its_run c less in
       agrees_sound same sound value (λ key. column key.0) 200000 0 those rows 0 up all c key (omega) found ∙ ap column is
@@ -58,22 +56,34 @@ compared : over_pages tables-WORDS-value 0 tables-PAGE-value runs ≡ some beyon
 unfolding runs
 compared = refl
 
-case_compared : over_pages tables-CASE_WORDS-value 0 tables-CASE_PAGE-value case_runs ≡ some beyond
+case_compared : over_lists tables-CASE_CLASS-value 0 tables-CASE_PAGE-value case_runs ≡ some beyond
 unfolding case_runs
 case_compared = refl
+
+abbrev formula : ℕ → ℕ
+formula c = byte_at tables-WORDS-value (get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256)
+
+abbrev case_formula : ℕ → ℕ
+case_formula c = get_or tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) 0
+
+followed : Follows 0 0x110000 formula runs beyond
+followed = pages_follow tables-WORDS-value 0 tables-PAGE-value runs beyond compared
+
+case_followed : Follows 0 0x1EA00 case_formula case_runs beyond
+case_followed = lists_follow tables-CASE_CLASS-value 0 tables-CASE_PAGE-value case_runs beyond case_compared
 
 pub lookup : {V : Type 0} (same : V → V → Bool) (sound : (x y : V) → same x y ≡ true → x ≡ y) (value : Option String → V)
     (column : ℕ → V) (rows : List Row) → ascends 0 rows ≡ true
     → agrees same sound value (λ key. column key.0) 200000 0 runs rows ≡ true
     → (c : ℕ) → c < 2 ^ 32 → value (at rows c) ≡ column (class_of 0x110000 tables-PAGE-value tables-WORDS-value c)
-lookup = lookup_in 0x110000 tables-PAGE-value tables-WORDS-value runs refl compared
+lookup = lookup_in 0x110000 formula runs followed
 
 pub case_lookup : {V : Type 0} (same : V → V → Bool) (sound : (x y : V) → same x y ≡ true → x ≡ y) (value : Option String → V)
     (column : ℕ → V) (rows : List Row) → ascends 0 rows ≡ true
     → agrees same sound value (λ key. column key.0) 200000 0 case_runs rows ≡ true
-    → (c : ℕ) → c < 2 ^ 32 → value (at rows c) ≡ column (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c)
-case_lookup = lookup_in 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value case_runs refl case_compared
+    → (c : ℕ) → c < 2 ^ 32 → value (at rows c) ≡ column (case_class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_CLASS-value c)
+case_lookup = lookup_in 0x1EA00 case_formula case_runs case_followed
 
 pub key_of : (c : ℕ) → c < 2 ^ 32
     → (key : Key) × (run_at runs c ≡ some key) × (key.0 ≡ class_of 0x110000 tables-PAGE-value tables-WORDS-value c)
-key_of = its_run 0x110000 tables-PAGE-value tables-WORDS-value runs refl compared
+key_of = its_run 0x110000 formula runs followed

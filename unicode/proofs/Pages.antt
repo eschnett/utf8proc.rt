@@ -125,10 +125,22 @@ words_follow (suc n) pos (w ∷ words) runs rest e =
 
 -- ---- Pages
 
-mod _ (words : List ℕ) where
-  abbrev pub place : List ℕ → ℕ → ℕ
-  place pages i = get_or pages (i / 256) 0 * 256 + i % 256
+abbrev pub place : List ℕ → ℕ → ℕ
+place pages i = get_or pages (i / 256) 0 * 256 + i % 256
 
+first_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → i < 256 → p * 256 + i ≡ place (p ∷ pages) i
+first_page p pages i less =
+    let q : i / 256 ≡ 0 = omega in
+    let r : i % 256 ≡ i = omega in
+    sym (ap (λ n. get_or (p ∷ pages) n 0 * 256 + i % 256) q ∙ ap (λ n. p * 256 + n) r)
+
+later_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → place pages i ≡ place (p ∷ pages) (256 + i)
+later_page p pages i =
+    let q : (256 + i) / 256 ≡ suc (i / 256) = omega in
+    let r : (256 + i) % 256 ≡ i % 256 = omega in
+    sym (ap (λ n. get_or (p ∷ pages) n 0 * 256 + (256 + i) % 256) q ∙ ap (λ n. get_or pages (i / 256) 0 * 256 + n) r)
+
+mod _ (words : List ℕ) where
   abbrev pub over_pages : ℕ → List ℕ → List Run → Option (List Run)
   over_pages pos [] runs = some runs
   over_pages pos (p ∷ pages) runs = then (over_words 32 pos (drop (p * 32) words) runs) (over_pages (pos + 256) pages)
@@ -140,18 +152,6 @@ mod _ (words : List ℕ) where
       ap (λ x. x / 2 ^ (i % 8 * 8) % 256) (get_or-drop (p * 32) words (i / 8) 0)
       ∙ ap (λ q. get_or words q 0 / 2 ^ (i % 8 * 8) % 256) at_word
       ∙ ap (λ r. get_or words ((p * 256 + i) / 8) 0 / 2 ^ (r * 8) % 256) shift
-
-  first_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → i < 256 → p * 256 + i ≡ place (p ∷ pages) i
-  first_page p pages i less =
-      let q : i / 256 ≡ 0 = omega in
-      let r : i % 256 ≡ i = omega in
-      sym (ap (λ n. get_or (p ∷ pages) n 0 * 256 + i % 256) q ∙ ap (λ n. p * 256 + n) r)
-
-  later_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → place pages i ≡ place (p ∷ pages) (256 + i)
-  later_page p pages i =
-      let q : (256 + i) / 256 ≡ suc (i / 256) = omega in
-      let r : (256 + i) % 256 ≡ i % 256 = omega in
-      sym (ap (λ n. get_or (p ∷ pages) n 0 * 256 + (256 + i) % 256) q ∙ ap (λ n. get_or pages (i / 256) 0 * 256 + n) r)
 
   pub pages_follow : (pos : ℕ) (pages : List ℕ) (runs rest : List Run) → over_pages pos pages runs ≡ some rest
       → Follows pos (length pages * 256) (λ i. byte_at words (place pages i)) runs rest
@@ -165,3 +165,42 @@ mod _ (words : List ℕ) where
           (λ i. byte_at words (place (p ∷ pages) i)) runs mid rest one two
           (λ i less. in_page p i ∙ ap (byte_at words) (first_page p pages i less))
           (λ i less. ap (byte_at words) (later_page p pages i)))
+
+-- ---- Pages with one class in each number
+
+abbrev pub over_list : (n pos : ℕ) → List ℕ → List Run → Option (List Run)
+over_list zero pos xs runs = some runs
+over_list (suc n) pos [] runs = none
+over_list (suc n) pos (x ∷ xs) runs = then (step pos x runs) (over_list n (suc pos) xs)
+
+list_follows : (n pos : ℕ) (xs : List ℕ) (runs rest : List Run) → over_list n pos xs runs ≡ some rest
+    → Follows pos n (λ i. get_or xs i 0) runs rest
+list_follows zero pos xs runs rest e = nothing_new pos (λ i. get_or xs i 0) runs rest e
+list_follows (suc n) pos [] runs rest e = grind
+list_follows (suc n) pos (x ∷ xs) runs rest e =
+    let (mid, first, others) = from_then (step pos x runs) (over_list n (suc pos) xs) rest e in
+    let one = step_follows pos x runs mid first in
+    let two = list_follows n (suc pos) xs mid rest others in
+    let two' : Follows (pos + 1) n (λ i. get_or xs i 0) mid rest =
+      subst (λ p. Follows p n (λ i. get_or xs i 0) mid rest) (omega) two in
+    subst (λ m. Follows pos m (λ i. get_or (x ∷ xs) i 0) runs rest) (omega)
+      (joined pos 1 n (λ i. x) (λ i. get_or xs i 0) (λ i. get_or (x ∷ xs) i 0) runs mid rest one two'
+        (λ i less. ap (λ k. get_or (x ∷ xs) k 0) {x = 0} (omega)) (λ i less. ap (λ k. get_or (x ∷ xs) k 0) {x = suc i} (omega)))
+
+mod _ (classes : List ℕ) where
+  abbrev pub over_lists : ℕ → List ℕ → List Run → Option (List Run)
+  over_lists pos [] runs = some runs
+  over_lists pos (p ∷ pages) runs = then (over_list 256 pos (drop (p * 256) classes) runs) (over_lists (pos + 256) pages)
+
+  pub lists_follow : (pos : ℕ) (pages : List ℕ) (runs rest : List Run) → over_lists pos pages runs ≡ some rest
+      → Follows pos (length pages * 256) (λ i. get_or classes (place pages i) 0) runs rest
+  lists_follow pos [] runs rest e = nothing_new pos (λ i. get_or classes (place [] i) 0) runs rest e
+  lists_follow pos (p ∷ pages) runs rest e =
+      let (mid, first, others) = from_then (over_list 256 pos (drop (p * 256) classes) runs) (over_lists (pos + 256) pages) rest e in
+      let one = list_follows 256 pos (drop (p * 256) classes) runs mid first in
+      let two = lists_follow (pos + 256) pages mid rest others in
+      subst (λ m. Follows pos m (λ i. get_or classes (place (p ∷ pages) i) 0) runs rest) (omega)
+        (joined pos 256 (length pages * 256) (λ i. get_or (drop (p * 256) classes) i 0) (λ i. get_or classes (place pages i) 0)
+          (λ i. get_or classes (place (p ∷ pages) i) 0) runs mid rest one two
+          (λ i less. get_or-drop (p * 256) classes i 0 ∙ ap (λ k. get_or classes k 0) (first_page p pages i less))
+          (λ i less. ap (λ k. get_or classes k 0) (later_page p pages i)))

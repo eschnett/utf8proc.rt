@@ -1,9 +1,10 @@
 -- How the class of a code point is found in the tables. Only two functions promise this, which aren't public.
-from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌^◌
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌
 from native.Bool use leb
 from native.List use get_or
 from std.Bool use cond
 from std.List use List
+from std.Path use ◌≡◌
 
 abbrev pub byte_at : List ℕ → ℕ → ℕ
 byte_at words i = get_or words (i / 8) 0 / 2 ^ (i % 8 * 8) % 256
@@ -11,3 +12,11 @@ byte_at words i = get_or words (i / 8) 0 / 2 ^ (i % 8 * 8) % 256
 -- From `limit` on, everything has class 0.
 abbrev pub class_of : (limit : ℕ) (page words : List ℕ) → ℕ → ℕ
 class_of limit page words c = cond (leb limit c) 0 (byte_at words (get_or page (c / 256) 0 * 256 + c % 256))
+
+-- The same for a table with one class in each number.
+abbrev pub case_class_of : (limit : ℕ) (page classes : List ℕ) → ℕ → ℕ
+case_class_of limit page classes c = cond (leb limit c) 0 (get_or classes (get_or page (c / 256) 0 * 256 + c % 256) 0)
+
+-- `result` is the property of every code point that has this class.
+abbrev pub Gives {ℓ} : {A : Type ℓ} (property : ℕ → A) (class : ℕ → ℕ) (index : ℕ) (result : A) → Type ℓ
+Gives property class index result = (c : ℕ) → c < 2 ^ 32 → index ≡ class c → result ≡ property c
