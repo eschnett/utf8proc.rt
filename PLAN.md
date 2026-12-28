@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved on 2026-12-28. Milestones 0 to 2 are in progress: the code and proofs of 1 and 2 are done, and the test suite of 0 isn't merged yet.
+Status: approved on 2026-12-28. Milestones 0, 1 and 2 are done.
 
 ## Goal
 
@@ -34,6 +34,8 @@ Each ends with a proved build, tests against the C library, a comparison of time
 - **An early speed check:** table lookup and UTF-8 decoding in Rattle without proofs, against C
 
 *Done when* the tests run, find the two known bugs of the C library, and the speed check has a result. If Rattle is clearly slower, we talk before going on.
+
+**Result on 2026-12-28:** the tests are in `tests/`. They compare a library with a model of the standard in Python, about 8 million cases in a minute. The C library has the two known bugs, one more that a pull request upstream already covers (`STRIPCC` can leave marks out of order), and no other unexpected difference. The tests found all 44 bugs that their author planted, and all 13 of mine. For the speed, see `docs/SPEED_CHECK.md`.
 
 ### 1. Unicode data and tables
 - Specs that read the seven Unicode files and give each property of each code point, with the standard's defaults for unassigned ones

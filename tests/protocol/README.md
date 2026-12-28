@@ -18,3 +18,11 @@ A *driver* is a program that makes one library's functions available to the test
 | 7 | Decompose | bytes | the resulting code points |
 
 Properties of a number that isn't a code point are those of an unassigned one.
+
+Some details:
+
+- **Requests:** a driver ends with exit status 2 at a malformed request, such as one that is cut off.
+- **Op 3:** a number that isn't a code point gives no bytes. Unicode doesn't allow encoding a surrogate, and ours gives no bytes for one, but utf8proc writes three.
+- **Op 5** has the rules GB1 to GB9b, and joins any two regional indicators. It has no GB9c and no GB11, since those need more than two characters.
+- **Ops 6 and 7:** with the option `NULLTERM` the text ends before its first zero byte, or at its end if it has none.
+- **Op 7:** a grapheme marker is the code point -1.
