@@ -1,9 +1,11 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Prim.Native.Nat use ◌-◌, ◌≤◌
-from Rattle.normalization.crate.given use order-given, sink-given
-from Rattle.normalization.specs use IsPartly, IsSinking
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.given use by_class-given, next_class-given, order-given, sink-given
+from Rattle.normalization.specs use AllTo, AreNone, IsPartly, IsSinking, buckets, of_class
+from std.List use List, ◌++◌
+from std.Path use ◌≡◌
 from native.List use length
 
 abbrev pub sink {𝓁} : sink-given {𝓁, _}
@@ -16,4 +18,19 @@ abbrev pub order {𝓁} : order-given {𝓁, _}
 order = record {
   loop-next = λ now. IsPartly now.args.codes.old now.codes.old now.next now.last × (now.next ≤ length now.codes.old);
   loop-next-measure = λ now. length now.codes - now.next;
+}
+
+-- What was seen before `code-iterator` has no class between. If the rest has none either, nothing has.
+abbrev pub next_class {𝓁} : next_class-given {𝓁, _}
+next_class = record {
+  loop-code = λ now.
+      ((high : ℕ) → high ≤ now.lowest → AreNone now.args.class high now.code-iterator → AreNone now.args.class high now.args.marks.now)
+      × (AllTo 255 now.code-iterator → AllTo 255 now.args.marks.now) × (now.lowest ≤ 255) × (now.args.class < 255 → now.args.class < now.lowest);
+}
+
+abbrev pub by_class {𝓁} : by_class-given {𝓁, _}
+by_class = record {
+  loop-class = λ now. (now.out ≡ buckets now.class now.args.marks.now) × (now.class ≤ 255) × (0 < now.class → AllTo 255 now.args.marks.now);
+  loop-class-measure = λ now. 255 - now.class;
+  loop-code = λ now. (now.out ++ of_class now.class now.code-iterator ≡ buckets now.class now.args.marks.now) × (now.class ≤ 255);
 }

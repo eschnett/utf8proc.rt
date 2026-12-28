@@ -2,7 +2,11 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 pub mod Lists
 pub mod Order
+pub mod Buckets
 pub mod Answers
+pub mod Classes
+pub from Rattle.normalization.crate.proofs.Classes {𝓁} use
+    by_class-loop-class-preserved, by_class-loop-code-init, by_class-loop-code-preserved, by_class-returns
 pub from Rattle.normalization.crate.proofs.Answers {𝓁} use
     sink-loop-place-init, sink-returns-then-combining_class-class, sink-loop-place-preserved,
     sink-returns, order-loop-next-init, order-loop-next-preserved,

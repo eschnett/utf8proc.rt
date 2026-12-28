@@ -1,0 +1,193 @@
+-- Sorting marks class by class is a way to order them.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.proofs.Lists use joined, no_more
+from Rattle.normalization.crate.proofs.Order use last_with, ordered_joined, then
+from Rattle.normalization.specs use
+    AllFrom, AllTo, AreNone, HasOrder, IsOrdered, IsReorderable, Reorders, buckets, last_class, of_class
+from Rattle.unicode.specs.Properties use combining_class
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- The characters of all classes above one
+abbrev pub above_class : ℕ → List ℕ → List ℕ
+above_class class [] = []
+above_class class (c ∷ codes) = cond (ltb class (combining_class c)) (c ∷ above_class class codes) (above_class class codes)
+
+-- ---- Exchanges in a part of a list
+
+pub inside : (front a b : List ℕ) → Reorders a b → Reorders (front ++ a) (front ++ b)
+inside front a b (Reorders.same codes) = Reorders.same _
+inside front a b (Reorders.exchange before x y after result pair more) =
+    subst (λ l. Reorders l (front ++ result)) (joined front before (x ∷ y ∷ after))
+      (Reorders.exchange (front ++ before) x y after (front ++ result) pair
+        (subst (λ l. Reorders l (front ++ result)) (sym (joined front before (y ∷ x ∷ after))) (inside front _ result more)))
+
+pub in_front : (a b back : List ℕ) → Reorders a b → Reorders (a ++ back) (b ++ back)
+in_front a b back (Reorders.same codes) = Reorders.same _
+in_front a b back (Reorders.exchange before x y after result pair more) =
+    subst (λ l. Reorders l (result ++ back)) (sym (joined before (x ∷ y ∷ after) back))
+      (Reorders.exchange before x y (after ++ back) (result ++ back) pair
+        (subst (λ l. Reorders l (result ++ back)) (joined before (y ∷ x ∷ after) back) (in_front _ result back more)))
+
+-- ---- One class
+
+-- A mark goes forward over all of a lower class.
+goes_forward : (class x : ℕ) (codes rest : List ℕ) → 0 < class → class < combining_class x
+    → Reorders (x ∷ (of_class class codes ++ rest)) (of_class class codes ++ (x ∷ rest))
+goes_forward class x [] rest some_ less = Reorders.same _
+goes_forward class x (c ∷ codes) rest some_ less = by_case (eqb (combining_class c) class) (λ e. grind_qf only (e)) (goes_forward class x codes rest some_ less)
+  where
+    by_case : (b : Bool) → (b ≡ true → combining_class c ≡ class)
+        → Reorders (x ∷ (of_class class codes ++ rest)) (of_class class codes ++ (x ∷ rest))
+        → Reorders (x ∷ (cond b (c ∷ of_class class codes) (of_class class codes) ++ rest))
+          (cond b (c ∷ of_class class codes) (of_class class codes) ++ (x ∷ rest))
+    by_case true is more =
+      let same_ : combining_class c ≡ class = is refl in
+      Reorders.exchange [] x c (of_class class codes ++ rest) _ (omega (same_, less), omega (same_, some_)) (inside (c ∷ []) _ _ more)
+    by_case false is more = more
+
+parts : (class : ℕ) (codes : List ℕ) → 0 < class → AllFrom class codes → Reorders codes (of_class class codes ++ above_class class codes)
+parts class [] some_ all = Reorders.same []
+parts class (c ∷ codes) some_ all =
+    let more = inside (c ∷ []) _ _ (parts class codes some_ all.1) in
+    let way : (combining_class c ≡ class) ⊎ (class < combining_class c) = omega (all.0) in
+    elim way [
+      | inl same_ ↦
+        let yes_ : eqb (combining_class c) class ≡ true = grind_qf only (same_) in
+        let no_ : ltb class (combining_class c) ≡ false = grind_qf only (same_) in
+        subst (λ b. Reorders (c ∷ codes) (cond b (c ∷ of_class class codes) (of_class class codes) ++ above_class class (c ∷ codes))) (sym yes_)
+          (subst (λ b. Reorders (c ∷ codes) (c ∷ (of_class class codes ++ cond b (c ∷ above_class class codes) (above_class class codes)))) (sym no_) more)
+      | inr less ↦
+        let no_ : eqb (combining_class c) class ≡ false = grind_qf only (less) in
+        let yes_ : ltb class (combining_class c) ≡ true = grind_qf only (less) in
+        subst (λ b. Reorders (c ∷ codes) (cond b (c ∷ of_class class codes) (of_class class codes) ++ above_class class (c ∷ codes))) (sym no_)
+          (subst (λ b. Reorders (c ∷ codes) (of_class class codes ++ cond b (c ∷ above_class class codes) (above_class class codes))) (sym yes_)
+            (then _ _ _ more (goes_forward class c codes (above_class class codes) some_ less)))
+    ]
+
+-- ---- All classes
+
+all_above : (class : ℕ) (codes : List ℕ) → AllFrom (suc class) (above_class class codes)
+all_above class [] = tt
+all_above class (c ∷ codes) = by_case (ltb class (combining_class c)) (λ e. grind_qf only (e)) (all_above class codes)
+  where
+    by_case : (b : Bool) → (b ≡ true → suc class ≤ combining_class c) → AllFrom (suc class) (above_class class codes)
+        → AllFrom (suc class) (cond b (c ∷ above_class class codes) (above_class class codes))
+    by_case true h more = (h refl, more)
+    by_case false h more = more
+
+-- Taking a class from what is above a lower one is taking it from all.
+same_class : (low class : ℕ) (codes : List ℕ) → low < class → of_class class (above_class low codes) ≡ of_class class codes
+same_class low class [] less = refl
+same_class low class (c ∷ codes) less = grind_qf (same_class low class codes less)
+
+same_above : (low class : ℕ) (codes : List ℕ) → low < class → above_class class (above_class low codes) ≡ above_class class codes
+same_above low class [] less = refl
+same_above low class (c ∷ codes) less = grind_qf (same_above low class codes less)
+
+all_marks : (codes : List ℕ) → AllFrom 1 codes → above_class 0 codes ≡ codes
+all_marks [] all = refl
+all_marks (c ∷ codes) all = grind_qf (all_marks codes all.1, all.0)
+
+by_class : (n : ℕ) (codes : List ℕ) → AllFrom 1 codes → Reorders codes (buckets n codes ++ above_class n codes)
+by_class zero codes all = subst (Reorders codes) (sym (all_marks codes all)) (Reorders.same codes)
+by_class (suc n) codes all =
+    let step_ : Reorders (above_class n codes) (of_class (suc n) codes ++ above_class (suc n) codes) =
+      subst (Reorders (above_class n codes))
+        (ap (λ l. l ++ above_class (suc n) (above_class n codes)) (same_class n (suc n) codes (omega))
+          ∙ ap (λ l. of_class (suc n) codes ++ l) (same_above n (suc n) codes (omega)))
+        (parts (suc n) (above_class n codes) (omega) (all_above n codes)) in
+    then _ _ _ (by_class n codes all)
+      (subst (Reorders (buckets n codes ++ above_class n codes)) (sym (joined (buckets n codes) (of_class (suc n) codes) (above_class (suc n) codes)))
+        (inside (buckets n codes) _ _ step_))
+
+-- ---- The result is ordered
+
+to_joined : (high : ℕ) (a b : List ℕ) → AllTo high a → AllTo high b → AllTo high (a ++ b)
+to_joined high [] b one two = two
+to_joined high (c ∷ a) b one two = (one.0, to_joined high a b one.1 two)
+
+to_more : (low high : ℕ) (a : List ℕ) → low ≤ high → AllTo low a → AllTo high a
+to_more low high [] less all = tt
+to_more low high (c ∷ a) less all = (omega (all.0, less), to_more low high a less all.1)
+
+last_to : (high : ℕ) (a : List ℕ) → AllTo high a → last_class a ≤ high
+last_to high [] all = omega
+last_to high (c ∷ []) all = all.0
+last_to high (c ∷ d ∷ a) all = last_to high (d ∷ a) all.1
+
+-- A list whose characters all have this class
+abbrev AllOf : ℕ → List ℕ → Type 0
+AllOf class [] = Unit {0}
+AllOf class (c ∷ codes) = (combining_class c ≡ class) × AllOf class codes
+
+all_of : (class : ℕ) (codes : List ℕ) → AllOf class (of_class class codes)
+all_of class [] = tt
+all_of class (c ∷ codes) = by_case (eqb (combining_class c) class) (λ e. grind_qf only (e)) (all_of class codes)
+  where
+    by_case : (b : Bool) → (b ≡ true → combining_class c ≡ class) → AllOf class (of_class class codes)
+        → AllOf class (cond b (c ∷ of_class class codes) (of_class class codes))
+    by_case true h more = (h refl, more)
+    by_case false h more = more
+
+of_to : (class : ℕ) (a : List ℕ) → AllOf class a → AllTo class a
+of_to class [] all = tt
+of_to class (c ∷ a) all = (omega (all.0), of_to class a all.1)
+
+of_ordered : (class : ℕ) (a : List ℕ) → AllOf class a → IsOrdered a
+of_ordered class [] all = tt
+of_ordered class (c ∷ []) all = tt
+of_ordered class (c ∷ d ∷ a) all = (λ pair. omega (all.0, all.1.0, pair.0), of_ordered class (d ∷ a) all.1)
+
+buckets_to : (n : ℕ) (codes : List ℕ) → AllTo n (buckets n codes)
+buckets_to zero codes = tt
+buckets_to (suc n) codes =
+    to_joined (suc n) (buckets n codes) (of_class (suc n) codes) (to_more n (suc n) (buckets n codes) (omega) (buckets_to n codes))
+      (of_to (suc n) (of_class (suc n) codes) (all_of (suc n) codes))
+
+join_ordered : (n : ℕ) (a b : List ℕ) → IsOrdered a → AllTo n a → AllOf (suc n) b → IsOrdered (a ++ b)
+join_ordered n a [] one to_ all = subst IsOrdered (sym (no_more a)) one
+join_ordered n a (c ∷ b) one to_ all =
+    ordered_joined a b c one (of_ordered (suc n) (c ∷ b) all) (inl (omega (last_to n a to_, all.0)))
+
+buckets_ordered : (n : ℕ) (codes : List ℕ) → IsOrdered (buckets n codes)
+buckets_ordered zero codes = tt
+buckets_ordered (suc n) codes =
+    join_ordered n (buckets n codes) (of_class (suc n) codes) (buckets_ordered n codes) (buckets_to n codes) (all_of (suc n) codes)
+
+none_above : (n : ℕ) (codes : List ℕ) → AllTo n codes → above_class n codes ≡ []
+none_above n [] all = refl
+none_above n (c ∷ codes) all = grind_qf (none_above n codes all.1, all.0)
+
+-- All classes up to the highest that occurs make up the whole, in order.
+pub sorted : (n : ℕ) (codes : List ℕ) → AllFrom 1 codes → AllTo n codes → HasOrder codes (buckets n codes)
+sorted n codes from_ to_ =
+    (subst (Reorders codes) (ap (λ l. buckets n codes ++ l) (none_above n codes to_) ∙ no_more (buckets n codes)) (by_class n codes from_),
+      buckets_ordered n codes)
+
+-- ---- Skipping classes that don't occur
+
+none_of : (low high class : ℕ) (codes : List ℕ) → AreNone low high codes → low < class → class < high → of_class class codes ≡ []
+none_of low high class [] none_ a b = refl
+none_of low high class (c ∷ codes) none_ a b =
+    let more = none_of low high class codes none_.1 a b in
+    let other : eqb (combining_class c) class ≡ false = elim none_.0 [ inl h ↦ grind_qf only (h, a, b) | inr h ↦ grind_qf only (h, a, b) ] in
+    ap (λ t. cond t (c ∷ of_class class codes) (of_class class codes)) other ∙ more
+
+pub skips : (low n high : ℕ) (codes : List ℕ) → AreNone low high codes → low + n < high → buckets (low + n) codes ≡ buckets low codes
+skips low zero high codes none_ less = ap (λ k. buckets k codes) {x = low + 0} {y = low} (omega)
+skips low (suc n) high codes none_ less =
+    ap (λ k. buckets k codes) {x = low + suc n} {y = suc (low + n)} (omega)
+    ∙ ap (λ l. buckets (low + n) codes ++ l) (none_of low high (suc (low + n)) codes none_ (omega) (omega (less)))
+    ∙ no_more (buckets (low + n) codes) ∙ skips low n high codes none_ (omega (less))
+
+-- The next class that occurs
+pub jumps : (low high : ℕ) (codes : List ℕ) → low < high → AreNone low high codes → buckets low codes ++ of_class high codes ≡ buckets high codes
+jumps low high codes less none_ =
+    let n : ℕ = high - low - 1 in
+    let is : suc (low + n) ≡ high = omega (less) in
+    ap (λ l. l ++ of_class high codes) (sym (skips low n high codes none_ (omega (less))))
+    ∙ ap (λ k. buckets (low + n) codes ++ of_class k codes) (sym is) ∙ ap (λ k. buckets k codes) is

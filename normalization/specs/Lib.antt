@@ -1,8 +1,9 @@
 -- The canonical ordering and the normalization forms NFD and NFKD, from section 3.11 of the Unicode Standard.
-from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌<◌, ◌≤◌
 from Rattle.decomposition.specs use Decomposes
 from Rattle.unicode.specs.Properties use combining_class
-from std.Bool use Bool
+from native.Bool use eqb
+from std.Bool use Bool, cond
 from native.List use get_elem?, length
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Logic use ◌⊎◌
@@ -72,3 +73,28 @@ pub record IsPartly (old now : List ℕ) (next last : ℕ) : Type 0 where
   pub reorders : Reorders old now
   pub ordered : IsOrdered done
   pub its_last : last_class done ≡ last
+
+-- ---- Sorting by class
+
+abbrev pub AllFrom : ℕ → List ℕ → Type 0
+AllFrom low [] = Unit {0}
+AllFrom low (c ∷ codes) = (low ≤ combining_class c) × AllFrom low codes
+
+abbrev pub AllTo : ℕ → List ℕ → Type 0
+AllTo high [] = Unit {0}
+AllTo high (c ∷ codes) = (combining_class c ≤ high) × AllTo high codes
+
+-- No character has a class strictly between these.
+abbrev pub AreNone : (low high : ℕ) → List ℕ → Type 0
+AreNone low high [] = Unit {0}
+AreNone low high (c ∷ codes) = ((combining_class c ≤ low) ⊎ (high ≤ combining_class c)) × AreNone low high codes
+
+-- The characters of a class
+abbrev pub of_class : ℕ → List ℕ → List ℕ
+of_class class [] = []
+of_class class (c ∷ codes) = cond (eqb (combining_class c) class) (c ∷ of_class class codes) (of_class class codes)
+
+-- The classes 1 to n, one after another
+abbrev pub buckets : ℕ → List ℕ → List ℕ
+buckets zero codes = []
+buckets (suc n) codes = buckets n codes ++ of_class (suc n) codes

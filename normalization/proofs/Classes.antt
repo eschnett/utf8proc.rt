@@ -1,0 +1,66 @@
+-- The answers for sorting by class
+from RattleGenerated.Prelude use ThisTarget
+mod Classes {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.needs {𝓁} use
+    by_class-loop-class-preserved-goal, by_class-loop-code-init-goal, by_class-loop-code-preserved-goal, by_class-returns-goal
+from Rattle.normalization.crate.proofs.Buckets use jumps, sorted
+from Rattle.normalization.crate.proofs.Lists use joined, no_more
+from Rattle.normalization.specs use AllTo, HasOrder, buckets, of_class
+from Rattle.unicode.specs.Properties use combining_class
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub by_class-loop-code-init : by_class-loop-code-init-goal
+by_class-loop-code-init known =
+    let marks = known.args.marks.now in
+    let high = known.next_class-class.result in
+    let is : known.into_iter.result ≡ marks = grind only (known.into_iter.ensures.value) in
+    (ap (λ l. l ++ of_class high known.into_iter.result) known.loop-class.invariant.0
+      ∙ ap (λ l. buckets known.loop-class.class marks ++ of_class high l) is
+      ∙ jumps known.loop-class.class high marks (known.next_class-class.ensures.more known.loop-class-test.is) known.next_class-class.ensures.value,
+      omega (known.next_class-class.range))
+
+taken : (out out' rest : List ℕ) (c class : ℕ)
+    → ((combining_class c ≡ class) × (out' ≡ out ++ (c ∷ []))) ⊎ ((combining_class c ≡ class → ⊥) × (out' ≡ out))
+    → out' ++ of_class class rest ≡ out ++ of_class class (c ∷ rest)
+taken out out' rest c class (inl (same_, is)) =
+    let yes_ : eqb (combining_class c) class ≡ true = grind_qf only (same_) in
+    ap (λ l. l ++ of_class class rest) is ∙ joined out (c ∷ []) (of_class class rest)
+    ∙ ap (λ t. out ++ cond t (c ∷ of_class class rest) (of_class class rest)) (sym yes_)
+taken out out' rest c class (inr (other, is)) =
+    let no_ : eqb (combining_class c) class ≡ false = grind_qf only (other) in
+    ap (λ l. l ++ of_class class rest) is ∙ ap (λ t. out ++ cond t (c ∷ of_class class rest) (of_class class rest)) (sym no_)
+
+pub by_class-loop-code-preserved : by_class-loop-code-preserved-goal
+by_class-loop-code-preserved known =
+    let c = known.in-Some.field-0.now in
+    let class = known.next_class-class.result in
+    let out = known.loop-code.out in
+    let its : known.combining_class.result ≡ combining_class c = known.combining_class.ensures.value in
+    let is : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let way : ((combining_class c ≡ class) × (known.if-combining_class-class.out ≡ out ++ (c ∷ [])))
+          ⊎ ((combining_class c ≡ class → ⊥) × (known.if-combining_class-class.out ≡ out)) =
+      elim known.if-combining_class-class.branch [
+        | inl way ↦ inl (sym its ∙ way.if-combining_class-class.is, way.out-is ∙ way.push.ensures.value)
+        | inr way ↦ inr (λ e. way.if-combining_class-class.is (its ∙ e), way.out-is)
+      ] in
+    (taken out known.if-combining_class-class.out known.borrow-next.new c class way ∙ ap (λ l. out ++ of_class class l) (sym is)
+      ∙ known.loop-code.invariant.0, known.loop-code.invariant.1)
+
+pub by_class-loop-class-preserved : by_class-loop-class-preserved-goal
+by_class-loop-class-preserved known =
+    let class = known.next_class-class.result in
+    let is : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    (sym (no_more known.loop-code.out) ∙ ap (λ l. known.loop-code.out ++ of_class class l) (sym is) ∙ known.loop-code.invariant.0,
+      known.loop-code.invariant.1, λ some_. known.next_class-class.ensures.all)
+
+pub by_class-returns : by_class-returns-goal
+by_class-returns known =
+    let marks = known.args.marks.now in
+    let last : known.loop-class.class ≡ 255 = omega (known.loop-class.invariant.1, known.loop-class-test.is) in
+    subst (HasOrder marks) (sym (known.loop-class.invariant.0 ∙ ap (λ k. buckets k marks) last))
+      (sorted 255 marks known.requires (known.loop-class.invariant.2 (omega (last))))

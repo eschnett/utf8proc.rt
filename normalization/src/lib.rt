@@ -21,6 +21,41 @@ fn sink(codes: &mut [u32], from: usize, class: u8)
     }
 }
 
+/// The lowest class above `class` that occurs, or 255, which no character has.
+fn next_class(marks: &[u32], class: u8) -> u8
+    ensures { specs.AreNone class result marks.now }
+    ensures more { class < 255 → class < result }
+    ensures all { specs.AllTo 255 marks.now }
+{
+    let mut lowest = 255;
+    for code in marks {
+        let its = unicode::combining_class(*code);
+        if its > class && its < lowest {
+            lowest = its;
+        }
+    }
+    lowest
+}
+
+/// Marks in the canonical order. It takes a pass for each class that occurs, so the time doesn't grow with the square of a run's
+/// length.
+fn by_class(marks: &[u32]) -> Vec<u32>
+    requires { specs.AllFrom 1 marks.now }
+    ensures { specs.HasOrder marks.now result }
+{
+    let mut out: Vec<u32> = Vec::new();
+    let mut class = 0;
+    while class < 255 {
+        class = next_class(marks, class);
+        for code in marks {
+            if unicode::combining_class(*code) == class {
+                out.push(*code);
+            }
+        }
+    }
+    out
+}
+
 /// Puts combining marks into the canonical order.
 pub fn order(codes: &mut [u32])
     ensures { specs.HasOrder codes.old codes.new }
