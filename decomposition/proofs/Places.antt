@@ -1,0 +1,178 @@
+-- Comparing the page table with the entries, as unicode/proofs/Pages.antt does with runs: a walk over the code points.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.decomposition.crate.proofs.Entries use Entry, at_code
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, get_or-drop, length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- The place of an entry, and 0 if there is none
+abbrev pub place_in : Option Entry → ℕ
+place_in none = 0
+place_in (some e) = e.2
+
+-- The `n` numbers from `pos` on have the places `f 0`, `f 1` and so on. After them, `rest` says what `es` does.
+abbrev pub Follows : (pos n : ℕ) (f : ℕ → ℕ) (es rest : List Entry) → Type 0
+Follows pos n f es rest =
+    ((i : ℕ) → i < n → place_in (at_code es (pos + i)) ≡ f i) × ((c : ℕ) → pos + n ≤ c → at_code es c ≡ at_code rest c)
+
+abbrev pub then : {A B : Type 0} → Option A → (A → Option B) → Option B
+then none f = none
+then (some a) f = f a
+
+from_then : {A B : Type 0} (o : Option A) (f : A → Option B) (b : B) → then o f ≡ some b → (a : A) × (o ≡ some a) × (f a ≡ some b)
+from_then none f b e = grind
+from_then (some a) f b e = (a, refl, e)
+
+joined : (pos n m : ℕ) (f g h : ℕ → ℕ) (a b c : List Entry) → Follows pos n f a b → Follows (pos + n) m g b c
+    → ((i : ℕ) → i < n → f i ≡ h i) → ((i : ℕ) → i < m → g i ≡ h (n + i)) → Follows pos (n + m) h a c
+joined pos n m f g h a b c one two low high = (each, λ x far. one.1 x (omega) ∙ two.1 x (omega))
+  where
+    each : (i : ℕ) → i < n + m → place_in (at_code a (pos + i)) ≡ h i
+    each i less =
+      let way : (i < n) ⊎ (n ≤ i) = omega in
+      elim way [
+        | inl near ↦ one.0 i near ∙ low i near
+        | inr far ↦
+          let j : ℕ = i - n in
+          let split : n + j ≡ i = omega in
+          let place : pos + i ≡ pos + n + j = omega in
+          ap place_in (one.1 (pos + i) (omega)) ∙ ap (λ x. place_in (at_code b x)) place ∙ two.0 j (omega) ∙ high j (omega) ∙ ap h split
+      ]
+
+some_inj : (a b : List Entry) → some a ≡ some b → a ≡ b
+some_inj a b e = grind
+
+nothing_new : (pos : ℕ) (f : ℕ → ℕ) (es rest : List Entry) → some es ≡ some rest → Follows pos 0 f es rest
+nothing_new pos f es rest e = (λ i less. absurd (omega), λ c far. ap (λ r. at_code r c) (some_inj es rest e))
+
+-- ---- One number
+
+abbrev step : (pos x : ℕ) → List Entry → Option (List Entry)
+step pos x [] = cond (eqb x 0) (some []) none
+step pos x (e ∷ es) =
+    cond (ltb pos e.0) (cond (eqb x 0) (some (e ∷ es)) none) (cond (eqb pos e.0 && eqb x e.2) (some es) none)
+
+step_follows : (pos x : ℕ) (es rest : List Entry) → step pos x es ≡ some rest → Follows pos 1 (λ i. x) es rest
+step_follows pos x [] rest e =
+    let facts : (x ≡ 0) × (some [] ≡ some rest) = grind_qf in
+    (λ i less. sym facts.0, λ c far. ap (λ r. at_code r c) (some_inj [] rest facts.1))
+step_follows pos x (e ∷ es) rest is =
+    let way : (pos < e.0) ⊎ (e.0 ≤ pos) = omega in
+    elim way [
+      | inl before ↦
+        let facts : (x ≡ 0) × (some (e ∷ es) ≡ some rest) = grind_qf only (is, before) in
+        (λ i less. let gone : at_code (e ∷ es) (pos + i) ≡ none = grind_qf only (before, less) in ap place_in gone ∙ sym facts.0,
+          λ c far. ap (λ r. at_code r c) (some_inj (e ∷ es) rest facts.1))
+      | inr reached ↦
+        let facts : (pos ≡ e.0) × (x ≡ e.2) × (some es ≡ some rest) = grind_qf only (is, reached) in
+        (λ i less. let found : at_code (e ∷ es) (pos + i) ≡ some e = grind_qf only (facts.0, less) in ap place_in found ∙ sym facts.1,
+          λ c far. let later : at_code (e ∷ es) c ≡ at_code es c = grind_qf only (facts.0, far) in
+            later ∙ ap (λ r. at_code r c) (some_inj es rest facts.2))
+    ]
+
+-- ---- A word of four places
+
+abbrev quarter : ℕ → ℕ → ℕ
+quarter w i = w / 2 ^ (i * 16) % 2 ^ 16
+
+-- Place `i` in a list of words
+abbrev pub in_words : List ℕ → ℕ → ℕ
+in_words words i = get_or words (i / 4) 0 / 2 ^ (i % 4 * 16) % 2 ^ 16
+
+-- the places from `j` on, of which there are `n`
+abbrev over_word : (n j pos w : ℕ) → List Entry → Option (List Entry)
+over_word zero j pos w es = some es
+over_word (suc n) j pos w es = then (step pos (quarter w j) es) (over_word n (suc j) (suc pos) w)
+
+word_follows : (n j pos w : ℕ) (es rest : List Entry) → over_word n j pos w es ≡ some rest
+    → Follows pos n (λ i. quarter w (j + i)) es rest
+word_follows zero j pos w es rest e = nothing_new pos (λ i. quarter w (j + i)) es rest e
+word_follows (suc n) j pos w es rest e =
+    let (mid, first, others) = from_then (step pos (quarter w j) es) (over_word n (suc j) (suc pos) w) rest e in
+    let one = step_follows pos (quarter w j) es mid first in
+    let two = word_follows n (suc j) (suc pos) w mid rest others in
+    let two' : Follows (pos + 1) n (λ i. quarter w (suc j + i)) mid rest =
+      subst (λ p. Follows p n (λ i. quarter w (suc j + i)) mid rest) (omega) two in
+    subst (λ m. Follows pos m (λ i. quarter w (j + i)) es rest) (omega)
+      (joined pos 1 n (λ i. quarter w j) (λ i. quarter w (suc j + i)) (λ i. quarter w (j + i)) es mid rest one two'
+        (λ i less. ap (quarter w) (omega)) (λ i less. ap (quarter w) (omega)))
+
+-- ---- Words
+
+abbrev over_words : (n pos : ℕ) → List ℕ → List Entry → Option (List Entry)
+over_words zero pos words es = some es
+over_words (suc n) pos [] es = none
+over_words (suc n) pos (w ∷ words) es = then (over_word 4 0 pos w es) (over_words n (pos + 4) words)
+
+in_first : (w : ℕ) (words : List ℕ) (i : ℕ) → i < 4 → quarter w i ≡ in_words (w ∷ words) i
+in_first w words i less =
+    let place : i / 4 ≡ 0 = omega in
+    let shift : i % 4 ≡ i = omega in
+    sym (ap (λ q. get_or (w ∷ words) q 0 / 2 ^ (i % 4 * 16) % 2 ^ 16) place ∙ ap (λ r. w / 2 ^ (r * 16) % 2 ^ 16) shift)
+
+in_later : (w : ℕ) (words : List ℕ) (i : ℕ) → in_words words i ≡ in_words (w ∷ words) (4 + i)
+in_later w words i =
+    let place : (4 + i) / 4 ≡ suc (i / 4) = omega in
+    let shift : (4 + i) % 4 ≡ i % 4 = omega in
+    sym (ap (λ q. get_or (w ∷ words) q 0 / 2 ^ ((4 + i) % 4 * 16) % 2 ^ 16) place
+      ∙ ap (λ r. get_or words (i / 4) 0 / 2 ^ (r * 16) % 2 ^ 16) shift)
+
+words_follow : (n pos : ℕ) (words : List ℕ) (es rest : List Entry) → over_words n pos words es ≡ some rest
+    → Follows pos (n * 4) (in_words words) es rest
+words_follow zero pos words es rest e = nothing_new pos (in_words words) es rest e
+words_follow (suc n) pos [] es rest e = grind
+words_follow (suc n) pos (w ∷ words) es rest e =
+    let (mid, first, others) = from_then (over_word 4 0 pos w es) (over_words n (pos + 4) words) rest e in
+    let one : Follows pos 4 (λ i. quarter w (0 + i)) es mid = word_follows 4 0 pos w es mid first in
+    let two = words_follow n (pos + 4) words mid rest others in
+    subst (λ m. Follows pos m (in_words (w ∷ words)) es rest) (omega)
+      (joined pos 4 (n * 4) (λ i. quarter w (0 + i)) (in_words words) (in_words (w ∷ words)) es mid rest one two
+        (λ i less. ap (quarter w) (omega) ∙ in_first w words i less)
+        (λ i less. in_later w words i))
+
+-- ---- Pages of 64
+
+abbrev pub on_page : List ℕ → ℕ → ℕ
+on_page pages i = get_or pages (i / 64) 0 * 64 + i % 64
+
+first_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → i < 64 → p * 64 + i ≡ on_page (p ∷ pages) i
+first_page p pages i less =
+    let q : i / 64 ≡ 0 = omega in
+    let r : i % 64 ≡ i = omega in
+    sym (ap (λ n. get_or (p ∷ pages) n 0 * 64 + i % 64) q ∙ ap (λ n. p * 64 + n) r)
+
+later_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → on_page pages i ≡ on_page (p ∷ pages) (64 + i)
+later_page p pages i =
+    let q : (64 + i) / 64 ≡ suc (i / 64) = omega in
+    let r : (64 + i) % 64 ≡ i % 64 = omega in
+    sym (ap (λ n. get_or (p ∷ pages) n 0 * 64 + (64 + i) % 64) q ∙ ap (λ n. get_or pages (i / 64) 0 * 64 + n) r)
+
+mod _ (words : List ℕ) where
+  abbrev pub over_pages : ℕ → List ℕ → List Entry → Option (List Entry)
+  over_pages pos [] es = some es
+  over_pages pos (p ∷ pages) es = then (over_words 16 pos (drop (p * 16) words) es) (over_pages (pos + 64) pages)
+
+  in_page : (p i : ℕ) → in_words (drop (p * 16) words) i ≡ in_words words (p * 64 + i)
+  in_page p i =
+      let at_word : p * 16 + i / 4 ≡ (p * 64 + i) / 4 = omega in
+      let shift : i % 4 ≡ (p * 64 + i) % 4 = omega in
+      ap (λ x. x / 2 ^ (i % 4 * 16) % 2 ^ 16) (get_or-drop (p * 16) words (i / 4) 0)
+      ∙ ap (λ q. get_or words q 0 / 2 ^ (i % 4 * 16) % 2 ^ 16) at_word
+      ∙ ap (λ r. get_or words ((p * 64 + i) / 4) 0 / 2 ^ (r * 16) % 2 ^ 16) shift
+
+  pub pages_follow : (pos : ℕ) (pages : List ℕ) (es rest : List Entry) → over_pages pos pages es ≡ some rest
+      → Follows pos (length pages * 64) (λ i. in_words words (on_page pages i)) es rest
+  pages_follow pos [] es rest e = nothing_new pos (λ i. in_words words (on_page [] i)) es rest e
+  pages_follow pos (p ∷ pages) es rest e =
+      let (mid, first, others) = from_then (over_words 16 pos (drop (p * 16) words) es) (over_pages (pos + 64) pages) rest e in
+      let one : Follows pos 64 (in_words (drop (p * 16) words)) es mid = words_follow 16 pos (drop (p * 16) words) es mid first in
+      let two = pages_follow (pos + 64) pages mid rest others in
+      subst (λ m. Follows pos m (λ i. in_words words (on_page (p ∷ pages) i)) es rest) (omega)
+        (joined pos 64 (length pages * 64) (in_words (drop (p * 16) words)) (λ i. in_words words (on_page pages i))
+          (λ i. in_words words (on_page (p ∷ pages) i)) es mid rest one two
+          (λ i less. in_page p i ∙ ap (in_words words) (first_page p pages i less))
+          (λ i less. ap (in_words words) (later_page p pages i)))

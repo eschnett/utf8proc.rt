@@ -1,0 +1,47 @@
+-- Facts about `Decomposes`, and what one step does by the line of a character.
+from Prim.Native.Nat use ℕ
+from Prim.Native.String use String
+from Rattle.decomposition.specs use Decomposes, finished, if_any, is_syllable, jamo, mapped, maps, stays
+from Rattle.unicode.specs.Properties use assigned, data_field_of, has_compatibility_mapping, mapping
+from Rattle.unicode.specs.Read use after, at, has, hexes
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.List use List, [], append-nil, append_assoc, ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- Two texts decompose side by side.
+pub joined : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
+joined k _ _ b y finished two = two
+joined k _ _ b y (stays c codes result is one) two = stays c (codes ++ b) (result ++ y) is (joined k codes result b y one two)
+joined k _ _ b y (maps c codes to result is one) two =
+    maps c (codes ++ b) to (result ++ y) is
+      (subst (λ l. Decomposes k l (result ++ y)) (append_assoc to codes b) (joined k (to ++ codes) result b y one two))
+
+-- One character that stays, or that maps to a text
+pub one_stays : (k : Bool) (c : ℕ) → mapped k c ≡ none → Decomposes k (c ∷ []) (c ∷ [])
+one_stays k c is = stays c [] [] is finished
+
+pub one_maps : (k : Bool) (c : ℕ) (to result : List ℕ) → mapped k c ≡ some to → Decomposes k to result → Decomposes k (c ∷ []) result
+one_maps k c to result is rest = maps c [] to result is (subst (λ l. Decomposes k l result) (sym (append-nil to)) rest)
+
+-- ---- One step by the line of a character: whether its mapping is only a compatibility mapping, and what it maps to
+
+abbrev pub Step : Type 0
+Step = Bool × List ℕ
+
+abbrev step_by : String → Step
+step_by field = (has "<" field, cond (has "<" field) (hexes (after "> " field)) (hexes field))
+
+abbrev pub step_of : Option String → Step
+step_of line = step_by (data_field_of 5 line)
+
+abbrev pub taken : (k : Bool) → Step → Option (List ℕ)
+taken k step = cond (step.0 && not k) none (if_any step.1)
+
+pub mapped_by : (k : Bool) (c : ℕ) → is_syllable c ≡ false → mapped k c ≡ taken k (step_of (at assigned c))
+unfolding mapped mapping has_compatibility_mapping
+mapped_by k c other = ap (λ t. cond t (some (jamo c)) (taken k (step_of (at assigned c)))) other
+
+pub mapped_syllable : (k : Bool) (c : ℕ) → is_syllable c ≡ true → mapped k c ≡ some (jamo c)
+unfolding mapped mapping has_compatibility_mapping
+mapped_syllable k c is = ap (λ t. cond t (some (jamo c)) (taken k (step_of (at assigned c)))) is

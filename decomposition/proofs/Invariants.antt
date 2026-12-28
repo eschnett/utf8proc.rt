@@ -1,0 +1,21 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌+◌, ◌≤◌
+from Rattle.decomposition.crate.given use decompose-given
+from Rattle.decomposition.crate.proofs.Units use codes
+from Rattle.decomposition.specs use Decomposes
+from Rattle.decomposition.types use tables-UNITS
+from std.List use [], ◌++◌, ◌∷◌
+from std.Path use ◌≡◌
+
+-- The units that are chosen before the loop are the right decomposition. What is written, and the units that are left, make up
+-- the whole.
+abbrev pub decompose {𝓁} : decompose-given {𝓁, _}
+decompose = record {
+  loop-count = λ now.
+      Decomposes now.args.compatibly (now.args.code ∷ []) (codes tables-UNITS now.at-initial now.count-initial)
+      × (now.args.out.old ++ codes tables-UNITS now.at-initial now.count-initial ≡ now.out.old ++ codes tables-UNITS now.at now.count)
+      × (now.at + now.count ≤ 6894);
+  loop-count-measure = λ now. now.count;
+}
