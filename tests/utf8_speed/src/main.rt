@@ -1,0 +1,103 @@
+//! Compares decoding with the C library, by checksums and by time. `c.c` beside it prints the same lines.
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::io;
+use std::time::Instant;
+
+fn add(sum: u64, text: &[u8]) -> u64 {
+    let (code, length) = match utf8::first(text, 0) {
+        Some(found) => found,
+        None => (0xffffffff, 0),
+    };
+    (sum.rotate_left(5) ^ (code as u64 * 8 + length as u64)).wrapping_mul(0x9e3779b97f4a7c15)
+}
+
+/// All strings of one to three bytes, and those of four whose bytes are near the edges of table 3-7.
+fn strings() -> u64 {
+    let edges: [u8; 16] = [0, 0x41, 0x7f, 0x80, 0x81, 0x8f, 0x90, 0x9f, 0xa0, 0xbf, 0xc0, 0xc2, 0xe0, 0xed, 0xf4, 0xff];
+    let mut sum = 0;
+    for a in 0..256u32 {
+        sum = add(sum, &[a as u8]);
+        for b in 0..256u32 {
+            sum = add(sum, &[a as u8, b as u8]);
+            for c in 0..256u32 {
+                sum = add(sum, &[a as u8, b as u8, c as u8]);
+            }
+        }
+        for b in edges {
+            for c in edges {
+                for d in edges {
+                    sum = add(sum, &[a as u8, b, c, d]);
+                }
+            }
+        }
+    }
+    sum
+}
+
+/// Each number up to a little over the last code point, encoded, or a mark if it can't be.
+fn encoded() -> u64 {
+    let mut sum = 0u64;
+    let mut out: Vec<u8> = Vec::new();
+    for code in 0..0x110010u32 {
+        out.clear();
+        utf8::push(&mut out, code);
+        let mut value = out.len() as u64;
+        for byte in &out {
+            value = value * 256 + *byte as u64;
+        }
+        sum = (sum.rotate_left(5) ^ value).wrapping_mul(0x9e3779b97f4a7c15);
+    }
+    sum
+}
+
+#[inline(never)]
+fn decode(text: &[u8]) -> u32 {
+    let mut at = 0;
+    let mut sum = 0u32;
+    while at < text.len() {
+        let Some((code, length)) = utf8::first(text, at) else { return 0 };
+        sum = sum.wrapping_add(code);
+        at += length;
+    }
+    sum
+}
+
+#[inline(never)]
+fn encode(codes: &[u32], out: &mut Vec<u8>) -> u32 {
+    out.clear();
+    for code in codes {
+        utf8::push(out, *code);
+    }
+    out.len() as u32
+}
+
+fn main() {
+    let mut text: Vec<u8> = Vec::new();
+    let mut buffer = [0; 4096];
+    loop {
+        let Ok(count) = io::read(0, &mut buffer) else { return };
+        if count == 0 {
+            break;
+        }
+        text.extend_from_slice(&buffer[..count]);
+    }
+    if text.len() == 0 {
+        println!("{} {}", strings(), encoded());
+        return;
+    }
+    let mut least = (u64::MAX, u64::MAX);
+    let mut sums = (0, 0);
+    let codes = utf8::decode_all(&text).unwrap();
+    let mut out: Vec<u8> = Vec::with_capacity(text.len() + 4);
+    for _ in 0..40 {
+        let start = Instant::now();
+        sums.0 = decode(black_box(&text));
+        least.0 = least.0.min(start.elapsed().as_nanos() as u64);
+        let start = Instant::now();
+        sums.1 = encode(black_box(&codes), &mut out);
+        least.1 = least.1.min(start.elapsed().as_nanos() as u64);
+    }
+    println!("{} {} {} {}", least.0, least.1, sums.0, sums.1);
+}

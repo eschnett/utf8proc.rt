@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "utf8_speed",
+    o3 = True,
+    proved = False,  # It only measures.
+    whole_program = True,
+    deps = [
+        "//utf8",
+        "@rattle//library/std",
+    ],
+)

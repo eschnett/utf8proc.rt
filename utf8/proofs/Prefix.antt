@@ -1,0 +1,81 @@
+-- The encodings of two characters are the same, or neither starts the other.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.utf8.crate.proofs.Bytes use encode_1, encode_2, encode_3, encode_4
+from Rattle.utf8.specs use AllScalar, IsScalar, encode, encode_all, fits_one, well_formed
+from std.Bool use true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- The four forms of an encoding, with what is known of its bytes
+data Form (l : List ℕ) (c : ℕ) : Type 0 where
+  one : (a : ℕ) → l ≡ a ∷ [] → a < 0x80 → c ≡ a → Form l c
+  two : (a b : ℕ) → l ≡ a ∷ b ∷ [] → 0xC2 ≤ a → a < 0xE0 → 0x80 ≤ b → b ≤ 0xBF → c ≡ (a - 0xC0) * 0x40 + (b - 0x80) → Form l c
+  three : (a b d : ℕ) → l ≡ a ∷ b ∷ d ∷ [] → 0xE0 ≤ a → a < 0xF0 → 0x80 ≤ b → b ≤ 0xBF → 0x80 ≤ d → d ≤ 0xBF
+      → c ≡ (a - 0xE0) * 0x1000 + (b - 0x80) * 0x40 + (d - 0x80) → 0x800 ≤ c → Form l c
+  four : (a b d e : ℕ) → l ≡ a ∷ b ∷ d ∷ e ∷ [] → 0xF0 ≤ a → a ≤ 0xF4 → 0x80 ≤ b → b ≤ 0xBF → 0x80 ≤ d → d ≤ 0xBF → 0x80 ≤ e
+      → e ≤ 0xBF → c ≡ (a - 0xF0) * 0x40000 + (b - 0x80) * 0x1000 + (d - 0x80) * 0x40 + (e - 0x80) → 0x10000 ≤ c → Form l c
+
+form : (c : ℕ) → c < 0x110000 → Form (encode c) c
+form c less =
+    let way : ((c < 0x80) ⊎ ((0x80 ≤ c) × (c < 0x800))) ⊎ (((0x800 ≤ c) × (c < 0x10000)) ⊎ (0x10000 ≤ c)) = omega in
+    elim way [
+      | inl low ↦ elim low [
+          | inl x ↦ one c (encode_1 c x) x refl
+          | inr x ↦ two (0xC0 + c / 0x40) (0x80 + c % 0x40) (encode_2 c x.0 x.1) (omega) (omega) (omega) (omega) (omega)
+        ]
+      | inr high ↦ elim high [
+          | inl x ↦
+            three (0xE0 + c / 0x1000) (0x80 + c / 0x40 % 0x40) (0x80 + c % 0x40) (encode_3 c x.0 x.1) (omega) (omega) (omega) (omega)
+              (omega) (omega) (omega) x.0
+          | inr x ↦
+            four (0xF0 + c / 0x40000) (0x80 + c / 0x1000 % 0x40) (0x80 + c / 0x40 % 0x40) (0x80 + c % 0x40) (encode_4 c x) (omega)
+              (omega) (omega) (omega) (omega) (omega) (omega) (omega) (omega) x
+        ]
+    ]
+
+-- Table 3-7 has every encoding of table 3-6.
+pub encoded_fits : (c : ℕ) (rest : List ℕ) → IsScalar c → fits_one well_formed (encode c ++ rest) ≡ true
+encoded_fits c rest scalar =
+    let less : c < 0x110000 = elim scalar [ inl x ↦ omega | inr x ↦ x.1 ] in
+    by_form (encode c) (form c less)
+  where
+    by_form : (l : List ℕ) → Form l c → fits_one well_formed (l ++ rest) ≡ true
+    by_form l (one a e a1 is) = subst (λ l. fits_one well_formed (l ++ rest) ≡ true) (sym e) (grind_qf)
+    by_form l (two a b e a1 a2 b1 b2 is) = subst (λ l. fits_one well_formed (l ++ rest) ≡ true) (sym e) (grind_qf)
+    by_form l (three a b d e a1 a2 b1 b2 d1 d2 is big) =
+      let edges : (a ≡ 0xE0 → 0xA0 ≤ b) × (a ≡ 0xED → b ≤ 0x9F) = elim scalar [ inl x ↦ (λ q. omega, λ q. omega) | inr x ↦ (λ q. omega, λ q. omega) ] in
+      subst (λ l. fits_one well_formed (l ++ rest) ≡ true) (sym e) (grind_qf)
+    by_form l (four a b d z e a1 a2 b1 b2 d1 d2 z1 z2 is big) =
+      let edges : (a ≡ 0xF0 → 0x90 ≤ b) × (a ≡ 0xF4 → b ≤ 0x8F) = elim scalar [ inl x ↦ (λ q. omega, λ q. omega) | inr x ↦ (λ q. omega, λ q. omega) ] in
+      subst (λ l. fits_one well_formed (l ++ rest) ≡ true) (sym e) (grind_qf)
+
+-- ---- Two encodings
+
+same_start : (l m r s : List ℕ) (c d : ℕ) → Form l c → Form m d → l ++ r ≡ m ++ s → (c ≡ d) × (r ≡ s)
+same_start l m r s c d (one a e a1 is) (one a' e' a1' is') q = grind_qf
+same_start l m r s c d (one a e a1 is) (two a' b' e' a1' a2' b1' b2' is') q = grind_qf
+same_start l m r s c d (one a e a1 is) (three a' b' d' e' a1' a2' b1' b2' d1' d2' is' big') q = grind_qf
+same_start l m r s c d (one a e a1 is) (four a' b' d' z' e' a1' a2' b1' b2' d1' d2' z1' z2' is' big') q = grind_qf
+same_start l m r s c d (two a b e a1 a2 b1 b2 is) (one a' e' a1' is') q = grind_qf
+same_start l m r s c d (two a b e a1 a2 b1 b2 is) (two a' b' e' a1' a2' b1' b2' is') q = grind_qf
+same_start l m r s c d (two a b e a1 a2 b1 b2 is) (three a' b' d' e' a1' a2' b1' b2' d1' d2' is' big') q = grind_qf
+same_start l m r s c d (two a b e a1 a2 b1 b2 is) (four a' b' d' z' e' a1' a2' b1' b2' d1' d2' z1' z2' is' big') q = grind_qf
+same_start l m r s c d (three a b x e a1 a2 b1 b2 d1 d2 is big) (one a' e' a1' is') q = grind_qf
+same_start l m r s c d (three a b x e a1 a2 b1 b2 d1 d2 is big) (two a' b' e' a1' a2' b1' b2' is') q = grind_qf
+same_start l m r s c d (three a b x e a1 a2 b1 b2 d1 d2 is big) (three a' b' d' e' a1' a2' b1' b2' d1' d2' is' big') q = grind_qf
+same_start l m r s c d (three a b x e a1 a2 b1 b2 d1 d2 is big) (four a' b' d' z' e' a1' a2' b1' b2' d1' d2' z1' z2' is' big') q = grind_qf
+same_start l m r s c d (four a b x z e a1 a2 b1 b2 d1 d2 z1 z2 is big) (one a' e' a1' is') q = grind_qf
+same_start l m r s c d (four a b x z e a1 a2 b1 b2 d1 d2 z1 z2 is big) (two a' b' e' a1' a2' b1' b2' is') q = grind_qf
+same_start l m r s c d (four a b x z e a1 a2 b1 b2 d1 d2 z1 z2 is big) (three a' b' d' e' a1' a2' b1' b2' d1' d2' is' big') q = grind_qf
+same_start l m r s c d (four a b x z e a1 a2 b1 b2 d1 d2 z1 z2 is big) (four a' b' d' z' e' a1' a2' b1' b2' d1' d2' z1' z2' is' big') q =
+    grind_qf
+
+in_range : (c : ℕ) → IsScalar c → c < 0x110000
+in_range c (inl x) = omega
+in_range c (inr x) = x.1
+
+-- If two texts are equal, so are their first characters, and what is after them.
+pub encode_prefix : (c d : ℕ) (r s : List ℕ) → IsScalar c → IsScalar d → encode c ++ r ≡ encode d ++ s → (c ≡ d) × (r ≡ s)
+encode_prefix c d r s c_scalar d_scalar =
+    same_start (encode c) (encode d) r s c d (form c (in_range c c_scalar)) (form d (in_range d d_scalar))

@@ -1,0 +1,118 @@
+//! UTF-8.
+#![total]
+
+/// The byte at `at`, or 0 past the end, which is no part of a longer sequence.
+#[inline(always)]
+fn byte_at(text: &[u8], at: usize) -> u32
+    ensures { result ≡ specs.byte_at at text.now }
+{
+    if at < text.len() { text[at] as u32 } else { 0 }
+}
+
+/// The character that starts at `at` and its length in bytes, or `None` if no well-formed sequence starts there.
+#[inline]
+pub fn first(text: &[u8], at: usize) -> Option<(u32, usize)>
+    requires { at < length text.now }
+    ensures { specs.IsFirst (drop at text.now) result }
+{
+    let a = text[at] as u32;
+    if a < 0x80 {
+        return Some((a, 1));
+    }
+    if a < 0xc2 || a > 0xf4 {
+        return None;
+    }
+    let b = byte_at(text, at + 1);
+    if b < 0x80 || b > 0xbf {
+        return None;
+    }
+    if a < 0xe0 {
+        return Some(((a - 0xc0) * 0x40 + (b - 0x80), 2));
+    }
+    let c = byte_at(text, at + 2);
+    if c < 0x80 || c > 0xbf {
+        return None;
+    }
+    if a < 0xf0 {
+        let code = (a - 0xe0) * 0x1000 + (b - 0x80) * 0x40 + (c - 0x80);
+        if code < 0x800 || code >= 0xd800 && code < 0xe000 {
+            return None;
+        }
+        return Some((code, 3));
+    }
+    let d = byte_at(text, at + 3);
+    if d < 0x80 || d > 0xbf {
+        return None;
+    }
+    let code = (a - 0xf0) * 0x40000 + (b - 0x80) * 0x1000 + (c - 0x80) * 0x40 + (d - 0x80);
+    if code < 0x10000 || code >= 0x110000 {
+        return None;
+    }
+    Some((code, 4))
+}
+
+/// Appends a character. For a number that isn't a scalar value, such as a surrogate, it does nothing and gives `false`.
+#[inline]
+pub fn push(out: &mut Vec<u8>, code: u32) -> bool
+    ensures right { result ≡ true → specs.IsScalar code × (out.new ≡ out.old ++ specs.encode code) }
+    ensures refused { result ≡ false → (specs.IsScalar code → ⊥) × (out.new ≡ out.old) }
+{
+    if code < 0x80 {
+        out.push(code as u8);
+        return true;
+    }
+    if code < 0x800 {
+        out.push((0xc0 + code / 0x40) as u8);
+        out.push((0x80 + code % 0x40) as u8);
+        return true;
+    }
+    if code < 0x10000 {
+        if code >= 0xd800 && code < 0xe000 {
+            return false;
+        }
+        out.push((0xe0 + code / 0x1000) as u8);
+        out.push((0x80 + code / 0x40 % 0x40) as u8);
+        out.push((0x80 + code % 0x40) as u8);
+        return true;
+    }
+    if code >= 0x110000 {
+        return false;
+    }
+    out.push((0xf0 + code / 0x40000) as u8);
+    out.push((0x80 + code / 0x1000 % 0x40) as u8);
+    out.push((0x80 + code / 0x40 % 0x40) as u8);
+    out.push((0x80 + code % 0x40) as u8);
+    true
+}
+
+/// The characters of a text, or `None` if it isn't well-formed.
+pub fn decode_all(text: &[u8]) -> Option<Vec<u32>>
+    ensures { specs.IsText text.now result }
+{
+    let mut codes: Vec<u32> = Vec::new();
+    let mut at = 0;
+    while at < text.len() {
+        let Some((code, length)) = first(text, at) else { return None };
+        codes.push(code);
+        at += length;
+    }
+    Some(codes)
+}
+
+/// The text of some characters, or `None` if one of them isn't a scalar value.
+pub fn encode_all(codes: &[u32]) -> Option<Vec<u8>>
+    ensures {
+        elim result [
+          | Some text ↦ specs.AllScalar codes.now × (text ≡ specs.encode_all codes.now)
+          | None ↦ specs.AllScalar codes.now → ⊥
+        ]
+    }
+{
+    let mut out: Vec<u8> = Vec::new();
+    for code in codes {
+        if !push(&mut out, *code) {
+            return None;
+        }
+    }
+    Some(out)
+}

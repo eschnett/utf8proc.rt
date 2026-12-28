@@ -1,0 +1,17 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub mod Bytes
+pub mod Prefix
+pub mod Whole
+pub mod First
+pub mod Texts
+pub from Rattle.utf8.crate.proofs.First {𝓁} use
+    first-returns-then-a-lt128, first-returns-then-a-gt244, first-returns-then-b-gt191,
+    first-returns-then-a-lt224, first-returns-then-c-gt191, first-returns-then-code-lt57344,
+    first-returns-then-a-lt240, first-returns-then-d-gt191, first-returns-then-code-ge1114112,
+    first-returns
+pub from Rattle.utf8.crate.proofs.Texts {𝓁} use
+    decode_all-loop-at-preserved, decode_all-returns, decode_all-returns-else-first, encode_all-loop-code-preserved,
+    encode_all-returns,
+    push-returns-clause-right, push-returns-then-code-lt2048-clause-right, push-returns-then-code-lt65536-clause-right
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

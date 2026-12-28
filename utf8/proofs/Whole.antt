@@ -1,0 +1,131 @@
+-- Whole texts, with no reference to the program.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.utf8.crate.proofs.Bytes use encode_2, encode_3, encode_4
+from Rattle.utf8.crate.proofs.Prefix use encode_prefix, encoded_fits
+from Rattle.utf8.specs use AllScalar, IsFirst, IsScalar, encode, encode_all, fits_one, well_formed
+from native.List use drop, length, take
+from std.Bool use false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Lists
+
+pub joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+joined [] b c = refl
+joined (x ∷ a) b c = ap (λ l. x ∷ l) (joined a b c)
+
+pub no_more : (a : List ℕ) → a ++ [] ≡ a
+no_more [] = refl
+no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
+
+split : (n : ℕ) (l : List ℕ) → take n l ++ drop n l ≡ l
+split zero l = refl
+split (suc n) [] = refl
+split (suc n) (x ∷ l) = ap (λ r. x ∷ r) (split n l)
+
+drop_none : (k : ℕ) → drop {A = ℕ} k [] ≡ []
+drop_none zero = refl
+drop_none (suc k) = refl
+
+further : (i n : ℕ) (l : List ℕ) → drop n (drop i l) ≡ drop (i + n) l
+further zero n l = ap (λ k. drop k l) (omega)
+further (suc i) n [] = drop_none n ∙ sym (drop_none (suc i + n))
+further (suc i) n (x ∷ l) = further i n l ∙ ap (λ k. drop k (x ∷ l)) {x = suc (i + n)} (omega)
+
+long_enough : (n : ℕ) (l : List ℕ) → n ≡ length (take n l) → n ≤ length l
+long_enough zero l e = omega
+long_enough (suc n) [] e = grind
+long_enough (suc n) (x ∷ l) e = omega (long_enough n l (omega e))
+
+length_drop : (i : ℕ) (l : List ℕ) → length (drop i l) ≡ length l - i
+length_drop zero l = omega
+length_drop (suc i) [] = omega
+length_drop (suc i) (x ∷ l) = length_drop i l ∙ omega
+
+-- ---- Appending bytes one by one
+
+pub after_two : (o m n : List ℕ) (a b : ℕ) → m ≡ o ++ (a ∷ []) → n ≡ m ++ (b ∷ []) → n ≡ o ++ (a ∷ b ∷ [])
+after_two o m n a b e f = f ∙ ap (λ l. l ++ (b ∷ [])) e ∙ joined o (a ∷ []) (b ∷ [])
+
+pub after_three : (o m n p : List ℕ) (a b c : ℕ) → m ≡ o ++ (a ∷ []) → n ≡ m ++ (b ∷ []) → p ≡ n ++ (c ∷ [])
+    → p ≡ o ++ (a ∷ b ∷ c ∷ [])
+after_three o m n p a b c e f g = g ∙ ap (λ l. l ++ (c ∷ [])) (after_two o m n a b e f) ∙ joined o (a ∷ b ∷ []) (c ∷ [])
+
+pub after_four : (o m n p q : List ℕ) (a b c d : ℕ) → m ≡ o ++ (a ∷ []) → n ≡ m ++ (b ∷ []) → p ≡ n ++ (c ∷ [])
+    → q ≡ p ++ (d ∷ []) → q ≡ o ++ (a ∷ b ∷ c ∷ d ∷ [])
+after_four o m n p q a b c d e f g h =
+    h ∙ ap (λ l. l ++ (d ∷ [])) (after_three o m n p a b c e f g) ∙ joined o (a ∷ b ∷ c ∷ []) (d ∷ [])
+
+-- ---- Characters
+
+pub all_with : (codes : List ℕ) (c : ℕ) → AllScalar codes → IsScalar c → AllScalar (codes ++ (c ∷ []))
+all_with [] c all one = (one, tt)
+all_with (d ∷ codes) c all one = (all.0, all_with codes c all.1 one)
+
+pub encoded_with : (codes : List ℕ) (c : ℕ) → encode_all (codes ++ (c ∷ [])) ≡ encode_all codes ++ encode c
+encoded_with [] c = no_more (encode c)
+encoded_with (d ∷ codes) c = ap (λ l. encode d ++ l) (encoded_with codes c) ∙ sym (joined (encode d) (encode_all codes) (encode c))
+
+-- One more character of a text
+pub one_more : (text codes : List ℕ) (i c n : ℕ) → i ≤ length text → AllScalar codes → encode_all codes ++ drop i text ≡ text
+    → IsFirst (drop i text) (some (c, n))
+    → AllScalar (codes ++ (c ∷ [])) × (encode_all (codes ++ (c ∷ [])) ++ drop (i + n) text ≡ text) × (i + n ≤ length text)
+one_more text codes i c n inside all so_far (scalar, size, taken) =
+    let rest : encode c ++ drop (i + n) text ≡ drop i text =
+      ap (λ l. l ++ drop (i + n) text) (sym taken) ∙ ap (λ l. take n (drop i text) ++ l) (sym (further i n text))
+      ∙ split n (drop i text) in
+    let fits : n ≤ length (drop i text) = long_enough n (drop i text) (size ∙ ap length (sym taken)) in
+    (all_with codes c all scalar,
+      ap (λ l. l ++ drop (i + n) text) (encoded_with codes c) ∙ joined (encode_all codes) (encode c) (drop (i + n) text)
+        ∙ ap (λ l. encode_all codes ++ l) rest ∙ so_far,
+      omega (fits, length_drop i text, inside))
+
+-- A text's characters start with those that are known.
+cancel : (known codes : List ℕ) (rest : List ℕ) → AllScalar known → AllScalar codes → encode_all codes ≡ encode_all known ++ rest
+    → (more : List ℕ) × AllScalar more × (encode_all more ≡ rest)
+cancel [] codes rest one two e = (codes, two, e)
+cancel (k ∷ known) [] rest one two e = absurd (nothing (encode k) (encoded_fits k [] one.0) (e ∙ joined (encode k) (encode_all known) rest))
+  where
+    nothing : (l : List ℕ) → fits_one well_formed (l ++ []) ≡ true → [] ≡ l ++ (encode_all known ++ rest) → ⊥
+    nothing [] fits e = grind
+    nothing (x ∷ l) fits e = grind
+cancel (k ∷ known) (c ∷ codes) rest one two e =
+    let both = encode_prefix c k (encode_all codes) (encode_all known ++ rest) two.0 one.0 (e ∙ joined (encode k) (encode_all known) rest) in
+    cancel known codes rest one.1 two.1 both.1
+
+-- If no character starts at `i`, the text isn't well-formed.
+pub refused : (text known : List ℕ) (i : ℕ) → i < length text → AllScalar known → encode_all known ++ drop i text ≡ text
+    → fits_one well_formed (drop i text) ≡ false → (codes : List ℕ) → AllScalar codes → encode_all codes ≡ text → ⊥
+refused text known i inside all so_far bad codes scalars e =
+    let (more, more_scalars, is) = cancel known codes (drop i text) all scalars (e ∙ sym so_far) in
+    by_more more more_scalars is
+  where
+    by_more : (more : List ℕ) → AllScalar more → encode_all more ≡ drop i text → ⊥
+    by_more [] s is = omega (length_drop i text, ap length is, inside)
+    by_more (c ∷ more) s is =
+      let good : fits_one well_formed (drop i text) ≡ true =
+        subst (λ l. fits_one well_formed l ≡ true) is (encoded_fits c (encode_all more) s.0) in
+      grind only (good, bad)
+
+pub at_end : (text codes : List ℕ) (i : ℕ) → length text ≤ i → encode_all codes ++ drop i text ≡ text → encode_all codes ≡ text
+at_end text codes i past so_far =
+    sym (no_more (encode_all codes)) ∙ ap (λ l. encode_all codes ++ l) (sym (nothing_left (drop i text) (omega (length_drop i text, past)))) ∙ so_far
+  where
+    nothing_left : (l : List ℕ) → length l ≡ 0 → l ≡ []
+    nothing_left [] e = refl
+    nothing_left (x ∷ l) e = absurd (omega e)
+
+-- Encoding is reversible: a text has only one list of characters. So decoding what was encoded gives it back.
+pub one_text : (codes others : List ℕ) → AllScalar codes → AllScalar others → encode_all codes ≡ encode_all others → codes ≡ others
+one_text codes [] all all' e = no_codes codes all e
+  where
+    no_codes : (codes : List ℕ) → AllScalar codes → encode_all codes ≡ [] → codes ≡ []
+    no_codes [] all e = refl
+    no_codes (c ∷ codes) all e =
+      grind only (subst (λ l. fits_one well_formed l ≡ true) e (encoded_fits c (encode_all codes) all.0))
+one_text [] (d ∷ others) all all' e = grind only (subst (λ l. fits_one well_formed l ≡ true) (sym e) (encoded_fits d (encode_all others) all'.0))
+one_text (c ∷ codes) (d ∷ others) all all' e =
+    let both = encode_prefix c d (encode_all codes) (encode_all others) all.0 all'.0 e in
+    ap (λ x. x ∷ codes) both.0 ∙ ap (λ l. d ∷ l) (one_text codes others all.1 all'.1 both.1)

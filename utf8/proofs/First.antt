@@ -1,0 +1,180 @@
+-- The decoder's answers, one for each place where it returns.
+from RattleGenerated.Prelude use ThisTarget
+mod First {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.utf8.crate.needs {𝓁} use
+    first-returns-then-a-lt128-goal, first-returns-then-a-gt244-goal, first-returns-then-b-gt191-goal,
+    first-returns-then-a-lt224-goal, first-returns-then-c-gt191-goal, first-returns-then-code-lt57344-goal,
+    first-returns-then-a-lt240-goal, first-returns-then-d-gt191-goal, first-returns-then-code-ge1114112-goal,
+    first-returns-goal
+from Rattle.utf8.crate.proofs.Bytes use
+    bad_first, bad_four, bad_fourth, bad_second, bad_third, bad_three, first_of, four_bytes, one_byte, opened, opened_at,
+    three_bytes, two_bytes
+from Rattle.utf8.specs use IsFirst, fits_one, well_formed
+from native.List use drop, get_or
+from std.Bool use false
+from std.List use List, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+-- The bytes from `i` on, from what the program knows.
+start : (xs : List ℕ) (i x a : ℕ) → a ≡ x → drop i xs ≡ x ∷ drop (i + 1) xs → drop i xs ≡ a ∷ drop (i + 1) xs
+start xs i x a same e = e ∙ ap (λ v. v ∷ drop (i + 1) xs) (sym same)
+
+next : (xs : List ℕ) (i a b : ℕ) → drop i xs ≡ a ∷ drop (i + 1) xs → b ≡ get_or xs (i + 1) 0 → 0 < b
+    → drop i xs ≡ a ∷ b ∷ drop (i + 2) xs
+next xs i a b e is some_ =
+    e ∙ ap (λ r. a ∷ r) (opened_at xs (i + 1) b is some_ ∙ ap (λ k. b ∷ drop k xs) {x = i + 1 + 1} (omega))
+
+third : (xs : List ℕ) (i a b c : ℕ) → drop i xs ≡ a ∷ b ∷ drop (i + 2) xs → c ≡ get_or xs (i + 2) 0 → 0 < c
+    → drop i xs ≡ a ∷ b ∷ c ∷ drop (i + 3) xs
+third xs i a b c e is some_ =
+    e ∙ ap (λ r. a ∷ b ∷ r) (opened_at xs (i + 2) c is some_ ∙ ap (λ k. c ∷ drop k xs) {x = i + 2 + 1} (omega))
+
+fourth : (xs : List ℕ) (i a b c d : ℕ) → drop i xs ≡ a ∷ b ∷ c ∷ drop (i + 3) xs → d ≡ get_or xs (i + 3) 0 → 0 < d
+    → drop i xs ≡ a ∷ b ∷ c ∷ d ∷ drop (i + 4) xs
+fourth xs i a b c d e is some_ =
+    e ∙ ap (λ r. a ∷ b ∷ c ∷ r) (opened_at xs (i + 3) d is some_ ∙ ap (λ k. d ∷ drop k xs) {x = i + 3 + 1} (omega))
+
+bad : (xs : List ℕ) (i b : ℕ) → b ≡ get_or xs i 0 → (b < 0x80) ⊎ (0xBF < b)
+    → (get_or (drop i xs) 0 0 < 0x80) ⊎ (0xBF < get_or (drop i xs) 0 0)
+bad xs i b is wrong = subst (λ v. (v < 0x80) ⊎ (0xBF < v)) (is ∙ sym (first_of xs i)) wrong
+
+pub first-returns-then-a-lt128 : first-returns-then-a-lt128-goal
+first-returns-then-a-lt128 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let e = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    subst (λ l. IsFirst l (some (a, 1))) (sym e) (one_byte a (drop (i + 1) xs) known.if-a-lt128.is)
+
+pub first-returns-then-a-gt244 : first-returns-then-a-gt244-goal
+first-returns-then-a-gt244 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let e = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let wrong : (a < 0xC2) ⊎ (0xF4 < a) =
+      elim known.after-if-a-lt194-2.branch [ inl way ↦ inl way.if-a-lt194.is | inr way ↦ inr way.if-a-gt244.is ] in
+    subst (λ l. fits_one well_formed l ≡ false) (sym e) (bad_first a (drop (i + 1) xs) known.if-a-lt128.is wrong)
+
+pub first-returns-then-b-gt191 : first-returns-then-b-gt191-goal
+first-returns-then-b-gt191 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let e = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let wrong : (known.byte_at-b.result < 0x80) ⊎ (0xBF < known.byte_at-b.result) =
+      elim known.after-if-b-lt128-2.branch [ inl way ↦ inl way.if-b-lt128.is | inr way ↦ inr way.if-b-gt191.is ] in
+    subst (λ l. fits_one well_formed l ≡ false) (sym e)
+      (bad_second a (drop (i + 1) xs) known.if-a-lt194.is (bad xs (i + 1) known.byte_at-b.result known.byte_at-b.ensures.value wrong))
+
+pub first-returns-then-a-lt224 : first-returns-then-a-lt224-goal
+first-returns-then-a-lt224 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    subst (λ l. IsFirst l (some ((a - 0xC0) * 0x40 + (b - 0x80), 2))) (sym e)
+      (two_bytes a b (drop (i + 2) xs) known.if-a-lt194.is known.if-a-lt224.is known.if-b-lt128.is known.if-b-gt191.is)
+
+pub first-returns-then-c-gt191 : first-returns-then-c-gt191-goal
+first-returns-then-c-gt191 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    let wrong : (known.byte_at-c.result < 0x80) ⊎ (0xBF < known.byte_at-c.result) =
+      elim known.after-if-c-lt128-2.branch [ inl way ↦ inl way.if-c-lt128.is | inr way ↦ inr way.if-c-gt191.is ] in
+    subst (λ l. fits_one well_formed l ≡ false) (sym e)
+      (bad_third a b (drop (i + 2) xs) known.if-a-lt224.is (bad xs (i + 2) known.byte_at-c.result known.byte_at-c.ensures.value wrong))
+
+pub first-returns-then-code-lt57344 : first-returns-then-code-lt57344-goal
+first-returns-then-code-lt57344 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let c = known.byte_at-c.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e2 = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    let e = third xs i a b c e2 known.byte_at-c.ensures.value (omega only known.if-c-lt128.is) in
+    let wrong : (known.code.result < 0x800) ⊎ ((0xD800 ≤ known.code.result) × (known.code.result < 0xE000)) =
+      elim known.after-if-code-lt2048-then-a-lt240.branch [
+        | inl way ↦ inl way.if-code-lt2048.is
+        | inr way ↦ inr (way.if-code-ge55296.is, way.if-code-lt57344.is)
+      ] in
+    subst (λ l. fits_one well_formed l ≡ false) (sym e)
+      (bad_three a b c known.code.result (drop (i + 3) xs) known.if-a-lt224.is known.if-a-lt240.is known.if-b-lt128.is
+        known.if-b-gt191.is known.if-c-lt128.is known.if-c-gt191.is known.code.is wrong)
+
+pub first-returns-then-a-lt240 : first-returns-then-a-lt240-goal
+first-returns-then-a-lt240 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let c = known.byte_at-c.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e2 = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    let e = third xs i a b c e2 known.byte_at-c.ensures.value (omega only known.if-c-lt128.is) in
+    let scalar : (known.code.result < 0xD800) ⊎ (0xE000 ≤ known.code.result) =
+      elim known.not-then-code-ge55296.branch [ inl way ↦ inl way.if-code-ge55296.is | inr way ↦ inr way.if-code-lt57344.is ] in
+    subst (λ l. IsFirst l (some (known.code.result, 3))) (sym e)
+      (three_bytes a b c known.code.result (drop (i + 3) xs) known.if-a-lt224.is known.if-a-lt240.is known.if-b-lt128.is
+        known.if-b-gt191.is known.if-c-lt128.is known.if-c-gt191.is known.code.is known.if-code-lt2048.is scalar)
+
+pub first-returns-then-d-gt191 : first-returns-then-d-gt191-goal
+first-returns-then-d-gt191 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let c = known.byte_at-c.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e2 = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    let e = third xs i a b c e2 known.byte_at-c.ensures.value (omega only known.if-c-lt128.is) in
+    let wrong : (known.byte_at-d.result < 0x80) ⊎ (0xBF < known.byte_at-d.result) =
+      elim known.after-if-d-lt128-2.branch [ inl way ↦ inl way.if-d-lt128.is | inr way ↦ inr way.if-d-gt191.is ] in
+    subst (λ l. fits_one well_formed l ≡ false) (sym e)
+      (bad_fourth a b c (drop (i + 3) xs) known.if-a-lt240.is (bad xs (i + 3) known.byte_at-d.result known.byte_at-d.ensures.value wrong))
+
+pub first-returns-then-code-ge1114112 : first-returns-then-code-ge1114112-goal
+first-returns-then-code-ge1114112 known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let c = known.byte_at-c.result in
+    let d = known.byte_at-d.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e2 = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    let e3 = third xs i a b c e2 known.byte_at-c.ensures.value (omega only known.if-c-lt128.is) in
+    let e = fourth xs i a b c d e3 known.byte_at-d.ensures.value (omega only known.if-d-lt128.is) in
+    let wrong : (known.code.result < 0x10000) ⊎ (0x110000 ≤ known.code.result) =
+      elim known.after-if-code-lt65536-2.branch [ inl way ↦ inl way.if-code-lt65536.is | inr way ↦ inr way.if-code-ge1114112.is ] in
+    subst (λ l. fits_one well_formed l ≡ false) (sym e)
+      (bad_four a b c d known.code.result (drop (i + 4) xs) known.if-a-lt240.is known.if-a-gt244.is known.if-b-lt128.is
+        known.if-b-gt191.is known.if-c-lt128.is known.if-c-gt191.is known.if-d-lt128.is known.if-d-gt191.is known.code.is wrong)
+
+pub first-returns : first-returns-goal
+first-returns known =
+    let xs = known.args.text.now in
+    let i = known.args.at in
+    let a = known.a.result in
+    let b = known.byte_at-b.result in
+    let c = known.byte_at-c.result in
+    let d = known.byte_at-d.result in
+    let e1 = start xs i known.element-text.value a known.a.is (opened xs i known.element-text.value known.element-text.is) in
+    let e2 = next xs i a b e1 known.byte_at-b.ensures.value (omega only known.if-b-lt128.is) in
+    let e3 = third xs i a b c e2 known.byte_at-c.ensures.value (omega only known.if-c-lt128.is) in
+    let e = fourth xs i a b c d e3 known.byte_at-d.ensures.value (omega only known.if-d-lt128.is) in
+    subst (λ l. IsFirst l (some (known.code.result, 4))) (sym e)
+      (four_bytes a b c d known.code.result (drop (i + 4) xs) known.if-a-lt240.is known.if-b-lt128.is known.if-b-gt191.is
+        known.if-c-lt128.is known.if-c-gt191.is known.if-d-lt128.is known.if-d-gt191.is known.code.is known.if-code-lt65536.is
+        known.if-code-ge1114112.is)

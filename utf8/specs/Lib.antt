@@ -1,0 +1,69 @@
+-- UTF-8, from chapter 3 of the Unicode Standard.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb
+from native.List use get_or, length, take
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- D76: a Unicode scalar value is a code point that isn't a surrogate.
+abbrev pub IsScalar : ℕ → Type 0
+IsScalar c = (c < 0xD800) ⊎ ((0xE000 ≤ c) × (c < 0x110000))
+
+-- Table 3-6 distributes the bits of a scalar value over one to four bytes.
+abbrev pub encode : ℕ → List ℕ
+encode c =
+    cond (ltb c 0x80) (c ∷ [])
+      (cond (ltb c 0x800) ((0xC0 + c / 0x40) ∷ (0x80 + c % 0x40) ∷ [])
+        (cond (ltb c 0x10000) ((0xE0 + c / 0x1000) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ [])
+          ((0xF0 + c / 0x40000) ∷ (0x80 + c / 0x1000 % 0x40) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ [])))
+
+-- Table 3-7 lists the well-formed byte sequences. A row has the least and the greatest value of each byte.
+abbrev pub well_formed : List (List (ℕ × ℕ))
+well_formed =
+    ((0x00, 0x7F) ∷ [])
+    ∷ ((0xC2, 0xDF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xE0, 0xE0) ∷ (0xA0, 0xBF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xE1, 0xEC) ∷ (0x80, 0xBF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xED, 0xED) ∷ (0x80, 0x9F) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xEE, 0xEF) ∷ (0x80, 0xBF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xF0, 0xF0) ∷ (0x90, 0xBF) ∷ (0x80, 0xBF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xF1, 0xF3) ∷ (0x80, 0xBF) ∷ (0x80, 0xBF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ ((0xF4, 0xF4) ∷ (0x80, 0x8F) ∷ (0x80, 0xBF) ∷ (0x80, 0xBF) ∷ [])
+    ∷ []
+
+-- Whether the bytes start with a sequence of this row.
+abbrev pub fits : List (ℕ × ℕ) → List ℕ → Bool
+fits [] bytes = true
+fits ((low, high) ∷ row) [] = false
+fits ((low, high) ∷ row) (byte ∷ bytes) = leb low byte && leb byte high && fits row bytes
+
+abbrev pub fits_one : List (List (ℕ × ℕ)) → List ℕ → Bool
+fits_one [] bytes = false
+fits_one (row ∷ rows) bytes = fits row bytes || fits_one rows bytes
+
+-- What decoding the first character gives: it and its length, or nothing if the bytes don't start with a well-formed sequence.
+abbrev pub IsFirst : List ℕ → Option (ℕ × ℕ) → Type 0
+IsFirst bytes none = fits_one well_formed bytes ≡ false
+IsFirst bytes (some (c, n)) = IsScalar c × (n ≡ length (encode c)) × (take n bytes ≡ encode c)
+
+-- ---- Whole texts
+
+abbrev pub encode_all : List ℕ → List ℕ
+encode_all [] = []
+encode_all (c ∷ codes) = encode c ++ encode_all codes
+
+abbrev pub AllScalar : List ℕ → Type 0
+AllScalar [] = Unit {0}
+AllScalar (c ∷ codes) = IsScalar c × AllScalar codes
+
+abbrev pub IsText : List ℕ → Option (List ℕ) → Type 0
+IsText bytes none = (codes : List ℕ) → AllScalar codes → encode_all codes ≡ bytes → ⊥
+IsText bytes (some codes) = AllScalar codes × (encode_all codes ≡ bytes)
+
+-- ---- Helpers
+
+abbrev pub byte_at : ℕ → List ℕ → ℕ
+byte_at at bytes = get_or bytes at 0

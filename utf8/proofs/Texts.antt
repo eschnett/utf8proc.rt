@@ -1,0 +1,97 @@
+-- The answers for the encoder and for whole texts.
+from RattleGenerated.Prelude use ThisTarget
+mod Texts {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.utf8.crate.needs {𝓁} use
+    decode_all-loop-at-preserved-goal, decode_all-returns-else-first-goal, decode_all-returns-goal,
+    encode_all-loop-code-preserved-goal, encode_all-returns-goal,
+    push-returns-clause-right-goal, push-returns-then-code-lt2048-clause-right-goal, push-returns-then-code-lt65536-clause-right-goal
+from Rattle.utf8.crate.proofs.Bytes use encode_2, encode_3, encode_4
+from Rattle.utf8.crate.proofs.Whole use after_four, after_three, after_two, at_end, joined, no_more, one_more, refused
+from Rattle.utf8.specs use AllScalar, IsFirst, IsScalar, encode, fits_one, well_formed
+from Rattle.utf8.specs use encode_all as encoded
+from native.List use drop, length
+from std.Bool use false
+from std.List use List, [], ◌∷◌
+from std.Option use none, some
+from std.List use ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub push-returns-then-code-lt2048-clause-right : push-returns-then-code-lt2048-clause-right-goal
+push-returns-then-code-lt2048-clause-right known done =
+    let c = known.args.code in
+    (inl (omega only known.if-code-lt2048.is),
+      after_two known.args.out.old known.borrow-push-then-code-lt2048.new known.args.out.new (0xC0 + c / 0x40) (0x80 + c % 0x40)
+        known.push-then-code-lt2048.ensures.value known.push-then-code-lt2048-2.ensures.value
+        ∙ ap (λ l. known.args.out.old ++ l) (sym (encode_2 c known.if-code-lt128.is known.if-code-lt2048.is)))
+
+pub push-returns-then-code-lt65536-clause-right : push-returns-then-code-lt65536-clause-right-goal
+push-returns-then-code-lt65536-clause-right known done =
+    let c = known.args.code in
+    let big : c < 0x110000 = omega only known.if-code-lt65536.is in
+    let scalar : (c < 0xD800) ⊎ ((0xE000 ≤ c) × (c < 0x110000)) =
+      elim known.not-then-code-ge55296.branch [ inl way ↦ inl way.if-code-ge55296.is | inr way ↦ inr (way.if-code-lt57344.is, big) ] in
+    (scalar,
+      after_three known.args.out.old known.borrow-push-then-code-lt65536.new known.borrow-push-then-code-lt65536-2.new known.args.out.new
+        (0xE0 + c / 0x1000) (0x80 + c / 0x40 % 0x40) (0x80 + c % 0x40) known.push-then-code-lt65536.ensures.value
+        known.push-then-code-lt65536-2.ensures.value known.push-then-code-lt65536-3.ensures.value
+        ∙ ap (λ l. known.args.out.old ++ l) (sym (encode_3 c known.if-code-lt2048.is known.if-code-lt65536.is)))
+
+pub push-returns-clause-right : push-returns-clause-right-goal
+push-returns-clause-right known done =
+    let c = known.args.code in
+    (inr (omega only known.if-code-lt65536.is, known.if-code-ge1114112.is),
+      after_four known.args.out.old known.borrow-push-2.new known.borrow-push-3.new known.borrow-push-4.new known.args.out.new
+        (0xF0 + c / 0x40000) (0x80 + c / 0x1000 % 0x40) (0x80 + c / 0x40 % 0x40) (0x80 + c % 0x40) known.push-2.ensures.value
+        known.push-3.ensures.value known.push-4.ensures.value known.push-5.ensures.value
+        ∙ ap (λ l. known.args.out.old ++ l) (sym (encode_4 c known.if-code-lt65536.is)))
+
+pub decode_all-returns-else-first : decode_all-returns-else-first-goal
+decode_all-returns-else-first known =
+    let text = known.args.text.now in
+    let i = known.loop-at.at in
+    let inside : i < length text = omega only (known.loop-at-test.is, known.len.ensures.value) in
+    let bad : fits_one well_formed (drop i text) ≡ false = subst (IsFirst (drop i text)) known.in-None.is known.first-code.ensures.value in
+    refused text known.loop-at.codes i inside known.loop-at.invariant.0 known.loop-at.invariant.1 bad
+
+pub decode_all-loop-at-preserved : decode_all-loop-at-preserved-goal
+decode_all-loop-at-preserved known =
+    let text = known.args.text.now in
+    let i = known.loop-at.at in
+    let c = known.in-Some.field-0.0 in
+    let n = known.in-Some.field-0.1 in
+    let one : IsFirst (drop i text) (some (c, n)) = subst (IsFirst (drop i text)) known.in-Some.is known.first-code.ensures.value in
+    let more = one_more text known.loop-at.codes i c n known.loop-at.invariant.2 known.loop-at.invariant.0 known.loop-at.invariant.1 one in
+    (subst AllScalar (sym known.push.ensures.value) more.0,
+      ap (λ l. encoded l ++ drop known.at.result text) known.push.ensures.value
+        ∙ ap (λ k. encoded (known.loop-at.codes ++ (c ∷ [])) ++ drop k text) known.at.is ∙ more.1,
+      omega only (more.2, known.at.is))
+
+pub decode_all-returns : decode_all-returns-goal
+decode_all-returns known =
+    (known.loop-at.invariant.0,
+      at_end known.args.text.now known.loop-at.codes known.loop-at.at (omega only (known.loop-at-test.is, known.len.ensures.value))
+        known.loop-at.invariant.1)
+
+step : (codes left left' out out' : List ℕ) (x : ℕ) → left ≡ x ∷ left' → out' ≡ out ++ encode x → IsScalar x
+    → (encoded codes ≡ out ++ encoded left) × (AllScalar left → AllScalar codes) × (AllScalar codes → AllScalar left)
+    → (encoded codes ≡ out' ++ encoded left') × (AllScalar left' → AllScalar codes) × (AllScalar codes → AllScalar left')
+step codes left left' out out' x is wrote scalar (whole, there, back) =
+    (whole ∙ ap (λ l. out ++ encoded l) is ∙ sym (joined out (encode x) (encoded left')) ∙ ap (λ o. o ++ encoded left') (sym wrote),
+      λ all. there (subst AllScalar (sym is) (scalar, all)),
+      λ all. (subst AllScalar is (back all)).1)
+
+pub encode_all-loop-code-preserved : encode_all-loop-code-preserved-goal
+encode_all-loop-code-preserved known =
+    let x = known.in-Some.field-0.now in
+    let is : known.loop-code.code-iterator ≡ x ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let wrote = known.push.ensures.right known.if-not-push.is in
+    step known.args.codes.now known.loop-code.code-iterator known.borrow-next.new known.loop-code.out known.borrow-push.new x is wrote.1
+      wrote.0 known.loop-code.invariant
+
+pub encode_all-returns : encode_all-returns-goal
+encode_all-returns known =
+    let is : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    (known.loop-code.invariant.1 (subst AllScalar (sym is) tt),
+      sym (known.loop-code.invariant.0 ∙ ap (λ l. known.loop-code.out ++ encoded l) is ∙ no_more known.loop-code.out))

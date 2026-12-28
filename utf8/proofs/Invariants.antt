@@ -1,0 +1,27 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattle.utf8.crate.given use decode_all-given, encode_all-given
+from Rattle.utf8.specs use AllScalar
+from Rattle.utf8.specs use encode_all as encoded
+from native.List use drop, length
+from std.List use ◌++◌
+from std.Path use ◌≡◌
+
+-- The characters so far are what is before `at`.
+abbrev pub decode_all {𝓁} : decode_all-given {𝓁, _}
+decode_all = record {
+  loop-at = λ now.
+      AllScalar now.codes × (encoded now.codes ++ drop now.at now.args.text.now ≡ now.args.text.now)
+      × (now.at ≤ length now.args.text.now);
+  loop-at-measure = λ now. length now.args.text - now.at;
+}
+
+-- What is written and what is left make up the whole.
+abbrev pub encode_all {𝓁} : encode_all-given {𝓁, _}
+encode_all = record {
+  loop-code = λ now.
+      (encoded now.args.codes.now ≡ now.out ++ encoded now.code-iterator)
+      × (AllScalar now.code-iterator → AllScalar now.args.codes.now) × (AllScalar now.args.codes.now → AllScalar now.code-iterator);
+}

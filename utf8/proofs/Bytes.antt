@@ -1,0 +1,127 @@
+-- Facts about bytes and characters, with no reference to the program.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.utf8.specs use IsFirst, IsScalar, encode, fits, fits_one, well_formed
+from native.Bool use leb, ltb
+from native.List use drop, get_elem?, get_or, length, take
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Opening a list where a byte is known
+
+pub opened : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → drop i xs ≡ x ∷ drop (i + 1) xs
+opened [] i x e = grind
+opened (y ∷ xs) zero x e = grind
+opened (y ∷ xs) (suc i) x e = opened xs i x e ∙ ap (λ k. x ∷ drop k (y ∷ xs)) {x = suc (i + 1)} (omega)
+
+-- A byte that isn't 0 isn't past the end.
+pub opened_at : (xs : List ℕ) (i x : ℕ) → x ≡ get_or xs i 0 → 0 < x → drop i xs ≡ x ∷ drop (i + 1) xs
+opened_at [] i x e some_ = grind
+opened_at (y ∷ xs) zero x e some_ = grind
+opened_at (y ∷ xs) (suc i) x e some_ = opened_at xs i x e some_ ∙ ap (λ k. x ∷ drop k (y ∷ xs)) {x = suc (i + 1)} (omega)
+
+pub first_of : (xs : List ℕ) (i : ℕ) → get_or (drop i xs) 0 0 ≡ get_or xs i 0
+first_of [] zero = refl
+first_of [] (suc i) = refl
+first_of (y ∷ xs) zero = refl
+first_of (y ∷ xs) (suc i) = first_of xs i
+
+-- ---- Encoding by length
+
+pub encode_1 : (c : ℕ) → c < 0x80 → encode c ≡ c ∷ []
+encode_1 c less = grind_qf
+
+pub encode_2 : (c : ℕ) → 0x80 ≤ c → c < 0x800 → encode c ≡ (0xC0 + c / 0x40) ∷ (0x80 + c % 0x40) ∷ []
+encode_2 c more less = grind_qf
+
+pub encode_3 : (c : ℕ) → 0x800 ≤ c → c < 0x10000
+    → encode c ≡ (0xE0 + c / 0x1000) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ []
+encode_3 c more less = grind_qf
+
+pub encode_4 : (c : ℕ) → 0x10000 ≤ c
+    → encode c ≡ (0xF0 + c / 0x40000) ∷ (0x80 + c / 0x1000 % 0x40) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ []
+encode_4 c more = grind_qf
+
+-- ---- What the decoder gives is right
+
+pub one_byte : (a : ℕ) (rest : List ℕ) → a < 0x80 → IsFirst (a ∷ rest) (some (a, 1))
+one_byte a rest less = (inl (omega), ap length (sym (encode_1 a less)), sym (encode_1 a less))
+
+pub two_bytes : (a b : ℕ) (rest : List ℕ) → 0xC2 ≤ a → a < 0xE0 → 0x80 ≤ b → b ≤ 0xBF
+    → IsFirst (a ∷ b ∷ rest) (some ((a - 0xC0) * 0x40 + (b - 0x80), 2))
+two_bytes a b rest a1 a2 b1 b2 =
+    let c : ℕ = (a - 0xC0) * 0x40 + (b - 0x80) in
+    let is : encode c ≡ (0xC0 + c / 0x40) ∷ (0x80 + c % 0x40) ∷ [] = encode_2 c (omega) (omega) in
+    let x : 0xC0 + c / 0x40 ≡ a = omega in
+    let y : 0x80 + c % 0x40 ≡ b = omega in
+    let whole : encode c ≡ a ∷ b ∷ [] = is ∙ ap (λ p. p ∷ (0x80 + c % 0x40) ∷ []) x ∙ ap (λ p. a ∷ p ∷ []) y in
+    (inl (omega), ap length (sym whole), sym whole)
+
+pub three_bytes : (a b c code : ℕ) (rest : List ℕ) → 0xE0 ≤ a → a < 0xF0 → 0x80 ≤ b → b ≤ 0xBF → 0x80 ≤ c → c ≤ 0xBF
+    → code ≡ (a - 0xE0) * 0x1000 + (b - 0x80) * 0x40 + (c - 0x80) → 0x800 ≤ code → (code < 0xD800) ⊎ (0xE000 ≤ code)
+    → IsFirst (a ∷ b ∷ c ∷ rest) (some (code, 3))
+three_bytes a b c code rest a1 a2 b1 b2 c1 c2 is more scalar =
+    let e : encode code ≡ (0xE0 + code / 0x1000) ∷ (0x80 + code / 0x40 % 0x40) ∷ (0x80 + code % 0x40) ∷ [] =
+      encode_3 code more (omega) in
+    let x : 0xE0 + code / 0x1000 ≡ a = omega in
+    let y : 0x80 + code / 0x40 % 0x40 ≡ b = omega in
+    let z : 0x80 + code % 0x40 ≡ c = omega in
+    let whole : encode code ≡ a ∷ b ∷ c ∷ [] =
+      e ∙ ap (λ p. p ∷ (0x80 + code / 0x40 % 0x40) ∷ (0x80 + code % 0x40) ∷ []) x
+      ∙ ap (λ p. a ∷ p ∷ (0x80 + code % 0x40) ∷ []) y ∙ ap (λ p. a ∷ b ∷ p ∷ []) z in
+    let in_range : code < 0x110000 = omega in
+    (elim scalar [ inl low ↦ inl low | inr high ↦ inr (high, in_range) ], ap length (sym whole), sym whole)
+
+pub four_bytes : (a b c d code : ℕ) (rest : List ℕ) → 0xF0 ≤ a → 0x80 ≤ b → b ≤ 0xBF → 0x80 ≤ c → c ≤ 0xBF → 0x80 ≤ d → d ≤ 0xBF
+    → code ≡ (a - 0xF0) * 0x40000 + (b - 0x80) * 0x1000 + (c - 0x80) * 0x40 + (d - 0x80) → 0x10000 ≤ code → code < 0x110000
+    → IsFirst (a ∷ b ∷ c ∷ d ∷ rest) (some (code, 4))
+four_bytes a b c d code rest a1 b1 b2 c1 c2 d1 d2 is more less =
+    let e : encode code ≡ (0xF0 + code / 0x40000) ∷ (0x80 + code / 0x1000 % 0x40) ∷ (0x80 + code / 0x40 % 0x40) ∷ (0x80 + code % 0x40) ∷ [] =
+      encode_4 code more in
+    let x : 0xF0 + code / 0x40000 ≡ a = omega in
+    let y : 0x80 + code / 0x1000 % 0x40 ≡ b = omega in
+    let z : 0x80 + code / 0x40 % 0x40 ≡ c = omega in
+    let w : 0x80 + code % 0x40 ≡ d = omega in
+    let whole : encode code ≡ a ∷ b ∷ c ∷ d ∷ [] =
+      e ∙ ap (λ p. p ∷ (0x80 + code / 0x1000 % 0x40) ∷ (0x80 + code / 0x40 % 0x40) ∷ (0x80 + code % 0x40) ∷ []) x
+      ∙ ap (λ p. a ∷ p ∷ (0x80 + code / 0x40 % 0x40) ∷ (0x80 + code % 0x40) ∷ []) y
+      ∙ ap (λ p. a ∷ b ∷ p ∷ (0x80 + code % 0x40) ∷ []) z ∙ ap (λ p. a ∷ b ∷ c ∷ p ∷ []) w in
+    (inr (omega, less), ap length (sym whole), sym whole)
+
+-- ---- What it refuses is in no row
+
+pub bad_first : (a : ℕ) (rest : List ℕ) → 0x80 ≤ a → (a < 0xC2) ⊎ (0xF4 < a) → fits_one well_formed (a ∷ rest) ≡ false
+bad_first a rest more bad = grind_qf
+
+pub bad_second : (a : ℕ) (rest : List ℕ) → 0xC2 ≤ a → (get_or rest 0 0 < 0x80) ⊎ (0xBF < get_or rest 0 0)
+    → fits_one well_formed (a ∷ rest) ≡ false
+bad_second a [] more bad = grind_qf
+bad_second a (b ∷ rest) more bad = grind_qf
+
+pub bad_third : (a b : ℕ) (rest : List ℕ) → 0xE0 ≤ a → (get_or rest 0 0 < 0x80) ⊎ (0xBF < get_or rest 0 0)
+    → fits_one well_formed (a ∷ b ∷ rest) ≡ false
+bad_third a b [] more bad = grind_qf
+bad_third a b (c ∷ rest) more bad = grind_qf
+
+pub bad_fourth : (a b c : ℕ) (rest : List ℕ) → 0xF0 ≤ a → (get_or rest 0 0 < 0x80) ⊎ (0xBF < get_or rest 0 0)
+    → fits_one well_formed (a ∷ b ∷ c ∷ rest) ≡ false
+bad_fourth a b c [] more bad = grind_qf
+bad_fourth a b c (d ∷ rest) more bad = grind_qf
+
+-- Overlong forms and surrogates
+pub bad_three : (a b c code : ℕ) (rest : List ℕ) → 0xE0 ≤ a → a < 0xF0 → 0x80 ≤ b → b ≤ 0xBF → 0x80 ≤ c → c ≤ 0xBF
+    → code ≡ (a - 0xE0) * 0x1000 + (b - 0x80) * 0x40 + (c - 0x80) → (code < 0x800) ⊎ ((0xD800 ≤ code) × (code < 0xE000))
+    → fits_one well_formed (a ∷ b ∷ c ∷ rest) ≡ false
+bad_three a b c code rest a1 a2 b1 b2 c1 c2 is bad =
+    let way : ((a ≡ 0xE0) × (b < 0xA0)) ⊎ ((a ≡ 0xED) × (0x9F < b)) = omega in
+    grind_qf
+
+-- Overlong forms and numbers that are too large
+pub bad_four : (a b c d code : ℕ) (rest : List ℕ) → 0xF0 ≤ a → a ≤ 0xF4 → 0x80 ≤ b → b ≤ 0xBF → 0x80 ≤ c → c ≤ 0xBF → 0x80 ≤ d
+    → d ≤ 0xBF → code ≡ (a - 0xF0) * 0x40000 + (b - 0x80) * 0x1000 + (c - 0x80) * 0x40 + (d - 0x80)
+    → (code < 0x10000) ⊎ (0x110000 ≤ code) → fits_one well_formed (a ∷ b ∷ c ∷ d ∷ rest) ≡ false
+bad_four a b c d code rest a1 a2 b1 b2 c1 c2 d1 d2 is bad =
+    let way : ((a ≡ 0xF0) × (b < 0x90)) ⊎ ((a ≡ 0xF4) × (0x8F < b)) = omega in
+    grind_qf
