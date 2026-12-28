@@ -39,7 +39,8 @@ class Failure:
         self.request, self.answer, self.expected, self.driver = request, answer, expected, driver
 
     def size(self):
-        return len(self.request[2]), bin(self.request[1]).count("1")
+        vague = isinstance(self.answer, Crash) and not self.answer.located
+        return vague, len(self.request[2]), bin(self.request[1]).count("1")
 
 
 class Tester:
@@ -109,14 +110,15 @@ class Tester:
         """The failure that this request gives, or None."""
         if not request[2] and request[0] == library.DECODE:
             return None
-        answer = self.drivers[k].run([request])[0]
+        answers, reason = self.drivers[k].attempt([request], 10)
+        answer = answers[0] if answers else Crash(reason)
         if self.judges[k].judge(*request, answer) is None:
             return Failure(request, answer, self.judges[k].expected(*request), k)
         return None
 
     def shrink(self, failure):
         """Takes out parts of the text and options as long as the case still fails."""
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 15
         found = self.is_failure(failure.request, failure.driver)
         if found is None:
             return failure      # the test file says so, not the model, or it isn't reproducible
@@ -172,8 +174,13 @@ class Result:
 
 # ---- Output -------------------------------------------------------------------------
 
-def hexadecimal(text):
-    shown = " ".join("|" if c == library.MARKER else f"{c & 0xFFFFFFFF:04X}" for c in text[:40])
+def number(c):
+    return f"{c:04X}" if c >= 0 else str(c)
+
+
+def hexadecimal(text, marked=True):
+    """Code points, with | for a marker."""
+    shown = " ".join("|" if marked and c == library.MARKER else number(c) for c in text[:40])
     return shown + (f" ... ({len(text)} code points)" if len(text) > 40 else "")
 
 
@@ -196,7 +203,7 @@ def show_answer(op, answer):
         return f"error {status}"
     if op == library.PROPERTIES and len(data) == 20:
         fields = dict(zip(RECORD_FIELDS, RECORD.unpack(data)))
-        return " ".join(f"{k}={v:04X}" if k in ("upper", "lower", "title") else f"{k}={v}" for k, v in fields.items())
+        return " ".join(f"{k}={number(v)}" if k in ("upper", "lower", "title") else f"{k}={v}" for k, v in fields.items())
     if op == library.DECODE and len(data) == 8:
         return "length %d, code point %04X" % struct.unpack("<2i", data)
     if op in (library.BREAKS, library.BREAKS_WITHOUT_STATE):
@@ -208,7 +215,8 @@ def show_answer(op, answer):
 
 def show_failure(failure, names):
     op, options, data = failure.request
-    text = hexadecimal(struct.unpack("<%di" % (len(data) // 4), data)) if op in CODE_POINT_OPS else show_bytes(data)
+    text = hexadecimal(struct.unpack("<%di" % (len(data) // 4), data), False) if op in CODE_POINT_OPS else \
+        show_bytes(data)
     if op in (library.MAP, library.DECOMPOSE_OP):
         text = f"options {library.option_text(options)}, {text or 'empty'}"
     return (f"    shortest failing example, {names[failure.driver]}: {OP_NAMES.get(op, op)}, {text}\n"

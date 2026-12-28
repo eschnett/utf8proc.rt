@@ -10,6 +10,7 @@ The deliberate differences between utf8proc and the standard aren't here.  They
 are in expected_differences.py, as subclasses that override single functions.
 """
 
+import functools
 import struct
 
 from . import graphemes, utf8
@@ -44,6 +45,10 @@ LUMP_TABLE = {
     0x223C: "~",
 }
 LUMP_CATEGORIES = {"Zs": " ", "Pd": "-", "Pc": "_"}
+
+
+# The tests often send the same text with several options.
+decode_cached = functools.lru_cache(maxsize=8)(utf8.decode)
 
 
 def option_text(options):
@@ -257,7 +262,7 @@ class Library:
             return INVALID_OPTIONS, None
         if options & NULLTERM:
             data = data.split(b"\0", 1)[0]
-        text, well_formed = utf8.decode(data)
+        text, well_formed = decode_cached(data)
         # The first of several errors in the text counts.  That is observed.
         if options & REJECTNA and not all(map(self.ucd.assigned, text)):
             return NOT_ASSIGNED, None

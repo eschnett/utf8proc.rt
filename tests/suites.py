@@ -203,9 +203,12 @@ def composition(ctx, rng):
         for a in ctx.firsts:
             for b in ctx.seconds:
                 yield a, b
-        # Every other character with some that come second.
+        # Every other character with some that come second, and with all of them if it has a case or a
+        # decomposition.  Such characters have records of their own in a table, so an error can be in one alone.
         for a in ctx.listed:
-            for b in rng.sample(ctx.seconds, 6):
+            character = ctx.ucd.characters[a]
+            own = character.upper or character.lower or character.decomposition and not character.decomposition_type
+            for b in ctx.seconds if own else rng.sample(ctx.seconds, 6):
                 yield a, b
         ccc = ctx.ucd.combining_class
         for (a, b), _ in ctx.composites:

@@ -17,6 +17,8 @@ TABLE_3_7 = [
 def decode_first(data, start=0):
     """The length and code point of the well-formed sequence at `start`, or None."""
     for row in TABLE_3_7:
+        if start < len(data) and not row[0][0] <= data[start] <= row[0][1]:
+            continue
         part = data[start:start + len(row)]
         if len(part) == len(row) and all(lo <= byte <= hi for byte, (lo, hi) in zip(part, row)):
             # Table 3-6: the first byte gives 7, 5, 4 or 3 bits, each other byte gives 6.
