@@ -1,15 +1,17 @@
 -- Each pair is found in the table, and each entry is a pair.
 from RattleGenerated.Prelude use ThisTarget
 mod Lookup {𝓁} ⦃this_target : ThisTarget⦄ where
-from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use bit_and, ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
 from Rattle.composition.crate.contracts {𝓁} use tables-SHIFT-value, tables-SLOT-value
 from Rattle.composition.crate.needs {𝓁} use
     pair-returns-goal, pair-returns-then-c-2-goal, pair-returns-then-c-goal, pair-returns-then-c-lt69632-goal,
-    pair-returns-then-entry-l-goal
+    pair-returns-then-entry-c-clause-starter-goal, pair-returns-then-entry-c-goal, pair-returns-then-l-clause-starter-goal,
+    pair-returns-then-l-eq0-clause-starter-goal
 from Rattle.composition.crate.proofs.AllPairs use pairs
-from Rattle.composition.crate.proofs.Pairs use Among, Entry, every, every_at, is_composite, is_listed_, same, same_sound
+from Rattle.composition.crate.proofs.Pairs use Among, Entry, every, every_at, is_composite, is_listed_, same, same_sound, syllable_starts
 from Rattle.composition.specs use IsComposite, mixed_of, slot_of, syllable_parts
 from Rattle.decomposition.specs use is_syllable
+from native.Bits use bit_and-two-pow-sub-one
 from native.Bool use eqb, leb, ltb
 from native.List use get_or
 from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
@@ -151,21 +153,39 @@ pair-returns-then-c-2 known =
         | inr x ↦ elim other [ inl a ↦ omega (a, x.0) | inr (inl a) ↦ omega (a, x.1) | inr (inr a) ↦ a x.2 ]
       ]) (λ p h. grind_qf only (h, c1, c2))
 
-pub pair-returns-then-entry-l : pair-returns-then-entry-l-goal
-pair-returns-then-entry-l known =
-    let l = known.args.l in
-    let c = known.args.c in
-    let w = known.find-entry.result in
-    let there : is_pair w ≡ true = ap is_pair known.find-entry.ensures.value ∙ at_slot tables-SLOT-value
-          ((mixed_of l c / 256 + get_or tables-SHIFT-value (mixed_of l c / 0x1000000) 0) % 1024) slots_are_pairs in
-    let e = known.if-entry-l.is in
-    let some_ : eqb w 0 ≡ false = grind_qf only (e, known.if-c-lt768.is) in
+-- An entry that has these two characters is their pair.
+entry_is : (l c w : ℕ) → w ≡ slot_of tables-SHIFT-value tables-SLOT-value l c → 0x300 ≤ c → w % 0x200000 ≡ l → w / 0x200000 % 0x200000 ≡ c
+    → Among (w / 0x40000000000, l, c) pairs
+entry_is l c w is far l_is c_is =
+    let there : is_pair w ≡ true =
+      ap is_pair is ∙ at_slot tables-SLOT-value ((mixed_of l c / 256 + get_or tables-SHIFT-value (mixed_of l c / 0x1000000) 0) % 1024) slots_are_pairs in
+    let some_ : eqb w 0 ≡ false = grind_qf only (c_is, far) in
     let among : Among (unpack w) pairs =
       is_among_sound (unpack w) pairs (sym (ap (λ b. b || is_among (unpack w) pairs) some_) ∙ there) in
-    let l_is : w % 0x200000 ≡ l = omega (e, known.requires.0) in
-    let c_is : w / 0x200000 % 0x200000 ≡ c = omega (e, known.requires.0, known.requires.1) in
-    inr (is_composite (w / 0x40000000000) l c
-      (subst (λ x. Among (w / 0x40000000000, l, x) pairs) c_is (subst (λ x. Among (w / 0x40000000000, x, w / 0x200000 % 0x200000) pairs) l_is among)))
+    subst (λ x. Among (w / 0x40000000000, l, x) pairs) c_is (subst (λ x. Among (w / 0x40000000000, x, w / 0x200000 % 0x200000) pairs) l_is among)
+
+pub pair-returns-then-entry-c : pair-returns-then-entry-c-goal
+pair-returns-then-entry-c known =
+    let w = known.find-entry.result in
+    inr (is_composite (w / 0x40000000000) known.args.l known.args.c
+      (entry_is known.args.l known.args.c w known.find-entry.ensures.value known.if-c-lt768.is
+        (sym (bit_and-two-pow-sub-one 21 w) ∙ known.if-entry-l.is) (sym (bit_and-two-pow-sub-one 21 (w / 0x200000)) ∙ known.if-entry-c.is)))
+
+pub pair-returns-then-entry-c-clause-starter : pair-returns-then-entry-c-clause-starter-goal
+pair-returns-then-entry-c-clause-starter known =
+    let w = known.find-entry.result in
+    (is_composite (w / 0x40000000000) known.args.l known.args.c
+      (entry_is known.args.l known.args.c w known.find-entry.ensures.value known.if-c-lt768.is
+        (sym (bit_and-two-pow-sub-one 21 w) ∙ known.if-entry-l.is) (sym (bit_and-two-pow-sub-one 21 (w / 0x200000)) ∙ known.if-entry-c.is))).3
+
+pub pair-returns-then-l-clause-starter : pair-returns-then-l-clause-starter-goal
+pair-returns-then-l-clause-starter known =
+    syllable_starts (44032 + ((known.args.l - 4352) * 21 + (known.args.c - 4449)) * 28) (omega) (omega (known.if-l.is, known.if-c.is))
+
+pub pair-returns-then-l-eq0-clause-starter : pair-returns-then-l-eq0-clause-starter-goal
+pair-returns-then-l-eq0-clause-starter known =
+    syllable_starts (known.args.l + (known.args.c - 4519)) (omega (known.if-l-ge44032.is))
+      (omega (known.if-l-then-l-ge44032.is, known.if-l-eq0.is, known.if-c-then-c-gt4519.is))
 
 pub pair-returns : pair-returns-goal
 unfolding IsHangul
@@ -182,4 +202,8 @@ pair-returns known p (inr (canonical, maps, kept, zero_, first_zero)) =
     let among = is_listed_ p l c canonical maps kept zero_ first_zero in
     let found = every_at is_found pairs all_found (p, l, c) among in
     let at_ : (slot_of tables-SHIFT-value tables-SLOT-value l c ≡ word p l c) × (l < 0x200000) × (c < 0x200000) = grind_qf only (found) in
-    known.if-entry-l.is (ap (λ w. w % 0x40000000000) (known.find-entry.ensures.value ∙ at_.0) ∙ omega (at_.1, at_.2))
+    let w = known.find-entry.result in
+    let w_is : w ≡ word p l c = known.find-entry.ensures.value ∙ at_.0 in
+    let l_is : bit_and w 2097151 ≡ l = bit_and-two-pow-sub-one 21 w ∙ omega (w_is, at_.1, at_.2) in
+    let c_is : bit_and (w / 2 ^ 21) 2097151 ≡ c = bit_and-two-pow-sub-one 21 (w / 2 ^ 21) ∙ omega (w_is, at_.1, at_.2) in
+    elim known.not-then-entry-l.branch [ inl way ↦ way.if-entry-l.is l_is | inr way ↦ way.if-entry-c.is c_is ]

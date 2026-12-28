@@ -23,8 +23,8 @@ fn find(l: u32, c: u32) -> u64
 /// The primary composite that has the canonical mapping `<l, c>`, or `None` if there is none.
 #[inline]
 pub fn pair(l: u32, c: u32) -> Option<u32>
-    requires { l < 0x110000 × c < 0x110000 }
     ensures { elim result [ Some p ↦ specs.IsComposite p l c | None ↦ (p : ℕ) → specs.IsComposite p l c → ⊥ ] }
+    ensures starter { elim result [ Some p ↦ specs.combining_class p ≡ 0 | None ↦ Unit {0} ] }
 {
     // No second character is below U+0300, or between U+309A and U+11000.
     if c < 0x300 || c > 0x309a && c < 0x11000 {
@@ -43,8 +43,8 @@ pub fn pair(l: u32, c: u32) -> Option<u32>
         return None;
     }
     let entry = find(l, c);
-    if entry % 0x40000000000 == l as u64 + c as u64 * 0x200000 {
-        return Some((entry / 0x40000000000) as u32);
+    if (entry & 0x1f_ffff) as u32 == l && (entry >> 21 & 0x1f_ffff) as u32 == c {
+        return Some((entry >> 42) as u32);
     }
     None
 }

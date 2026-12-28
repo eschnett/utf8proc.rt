@@ -368,3 +368,35 @@ is_composite p l c among =
     by_flags : (x : Bool) (n : ℕ) (m : Bool) → (x || (not (eqb n 0) || m)) ≡ false → (x ≡ false) × (n ≡ 0)
     by_flags true n m e = grind
     by_flags false n m e = (refl, grind_qf only (e))
+
+-- ---- Hangul syllables are starters. The file has one row for all of them.
+
+abbrev range_starts : List Row → ℕ → ℕ → Bool
+range_starts [] low high = false
+range_starts ((first, last, line) ∷ rows) low high =
+    cond (ltb last low) (range_starts rows low high)
+      (leb first low && (leb high last && eqb (decimal (data_field_of 3 (some line))) 0))
+
+range_at : (rows : List Row) (low high p : ℕ) → range_starts rows low high ≡ true → low ≤ p → p ≤ high → decimal (data_field_of 3 (at rows p)) ≡ 0
+range_at [] low high p all a b = grind
+range_at ((first, last, line) ∷ rows) low high p all a b =
+    by_case (ltb last low) refl all (λ h. range_at rows low high p h a b)
+  where
+    by_case : (t : Bool) → ltb last low ≡ t
+        → cond t (range_starts rows low high) (leb first low && (leb high last && eqb (decimal (data_field_of 3 (some line))) 0)) ≡ true
+        → (range_starts rows low high ≡ true → decimal (data_field_of 3 (at rows p)) ≡ 0)
+        → decimal (data_field_of 3 (at ((first, last, line) ∷ rows) p)) ≡ 0
+    by_case true h all more =
+      let out : (leb first p && leb p last) ≡ false = grind_qf only (h, a) in
+      ap (λ t. decimal (data_field_of 3 (cond t (some line) (at rows p)))) out ∙ more all
+    by_case false h all more =
+      let inside_ : (leb first p && leb p last) ≡ true = grind_qf only (all, a, b) in
+      ap (λ t. decimal (data_field_of 3 (cond t (some line) (at rows p)))) inside_ ∙ grind_qf only (all)
+
+syllables_start : range_starts assigned 0xAC00 0xD7A3 ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+syllables_start = refl
+
+pub syllable_starts : (p : ℕ) → 0xAC00 ≤ p → p ≤ 0xD7A3 → combining_class p ≡ 0
+unfolding combining_class
+syllable_starts p a b = range_at assigned 0xAC00 0xD7A3 p syllables_start a b

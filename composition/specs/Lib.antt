@@ -1,7 +1,8 @@
 -- Which characters compose to which, from section 3.11.6 of the Unicode Standard.
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
 from Rattle.decomposition.specs use L_BASE, N_COUNT, S_BASE, T_BASE, T_COUNT, V_BASE, is_syllable
-from Rattle.unicode.specs.Properties use combining_class, has_compatibility_mapping, is_composition_exclusion, mapping
+unfoldable pub from Rattle.unicode.specs.Properties use combining_class
+from Rattle.unicode.specs.Properties use has_compatibility_mapping, is_composition_exclusion, mapping
 from Rattle.composition.types use tables-FIRST, tables-SECOND
 from native.Bool use eqb
 from native.List use get_or

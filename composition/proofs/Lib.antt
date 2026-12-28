@@ -4,5 +4,6 @@ pub mod AllPairs
 pub mod Pairs
 pub mod Lookup
 pub from Rattle.composition.crate.proofs.Lookup {𝓁} use
-    pair-returns, pair-returns-then-c, pair-returns-then-c-2, pair-returns-then-c-lt69632, pair-returns-then-entry-l
+    pair-returns, pair-returns-then-c, pair-returns-then-c-2, pair-returns-then-c-lt69632, pair-returns-then-entry-c,
+    pair-returns-then-entry-c-clause-starter, pair-returns-then-l-clause-starter, pair-returns-then-l-eq0-clause-starter
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
