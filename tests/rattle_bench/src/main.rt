@@ -1,0 +1,85 @@
+//! The benchmark for our library: `rattle_bench FILE REPEATS`, for tests/bench.py.
+//!
+//! It does the same as tests/c_driver/bench.c and prints the same lines, so far without those for normalization. A Rattle crate
+//! can't easily offer the C functions of bench.h, so the measuring loop is here a second time.
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+use std::{env, fs, process};
+
+use graphemes::Breaker;
+
+/// The sum of the code points.
+#[inline(never)]
+fn decode(text: &[u8]) -> u64 {
+    let mut sum = 0u64;
+    let mut at = 0;
+    while at < text.len() {
+        let Some((code, length)) = utf8::first(text, at) else { panic!("the text isn't well-formed") };
+        sum += code as u64;
+        at += length;
+    }
+    sum
+}
+
+/// How many breaks there are between code points.
+#[inline(never)]
+fn graphemes(codes: &[u32]) -> u64 {
+    let mut breaker = Breaker::new();
+    let mut breaks = 0u64;
+    for code in codes {
+        breaks += breaker.next(*code) as u64;
+    }
+    // The one before the first character doesn't count.
+    if codes.len() > 0 { breaks - 1 } else { 0 }
+}
+
+/// The sum of the numbers of the categories.
+#[inline(never)]
+fn lookup(codes: &[u32]) -> u64 {
+    let mut sum = 0u64;
+    for code in codes {
+        sum += unicode::category(*code) as u64;
+    }
+    sum
+}
+
+fn report(name: &str, best: u64, text: &[u8], codes: &[u32], result: u64) {
+    println!("{name} {best} {} {} {result}", text.len(), codes.len());
+}
+
+fn main() {
+    let arguments: Vec<String> = env::args().collect();
+    let repeats: u32 = if arguments.len() == 3 { arguments[2].parse().unwrap_or(0) } else { 0 };
+    if repeats == 0 {
+        eprintln!("usage: rattle_bench FILE REPEATS");
+        process::exit(2);
+    }
+    let Ok(text) = fs::read(&arguments[1]) else {
+        eprintln!("rattle_bench: can't read {}", arguments[1]);
+        process::exit(1);
+    };
+    let Some(codes) = utf8::decode_all(&text) else {
+        eprintln!("rattle_bench: {} isn't well-formed", arguments[1]);
+        process::exit(1);
+    };
+
+    let mut best = [u64::MAX; 3];
+    let mut results = [0u64; 3];
+    for i in 0..3 {
+        for _ in 0..repeats {
+            let start = Instant::now();
+            let result = match i {
+                0 => decode(black_box(&text)),
+                1 => graphemes(black_box(&codes)),
+                _ => lookup(black_box(&codes)),
+            };
+            best[i] = best[i].min(start.elapsed().as_nanos() as u64);
+            results[i] = black_box(result);
+        }
+    }
+    report("decode", best[0], &text, &codes, results[0]);
+    report("graphemes", best[1], &text, &codes, results[1]);
+    report("lookup", best[2], &text, &codes, results[2]);
+}

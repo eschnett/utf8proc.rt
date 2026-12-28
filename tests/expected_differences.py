@@ -1,4 +1,4 @@
-"""The places where utf8proc is known to differ from Unicode or from its own documentation.
+"""The places where a library is known to differ from Unicode or from utf8proc's documentation.
 
 There is no tolerance here.  Each entry says exactly what the library does
 instead, by overriding functions of the model.  An answer counts as an expected
@@ -6,12 +6,15 @@ difference only if it is equal to the answer of the model with some of these
 changes, and only if the entry applies to the request at all.
 
 Two kinds:
-  BUG     The C library is wrong.  The tests accept both the right answer and
+  BUG     The library is wrong.  The tests accept both the right answer and
           the one with the bug, and count the latter.  With --no-known-bugs they
           accept only the right one.
-  CHOICE  utf8proc does this on purpose or by its interface, and our library
-          keeps it.  The tests accept only this answer, and count the cases in
-          which it differs from the standard's.
+  CHOICE  The library does this on purpose or by its interface.  The tests
+          accept only this answer, and count the cases in which it differs from
+          the standard's.
+
+LIBRARIES at the end says which entries each library has.  For a library that
+lacks one, an answer with that difference is a failure.
 
 One more choice can't be seen through the protocol: data_generator.jl gives
 lower-case letters without an upper case themselves as upper-case mapping (and
@@ -23,7 +26,7 @@ import copy
 import itertools
 import struct
 
-from reference import library as lib, utf8
+from reference import graphemes, library as lib, utf8
 
 BUG, CHOICE = "BUG", "CHOICE"
 
@@ -215,40 +218,99 @@ class StripTabs(Difference):
             return 0x20 if c == 0x09 else None
 
 
-DIFFERENCES = [UnassignedIgnorable, UnassignedPictographic, HangulMarkers, ControlsBetweenMarks,
-               SharpS, UnassignedWidth, UnassignedBidi, EncodeSurrogates, StripTabs]
-BUGS = [d for d in DIFFERENCES if d.kind == BUG]
-CHOICES = [d for d in DIFFERENCES if d.kind == CHOICE]
+class AllRulesForPairs(Difference):
+    name = "all-rules-for-pairs"
+    kind = CHOICE
+    reason = ("Breaks without state follow all rules of UAX #29 for a text of just these two characters. So a linker and a "
+              "consonant stay together (GB9c), which utf8proc's function doesn't know. GB11 needs three characters.")
+
+    @staticmethod
+    def applies(ucd, op, options, data):
+        return op == lib.BREAKS_WITHOUT_STATE
+
+    class Changes:
+        def breaks_without_state(self, text):
+            return [graphemes.is_break(self.ucd, pair, 1) for pair in zip(text, text[1:])]
 
 
-def changed_library(ucd, normalizer, differences):
+# ---- Libraries -------------------------------------------------------------------
+
+class Profile:
+    """What the tests expect of one library.
+
+    missing_operations: {op: why}.  Only these may be answered with the status -100, and such cases are skipped.
+    missing_fields: {name: (byte, bits)}, parts of the answer to op 1 that the library can't give yet.  They aren't
+    compared with the standard.  The driver has to send 0 there, so that no field is forgotten here once it exists.
+    """
+
+    def __init__(self, name, differences, missing_operations=(), missing_fields=()):
+        self.name = name
+        self.differences = differences
+        self.bugs = [d for d in differences if d.kind == BUG]
+        self.choices = [d for d in differences if d.kind == CHOICE]
+        self.missing_operations = dict(missing_operations)
+        self.missing_fields = dict(missing_fields)
+
+    def skips(self, op, answer):
+        """Did the driver say that it doesn't have this operation, and may it?"""
+        return op in self.missing_operations and answer == (lib.UNKNOWN_OP, b"")
+
+    def clear_missing_fields(self, records):
+        """Some answers to op 1, with 0 for the missing fields."""
+        if not self.missing_fields:
+            return records
+        result = bytearray(records)
+        for byte, bits in self.missing_fields.values():
+            for i in range(byte, len(result), 20):
+                result[i] &= ~bits
+        return bytes(result)
+
+
+UTF8PROC = Profile("utf8proc", [UnassignedIgnorable, UnassignedPictographic, HangulMarkers, ControlsBetweenMarks,
+                                SharpS, UnassignedWidth, UnassignedBidi, EncodeSurrogates, StripTabs])
+
+# Milestone 6 will add SharpS, and has to decide about StripTabs.
+RATTLE = Profile("rattle", [UnassignedWidth, UnassignedBidi, AllRulesForPairs],
+                 missing_operations={lib.MAP: "it comes with a later milestone",
+                                     lib.DECOMPOSE_OP: "it comes with a later milestone"},
+                 missing_fields={"decomposition type": (3, 0xFF), "islower": (7, 8), "isupper": (7, 16)})
+
+LIBRARIES = {p.name: p for p in (UTF8PROC, RATTLE)}
+
+
+def changed_library(ucd, normalizer, differences, profile):
     """The model with some of the differences."""
     ucd = copy.copy(ucd)
     for d in differences:
         d.change_ucd(ucd)
     changes = tuple(d.Changes for d in differences if d.Changes)
-    return type("ChangedLibrary", changes + (lib.Library,), {})(ucd, normalizer)
+
+    class ChangedLibrary(*changes, lib.Library):
+        def properties(self, c):
+            return profile.clear_missing_fields(super().properties(c))
+
+    return ChangedLibrary(ucd, normalizer)
 
 
 class Judge:
     """Decides if an answer is right, an expected difference, or neither."""
 
-    def __init__(self, ucd, normalizer, known_bugs=True):
+    def __init__(self, ucd, normalizer, profile, known_bugs=True):
         self.ucd = ucd
         self.normalizer = normalizer
-        self.bugs = BUGS if known_bugs else []
+        self.profile = profile
+        self.bugs = profile.bugs if known_bugs else []
         self.libraries = {}
-        self.standard = self.library(())
-        self.baseline = self.library(CHOICES)
+        self.baseline = self.library(profile.choices)
 
     def library(self, differences):
         key = tuple(d.name for d in differences)
         if key not in self.libraries:
-            self.libraries[key] = changed_library(self.ucd, self.normalizer, differences)
+            self.libraries[key] = changed_library(self.ucd, self.normalizer, differences, self.profile)
         return self.libraries[key]
 
     def expected(self, op, options, data):
-        """The answer that our library should give."""
+        """The answer that the library should give."""
         return self.baseline.answer(op, options, data)
 
     def judge(self, op, options, data, answer, expected=None):
@@ -258,16 +320,17 @@ class Judge:
         """
         ours = self.expected(op, options, data)
         names = []
-        for d in CHOICES:
+        choices = self.profile.choices
+        for d in choices:
             if d.applies(self.ucd, op, options, data) and \
-                    self.library([c for c in CHOICES if c is not d]).answer(op, options, data) != ours:
+                    self.library([c for c in choices if c is not d]).answer(op, options, data) != ours:
                 names.append(d.name)
         if answer == (expected or ours):
             return names
         possible = [d for d in self.bugs if d.applies(self.ucd, op, options, data)]
 
         def explains(some):
-            return self.library(list(some) + CHOICES).answer(op, options, data) == answer
+            return self.library(list(some) + choices).answer(op, options, data) == answer
 
         # First all bugs together, as in the C library.  Those count that make a difference here.
         if possible and explains(possible):

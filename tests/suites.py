@@ -266,6 +266,66 @@ def grapheme_classes(ctx, rng):
     yield from grouped(requests(), 4000)
 
 
+def grapheme_states(ctx, rng):
+    """What a state machine for op 4 has to remember, whatever its states are.
+
+    The rules need to know five things of the text before a place.  For each combination of them that occurs there are a
+    few texts.  After each comes a character of each class, and then one or two that show what is remembered now.
+    """
+    emoji, joiner = ("Other", True, "None"), ("ZWJ", False, "Extend")
+
+    def known(before, key):
+        """The same five for a longer text: the last class, and if it ends with a linker, an emoji, a joined emoji and an
+        odd number of regional indicators, each as the rules GB9c, GB11 and GB12 say."""
+        _, linker, picture, _, odd = before
+        gcb, is_picture, conjunct = key
+        return (gcb, conjunct == "Linker" or linker and conjunct == "Extend", is_picture or picture and gcb == "Extend",
+                picture and gcb == "ZWJ", gcb == "Regional_Indicator" and not odd)
+
+    nothing = None, False, False, False, False
+    texts = collections.defaultdict(list)
+    layer = [([], nothing)]
+    for _ in range(5):
+        for keys, state in layer:
+            texts[state].append(keys)
+        # Going on from a few texts for each combination is enough to find all of them.
+        few = collections.defaultdict(list)
+        for keys, state in layer:
+            for k in ctx.class_list:
+                few[known(state, k)].append((keys + [k], known(state, k)))
+        layer = [x for found in few.values() for x in rng.sample(found, min(3, len(found)))]
+    endings = [[k] for k in ctx.class_list] + [[joiner, emoji]]
+
+    def requests():
+        for found in texts.values():
+            for before in found[:1] + rng.sample(found, min(3, len(found))):
+                for k in ctx.class_list:
+                    for after in endings:
+                        yield BREAKS, 0, points([rng.choice(ctx.classes[x]) for x in before + [k] + after])
+    yield from grouped(requests(), 4000)
+
+
+def grapheme_characters(ctx, rng):
+    """Characters one by one, each between others that show its class.
+
+    A library can look at another table for breaks than for op 1.  These are all characters with their own line in
+    UnicodeData.txt, both sides of each place where a property changes, Hangul, and some of the rest.
+    """
+    a, cr, lf, linker, consonant, emoji, joiner, flag = 0x61, 0x0D, 0x0A, 0x94D, 0x915, 0x1F468, 0x200D, 0x1F1E6
+    chosen = set(ctx.listed) | set(ctx.edges) | set(range(0xAC00, 0xD7A4)) | \
+        {rng.randrange(CODE_POINTS) for _ in range(10000)}
+
+    def requests():
+        for c in sorted(chosen):
+            yield BREAKS, 0, points([
+                a, c, a, cr, c, lf, a,                                          # GB3 to GB5, GB9, GB9a, GB9b
+                0x1100, c, 0x1161, a, 0xAC00, c, 0x11A8, a, 0xAC01, c, a,       # GB6 to GB8
+                linker, c, consonant, a, c, consonant, a,                       # GB9c
+                emoji, c, joiner, emoji, a, c, joiner, emoji, a, emoji, c, emoji, a,     # GB11
+                flag, c, flag, a])                                              # GB12
+    yield from grouped(requests(), 1000)
+
+
 def option_combinations(ctx, rng):
     """Every combination of options, on short texts from characters that the options treat specially."""
     special = [0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0x01, 0x7F, 0x9F, 0x20, 0x61, 0x41, 0xDF, 0xC5, 0x212B, 0xAD, 0xA0,
@@ -494,7 +554,8 @@ def malformed(ctx, rng):
 
 FIXED = {"properties": properties, "encoding": encoding, "byte-strings": byte_strings, "truncations": truncations,
          "unicode-test-files": unicode_test_files, "every-character": every_character, "composition": composition,
-         "hangul": hangul, "grapheme-classes": grapheme_classes, "option-combinations": option_combinations,
+         "hangul": hangul, "grapheme-classes": grapheme_classes, "grapheme-states": grapheme_states,
+         "grapheme-characters": grapheme_characters, "option-combinations": option_combinations,
          "zero-bytes": zero_bytes, "long-texts": long_texts}
 RANDOM = {"random-" + name: random_suite(mix) for name, mix in MIXES.items()}
 RANDOM["random-malformed"] = malformed

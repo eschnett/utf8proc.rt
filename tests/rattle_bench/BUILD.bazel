@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "rattle_bench",
+    o3 = True,
+    proved = False,  # It only measures.
+    whole_program = True,
+    deps = [
+        "//graphemes",
+        "//unicode",
+        "//utf8",
+        "@rattle//library/std",
+    ],
+)

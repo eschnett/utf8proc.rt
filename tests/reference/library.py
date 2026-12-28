@@ -297,6 +297,9 @@ class Library:
     def encode(self, text):
         return utf8.encode(text)
 
+    def breaks_without_state(self, text):
+        return graphemes.breaks_without_state(self.ucd, text)
+
     def answer(self, op, options, data):
         """The answer to a request, as (status, bytes)."""
         if op == DECODE:
@@ -317,4 +320,4 @@ class Library:
             return 0, self.encode(text)
         if op == BREAKS:
             return 0, bytes(graphemes.breaks(self.ucd, text))
-        return 0, bytes(graphemes.breaks_without_state(self.ucd, text))
+        return 0, bytes(self.breaks_without_state(text))
