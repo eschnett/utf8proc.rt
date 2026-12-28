@@ -1,0 +1,42 @@
+//! Prints the properties of each code point, one line for each run of equal ones, for `compare.py`.
+#![dialect(Rust)]
+
+use unicode::types::{Bidi, Category, Conjunct, GraphemeBreak};
+
+/// The numbers are the places in the enums.
+type Row = (u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
+
+fn row(code: u32) -> Row {
+    let bidi = match unicode::bidi_class(code) {
+        Some(class) => class as u32 + 1,
+        None => 0,
+    };
+    let flags = unicode::is_mirrored(code) as u32
+        + unicode::is_default_ignorable(code) as u32 * 2
+        + unicode::is_ambiguous(code) as u32 * 4
+        + unicode::is_pictographic(code) as u32 * 8;
+    (
+        unicode::category(code) as u32,
+        unicode::combining_class(code) as u32,
+        bidi,
+        unicode::grapheme_break(code) as u32,
+        unicode::conjunct(code) as u32,
+        flags,
+        unicode::width(code) as u32,
+        unicode::uppercase(code).wrapping_sub(code),
+        unicode::lowercase(code).wrapping_sub(code),
+        unicode::titlecase(code).wrapping_sub(code),
+    )
+}
+
+fn main() {
+    let mut before = row(0);
+    for code in 1..0x110001 {
+        let now = row(code);
+        if now != before || code == 0x110000 {
+            let (a, b, c, d, e, f, g, h, i, j) = before;
+            println!("{} {a} {b} {c} {d} {e} {f} {g} {h} {i} {j}", code - 1);
+        }
+        before = now;
+    }
+}
