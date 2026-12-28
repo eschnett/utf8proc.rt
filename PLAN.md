@@ -1,0 +1,93 @@
+# Plan
+
+Status: proposed on 2026-12-28, waiting for approval.
+
+## Goal
+
+A Rattle library that does what utf8proc does: decoding and encoding UTF-8, character properties, grapheme breaks, normalization, case, width, and `map` with its options. Its contracts state Unicode's semantics, not the contents of tables. Its tables take no more memory and its functions no more time than those of the C library.
+
+## What the theorems will rest on
+
+- Rattle's compiler and proof checker.
+- The specs, which people have to read. They are kept short, and quote the rule of the standard that each part states.
+- The text of the Unicode files. It is in the specs word for word, one string for each line, so a script can compare it with the published files. Proofs read that text themselves. So the program that makes the tables needs no trust: if it makes a wrong table, the build fails.
+
+## What the trial showed (2026-12-28)
+
+| Question | Result |
+|---|---|
+| Can a proof read a Unicode file? | Yes. AnTT read the fields that utf8proc uses from all 41,341 lines of UnicodeData.txt. The build took 7 s, and one changed digit was rejected. |
+| Can it check a table for every code point? | Yes. A two-stage table was compared with a list of ranges for all 1,114,112 code points, within seconds. A wrong entry on either side was rejected. |
+| Is there a limit on tables? | Proofs see an array only up to 10,000 numbers, so larger tables are split. |
+| Does another layout pay off? | It should save memory: about 212 KiB by estimate, against 335 KiB in C. Properties that many characters share need only 249 records, not 8,555. In C, one lookup there takes as long as in utf8proc (1.7 ns), and a second map adds about 1 ns where it is needed. |
+
+Not known yet: how fast Rattle's compiled code is compared with C, and how hard the proofs of composition are.
+
+## Milestones
+
+Each ends with a proved build, tests against the C library, a comparison of time and memory, a report, and a commit.
+
+### 0. Groundwork
+- The build, the Unicode 18 files with checksums, and the pinned C library as a reference
+- A test program that compares both libraries on every code point, on Unicode's own test files and on random input, valid or not
+- A benchmark
+- **An early speed check:** table lookup and UTF-8 decoding in Rattle without proofs, against C
+
+*Done when* the tests run, find the two known bugs of the C library, and the speed check has a result. If Rattle is clearly slower, we talk before going on.
+
+### 1. Unicode data and tables
+- Specs that read the seven Unicode files and give each property of each code point, with the standard's defaults for unassigned ones
+- The table layout, and the program that makes the tables
+- Lookup functions
+
+*Done when* it is proved that each lookup gives the property that the files state, for every code point, and tables take at most 335 KiB.
+
+### 2. UTF-8
+- Decoding and encoding one character, and whole strings
+
+*Done when* it is proved that decoding accepts exactly well-formed UTF-8 (Unicode's table 3-7), and that encoding and decoding are inverse to each other.
+
+### 3. Grapheme breaks
+- The rules GB1 to GB999 of UAX #29 as a spec that looks at the whole string
+- The state machine, which sees two characters and a small state
+
+*Done when* it is proved that the state machine finds a break exactly where the rules have one, in any string.
+
+### 4. Decomposition (NFD, NFKD)
+- Full decomposition, Hangul, and the canonical ordering of marks
+
+*Done when* it is proved that the result is what the standard defines (D65, D68, D109), that it always ends, and that it can't overrun a buffer. The C code sorts by swapping neighbours, which takes quadratic time on long runs of marks. We aim for better.
+
+### 5. Composition (NFC, NFKC)
+- The composition table and the algorithm, with Hangul
+
+*Done when* it is proved that the result is what the standard defines (D117), and that normalizing twice changes nothing. This is the hardest milestone. The second theorem may need facts about the data that proofs have to compute over all pairs that compose.
+
+### 6. Case, width and `map`
+- Upper, lower and title case, case folding, width, categories
+- `map` with all its options, among them `CHARBOUND`, `IGNORE`, `LUMP`, `STRIPMARK`, `STRIPCC` and the newline options, and the caller's own mapping function
+- A spec for each option and for the order in which they apply, since the C documentation leaves that open
+
+*Done when* `map` is proved to do what these specs say for each allowed combination, and each difference from the C library is listed with its reason.
+
+### 7. Speed and finish
+- Fast paths, such as for ASCII and for text that is normalized already
+- A last round of planted bugs, a review of all specs, and the documentation
+
+*Done when* no benchmark is slower than the C library beyond the noise, or we have agreed on the exceptions.
+
+Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties of 6.
+
+## How the work is supervised
+
+- **I write the specs and contracts.** Sub-agents write code and proofs for them. They can't change a spec, and have to report one that they think is wrong or too weak.
+- Each sub-agent works on its own branch, in its own worktree, on one package with a written brief. At most two run at a time, since `mn003` is shared.
+- **I don't rely on their reports.** Before merging I rebuild from a clean state, check that no file of the specs has changed, search for axioms and `unproved`, read the code, plant bugs that the agent wasn't told about, and run the tests with new random seeds.
+- Work goes to `main` only after that. You get a report after each milestone, and the next one starts unless you object or it needs a decision.
+- Nothing is pushed or published. The repository has no remote.
+
+## Decisions for you
+
+1. **Interface.** I propose a safe Rattle interface with slices and `Vec`. A drop-in replacement for the C library would need raw pointers, which take much more work to prove. It could come later as a thin layer.
+2. **Where C and Unicode differ,** I propose to follow Unicode. Deliberate choices of utf8proc stay, such as ẞ as the upper case of ß, and width 1 for unassigned characters.
+3. **Unicode version.** I propose only 18.0. A later version would mean new files, new tables and a new build, with little change to the proofs.
