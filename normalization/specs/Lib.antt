@@ -1,0 +1,31 @@
+-- The canonical ordering and the normalization forms NFD and NFKD, from section 3.11 of the Unicode Standard.
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from Rattle.decomposition.specs use Decomposes
+from Rattle.unicode.specs.Properties use combining_class
+from std.Bool use Bool
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- D108: two characters A and B that follow each other are a reorderable pair if ccc(A) > ccc(B) > 0.
+abbrev pub IsReorderable : ℕ → ℕ → Type 0
+IsReorderable a b = (combining_class b < combining_class a) × (0 < combining_class b)
+
+-- D109: exchanging one reorderable pair after another
+pub data Reorders : List ℕ → List ℕ → Type 0 where
+  same : (codes : List ℕ) → Reorders codes codes
+  exchange : (before : List ℕ) (a b : ℕ) (after result : List ℕ) → IsReorderable a b → Reorders (before ++ (b ∷ a ∷ after)) result
+      → Reorders (before ++ (a ∷ b ∷ after)) result
+
+-- "until the sequence contains no more Reorderable Pairs"
+abbrev pub IsOrdered : List ℕ → Type 0
+IsOrdered [] = Unit {0}
+IsOrdered (a ∷ []) = Unit {0}
+IsOrdered (a ∷ b ∷ codes) = (IsReorderable a b → ⊥) × IsOrdered (b ∷ codes)
+
+abbrev pub HasOrder : (codes result : List ℕ) → Type 0
+HasOrder codes result = Reorders codes result × IsOrdered result
+
+-- D118 and D119: the full decomposition, canonically ordered. That is NFD, or NFKD if it is `compatibly`.
+abbrev pub IsDecomposed : (compatibly : Bool) (codes result : List ℕ) → Type 0
+IsDecomposed compatibly codes result = (full : List ℕ) × Decomposes compatibly codes full × HasOrder full result

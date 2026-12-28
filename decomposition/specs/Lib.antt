@@ -1,0 +1,68 @@
+-- Decomposition, from chapter 3 of the Unicode Standard.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from Rattle.unicode.specs.Properties use has_compatibility_mapping, mapping
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- ---- Hangul syllables: section 3.12, "Hangul Syllable Decomposition". They have no mapping in the files.
+
+abbrev pub S_BASE : ℕ
+S_BASE = 0xAC00
+
+abbrev pub L_BASE : ℕ
+L_BASE = 0x1100
+
+abbrev pub V_BASE : ℕ
+V_BASE = 0x1161
+
+abbrev pub T_BASE : ℕ
+T_BASE = 0x11A7
+
+abbrev pub V_COUNT : ℕ
+V_COUNT = 21
+
+abbrev pub T_COUNT : ℕ
+T_COUNT = 28
+
+abbrev pub N_COUNT : ℕ
+N_COUNT = 588
+
+abbrev pub S_COUNT : ℕ
+S_COUNT = 11172
+
+abbrev pub is_syllable : ℕ → Bool
+is_syllable c = leb S_BASE c && ltb c (S_BASE + S_COUNT)
+
+-- The full decomposition. A syllable with T index 0 has no trailing consonant.
+abbrev pub jamo : ℕ → List ℕ
+jamo c =
+    let s = c - S_BASE in
+    let l = L_BASE + s / N_COUNT in
+    let v = V_BASE + s % N_COUNT / T_COUNT in
+    let t = s % T_COUNT in
+    cond (eqb t 0) (l ∷ v ∷ []) (l ∷ v ∷ (T_BASE + t) ∷ [])
+
+-- ---- One step
+
+abbrev pub if_any : List ℕ → Option (List ℕ)
+if_any [] = none
+if_any (c ∷ codes) = some (c ∷ codes)
+
+-- What a character maps to. A canonical decomposition (`compatibly` is false) doesn't use compatibility mappings.
+unfoldable pub mapped : (compatibly : Bool) → ℕ → Option (List ℕ)
+mapped compatibly c =
+    cond (is_syllable c) (some (jamo c)) (cond (has_compatibility_mapping c && not compatibly) none (if_any (mapping c)))
+
+-- ---- Whole texts
+
+-- D65 and D68: "recursively applying" the mappings "until no characters can be further decomposed". This has a value only if that
+-- ends, and then only one.
+pub data Decomposes (compatibly : Bool) : List ℕ → List ℕ → Type 0 where
+  finished : Decomposes compatibly [] []
+  stays : (c : ℕ) (codes result : List ℕ) → mapped compatibly c ≡ none → Decomposes compatibly codes result
+      → Decomposes compatibly (c ∷ codes) (c ∷ result)
+  maps : (c : ℕ) (codes to result : List ℕ) → mapped compatibly c ≡ some to → Decomposes compatibly (to ++ codes) result
+      → Decomposes compatibly (c ∷ codes) result

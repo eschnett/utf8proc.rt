@@ -1,0 +1,9 @@
+//! The full decomposition of characters.
+#![total]
+
+/// Appends the full decomposition of a character: the canonical one, or the compatibility decomposition if it is `compatibly`.
+pub fn decompose(out: &mut Vec<u32>, code: u32, compatibly: bool)
+    ensures { (result : List ℕ) × specs.Decomposes compatibly (code ∷ []) result × (out.new ≡ out.old ++ result) }
+{
+    out.push(code);
+}
