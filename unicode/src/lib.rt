@@ -6,7 +6,7 @@ pub mod types;
 
 use tables::{
     BIDI, CASE_CLASS, CASE_PAGE, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_AMBIGUOUS, IS_IGNORABLE, IS_MIRRORED,
-    IS_PICTOGRAPHIC, PAGE, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
+    IS_PICTOGRAPHIC, KIND, PAGE, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
 };
 use types::{Bidi, Category, Conjunct, GraphemeBreak};
 
@@ -138,6 +138,16 @@ impl Class {
         ensures { specs.Gives specs.is_ambiguous (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
     {
         IS_AMBIGUOUS[self.index]
+    }
+
+    /// What the rules for grapheme breaks need to know: the place of its combination in `specs.break_kinds`.
+    #[inline]
+    pub fn break_kind(self) -> u8
+        requires { self.index < 251 }
+        ensures { specs.IsKind (specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS) self.index result }
+        ensures bound { result < 19 }
+    {
+        KIND[self.index]
     }
 }
 

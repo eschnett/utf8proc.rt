@@ -1,0 +1,58 @@
+//! Extended grapheme clusters: what a reader takes for one character, such as a letter with its accents, a flag or a family of emoji.
+#![total]
+
+mod tables;
+
+use tables::NEXT;
+
+/// Reads a text character by character, and tells where a grapheme cluster begins.
+#[derive(Clone, Copy)]
+pub struct Breaker {
+    state: u8,
+}
+
+impl Breaker {
+    /// Before the first character of a text.
+    pub fn new() -> Breaker
+        ensures { specs.HasRead result [] }
+        ensures bound { result.state < 24 }
+    {
+        Breaker { state: 0 }
+    }
+
+    /// Whether a cluster begins before the next character, `code`.
+    #[inline]
+    pub fn next(&mut self, code: u32) -> bool
+        requires { self.old.state < 24 }
+        ensures {
+            (back : List ℕ) → specs.HasRead self.old back
+            → (result ≡ specs.is_break back code) × specs.HasRead self.new (code ∷ back)
+        }
+        ensures bound { self.new.state < 24 }
+    {
+        let entry = NEXT[self.state as usize * 32 + unicode::class(code).break_kind() as usize];
+        self.state = entry & 0x7f;
+        entry >= 0x80
+    }
+}
+
+/// For each character of a text, whether a cluster begins before it. The first is always `true`.
+pub fn breaks(codes: &[u32]) -> Vec<bool>
+    ensures { result ≡ specs.breaks codes.now }
+{
+    let mut breaker = Breaker::new();
+    let mut out: Vec<bool> = Vec::new();
+    for code in codes {
+        out.push(breaker.next(*code));
+    }
+    out
+}
+
+/// Whether there is a break between two characters, if nothing is before them.
+pub fn is_break_between(first: u32, second: u32) -> bool
+    ensures { result ≡ specs.is_break (first ∷ []) second }
+{
+    let mut breaker = Breaker::new();
+    breaker.next(first);
+    breaker.next(second)
+}

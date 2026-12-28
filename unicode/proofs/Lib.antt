@@ -13,6 +13,7 @@ pub from Rattle.unicode.crate.proofs.Classes {𝓁} use
     case_class-in_bounds-value-2, case_class-returns, class-returns-clause-bound,
     class_of-in_bounds-value-2, class_of-returns
 pub from Rattle.unicode.crate.proofs.Found {𝓁} use
+    impl-Class-break_kind-returns, impl-Class-break_kind-returns-clause-bound,
     impl-Class-category-returns, impl-Class-combining_class-returns, impl-Class-bidi_class-returns,
     impl-Class-is_mirrored-returns, impl-Class-is_default_ignorable-returns, impl-Class-is_pictographic-returns,
     impl-Class-grapheme_break-returns, impl-Class-conjunct-returns

@@ -2,8 +2,10 @@ pub mod Files
 pub mod Read
 pub mod Properties
 pub mod Class
+pub mod Kinds
 pub mod Examples
-unfoldable pub from Rattle.unicode.specs.Class use Gives, case_class_of, class_of
+unfoldable pub from Rattle.unicode.specs.Class use Gives, IsKind, case_class_of, class_of
 unfoldable pub from Rattle.unicode.specs.Properties use
     bidi_class, category, combining_class, conjunct, grapheme_break, is_ambiguous, is_default_ignorable, is_mirrored,
     is_pictographic, lowercase, titlecase, uppercase, width
+unfoldable pub from Rattle.unicode.specs.Kinds use break_kinds

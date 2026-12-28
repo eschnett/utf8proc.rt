@@ -1,0 +1,147 @@
+-- Where extended grapheme clusters begin: section 3.1.1 of UAX #29, revision 49, for Unicode 18.
+pub mod States
+from Prim.Native.Nat use ℕ
+from Rattle.graphemes.specs.States use Facts, states
+from Rattle.graphemes.types use Breaker
+from Rattle.unicode.specs.Properties use conjunct, grapheme_break, is_pictographic
+from Rattle.unicode.types use types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
+from native.List use get_elem?
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- ---- Classes
+
+abbrev pub is_CR : GraphemeBreak → Bool
+is_CR GraphemeBreak.CR = true
+is_CR _ = false
+
+abbrev pub is_LF : GraphemeBreak → Bool
+is_LF GraphemeBreak.LF = true
+is_LF _ = false
+
+-- Control | CR | LF
+abbrev pub is_control : GraphemeBreak → Bool
+is_control GraphemeBreak.Control = true
+is_control GraphemeBreak.CR = true
+is_control GraphemeBreak.LF = true
+is_control _ = false
+
+abbrev pub is_extend : GraphemeBreak → Bool
+is_extend GraphemeBreak.Extend = true
+is_extend _ = false
+
+abbrev pub is_joiner : GraphemeBreak → Bool
+is_joiner GraphemeBreak.ZWJ = true
+is_joiner _ = false
+
+abbrev pub is_flag : GraphemeBreak → Bool
+is_flag GraphemeBreak.RegionalIndicator = true
+is_flag _ = false
+
+abbrev pub is_consonant : Conjunct → Bool
+is_consonant Conjunct.Consonant = true
+is_consonant _ = false
+
+-- ---- The rules for two neighbours
+
+-- GB6: L × (L | V | LV | LVT)
+abbrev pub gb6 : GraphemeBreak → GraphemeBreak → Bool
+gb6 GraphemeBreak.HangulL GraphemeBreak.HangulL = true
+gb6 GraphemeBreak.HangulL GraphemeBreak.HangulV = true
+gb6 GraphemeBreak.HangulL GraphemeBreak.HangulLV = true
+gb6 GraphemeBreak.HangulL GraphemeBreak.HangulLVT = true
+gb6 _ _ = false
+
+-- GB7: (LV | V) × (V | T)
+abbrev pub gb7 : GraphemeBreak → GraphemeBreak → Bool
+gb7 GraphemeBreak.HangulLV GraphemeBreak.HangulV = true
+gb7 GraphemeBreak.HangulLV GraphemeBreak.HangulT = true
+gb7 GraphemeBreak.HangulV GraphemeBreak.HangulV = true
+gb7 GraphemeBreak.HangulV GraphemeBreak.HangulT = true
+gb7 _ _ = false
+
+-- GB8: (LVT | T) × T
+abbrev pub gb8 : GraphemeBreak → GraphemeBreak → Bool
+gb8 GraphemeBreak.HangulLVT GraphemeBreak.HangulT = true
+gb8 GraphemeBreak.HangulT GraphemeBreak.HangulT = true
+gb8 _ _ = false
+
+-- GB9: × (Extend | ZWJ), and GB9a: × SpacingMark
+abbrev pub gb9_9a : GraphemeBreak → Bool
+gb9_9a GraphemeBreak.Extend = true
+gb9_9a GraphemeBreak.ZWJ = true
+gb9_9a GraphemeBreak.SpacingMark = true
+gb9_9a _ = false
+
+-- GB9b: Prepend ×
+abbrev pub gb9b : GraphemeBreak → Bool
+gb9b GraphemeBreak.Prepend = true
+gb9b _ = false
+
+-- ---- What is before a place. These lists have the nearest character first.
+
+abbrev pub by_conjunct : Conjunct → Bool → Bool
+by_conjunct Conjunct.Linker before = true
+by_conjunct Conjunct.Extends before = before
+by_conjunct _ before = false
+
+-- \p{InCB=Linker} \p{InCB=Extend}*
+abbrev pub ends_with_linker : List ℕ → Bool
+ends_with_linker [] = false
+ends_with_linker (c ∷ back) = by_conjunct (conjunct c) (ends_with_linker back)
+
+-- \p{Extended_Pictographic} Extend*
+abbrev pub ends_with_emoji : List ℕ → Bool
+ends_with_emoji [] = false
+ends_with_emoji (c ∷ back) = is_pictographic c || (is_extend (grapheme_break c) && ends_with_emoji back)
+
+-- \p{Extended_Pictographic} Extend* ZWJ
+abbrev pub ends_with_joined_emoji : List ℕ → Bool
+ends_with_joined_emoji [] = false
+ends_with_joined_emoji (c ∷ back) = is_joiner (grapheme_break c) && ends_with_emoji back
+
+-- Whether the number of regional indicators just before the place is odd.
+abbrev pub has_odd_flags : List ℕ → Bool
+has_odd_flags [] = false
+has_odd_flags (c ∷ back) = is_flag (grapheme_break c) && not (has_odd_flags back)
+
+-- ---- Whether there is a break before `c`
+
+abbrev pub is_break : List ℕ → ℕ → Bool
+is_break [] c = true                                                                          -- GB1
+is_break (b ∷ back) c =
+    let before = grapheme_break b in
+    let after = grapheme_break c in
+    cond (is_CR before && is_LF after) false                                                  -- GB3
+      (cond (is_control before) true                                                          -- GB4
+        (cond (is_control after) true                                                         -- GB5
+          (cond (gb6 before after || gb7 before after || gb8 before after) false              -- GB6, GB7, GB8
+            (cond (gb9_9a after || gb9b before) false                                         -- GB9, GB9a, GB9b
+              (cond (ends_with_linker (b ∷ back) && is_consonant (conjunct c)) false          -- GB9c
+                (cond (ends_with_joined_emoji (b ∷ back) && is_pictographic c) false          -- GB11
+                  (cond (has_odd_flags (b ∷ back) && is_flag after) false                     -- GB12, GB13
+                    true)))))))                                                               -- GB999
+
+-- For each character of a text, whether there is a break before it.
+abbrev pub breaks_from : List ℕ → List ℕ → List Bool
+breaks_from back [] = []
+breaks_from back (c ∷ codes) = is_break back c ∷ breaks_from (c ∷ back) codes
+
+abbrev pub breaks : List ℕ → List Bool
+breaks = breaks_from []
+
+-- ---- States
+
+abbrev pub last_class : List ℕ → Option GraphemeBreak
+last_class [] = none
+last_class (c ∷ back) = some (grapheme_break c)
+
+-- All that the rules need to know of what is before a place
+abbrev pub facts : List ℕ → Facts
+facts back = (last_class back, ends_with_linker back, ends_with_emoji back, ends_with_joined_emoji back, has_odd_flags back)
+
+-- The breaker has read these characters, the last one first.
+abbrev pub HasRead : Breaker → List ℕ → Type 0
+HasRead breaker back = get_elem? states breaker.state ≡ some (facts back)

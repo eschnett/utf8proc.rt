@@ -1,0 +1,38 @@
+-- The states of the state machine, made by tools/make_breaks.py. Each is what the rules need to know of the text before a place.
+from Rattle.unicode.types use types-GraphemeBreak as GraphemeBreak
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+
+-- The last character's class, and whether the text ends with a linker, with an emoji, with an emoji and a joiner, and with
+-- an odd number of regional indicators
+abbrev pub Facts : Type 0
+Facts = Option GraphemeBreak × Bool × Bool × Bool × Bool
+
+abbrev pub states : List Facts
+states =
+    (none, false, false, false, false) ∷
+    (some GraphemeBreak.Other, false, false, false, false) ∷
+    (some GraphemeBreak.Control, false, false, false, false) ∷
+    (some GraphemeBreak.LF, false, false, false, false) ∷
+    (some GraphemeBreak.CR, false, false, false, false) ∷
+    (some GraphemeBreak.Other, false, true, false, false) ∷
+    (some GraphemeBreak.Extend, false, false, false, false) ∷
+    (some GraphemeBreak.Prepend, false, false, false, false) ∷
+    (some GraphemeBreak.SpacingMark, false, false, false, false) ∷
+    (some GraphemeBreak.Extend, true, false, false, false) ∷
+    (some GraphemeBreak.HangulL, false, false, false, false) ∷
+    (some GraphemeBreak.HangulV, false, false, false, false) ∷
+    (some GraphemeBreak.HangulT, false, false, false, false) ∷
+    (some GraphemeBreak.Other, true, false, false, false) ∷
+    (some GraphemeBreak.ZWJ, false, false, false, false) ∷
+    (some GraphemeBreak.HangulLV, false, false, false, false) ∷
+    (some GraphemeBreak.HangulLVT, false, false, false, false) ∷
+    (some GraphemeBreak.RegionalIndicator, false, false, false, true) ∷
+    (some GraphemeBreak.Extend, false, true, false, false) ∷
+    (some GraphemeBreak.Extend, true, true, false, false) ∷
+    (some GraphemeBreak.ZWJ, false, false, true, false) ∷
+    (some GraphemeBreak.ZWJ, true, false, false, false) ∷
+    (some GraphemeBreak.RegionalIndicator, false, false, false, false) ∷
+    (some GraphemeBreak.ZWJ, true, false, true, false) ∷
+    []

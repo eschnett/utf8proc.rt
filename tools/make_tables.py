@@ -3,7 +3,7 @@
 
 Each code point has a class, a byte. All code points of a class have the same small properties. PAGE has a page for each 256
 code points, and WORDS has the classes of the pages, eight in each word, since proofs see at most 10,000 numbers of a static."""
-import os
+import functools, os
 from ucd import COUNT, characters, members, ranges
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +24,7 @@ def width(code, category, wide):
     return 0 if category in ('Mc', 'Me', 'Zl', 'Zp', 'Cc', 'Cf', 'Cs') else 1
 
 
+@functools.lru_cache(None)
 def classes():
     data, breaks, wides = characters(), ranges('GraphemeBreakProperty'), ranges('EastAsianWidth')
     ignorable = members('DerivedCoreProperties', 'Default_Ignorable_Code_Point')
@@ -39,6 +40,12 @@ def classes():
                code in ignorable, code in pictographic, width(code, category, wide), wide == 'A')
         found.append(ids.setdefault(key, len(ids)))
     return found[1:], list(ids)
+
+
+@functools.lru_cache(None)
+def kinds():
+    """The combinations of grapheme class, conjunct class and Extended_Pictographic, in the order of their first class."""
+    return list(dict.fromkeys(key[4:6] + (key[7],) for key in classes()[1]))
 
 
 def runs(found):
@@ -112,6 +119,7 @@ def main():
         static('CONJUNCT', 'Conjunct', [f'Conjunct::{CONJUNCTS.get(x, x)}' for x in column(5)], 'Indic_Conjunct_Break.'),
         static('IS_IGNORABLE', 'bool', flag(column(6)), 'Default_Ignorable_Code_Point.'),
         static('IS_PICTOGRAPHIC', 'bool', flag(column(7)), 'Extended_Pictographic.'),
+        static('KIND', 'u8', [kinds().index(key[4:6] + (key[7],)) for key in ids], 'The place of the three before in `specs.break_kinds`.'),
         static('WIDTH', 'u8', column(8), 'The width in columns.'),
         static('IS_AMBIGUOUS', 'bool', flag(column(9)), 'Whether the East Asian width is ambiguous.'),
     ]
@@ -137,7 +145,16 @@ def main():
         for i in range(0, len(lines), 5):
             out.write('    ' + ' '.join(lines[i:i + 5]) + '\n')
         out.write('    []\n')
-    size = len(page) + 8 * len(words) + 10 * len(ids)
+    with open(os.path.join(ROOT, 'unicode/specs/Kinds.antt'), 'w') as out:
+        out.write('-- The combinations of grapheme class, conjunct class and Extended_Pictographic that occur, made by tools/make_tables.py.\n'
+                  'from Rattle.unicode.types use types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak\n'
+                  'from std.Bool use Bool, false, true\nfrom std.List use List, [], ◌∷◌\n\n'
+                  'abbrev pub break_kinds : List (GraphemeBreak × Conjunct × Bool)\nbreak_kinds =\n')
+        for one, conjunct, pictographic in kinds():
+            out.write(f'    (GraphemeBreak.{BREAKS.get(one, one)}, Conjunct.{CONJUNCTS.get(conjunct, conjunct)}, '
+                      f'{"true" if pictographic else "false"}) ∷\n')
+        out.write('    []\n')
+    size = len(page) + 8 * len(words) + 11 * len(ids)
     case_size = len(case_page) + len(case_flat) + 12 * len(shifts)
     print(f'{len(ids)} classes, {len(words)} words, {size / 1024:.1f} KiB')
     print(f'case: {len(shifts)} classes, limit {limit:#x}, {len(lines)} runs, {case_size / 1024:.1f} KiB')

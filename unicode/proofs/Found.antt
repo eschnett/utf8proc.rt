@@ -5,9 +5,10 @@ from Prim.Native.Nat use ℕ, suc, zero, ◌<◌, ◌^◌
 from Prim.Native.String use String
 from Rattle.unicode.crate.contracts {𝓁} use
     tables-BIDI-value, tables-CATEGORY-value, tables-COMBINING_CLASS-value, tables-CONJUNCT-value, tables-GRAPHEME_BREAK-value,
-    tables-IS_IGNORABLE-value, tables-IS_MIRRORED-value, tables-IS_PICTOGRAPHIC-value, tables-PAGE-value, tables-WORDS-value
+    tables-IS_IGNORABLE-value, tables-IS_MIRRORED-value, tables-IS_PICTOGRAPHIC-value, tables-KIND-value, tables-PAGE-value, tables-WORDS-value
 from Rattle.unicode.crate.needs {𝓁} use
-    impl-Class-category-returns-goal, impl-Class-combining_class-returns-goal, impl-Class-bidi_class-returns-goal,
+    impl-Class-break_kind-returns-clause-bound-goal, impl-Class-break_kind-returns-goal,
+        impl-Class-category-returns-goal, impl-Class-combining_class-returns-goal, impl-Class-bidi_class-returns-goal,
     impl-Class-is_mirrored-returns-goal, impl-Class-is_default_ignorable-returns-goal, impl-Class-is_pictographic-returns-goal,
     impl-Class-grapheme_break-returns-goal, impl-Class-conjunct-returns-goal
 from Rattle.unicode.crate.proofs.AllRuns use runs
@@ -21,9 +22,10 @@ from Rattle.unicode.specs.Properties use
 from Rattle.unicode.specs.Read use Row, at, concat, decimal, only, rows, same as same_text
 from Rattle.unicode.types use
     types-Bidi as Bidi, types-Category as Category, types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
-from native.Bool use eqb
+from Rattle.unicode.specs.Kinds use break_kinds
+from native.Bool use all_below, eqb, ltb, of_all_below
 from native.List use get_elem?, get_or
-from std.Bool use Bool, false, true
+from std.Bool use Bool, false, true, ◌&&◌
 from std.List use List, [], ◌∷◌
 from std.Option use Option, none, some
 from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
@@ -400,3 +402,45 @@ pub impl-Class-conjunct-returns : impl-Class-conjunct-returns-goal
 impl-Class-conjunct-returns known c less is =
     sym (got tables-CONJUNCT-value known.args.self.index known.element-value.value Conjunct.NoConjunct known.element-value.is)
     ∙ ap (λ k. get_or tables-CONJUNCT-value k Conjunct.NoConjunct) is ∙ sym (conjunct_found c less)
+
+-- ---- The combinations for grapheme breaks
+
+abbrev is_combination : Option (GraphemeBreak × Conjunct × Bool) → GraphemeBreak → Conjunct → Bool → Bool
+is_combination none a b p = false
+is_combination (some (x, y, z)) a b p = same_break x a && same_conjunct y b && same_bool z p
+
+is_combination_sound : (o : Option (GraphemeBreak × Conjunct × Bool)) (a : GraphemeBreak) (b : Conjunct) (p : Bool)
+    → is_combination o a b p ≡ true → o ≡ some (a, b, p)
+is_combination_sound none a b p e = grind
+is_combination_sound (some (x, y, z)) a b p e =
+    let parts : (same_break x a ≡ true) × (same_conjunct y b ≡ true) × (same_bool z p ≡ true) = grind_qf only (e) in
+    ap (λ v. some (v, y, z)) (same_break_sound x a parts.0) ∙ ap (λ v. some (a, v, z)) (same_conjunct_sound y b parts.1)
+    ∙ ap (λ v. some (a, b, v)) (same_bool_sound z p parts.2)
+
+abbrev kind_is_right : ℕ → Bool
+kind_is_right k =
+    is_combination (get_elem? break_kinds (get_or tables-KIND-value k 0)) (get_or tables-GRAPHEME_BREAK-value k GraphemeBreak.Other)
+      (get_or tables-CONJUNCT-value k Conjunct.NoConjunct) (get_or tables-IS_PICTOGRAPHIC-value k false)
+
+kinds_are_right : (k : ℕ) → k < 251 → kind_is_right k ≡ true
+kinds_are_right = of_all_below 251 kind_is_right refl
+
+pub impl-Class-break_kind-returns : impl-Class-break_kind-returns-goal
+impl-Class-break_kind-returns known c less is =
+    let k = known.args.self.index in
+    let class = class_of 0x110000 tables-PAGE-value tables-WORDS-value c in
+    ap (get_elem? break_kinds) (sym (got tables-KIND-value k known.element-value.value 0 known.element-value.is))
+    ∙ is_combination_sound _ (get_or tables-GRAPHEME_BREAK-value k GraphemeBreak.Other)
+      (get_or tables-CONJUNCT-value k Conjunct.NoConjunct) (get_or tables-IS_PICTOGRAPHIC-value k false)
+      (kinds_are_right k known.requires)
+    ∙ ap (λ i. some (get_or tables-GRAPHEME_BREAK-value i GraphemeBreak.Other, get_or tables-CONJUNCT-value i Conjunct.NoConjunct,
+        get_or tables-IS_PICTOGRAPHIC-value i false)) is
+    ∙ ap (λ v. some (v, get_or tables-CONJUNCT-value class Conjunct.NoConjunct, get_or tables-IS_PICTOGRAPHIC-value class false))
+      (sym (grapheme_break_found c less))
+    ∙ ap (λ v. some (grapheme_break c, v, get_or tables-IS_PICTOGRAPHIC-value class false)) (sym (conjunct_found c less))
+    ∙ ap (λ v. some (grapheme_break c, conjunct c, v)) (sym (is_pictographic_found c less))
+
+pub impl-Class-break_kind-returns-clause-bound : impl-Class-break_kind-returns-clause-bound-goal
+impl-Class-break_kind-returns-clause-bound known =
+    grind_qf only (of_all_below 251 (λ k. ltb (get_or tables-KIND-value k 0) 19) refl known.args.self.index known.requires,
+      got tables-KIND-value known.args.self.index known.element-value.value 0 known.element-value.is)

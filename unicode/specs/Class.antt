@@ -1,9 +1,12 @@
 -- How the class of a code point is found in the tables. Only two functions promise this, which aren't public.
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌
 from native.Bool use leb
-from native.List use get_or
+from Rattle.unicode.specs.Kinds use break_kinds
+from Rattle.unicode.specs.Properties use conjunct, grapheme_break, is_pictographic
+from native.List use get_elem?, get_or
 from std.Bool use cond
 from std.List use List
+from std.Option use some
 from std.Path use ◌≡◌
 
 abbrev pub byte_at : List ℕ → ℕ → ℕ
@@ -20,3 +23,8 @@ case_class_of limit page classes c = cond (leb limit c) 0 (get_or classes (get_o
 -- `result` is the property of every code point that has this class.
 abbrev pub Gives {ℓ} : {A : Type ℓ} (property : ℕ → A) (class : ℕ → ℕ) (index : ℕ) (result : A) → Type ℓ
 Gives property class index result = (c : ℕ) → c < 2 ^ 32 → index ≡ class c → result ≡ property c
+
+-- `kind` is the place in `break_kinds` of every code point that has this class.
+abbrev pub IsKind : (class : ℕ → ℕ) (index kind : ℕ) → Type 0
+IsKind class index kind =
+    (c : ℕ) → c < 2 ^ 32 → index ≡ class c → get_elem? break_kinds kind ≡ some (grapheme_break c, conjunct c, is_pictographic c)

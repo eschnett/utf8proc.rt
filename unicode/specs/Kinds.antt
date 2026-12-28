@@ -1,0 +1,27 @@
+-- The combinations of grapheme class, conjunct class and Extended_Pictographic that occur, made by tools/make_tables.py.
+from Rattle.unicode.types use types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+
+abbrev pub break_kinds : List (GraphemeBreak × Conjunct × Bool)
+break_kinds =
+    (GraphemeBreak.Other, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.Control, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.LF, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.CR, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.Other, Conjunct.NoConjunct, true) ∷
+    (GraphemeBreak.Extend, Conjunct.Extends, false) ∷
+    (GraphemeBreak.Prepend, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.SpacingMark, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.Other, Conjunct.Consonant, false) ∷
+    (GraphemeBreak.Extend, Conjunct.Linker, false) ∷
+    (GraphemeBreak.HangulL, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.HangulV, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.HangulT, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.Other, Conjunct.Linker, false) ∷
+    (GraphemeBreak.Extend, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.ZWJ, Conjunct.Extends, false) ∷
+    (GraphemeBreak.HangulLV, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.HangulLVT, Conjunct.NoConjunct, false) ∷
+    (GraphemeBreak.RegionalIndicator, Conjunct.NoConjunct, false) ∷
+    []
