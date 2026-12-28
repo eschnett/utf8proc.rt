@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "lookup_speed",
+    o3 = True,
+    proved = False,  # It only measures.
+    whole_program = True,
+    deps = [
+        "//unicode",
+        "@rattle//library/std",
+    ],
+)

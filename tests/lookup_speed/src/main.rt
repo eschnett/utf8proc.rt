@@ -1,0 +1,66 @@
+//! Times lookups on a million code points. `c.c` beside it does the same with the C library.
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+fn codes(kind: usize) -> Vec<u32> {
+    let mut out = Vec::new();
+    let mut random = 1u32;
+    for _ in 0..1u32 << 20 {
+        random = random.wrapping_mul(1103515245).wrapping_add(12345);
+        let x = random >> 8;
+        out.push(match kind {
+            0 => x % 128,
+            1 => x % 0x530,
+            2 => 0x4e00 + x % 20000,
+            _ => x % 0x110000,
+        });
+    }
+    out
+}
+
+fn two(codes: &[u32]) -> u32 {
+    let mut sum = 0u32;
+    for code in codes {
+        sum = sum.wrapping_add(unicode::combining_class(*code) as u32 + unicode::width(*code) as u32);
+    }
+    sum
+}
+
+fn one(codes: &[u32]) -> u32 {
+    let mut sum = 0u32;
+    for code in codes {
+        sum = sum.wrapping_add(unicode::combining_class(*code) as u32);
+    }
+    sum
+}
+
+fn upper(codes: &[u32]) -> u32 {
+    let mut sum = 0u32;
+    for code in codes {
+        sum = sum.wrapping_add(unicode::uppercase(*code));
+    }
+    sum
+}
+
+fn best(codes: &[u32], work: fn(&[u32]) -> u32) -> (u64, u32) {
+    let mut least = u64::MAX;
+    let mut sum = 0;
+    for _ in 0..50 {
+        let start = Instant::now();
+        sum = work(black_box(codes));
+        least = least.min(start.elapsed().as_nanos() as u64);
+    }
+    (least, sum)
+}
+
+fn main() {
+    for kind in 0..4usize {
+        let list = codes(kind);
+        let (a, x) = best(&list, two);
+        let (c, _) = best(&list, one);
+        let (b, y) = best(&list, upper);
+        println!("{kind} one {} two {} upper {} {x} {y}", c / 10486, a / 10486, b / 10486);
+    }
+}
