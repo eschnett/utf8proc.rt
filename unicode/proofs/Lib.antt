@@ -1,1 +1,9 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub mod Classes
+pub from Rattle.unicode.crate.proofs.Classes {𝓁} use
+    class_of-in_bounds-value-2, class_of-returns,
+    category-in_bounds-value, combining_class-in_bounds-value, bidi_class-in_bounds-value,
+    is_mirrored-in_bounds-value, grapheme_break-in_bounds-value, conjunct-in_bounds-value,
+    is_default_ignorable-in_bounds-value, is_pictographic-in_bounds-value
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

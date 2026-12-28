@@ -30,12 +30,12 @@ unfolding unicode_data
 assigned = characters (concat unicode_data)
 
 -- Field `n`, which is empty for an unassigned code point.
+abbrev pub data_field_of : ℕ → Option String → String
+data_field_of n none = empty
+data_field_of n (some line) = raw_field n line
+
 abbrev pub data_field : ℕ → ℕ → String
-data_field n c = from (at assigned c)
-  where
-    from : Option String → String
-    from none = empty
-    from (some line) = raw_field n line
+data_field n c = data_field_of n (at assigned c)
 
 -- UAX #44: the default is Cn.
 unfoldable pub category : ℕ → Category
@@ -107,31 +107,31 @@ unfoldable pub is_default_ignorable : ℕ → Bool
 is_default_ignorable c = is_listed (at (derived "Default_Ignorable_Code_Point") c)
 
 -- `# @missing: 0000..10FFFF; InCB; None`
+abbrev pub conjunct_of : Option String → Conjunct
+conjunct_of none = Conjunct.NoConjunct
+conjunct_of (some line) =
+  named Conjunct.NoConjunct
+    (("Linker", Conjunct.Linker) ∷ ("Consonant", Conjunct.Consonant) ∷ ("Extend", Conjunct.Extends) ∷ []) (field 2 line)
+
 unfoldable pub conjunct : ℕ → Conjunct
-conjunct c = from (at (derived "InCB") c)
-  where
-    from : Option String → Conjunct
-    from none = Conjunct.NoConjunct
-    from (some line) =
-      named Conjunct.NoConjunct
-        (("Linker", Conjunct.Linker) ∷ ("Consonant", Conjunct.Consonant) ∷ ("Extend", Conjunct.Extends) ∷ []) (field 2 line)
+conjunct c = conjunct_of (at (derived "InCB") c)
 
 -- ---- GraphemeBreakProperty.txt and emoji-data.txt
 
 -- `# @missing: 0000..10FFFF; Other`
+abbrev pub grapheme_break_of : Option String → GraphemeBreak
+grapheme_break_of none = GraphemeBreak.Other
+grapheme_break_of (some line) =
+  named GraphemeBreak.Other
+    (("CR", GraphemeBreak.CR) ∷ ("LF", GraphemeBreak.LF) ∷ ("Control", GraphemeBreak.Control)
+      ∷ ("Extend", GraphemeBreak.Extend) ∷ ("Regional_Indicator", GraphemeBreak.RegionalIndicator)
+      ∷ ("Prepend", GraphemeBreak.Prepend) ∷ ("SpacingMark", GraphemeBreak.SpacingMark) ∷ ("L", GraphemeBreak.HangulL)
+      ∷ ("V", GraphemeBreak.HangulV) ∷ ("T", GraphemeBreak.HangulT) ∷ ("LV", GraphemeBreak.HangulLV)
+      ∷ ("LVT", GraphemeBreak.HangulLVT) ∷ ("ZWJ", GraphemeBreak.ZWJ) ∷ []) (field 1 line)
+
 unfoldable pub grapheme_break : ℕ → GraphemeBreak
 unfolding grapheme_break_property
-grapheme_break c = from (at (rows (concat grapheme_break_property)) c)
-  where
-    from : Option String → GraphemeBreak
-    from none = GraphemeBreak.Other
-    from (some line) =
-      named GraphemeBreak.Other
-        (("CR", GraphemeBreak.CR) ∷ ("LF", GraphemeBreak.LF) ∷ ("Control", GraphemeBreak.Control)
-          ∷ ("Extend", GraphemeBreak.Extend) ∷ ("Regional_Indicator", GraphemeBreak.RegionalIndicator)
-          ∷ ("Prepend", GraphemeBreak.Prepend) ∷ ("SpacingMark", GraphemeBreak.SpacingMark) ∷ ("L", GraphemeBreak.HangulL)
-          ∷ ("V", GraphemeBreak.HangulV) ∷ ("T", GraphemeBreak.HangulT) ∷ ("LV", GraphemeBreak.HangulLV)
-          ∷ ("LVT", GraphemeBreak.HangulLVT) ∷ ("ZWJ", GraphemeBreak.ZWJ) ∷ []) (field 1 line)
+grapheme_break c = grapheme_break_of (at (rows (concat grapheme_break_property)) c)
 
 unfoldable pub is_pictographic : ℕ → Bool
 unfolding emoji_data
@@ -141,13 +141,13 @@ is_pictographic c = is_listed (at (only "Extended_Pictographic" (rows (concat em
 
 -- `W`, `F`, `Na`, `H`, `A` or `N`. UAX #11 has more defaults for unassigned code points, in ranges that are for ideographs.
 -- The file lists those too.
+abbrev pub east_asian_of : Option String → String
+east_asian_of none = "N"
+east_asian_of (some line) = field 1 line
+
 unfoldable pub east_asian : ℕ → String
 unfolding east_asian_width
-east_asian c = from (at (rows (concat east_asian_width)) c)
-  where
-    from : Option String → String
-    from none = "N"
-    from (some line) = field 1 line
+east_asian c = east_asian_of (at (rows (concat east_asian_width)) c)
 
 -- ---- CaseFolding.txt
 

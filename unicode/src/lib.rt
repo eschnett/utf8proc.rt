@@ -1,11 +1,79 @@
 //! Character properties of Unicode 18.
 #![total]
 
+mod tables;
 pub mod types;
 
-/// The version of the Unicode data.
-pub fn version() -> u8
-    ensures { result ≡ 18 }
+use tables::{
+    BIDI, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_IGNORABLE, IS_MIRRORED, IS_PICTOGRAPHIC, PAGE, WORDS,
+};
+use types::{Bidi, Category, Conjunct, GraphemeBreak};
+
+/// The class of a code point. Any other number has that of an unassigned one.
+#[inline]
+fn class_of(code: u32) -> usize
+    ensures { result ≡ specs.class_of types.tables-PAGE types.tables-WORDS code }
 {
-    18
+    if code >= 0x110000 {
+        return 0;
+    }
+    let page = PAGE[(code >> 8) as usize] as usize;
+    let low = (code & 0xff) as usize;
+    (WORDS[page * 32 + low / 8] >> (low % 8 * 8) & 0xff) as usize
+}
+
+/// The general category.
+pub fn category(code: u32) -> Category
+    ensures { result ≡ specs.category code }
+{
+    CATEGORY[class_of(code)]
+}
+
+/// The canonical combining class.
+pub fn combining_class(code: u32) -> u8
+    ensures { result ≡ specs.combining_class code }
+{
+    COMBINING_CLASS[class_of(code)]
+}
+
+/// The bidirectional class, or `None` for an unassigned code point.
+pub fn bidi_class(code: u32) -> Option<Bidi>
+    ensures { result ≡ specs.bidi_class code }
+{
+    BIDI[class_of(code)]
+}
+
+/// Bidi_Mirrored: whether right-to-left text shows its mirror image.
+pub fn is_mirrored(code: u32) -> bool
+    ensures { result ≡ specs.is_mirrored code }
+{
+    IS_MIRRORED[class_of(code)]
+}
+
+/// Grapheme_Cluster_Break.
+pub fn grapheme_break(code: u32) -> GraphemeBreak
+    ensures { result ≡ specs.grapheme_break code }
+{
+    GRAPHEME_BREAK[class_of(code)]
+}
+
+/// Indic_Conjunct_Break.
+pub fn conjunct(code: u32) -> Conjunct
+    ensures { result ≡ specs.conjunct code }
+{
+    CONJUNCT[class_of(code)]
+}
+
+/// Default_Ignorable_Code_Point.
+pub fn is_default_ignorable(code: u32) -> bool
+    ensures { result ≡ specs.is_default_ignorable code }
+{
+    IS_IGNORABLE[class_of(code)]
+}
+
+/// Extended_Pictographic.
+pub fn is_pictographic(code: u32) -> bool
+    ensures { result ≡ specs.is_pictographic code }
+{
+    IS_PICTOGRAPHIC[class_of(code)]
 }

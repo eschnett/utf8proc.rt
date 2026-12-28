@@ -1,4 +1,8 @@
 pub mod Files
 pub mod Read
 pub mod Properties
+pub mod Class
 pub mod Examples
+unfoldable pub from Rattle.unicode.specs.Class use class_of
+unfoldable pub from Rattle.unicode.specs.Properties use
+    bidi_class, category, combining_class, conjunct, grapheme_break, is_default_ignorable, is_mirrored, is_pictographic
