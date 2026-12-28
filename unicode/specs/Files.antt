@@ -1,0 +1,237 @@
+-- The lines of the Unicode files, word for word, without comments and empty lines. They come in pieces of up to
+-- 1000. Made by tools/import_ucd.py, whose `--check` compares them with data/ucd.
+pub mod UnicodeData0
+pub mod UnicodeData1
+pub mod UnicodeData2
+pub mod UnicodeData3
+pub mod UnicodeData4
+pub mod UnicodeData5
+pub mod UnicodeData6
+pub mod UnicodeData7
+pub mod UnicodeData8
+pub mod UnicodeData9
+pub mod UnicodeData10
+pub mod UnicodeData11
+pub mod UnicodeData12
+pub mod UnicodeData13
+pub mod UnicodeData14
+pub mod UnicodeData15
+pub mod UnicodeData16
+pub mod UnicodeData17
+pub mod UnicodeData18
+pub mod UnicodeData19
+pub mod UnicodeData20
+pub mod UnicodeData21
+pub mod UnicodeData22
+pub mod UnicodeData23
+pub mod UnicodeData24
+pub mod UnicodeData25
+pub mod UnicodeData26
+pub mod UnicodeData27
+pub mod UnicodeData28
+pub mod UnicodeData29
+pub mod UnicodeData30
+pub mod UnicodeData31
+pub mod UnicodeData32
+pub mod UnicodeData33
+pub mod UnicodeData34
+pub mod UnicodeData35
+pub mod UnicodeData36
+pub mod UnicodeData37
+pub mod UnicodeData38
+pub mod UnicodeData39
+pub mod UnicodeData40
+pub mod UnicodeData41
+pub mod DerivedCoreProperties0
+pub mod DerivedCoreProperties1
+pub mod DerivedCoreProperties2
+pub mod DerivedCoreProperties3
+pub mod DerivedCoreProperties4
+pub mod DerivedCoreProperties5
+pub mod DerivedCoreProperties6
+pub mod DerivedCoreProperties7
+pub mod DerivedCoreProperties8
+pub mod DerivedCoreProperties9
+pub mod DerivedCoreProperties10
+pub mod DerivedCoreProperties11
+pub mod DerivedCoreProperties12
+pub mod DerivedCoreProperties13
+pub mod GraphemeBreakProperty0
+pub mod GraphemeBreakProperty1
+pub mod EmojiData0
+pub mod EmojiData1
+pub mod EastAsianWidth0
+pub mod EastAsianWidth1
+pub mod EastAsianWidth2
+pub mod CaseFolding0
+pub mod CaseFolding1
+pub mod CompositionExclusions0
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Files.DerivedCoreProperties0 use lines as derived_core_properties0
+from Rattle.unicode.specs.Files.DerivedCoreProperties1 use lines as derived_core_properties1
+from Rattle.unicode.specs.Files.DerivedCoreProperties2 use lines as derived_core_properties2
+from Rattle.unicode.specs.Files.DerivedCoreProperties3 use lines as derived_core_properties3
+from Rattle.unicode.specs.Files.DerivedCoreProperties4 use lines as derived_core_properties4
+from Rattle.unicode.specs.Files.DerivedCoreProperties5 use lines as derived_core_properties5
+from Rattle.unicode.specs.Files.DerivedCoreProperties6 use lines as derived_core_properties6
+from Rattle.unicode.specs.Files.DerivedCoreProperties7 use lines as derived_core_properties7
+from Rattle.unicode.specs.Files.DerivedCoreProperties8 use lines as derived_core_properties8
+from Rattle.unicode.specs.Files.DerivedCoreProperties9 use lines as derived_core_properties9
+from Rattle.unicode.specs.Files.DerivedCoreProperties10 use lines as derived_core_properties10
+from Rattle.unicode.specs.Files.DerivedCoreProperties11 use lines as derived_core_properties11
+from Rattle.unicode.specs.Files.DerivedCoreProperties12 use lines as derived_core_properties12
+from Rattle.unicode.specs.Files.DerivedCoreProperties13 use lines as derived_core_properties13
+from Rattle.unicode.specs.Files.GraphemeBreakProperty0 use lines as grapheme_break_property0
+from Rattle.unicode.specs.Files.GraphemeBreakProperty1 use lines as grapheme_break_property1
+from Rattle.unicode.specs.Files.EmojiData0 use lines as emoji_data0
+from Rattle.unicode.specs.Files.EmojiData1 use lines as emoji_data1
+from Rattle.unicode.specs.Files.EastAsianWidth0 use lines as east_asian_width0
+from Rattle.unicode.specs.Files.EastAsianWidth1 use lines as east_asian_width1
+from Rattle.unicode.specs.Files.EastAsianWidth2 use lines as east_asian_width2
+from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
+from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
+from Rattle.unicode.specs.Files.CompositionExclusions0 use lines as composition_exclusions0
+
+-- UnicodeData.txt
+unfoldable pub unicode_data : List (List String)
+unicode_data =
+    unicode_data0 ∷
+    unicode_data1 ∷
+    unicode_data2 ∷
+    unicode_data3 ∷
+    unicode_data4 ∷
+    unicode_data5 ∷
+    unicode_data6 ∷
+    unicode_data7 ∷
+    unicode_data8 ∷
+    unicode_data9 ∷
+    unicode_data10 ∷
+    unicode_data11 ∷
+    unicode_data12 ∷
+    unicode_data13 ∷
+    unicode_data14 ∷
+    unicode_data15 ∷
+    unicode_data16 ∷
+    unicode_data17 ∷
+    unicode_data18 ∷
+    unicode_data19 ∷
+    unicode_data20 ∷
+    unicode_data21 ∷
+    unicode_data22 ∷
+    unicode_data23 ∷
+    unicode_data24 ∷
+    unicode_data25 ∷
+    unicode_data26 ∷
+    unicode_data27 ∷
+    unicode_data28 ∷
+    unicode_data29 ∷
+    unicode_data30 ∷
+    unicode_data31 ∷
+    unicode_data32 ∷
+    unicode_data33 ∷
+    unicode_data34 ∷
+    unicode_data35 ∷
+    unicode_data36 ∷
+    unicode_data37 ∷
+    unicode_data38 ∷
+    unicode_data39 ∷
+    unicode_data40 ∷
+    unicode_data41 ∷
+    []
+
+-- DerivedCoreProperties.txt
+unfoldable pub derived_core_properties : List (List String)
+derived_core_properties =
+    derived_core_properties0 ∷
+    derived_core_properties1 ∷
+    derived_core_properties2 ∷
+    derived_core_properties3 ∷
+    derived_core_properties4 ∷
+    derived_core_properties5 ∷
+    derived_core_properties6 ∷
+    derived_core_properties7 ∷
+    derived_core_properties8 ∷
+    derived_core_properties9 ∷
+    derived_core_properties10 ∷
+    derived_core_properties11 ∷
+    derived_core_properties12 ∷
+    derived_core_properties13 ∷
+    []
+
+-- GraphemeBreakProperty.txt
+unfoldable pub grapheme_break_property : List (List String)
+grapheme_break_property =
+    grapheme_break_property0 ∷
+    grapheme_break_property1 ∷
+    []
+
+-- emoji-data.txt
+unfoldable pub emoji_data : List (List String)
+emoji_data =
+    emoji_data0 ∷
+    emoji_data1 ∷
+    []
+
+-- EastAsianWidth.txt
+unfoldable pub east_asian_width : List (List String)
+east_asian_width =
+    east_asian_width0 ∷
+    east_asian_width1 ∷
+    east_asian_width2 ∷
+    []
+
+-- CaseFolding.txt
+unfoldable pub case_folding : List (List String)
+case_folding =
+    case_folding0 ∷
+    case_folding1 ∷
+    []
+
+-- CompositionExclusions.txt
+unfoldable pub composition_exclusions : List (List String)
+composition_exclusions =
+    composition_exclusions0 ∷
+    []

@@ -1,0 +1,174 @@
+-- The properties of a code point, as the Unicode files give them. Each has the standard's default for a code point that its
+-- file doesn't list, and for a number that isn't a code point.
+from Prim.Native.Nat use ℕ, ◌+◌
+from Prim.Native.String use String, [] as empty
+from Rattle.unicode.specs.Files use
+    case_folding, composition_exclusions, derived_core_properties, east_asian_width, emoji_data, grapheme_break_property,
+    unicode_data
+from Rattle.unicode.specs.Read use
+    Row, after, at, characters, concat, decimal, field, has, hex, hexes, is_blank, only, raw_field, rows, same
+from Rattle.unicode.types use
+    types-Bidi as Bidi, types-Category as Category, types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+
+-- ---- Finding a value by its name
+
+abbrev named {ℓ} : {A : Type ℓ} → A → List (String × A) → String → A
+named default [] name = default
+named default ((key, value) ∷ more) name = cond (same key name) value (named default more name)
+
+abbrev is_listed : Option String → Bool
+is_listed none = false
+is_listed (some line) = true
+
+-- ---- UnicodeData.txt
+
+unfoldable pub assigned : List Row
+unfolding unicode_data
+assigned = characters (concat unicode_data)
+
+-- Field `n`, which is empty for an unassigned code point.
+abbrev pub data_field : ℕ → ℕ → String
+data_field n c = from (at assigned c)
+  where
+    from : Option String → String
+    from none = empty
+    from (some line) = raw_field n line
+
+-- UAX #44: the default is Cn.
+unfoldable pub category : ℕ → Category
+category c = named Category.Cn categories (data_field 2 c)
+  where
+    categories : List (String × Category)
+    categories =
+      ("Lu", Category.Lu) ∷ ("Ll", Category.Ll) ∷ ("Lt", Category.Lt) ∷ ("Lm", Category.Lm) ∷ ("Lo", Category.Lo)
+      ∷ ("Mn", Category.Mn) ∷ ("Mc", Category.Mc) ∷ ("Me", Category.Me) ∷ ("Nd", Category.Nd) ∷ ("Nl", Category.Nl)
+      ∷ ("No", Category.No) ∷ ("Pc", Category.Pc) ∷ ("Pd", Category.Pd) ∷ ("Ps", Category.Ps) ∷ ("Pe", Category.Pe)
+      ∷ ("Pi", Category.Pi) ∷ ("Pf", Category.Pf) ∷ ("Po", Category.Po) ∷ ("Sm", Category.Sm) ∷ ("Sc", Category.Sc)
+      ∷ ("Sk", Category.Sk) ∷ ("So", Category.So) ∷ ("Zs", Category.Zs) ∷ ("Zl", Category.Zl) ∷ ("Zp", Category.Zp)
+      ∷ ("Cc", Category.Cc) ∷ ("Cf", Category.Cf) ∷ ("Cs", Category.Cs) ∷ ("Co", Category.Co) ∷ []
+
+-- UAX #44: the default is 0.
+unfoldable pub combining_class : ℕ → ℕ
+combining_class c = decimal (data_field 3 c)
+
+-- The defaults for unassigned code points are in another file, so there is no value for those.
+unfoldable pub bidi_class : ℕ → Option Bidi
+bidi_class c = named none classes (data_field 4 c)
+  where
+    classes : List (String × Option Bidi)
+    classes =
+      ("L", some Bidi.L) ∷ ("LRE", some Bidi.LRE) ∷ ("LRO", some Bidi.LRO) ∷ ("R", some Bidi.R) ∷ ("AL", some Bidi.AL)
+      ∷ ("RLE", some Bidi.RLE) ∷ ("RLO", some Bidi.RLO) ∷ ("PDF", some Bidi.PDF) ∷ ("EN", some Bidi.EN)
+      ∷ ("ES", some Bidi.ES) ∷ ("ET", some Bidi.ET) ∷ ("AN", some Bidi.AN) ∷ ("CS", some Bidi.CS) ∷ ("NSM", some Bidi.NSM)
+      ∷ ("BN", some Bidi.BN) ∷ ("B", some Bidi.B) ∷ ("S", some Bidi.S) ∷ ("WS", some Bidi.WS) ∷ ("ON", some Bidi.ON)
+      ∷ ("LRI", some Bidi.LRI) ∷ ("RLI", some Bidi.RLI) ∷ ("FSI", some Bidi.FSI) ∷ ("PDI", some Bidi.PDI) ∷ []
+
+unfoldable pub is_mirrored : ℕ → Bool
+is_mirrored c = same (data_field 9 c) "Y"
+
+-- The field is `0061 0300`, or `<compat> 0020 0308` if the mapping is only a compatibility mapping. This isn't the full
+-- decomposition, and has no Hangul syllables, which the standard decomposes by a formula.
+unfoldable pub has_compatibility_mapping : ℕ → Bool
+has_compatibility_mapping c = has "<" (data_field 5 c)
+
+unfoldable pub mapping : ℕ → List ℕ
+mapping c = cond (has_compatibility_mapping c) (hexes (after "> " (data_field 5 c))) (hexes (data_field 5 c))
+
+-- A simple case mapping. UAX #44: the default is the character itself.
+abbrev case_field : ℕ → ℕ → ℕ
+case_field n c = cond (is_blank (data_field n c)) c (hex (data_field n c))
+
+unfoldable pub uppercase : ℕ → ℕ
+uppercase = case_field 12
+
+unfoldable pub lowercase : ℕ → ℕ
+lowercase = case_field 13
+
+-- UAX #44: if this field is empty, the title case is the upper case.
+unfoldable pub titlecase : ℕ → ℕ
+titlecase c = cond (is_blank (data_field 14 c)) (uppercase c) (hex (data_field 14 c))
+
+-- ---- DerivedCoreProperties.txt
+
+unfoldable pub derived : String → List Row
+unfolding derived_core_properties
+derived name = only name (rows (concat derived_core_properties))
+
+unfoldable pub is_uppercase : ℕ → Bool
+is_uppercase c = is_listed (at (derived "Uppercase") c)
+
+unfoldable pub is_lowercase : ℕ → Bool
+is_lowercase c = is_listed (at (derived "Lowercase") c)
+
+unfoldable pub is_default_ignorable : ℕ → Bool
+is_default_ignorable c = is_listed (at (derived "Default_Ignorable_Code_Point") c)
+
+-- `# @missing: 0000..10FFFF; InCB; None`
+unfoldable pub conjunct : ℕ → Conjunct
+conjunct c = from (at (derived "InCB") c)
+  where
+    from : Option String → Conjunct
+    from none = Conjunct.NoConjunct
+    from (some line) =
+      named Conjunct.NoConjunct
+        (("Linker", Conjunct.Linker) ∷ ("Consonant", Conjunct.Consonant) ∷ ("Extend", Conjunct.Extends) ∷ []) (field 2 line)
+
+-- ---- GraphemeBreakProperty.txt and emoji-data.txt
+
+-- `# @missing: 0000..10FFFF; Other`
+unfoldable pub grapheme_break : ℕ → GraphemeBreak
+unfolding grapheme_break_property
+grapheme_break c = from (at (rows (concat grapheme_break_property)) c)
+  where
+    from : Option String → GraphemeBreak
+    from none = GraphemeBreak.Other
+    from (some line) =
+      named GraphemeBreak.Other
+        (("CR", GraphemeBreak.CR) ∷ ("LF", GraphemeBreak.LF) ∷ ("Control", GraphemeBreak.Control)
+          ∷ ("Extend", GraphemeBreak.Extend) ∷ ("Regional_Indicator", GraphemeBreak.RegionalIndicator)
+          ∷ ("Prepend", GraphemeBreak.Prepend) ∷ ("SpacingMark", GraphemeBreak.SpacingMark) ∷ ("L", GraphemeBreak.HangulL)
+          ∷ ("V", GraphemeBreak.HangulV) ∷ ("T", GraphemeBreak.HangulT) ∷ ("LV", GraphemeBreak.HangulLV)
+          ∷ ("LVT", GraphemeBreak.HangulLVT) ∷ ("ZWJ", GraphemeBreak.ZWJ) ∷ []) (field 1 line)
+
+unfoldable pub is_pictographic : ℕ → Bool
+unfolding emoji_data
+is_pictographic c = is_listed (at (only "Extended_Pictographic" (rows (concat emoji_data))) c)
+
+-- ---- EastAsianWidth.txt
+
+-- `W`, `F`, `Na`, `H`, `A` or `N`. UAX #11 has more defaults for unassigned code points, in ranges that are for ideographs.
+-- The file lists those too.
+unfoldable pub east_asian : ℕ → String
+unfolding east_asian_width
+east_asian c = from (at (rows (concat east_asian_width)) c)
+  where
+    from : Option String → String
+    from none = "N"
+    from (some line) = field 1 line
+
+-- ---- CaseFolding.txt
+
+-- The full case folding: the lines with status C and F.
+abbrev is_full : String → Bool
+is_full line = cond (same (field 1 line) "C") true (same (field 1 line) "F")
+
+abbrev full : List Row → List Row
+full [] = []
+full ((first, last, line) ∷ more) = cond (is_full line) ((first, last, line) ∷ full more) (full more)
+
+unfoldable pub case_fold : ℕ → List ℕ
+unfolding case_folding
+case_fold c = from (at (full (rows (concat case_folding))) c)
+  where
+    from : Option String → List ℕ
+    from none = c ∷ []
+    from (some line) = hexes (field 2 line)
+
+-- ---- CompositionExclusions.txt
+
+unfoldable pub is_composition_exclusion : ℕ → Bool
+unfolding composition_exclusions
+is_composition_exclusion c = is_listed (at (rows (concat composition_exclusions)) c)

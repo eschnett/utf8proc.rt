@@ -1,0 +1,1007 @@
+-- UnicodeData.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "11084;KAITHI LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11085;KAITHI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11086;KAITHI LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11087;KAITHI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11088;KAITHI LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "11089;KAITHI LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "1108A;KAITHI LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "1108B;KAITHI LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "1108C;KAITHI LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "1108D;KAITHI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "1108E;KAITHI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1108F;KAITHI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11090;KAITHI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11091;KAITHI LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11092;KAITHI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11093;KAITHI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11094;KAITHI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11095;KAITHI LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11096;KAITHI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11097;KAITHI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "11098;KAITHI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11099;KAITHI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1109A;KAITHI LETTER DDDHA;Lo;0;L;11099 110BA;;;;N;;;;;" ∷
+    "1109B;KAITHI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1109C;KAITHI LETTER RHA;Lo;0;L;1109B 110BA;;;;N;;;;;" ∷
+    "1109D;KAITHI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "1109E;KAITHI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "1109F;KAITHI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A0;KAITHI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A1;KAITHI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A2;KAITHI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A3;KAITHI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A4;KAITHI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A5;KAITHI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A6;KAITHI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A7;KAITHI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A8;KAITHI LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "110A9;KAITHI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "110AA;KAITHI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "110AB;KAITHI LETTER VA;Lo;0;L;110A5 110BA;;;;N;;;;;" ∷
+    "110AC;KAITHI LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "110AD;KAITHI LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "110AE;KAITHI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "110AF;KAITHI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "110B0;KAITHI VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "110B1;KAITHI VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "110B2;KAITHI VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "110B3;KAITHI VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "110B4;KAITHI VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "110B5;KAITHI VOWEL SIGN E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "110B6;KAITHI VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "110B7;KAITHI VOWEL SIGN O;Mc;0;L;;;;;N;;;;;" ∷
+    "110B8;KAITHI VOWEL SIGN AU;Mc;0;L;;;;;N;;;;;" ∷
+    "110B9;KAITHI SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "110BA;KAITHI SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "110BB;KAITHI ABBREVIATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "110BC;KAITHI ENUMERATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "110BD;KAITHI NUMBER SIGN;Cf;0;L;;;;;N;;;;;" ∷
+    "110BE;KAITHI SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "110BF;KAITHI DOUBLE SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "110C0;KAITHI DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "110C1;KAITHI DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "110C2;KAITHI VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "110CD;KAITHI NUMBER SIGN ABOVE;Cf;0;L;;;;;N;;;;;" ∷
+    "110D0;SORA SOMPENG LETTER SAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D1;SORA SOMPENG LETTER TAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D2;SORA SOMPENG LETTER BAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D3;SORA SOMPENG LETTER CAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D4;SORA SOMPENG LETTER DAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D5;SORA SOMPENG LETTER GAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D6;SORA SOMPENG LETTER MAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D7;SORA SOMPENG LETTER NGAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D8;SORA SOMPENG LETTER LAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110D9;SORA SOMPENG LETTER NAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110DA;SORA SOMPENG LETTER VAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110DB;SORA SOMPENG LETTER PAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110DC;SORA SOMPENG LETTER YAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110DD;SORA SOMPENG LETTER RAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110DE;SORA SOMPENG LETTER HAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110DF;SORA SOMPENG LETTER KAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E0;SORA SOMPENG LETTER JAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E1;SORA SOMPENG LETTER NYAH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E2;SORA SOMPENG LETTER AH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E3;SORA SOMPENG LETTER EEH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E4;SORA SOMPENG LETTER IH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E5;SORA SOMPENG LETTER UH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E6;SORA SOMPENG LETTER OH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E7;SORA SOMPENG LETTER EH;Lo;0;L;;;;;N;;;;;" ∷
+    "110E8;SORA SOMPENG LETTER MAE;Lo;0;L;;;;;N;;;;;" ∷
+    "110F0;SORA SOMPENG DIGIT ZERO;Nd;0;L;;0;0;0;N;;;;;" ∷
+    "110F1;SORA SOMPENG DIGIT ONE;Nd;0;L;;1;1;1;N;;;;;" ∷
+    "110F2;SORA SOMPENG DIGIT TWO;Nd;0;L;;2;2;2;N;;;;;" ∷
+    "110F3;SORA SOMPENG DIGIT THREE;Nd;0;L;;3;3;3;N;;;;;" ∷
+    "110F4;SORA SOMPENG DIGIT FOUR;Nd;0;L;;4;4;4;N;;;;;" ∷
+    "110F5;SORA SOMPENG DIGIT FIVE;Nd;0;L;;5;5;5;N;;;;;" ∷
+    "110F6;SORA SOMPENG DIGIT SIX;Nd;0;L;;6;6;6;N;;;;;" ∷
+    "110F7;SORA SOMPENG DIGIT SEVEN;Nd;0;L;;7;7;7;N;;;;;" ∷
+    "110F8;SORA SOMPENG DIGIT EIGHT;Nd;0;L;;8;8;8;N;;;;;" ∷
+    "110F9;SORA SOMPENG DIGIT NINE;Nd;0;L;;9;9;9;N;;;;;" ∷
+    "11100;CHAKMA SIGN CANDRABINDU;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11101;CHAKMA SIGN ANUSVARA;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11102;CHAKMA SIGN VISARGA;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11103;CHAKMA LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11104;CHAKMA LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11105;CHAKMA LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11106;CHAKMA LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "11107;CHAKMA LETTER KAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11108;CHAKMA LETTER KHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11109;CHAKMA LETTER GAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1110A;CHAKMA LETTER GHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1110B;CHAKMA LETTER NGAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1110C;CHAKMA LETTER CAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1110D;CHAKMA LETTER CHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1110E;CHAKMA LETTER JAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1110F;CHAKMA LETTER JHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11110;CHAKMA LETTER NYAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11111;CHAKMA LETTER TTAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11112;CHAKMA LETTER TTHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11113;CHAKMA LETTER DDAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11114;CHAKMA LETTER DDHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11115;CHAKMA LETTER NNAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11116;CHAKMA LETTER TAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11117;CHAKMA LETTER THAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11118;CHAKMA LETTER DAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11119;CHAKMA LETTER DHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1111A;CHAKMA LETTER NAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1111B;CHAKMA LETTER PAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1111C;CHAKMA LETTER PHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1111D;CHAKMA LETTER BAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1111E;CHAKMA LETTER BHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "1111F;CHAKMA LETTER MAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11120;CHAKMA LETTER YYAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11121;CHAKMA LETTER YAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11122;CHAKMA LETTER RAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11123;CHAKMA LETTER LAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11124;CHAKMA LETTER WAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11125;CHAKMA LETTER SAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11126;CHAKMA LETTER HAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11127;CHAKMA VOWEL SIGN A;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11128;CHAKMA VOWEL SIGN I;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11129;CHAKMA VOWEL SIGN II;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1112A;CHAKMA VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1112B;CHAKMA VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1112C;CHAKMA VOWEL SIGN E;Mc;0;L;;;;;N;;;;;" ∷
+    "1112D;CHAKMA VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1112E;CHAKMA VOWEL SIGN O;Mn;0;NSM;11131 11127;;;;N;;;;;" ∷
+    "1112F;CHAKMA VOWEL SIGN AU;Mn;0;NSM;11132 11127;;;;N;;;;;" ∷
+    "11130;CHAKMA VOWEL SIGN OI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11131;CHAKMA O MARK;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11132;CHAKMA AU MARK;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11133;CHAKMA VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "11134;CHAKMA MAAYYAA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "11136;CHAKMA DIGIT ZERO;Nd;0;L;;0;0;0;N;;;;;" ∷
+    "11137;CHAKMA DIGIT ONE;Nd;0;L;;1;1;1;N;;;;;" ∷
+    "11138;CHAKMA DIGIT TWO;Nd;0;L;;2;2;2;N;;;;;" ∷
+    "11139;CHAKMA DIGIT THREE;Nd;0;L;;3;3;3;N;;;;;" ∷
+    "1113A;CHAKMA DIGIT FOUR;Nd;0;L;;4;4;4;N;;;;;" ∷
+    "1113B;CHAKMA DIGIT FIVE;Nd;0;L;;5;5;5;N;;;;;" ∷
+    "1113C;CHAKMA DIGIT SIX;Nd;0;L;;6;6;6;N;;;;;" ∷
+    "1113D;CHAKMA DIGIT SEVEN;Nd;0;L;;7;7;7;N;;;;;" ∷
+    "1113E;CHAKMA DIGIT EIGHT;Nd;0;L;;8;8;8;N;;;;;" ∷
+    "1113F;CHAKMA DIGIT NINE;Nd;0;L;;9;9;9;N;;;;;" ∷
+    "11140;CHAKMA SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "11141;CHAKMA DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "11142;CHAKMA DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "11143;CHAKMA QUESTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "11144;CHAKMA LETTER LHAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11145;CHAKMA VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "11146;CHAKMA VOWEL SIGN EI;Mc;0;L;;;;;N;;;;;" ∷
+    "11147;CHAKMA LETTER VAA;Lo;0;L;;;;;N;;;;;" ∷
+    "11150;MAHAJANI LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11151;MAHAJANI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11152;MAHAJANI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11153;MAHAJANI LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "11154;MAHAJANI LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "11155;MAHAJANI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11156;MAHAJANI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11157;MAHAJANI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11158;MAHAJANI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11159;MAHAJANI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "1115A;MAHAJANI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1115B;MAHAJANI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "1115C;MAHAJANI LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1115D;MAHAJANI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "1115E;MAHAJANI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "1115F;MAHAJANI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11160;MAHAJANI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "11161;MAHAJANI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11162;MAHAJANI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "11163;MAHAJANI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "11164;MAHAJANI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "11165;MAHAJANI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "11166;MAHAJANI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11167;MAHAJANI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "11168;MAHAJANI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "11169;MAHAJANI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1116A;MAHAJANI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "1116B;MAHAJANI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1116C;MAHAJANI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "1116D;MAHAJANI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "1116E;MAHAJANI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "1116F;MAHAJANI LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "11170;MAHAJANI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "11171;MAHAJANI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "11172;MAHAJANI LETTER RRA;Lo;0;L;;;;;N;;;;;" ∷
+    "11173;MAHAJANI SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "11174;MAHAJANI ABBREVIATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "11175;MAHAJANI SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "11176;MAHAJANI LIGATURE SHRI;Lo;0;L;;;;;N;;;;;" ∷
+    "11180;SHARADA SIGN CANDRABINDU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11181;SHARADA SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11182;SHARADA SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "11183;SHARADA LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11184;SHARADA LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11185;SHARADA LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11186;SHARADA LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11187;SHARADA LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11188;SHARADA LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "11189;SHARADA LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "1118A;SHARADA LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "1118B;SHARADA LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "1118C;SHARADA LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "1118D;SHARADA LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "1118E;SHARADA LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "1118F;SHARADA LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "11190;SHARADA LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "11191;SHARADA LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11192;SHARADA LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11193;SHARADA LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11194;SHARADA LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11195;SHARADA LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11196;SHARADA LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11197;SHARADA LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11198;SHARADA LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11199;SHARADA LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1119A;SHARADA LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "1119B;SHARADA LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "1119C;SHARADA LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1119D;SHARADA LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1119E;SHARADA LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1119F;SHARADA LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A0;SHARADA LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A1;SHARADA LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A2;SHARADA LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A3;SHARADA LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A4;SHARADA LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A5;SHARADA LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A6;SHARADA LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A7;SHARADA LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A8;SHARADA LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "111A9;SHARADA LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "111AA;SHARADA LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "111AB;SHARADA LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "111AC;SHARADA LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "111AD;SHARADA LETTER LLA;Lo;0;L;;;;;N;;;;;" ∷
+    "111AE;SHARADA LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "111AF;SHARADA LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "111B0;SHARADA LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "111B1;SHARADA LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "111B2;SHARADA LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "111B3;SHARADA VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "111B4;SHARADA VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "111B5;SHARADA VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "111B6;SHARADA VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111B7;SHARADA VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111B8;SHARADA VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111B9;SHARADA VOWEL SIGN VOCALIC RR;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111BA;SHARADA VOWEL SIGN VOCALIC L;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111BB;SHARADA VOWEL SIGN VOCALIC LL;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111BC;SHARADA VOWEL SIGN E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111BD;SHARADA VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111BE;SHARADA VOWEL SIGN O;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111BF;SHARADA VOWEL SIGN AU;Mc;0;L;;;;;N;;;;;" ∷
+    "111C0;SHARADA SIGN VIRAMA;Mc;9;L;;;;;N;;;;;" ∷
+    "111C1;SHARADA SIGN AVAGRAHA;Lo;0;L;;;;;N;;;;;" ∷
+    "111C2;SHARADA SIGN JIHVAMULIYA;Lo;0;L;;;;;N;;;;;" ∷
+    "111C3;SHARADA SIGN UPADHMANIYA;Lo;0;L;;;;;N;;;;;" ∷
+    "111C4;SHARADA OM;Lo;0;L;;;;;N;;;;;" ∷
+    "111C5;SHARADA DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "111C6;SHARADA DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "111C7;SHARADA ABBREVIATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "111C8;SHARADA SEPARATOR;Po;0;L;;;;;N;;;;;" ∷
+    "111C9;SHARADA SANDHI MARK;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111CA;SHARADA SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "111CB;SHARADA VOWEL MODIFIER MARK;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111CC;SHARADA EXTRA SHORT VOWEL MARK;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111CD;SHARADA SUTRA MARK;Po;0;L;;;;;N;;;;;" ∷
+    "111CE;SHARADA VOWEL SIGN PRISHTHAMATRA E;Mc;0;L;;;;;N;;;;;" ∷
+    "111CF;SHARADA SIGN INVERTED CANDRABINDU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "111D0;SHARADA DIGIT ZERO;Nd;0;L;;0;0;0;N;;;;;" ∷
+    "111D1;SHARADA DIGIT ONE;Nd;0;L;;1;1;1;N;;;;;" ∷
+    "111D2;SHARADA DIGIT TWO;Nd;0;L;;2;2;2;N;;;;;" ∷
+    "111D3;SHARADA DIGIT THREE;Nd;0;L;;3;3;3;N;;;;;" ∷
+    "111D4;SHARADA DIGIT FOUR;Nd;0;L;;4;4;4;N;;;;;" ∷
+    "111D5;SHARADA DIGIT FIVE;Nd;0;L;;5;5;5;N;;;;;" ∷
+    "111D6;SHARADA DIGIT SIX;Nd;0;L;;6;6;6;N;;;;;" ∷
+    "111D7;SHARADA DIGIT SEVEN;Nd;0;L;;7;7;7;N;;;;;" ∷
+    "111D8;SHARADA DIGIT EIGHT;Nd;0;L;;8;8;8;N;;;;;" ∷
+    "111D9;SHARADA DIGIT NINE;Nd;0;L;;9;9;9;N;;;;;" ∷
+    "111DA;SHARADA EKAM;Lo;0;L;;;;;N;;;;;" ∷
+    "111DB;SHARADA SIGN SIDDHAM;Po;0;L;;;;;N;;;;;" ∷
+    "111DC;SHARADA HEADSTROKE;Lo;0;L;;;;;N;;;;;" ∷
+    "111DD;SHARADA CONTINUATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "111DE;SHARADA SECTION MARK-1;Po;0;L;;;;;N;;;;;" ∷
+    "111DF;SHARADA SECTION MARK-2;Po;0;L;;;;;N;;;;;" ∷
+    "111E1;SINHALA ARCHAIC DIGIT ONE;No;0;L;;;;1;N;;;;;" ∷
+    "111E2;SINHALA ARCHAIC DIGIT TWO;No;0;L;;;;2;N;;;;;" ∷
+    "111E3;SINHALA ARCHAIC DIGIT THREE;No;0;L;;;;3;N;;;;;" ∷
+    "111E4;SINHALA ARCHAIC DIGIT FOUR;No;0;L;;;;4;N;;;;;" ∷
+    "111E5;SINHALA ARCHAIC DIGIT FIVE;No;0;L;;;;5;N;;;;;" ∷
+    "111E6;SINHALA ARCHAIC DIGIT SIX;No;0;L;;;;6;N;;;;;" ∷
+    "111E7;SINHALA ARCHAIC DIGIT SEVEN;No;0;L;;;;7;N;;;;;" ∷
+    "111E8;SINHALA ARCHAIC DIGIT EIGHT;No;0;L;;;;8;N;;;;;" ∷
+    "111E9;SINHALA ARCHAIC DIGIT NINE;No;0;L;;;;9;N;;;;;" ∷
+    "111EA;SINHALA ARCHAIC NUMBER TEN;No;0;L;;;;10;N;;;;;" ∷
+    "111EB;SINHALA ARCHAIC NUMBER TWENTY;No;0;L;;;;20;N;;;;;" ∷
+    "111EC;SINHALA ARCHAIC NUMBER THIRTY;No;0;L;;;;30;N;;;;;" ∷
+    "111ED;SINHALA ARCHAIC NUMBER FORTY;No;0;L;;;;40;N;;;;;" ∷
+    "111EE;SINHALA ARCHAIC NUMBER FIFTY;No;0;L;;;;50;N;;;;;" ∷
+    "111EF;SINHALA ARCHAIC NUMBER SIXTY;No;0;L;;;;60;N;;;;;" ∷
+    "111F0;SINHALA ARCHAIC NUMBER SEVENTY;No;0;L;;;;70;N;;;;;" ∷
+    "111F1;SINHALA ARCHAIC NUMBER EIGHTY;No;0;L;;;;80;N;;;;;" ∷
+    "111F2;SINHALA ARCHAIC NUMBER NINETY;No;0;L;;;;90;N;;;;;" ∷
+    "111F3;SINHALA ARCHAIC NUMBER ONE HUNDRED;No;0;L;;;;100;N;;;;;" ∷
+    "111F4;SINHALA ARCHAIC NUMBER ONE THOUSAND;No;0;L;;;;1000;N;;;;;" ∷
+    "11200;KHOJKI LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11201;KHOJKI LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11202;KHOJKI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11203;KHOJKI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11204;KHOJKI LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "11205;KHOJKI LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "11206;KHOJKI LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "11207;KHOJKI LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "11208;KHOJKI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11209;KHOJKI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1120A;KHOJKI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "1120B;KHOJKI LETTER GGA;Lo;0;L;;;;;N;;;;;" ∷
+    "1120C;KHOJKI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1120D;KHOJKI LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "1120E;KHOJKI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "1120F;KHOJKI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11210;KHOJKI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11211;KHOJKI LETTER JJA;Lo;0;L;;;;;N;;;;;" ∷
+    "11213;KHOJKI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11214;KHOJKI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "11215;KHOJKI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11216;KHOJKI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "11217;KHOJKI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11218;KHOJKI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "11219;KHOJKI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "1121A;KHOJKI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "1121B;KHOJKI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "1121C;KHOJKI LETTER DDDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1121D;KHOJKI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1121E;KHOJKI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "1121F;KHOJKI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "11220;KHOJKI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11221;KHOJKI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "11222;KHOJKI LETTER BBA;Lo;0;L;;;;;N;;;;;" ∷
+    "11223;KHOJKI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11224;KHOJKI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "11225;KHOJKI LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "11226;KHOJKI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "11227;KHOJKI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "11228;KHOJKI LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "11229;KHOJKI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "1122A;KHOJKI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "1122B;KHOJKI LETTER LLA;Lo;0;L;;;;;N;;;;;" ∷
+    "1122C;KHOJKI VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "1122D;KHOJKI VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "1122E;KHOJKI VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "1122F;KHOJKI VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11230;KHOJKI VOWEL SIGN E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11231;KHOJKI VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11232;KHOJKI VOWEL SIGN O;Mc;0;L;;;;;N;;;;;" ∷
+    "11233;KHOJKI VOWEL SIGN AU;Mc;0;L;;;;;N;;;;;" ∷
+    "11234;KHOJKI SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11235;KHOJKI SIGN VIRAMA;Mc;9;L;;;;;N;;;;;" ∷
+    "11236;KHOJKI SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "11237;KHOJKI SIGN SHADDA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11238;KHOJKI DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "11239;KHOJKI DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "1123A;KHOJKI WORD SEPARATOR;Po;0;L;;;;;N;;;;;" ∷
+    "1123B;KHOJKI SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "1123C;KHOJKI DOUBLE SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "1123D;KHOJKI ABBREVIATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "1123E;KHOJKI SIGN SUKUN;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1123F;KHOJKI LETTER QA;Lo;0;L;;;;;N;;;;;" ∷
+    "11240;KHOJKI LETTER SHORT I;Lo;0;L;;;;;N;;;;;" ∷
+    "11241;KHOJKI VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11280;MULTANI LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11281;MULTANI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11282;MULTANI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11283;MULTANI LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "11284;MULTANI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11285;MULTANI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11286;MULTANI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11288;MULTANI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1128A;MULTANI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "1128B;MULTANI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1128C;MULTANI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "1128D;MULTANI LETTER JJA;Lo;0;L;;;;;N;;;;;" ∷
+    "1128F;MULTANI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11290;MULTANI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "11291;MULTANI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11292;MULTANI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "11293;MULTANI LETTER DDDA;Lo;0;L;;;;;N;;;;;" ∷
+    "11294;MULTANI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11295;MULTANI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "11296;MULTANI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "11297;MULTANI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "11298;MULTANI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "11299;MULTANI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1129A;MULTANI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "1129B;MULTANI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "1129C;MULTANI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1129D;MULTANI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "1129F;MULTANI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A0;MULTANI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A1;MULTANI LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A2;MULTANI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A3;MULTANI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A4;MULTANI LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A5;MULTANI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A6;MULTANI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A7;MULTANI LETTER RRA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A8;MULTANI LETTER RHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112A9;MULTANI SECTION MARK;Po;0;L;;;;;N;;;;;" ∷
+    "112B0;KHUDAWADI LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "112B1;KHUDAWADI LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "112B2;KHUDAWADI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "112B3;KHUDAWADI LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "112B4;KHUDAWADI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "112B5;KHUDAWADI LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "112B6;KHUDAWADI LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "112B7;KHUDAWADI LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "112B8;KHUDAWADI LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "112B9;KHUDAWADI LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "112BA;KHUDAWADI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "112BB;KHUDAWADI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112BC;KHUDAWADI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "112BD;KHUDAWADI LETTER GGA;Lo;0;L;;;;;N;;;;;" ∷
+    "112BE;KHUDAWADI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112BF;KHUDAWADI LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C0;KHUDAWADI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C1;KHUDAWADI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C2;KHUDAWADI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C3;KHUDAWADI LETTER JJA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C4;KHUDAWADI LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C5;KHUDAWADI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C6;KHUDAWADI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C7;KHUDAWADI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C8;KHUDAWADI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "112C9;KHUDAWADI LETTER DDDA;Lo;0;L;;;;;N;;;;;" ∷
+    "112CA;KHUDAWADI LETTER RRA;Lo;0;L;;;;;N;;;;;" ∷
+    "112CB;KHUDAWADI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112CC;KHUDAWADI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "112CD;KHUDAWADI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "112CE;KHUDAWADI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "112CF;KHUDAWADI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D0;KHUDAWADI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D1;KHUDAWADI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D2;KHUDAWADI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D3;KHUDAWADI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D4;KHUDAWADI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D5;KHUDAWADI LETTER BBA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D6;KHUDAWADI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D7;KHUDAWADI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D8;KHUDAWADI LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "112D9;KHUDAWADI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "112DA;KHUDAWADI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "112DB;KHUDAWADI LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "112DC;KHUDAWADI LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "112DD;KHUDAWADI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "112DE;KHUDAWADI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "112DF;KHUDAWADI SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E0;KHUDAWADI VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "112E1;KHUDAWADI VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "112E2;KHUDAWADI VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "112E3;KHUDAWADI VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E4;KHUDAWADI VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E5;KHUDAWADI VOWEL SIGN E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E6;KHUDAWADI VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E7;KHUDAWADI VOWEL SIGN O;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E8;KHUDAWADI VOWEL SIGN AU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "112E9;KHUDAWADI SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "112EA;KHUDAWADI SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "112F0;KHUDAWADI DIGIT ZERO;Nd;0;L;;0;0;0;N;;;;;" ∷
+    "112F1;KHUDAWADI DIGIT ONE;Nd;0;L;;1;1;1;N;;;;;" ∷
+    "112F2;KHUDAWADI DIGIT TWO;Nd;0;L;;2;2;2;N;;;;;" ∷
+    "112F3;KHUDAWADI DIGIT THREE;Nd;0;L;;3;3;3;N;;;;;" ∷
+    "112F4;KHUDAWADI DIGIT FOUR;Nd;0;L;;4;4;4;N;;;;;" ∷
+    "112F5;KHUDAWADI DIGIT FIVE;Nd;0;L;;5;5;5;N;;;;;" ∷
+    "112F6;KHUDAWADI DIGIT SIX;Nd;0;L;;6;6;6;N;;;;;" ∷
+    "112F7;KHUDAWADI DIGIT SEVEN;Nd;0;L;;7;7;7;N;;;;;" ∷
+    "112F8;KHUDAWADI DIGIT EIGHT;Nd;0;L;;8;8;8;N;;;;;" ∷
+    "112F9;KHUDAWADI DIGIT NINE;Nd;0;L;;9;9;9;N;;;;;" ∷
+    "11300;GRANTHA SIGN COMBINING ANUSVARA ABOVE;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11301;GRANTHA SIGN CANDRABINDU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11302;GRANTHA SIGN ANUSVARA;Mc;0;L;;;;;N;;;;;" ∷
+    "11303;GRANTHA SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "11305;GRANTHA LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11306;GRANTHA LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11307;GRANTHA LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11308;GRANTHA LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11309;GRANTHA LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "1130A;GRANTHA LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "1130B;GRANTHA LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "1130C;GRANTHA LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "1130F;GRANTHA LETTER EE;Lo;0;L;;;;;N;;;;;" ∷
+    "11310;GRANTHA LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "11313;GRANTHA LETTER OO;Lo;0;L;;;;;N;;;;;" ∷
+    "11314;GRANTHA LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "11315;GRANTHA LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11316;GRANTHA LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11317;GRANTHA LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11318;GRANTHA LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11319;GRANTHA LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "1131A;GRANTHA LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "1131B;GRANTHA LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1131C;GRANTHA LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "1131D;GRANTHA LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1131E;GRANTHA LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "1131F;GRANTHA LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "11320;GRANTHA LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11321;GRANTHA LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "11322;GRANTHA LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11323;GRANTHA LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "11324;GRANTHA LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "11325;GRANTHA LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "11326;GRANTHA LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "11327;GRANTHA LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11328;GRANTHA LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "1132A;GRANTHA LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "1132B;GRANTHA LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1132C;GRANTHA LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "1132D;GRANTHA LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1132E;GRANTHA LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "1132F;GRANTHA LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "11330;GRANTHA LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "11332;GRANTHA LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "11333;GRANTHA LETTER LLA;Lo;0;L;;;;;N;;;;;" ∷
+    "11335;GRANTHA LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "11336;GRANTHA LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11337;GRANTHA LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "11338;GRANTHA LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "11339;GRANTHA LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "1133B;COMBINING BINDU BELOW;Mn;7;NSM;;;;;N;;;;;" ∷
+    "1133C;GRANTHA SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "1133D;GRANTHA SIGN AVAGRAHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1133E;GRANTHA VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "1133F;GRANTHA VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "11340;GRANTHA VOWEL SIGN II;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11341;GRANTHA VOWEL SIGN U;Mc;0;L;;;;;N;;;;;" ∷
+    "11342;GRANTHA VOWEL SIGN UU;Mc;0;L;;;;;N;;;;;" ∷
+    "11343;GRANTHA VOWEL SIGN VOCALIC R;Mc;0;L;;;;;N;;;;;" ∷
+    "11344;GRANTHA VOWEL SIGN VOCALIC RR;Mc;0;L;;;;;N;;;;;" ∷
+    "11347;GRANTHA VOWEL SIGN EE;Mc;0;L;;;;;N;;;;;" ∷
+    "11348;GRANTHA VOWEL SIGN AI;Mc;0;L;;;;;N;;;;;" ∷
+    "1134B;GRANTHA VOWEL SIGN OO;Mc;0;L;11347 1133E;;;;N;;;;;" ∷
+    "1134C;GRANTHA VOWEL SIGN AU;Mc;0;L;11347 11357;;;;N;;;;;" ∷
+    "1134D;GRANTHA SIGN VIRAMA;Mc;9;L;;;;;N;;;;;" ∷
+    "11350;GRANTHA OM;Lo;0;L;;;;;N;;;;;" ∷
+    "11357;GRANTHA AU LENGTH MARK;Mc;0;L;;;;;N;;;;;" ∷
+    "1135D;GRANTHA SIGN PLUTA;Lo;0;L;;;;;N;;;;;" ∷
+    "1135E;GRANTHA LETTER VEDIC ANUSVARA;Lo;0;L;;;;;N;;;;;" ∷
+    "1135F;GRANTHA LETTER VEDIC DOUBLE ANUSVARA;Lo;0;L;;;;;N;;;;;" ∷
+    "11360;GRANTHA LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "11361;GRANTHA LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "11362;GRANTHA VOWEL SIGN VOCALIC L;Mc;0;L;;;;;N;;;;;" ∷
+    "11363;GRANTHA VOWEL SIGN VOCALIC LL;Mc;0;L;;;;;N;;;;;" ∷
+    "11366;COMBINING GRANTHA DIGIT ZERO;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11367;COMBINING GRANTHA DIGIT ONE;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11368;COMBINING GRANTHA DIGIT TWO;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11369;COMBINING GRANTHA DIGIT THREE;Mn;230;NSM;;;;;N;;;;;" ∷
+    "1136A;COMBINING GRANTHA DIGIT FOUR;Mn;230;NSM;;;;;N;;;;;" ∷
+    "1136B;COMBINING GRANTHA DIGIT FIVE;Mn;230;NSM;;;;;N;;;;;" ∷
+    "1136C;COMBINING GRANTHA DIGIT SIX;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11370;COMBINING GRANTHA LETTER A;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11371;COMBINING GRANTHA LETTER KA;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11372;COMBINING GRANTHA LETTER NA;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11373;COMBINING GRANTHA LETTER VI;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11374;COMBINING GRANTHA LETTER PA;Mn;230;NSM;;;;;N;;;;;" ∷
+    "11380;TULU-TIGALARI LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11381;TULU-TIGALARI LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11382;TULU-TIGALARI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11383;TULU-TIGALARI LETTER II;Lo;0;L;11382 113C9;;;;N;;;;;" ∷
+    "11384;TULU-TIGALARI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11385;TULU-TIGALARI LETTER UU;Lo;0;L;11384 113BB;;;;N;;;;;" ∷
+    "11386;TULU-TIGALARI LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "11387;TULU-TIGALARI LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "11388;TULU-TIGALARI LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "11389;TULU-TIGALARI LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "1138B;TULU-TIGALARI LETTER EE;Lo;0;L;;;;;N;;;;;" ∷
+    "1138E;TULU-TIGALARI LETTER AI;Lo;0;L;1138B 113C2;;;;N;;;;;" ∷
+    "11390;TULU-TIGALARI LETTER OO;Lo;0;L;;;;;N;;;;;" ∷
+    "11391;TULU-TIGALARI LETTER AU;Lo;0;L;11390 113C9;;;;N;;;;;" ∷
+    "11392;TULU-TIGALARI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11393;TULU-TIGALARI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11394;TULU-TIGALARI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11395;TULU-TIGALARI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11396;TULU-TIGALARI LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11397;TULU-TIGALARI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11398;TULU-TIGALARI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11399;TULU-TIGALARI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "1139A;TULU-TIGALARI LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1139B;TULU-TIGALARI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "1139C;TULU-TIGALARI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "1139D;TULU-TIGALARI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1139E;TULU-TIGALARI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1139F;TULU-TIGALARI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A0;TULU-TIGALARI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A1;TULU-TIGALARI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A2;TULU-TIGALARI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A3;TULU-TIGALARI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A4;TULU-TIGALARI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A5;TULU-TIGALARI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A6;TULU-TIGALARI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A7;TULU-TIGALARI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A8;TULU-TIGALARI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "113A9;TULU-TIGALARI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113AA;TULU-TIGALARI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "113AB;TULU-TIGALARI LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "113AC;TULU-TIGALARI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "113AD;TULU-TIGALARI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "113AE;TULU-TIGALARI LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "113AF;TULU-TIGALARI LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B0;TULU-TIGALARI LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B1;TULU-TIGALARI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B2;TULU-TIGALARI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B3;TULU-TIGALARI LETTER LLA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B4;TULU-TIGALARI LETTER RRA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B5;TULU-TIGALARI LETTER LLLA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B7;TULU-TIGALARI SIGN AVAGRAHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113B8;TULU-TIGALARI VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "113B9;TULU-TIGALARI VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "113BA;TULU-TIGALARI VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "113BB;TULU-TIGALARI VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113BC;TULU-TIGALARI VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113BD;TULU-TIGALARI VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113BE;TULU-TIGALARI VOWEL SIGN VOCALIC RR;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113BF;TULU-TIGALARI VOWEL SIGN VOCALIC L;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113C0;TULU-TIGALARI VOWEL SIGN VOCALIC LL;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113C2;TULU-TIGALARI VOWEL SIGN EE;Mc;0;L;;;;;N;;;;;" ∷
+    "113C5;TULU-TIGALARI VOWEL SIGN AI;Mc;0;L;113C2 113C2;;;;N;;;;;" ∷
+    "113C7;TULU-TIGALARI VOWEL SIGN OO;Mc;0;L;113C2 113B8;;;;N;;;;;" ∷
+    "113C8;TULU-TIGALARI VOWEL SIGN AU;Mc;0;L;113C2 113C9;;;;N;;;;;" ∷
+    "113C9;TULU-TIGALARI AU LENGTH MARK;Mc;0;L;;;;;N;;;;;" ∷
+    "113CA;TULU-TIGALARI SIGN CANDRA ANUNASIKA;Mc;0;L;;;;;N;;;;;" ∷
+    "113CC;TULU-TIGALARI SIGN ANUSVARA;Mc;0;L;;;;;N;;;;;" ∷
+    "113CD;TULU-TIGALARI SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "113CE;TULU-TIGALARI SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "113CF;TULU-TIGALARI SIGN LOOPED VIRAMA;Mc;9;L;;;;;N;;;;;" ∷
+    "113D0;TULU-TIGALARI CONJOINER;Mn;9;NSM;;;;;N;;;;;" ∷
+    "113D1;TULU-TIGALARI REPHA;Lo;0;L;;;;;N;;;;;" ∷
+    "113D2;TULU-TIGALARI GEMINATION MARK;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113D3;TULU-TIGALARI SIGN PLUTA;Lo;0;L;;;;;N;;;;;" ∷
+    "113D4;TULU-TIGALARI DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "113D5;TULU-TIGALARI DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "113D7;TULU-TIGALARI SIGN OM PUSHPIKA;Po;0;L;;;;;N;;;;;" ∷
+    "113D8;TULU-TIGALARI SIGN SHRII PUSHPIKA;Po;0;L;;;;;N;;;;;" ∷
+    "113E1;TULU-TIGALARI VEDIC TONE SVARITA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "113E2;TULU-TIGALARI VEDIC TONE ANUDATTA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11400;NEWA LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11401;NEWA LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11402;NEWA LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11403;NEWA LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11404;NEWA LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11405;NEWA LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "11406;NEWA LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "11407;NEWA LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "11408;NEWA LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "11409;NEWA LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "1140A;NEWA LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "1140B;NEWA LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "1140C;NEWA LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "1140D;NEWA LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "1140E;NEWA LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "1140F;NEWA LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11410;NEWA LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11411;NEWA LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11412;NEWA LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11413;NEWA LETTER NGHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11414;NEWA LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11415;NEWA LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11416;NEWA LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11417;NEWA LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11418;NEWA LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11419;NEWA LETTER NYHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1141A;NEWA LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "1141B;NEWA LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1141C;NEWA LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1141D;NEWA LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1141E;NEWA LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "1141F;NEWA LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "11420;NEWA LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "11421;NEWA LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "11422;NEWA LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11423;NEWA LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "11424;NEWA LETTER NHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11425;NEWA LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "11426;NEWA LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11427;NEWA LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "11428;NEWA LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11429;NEWA LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "1142A;NEWA LETTER MHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1142B;NEWA LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "1142C;NEWA LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "1142D;NEWA LETTER RHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1142E;NEWA LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "1142F;NEWA LETTER LHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11430;NEWA LETTER WA;Lo;0;L;;;;;N;;;;;" ∷
+    "11431;NEWA LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11432;NEWA LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "11433;NEWA LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "11434;NEWA LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "11435;NEWA VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "11436;NEWA VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "11437;NEWA VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "11438;NEWA VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11439;NEWA VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1143A;NEWA VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1143B;NEWA VOWEL SIGN VOCALIC RR;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1143C;NEWA VOWEL SIGN VOCALIC L;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1143D;NEWA VOWEL SIGN VOCALIC LL;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1143E;NEWA VOWEL SIGN E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1143F;NEWA VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11440;NEWA VOWEL SIGN O;Mc;0;L;;;;;N;;;;;" ∷
+    "11441;NEWA VOWEL SIGN AU;Mc;0;L;;;;;N;;;;;" ∷
+    "11442;NEWA SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "11443;NEWA SIGN CANDRABINDU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11444;NEWA SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11445;NEWA SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "11446;NEWA SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "11447;NEWA SIGN AVAGRAHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11448;NEWA SIGN FINAL ANUSVARA;Lo;0;L;;;;;N;;;;;" ∷
+    "11449;NEWA OM;Lo;0;L;;;;;N;;;;;" ∷
+    "1144A;NEWA SIDDHI;Lo;0;L;;;;;N;;;;;" ∷
+    "1144B;NEWA DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "1144C;NEWA DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "1144D;NEWA COMMA;Po;0;L;;;;;N;;;;;" ∷
+    "1144E;NEWA GAP FILLER;Po;0;L;;;;;N;;;;;" ∷
+    "1144F;NEWA ABBREVIATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "11450;NEWA DIGIT ZERO;Nd;0;L;;0;0;0;N;;;;;" ∷
+    "11451;NEWA DIGIT ONE;Nd;0;L;;1;1;1;N;;;;;" ∷
+    "11452;NEWA DIGIT TWO;Nd;0;L;;2;2;2;N;;;;;" ∷
+    "11453;NEWA DIGIT THREE;Nd;0;L;;3;3;3;N;;;;;" ∷
+    "11454;NEWA DIGIT FOUR;Nd;0;L;;4;4;4;N;;;;;" ∷
+    "11455;NEWA DIGIT FIVE;Nd;0;L;;5;5;5;N;;;;;" ∷
+    "11456;NEWA DIGIT SIX;Nd;0;L;;6;6;6;N;;;;;" ∷
+    "11457;NEWA DIGIT SEVEN;Nd;0;L;;7;7;7;N;;;;;" ∷
+    "11458;NEWA DIGIT EIGHT;Nd;0;L;;8;8;8;N;;;;;" ∷
+    "11459;NEWA DIGIT NINE;Nd;0;L;;9;9;9;N;;;;;" ∷
+    "1145A;NEWA DOUBLE COMMA;Po;0;L;;;;;N;;;;;" ∷
+    "1145B;NEWA PLACEHOLDER MARK;Po;0;L;;;;;N;;;;;" ∷
+    "1145D;NEWA INSERTION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "1145E;NEWA SANDHI MARK;Mn;230;NSM;;;;;N;;;;;" ∷
+    "1145F;NEWA LETTER VEDIC ANUSVARA;Lo;0;L;;;;;N;;;;;" ∷
+    "11460;NEWA SIGN JIHVAMULIYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11461;NEWA SIGN UPADHMANIYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11480;TIRHUTA ANJI;Lo;0;L;;;;;N;;;;;" ∷
+    "11481;TIRHUTA LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11482;TIRHUTA LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11483;TIRHUTA LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11484;TIRHUTA LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11485;TIRHUTA LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11486;TIRHUTA LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "11487;TIRHUTA LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "11488;TIRHUTA LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "11489;TIRHUTA LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "1148A;TIRHUTA LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "1148B;TIRHUTA LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "1148C;TIRHUTA LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "1148D;TIRHUTA LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "1148E;TIRHUTA LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "1148F;TIRHUTA LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "11490;TIRHUTA LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11491;TIRHUTA LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11492;TIRHUTA LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11493;TIRHUTA LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11494;TIRHUTA LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11495;TIRHUTA LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11496;TIRHUTA LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11497;TIRHUTA LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11498;TIRHUTA LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11499;TIRHUTA LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "1149A;TIRHUTA LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1149B;TIRHUTA LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1149C;TIRHUTA LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1149D;TIRHUTA LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "1149E;TIRHUTA LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "1149F;TIRHUTA LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A0;TIRHUTA LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A1;TIRHUTA LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A2;TIRHUTA LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A3;TIRHUTA LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A4;TIRHUTA LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A5;TIRHUTA LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A6;TIRHUTA LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A7;TIRHUTA LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A8;TIRHUTA LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "114A9;TIRHUTA LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "114AA;TIRHUTA LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "114AB;TIRHUTA LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "114AC;TIRHUTA LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "114AD;TIRHUTA LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "114AE;TIRHUTA LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "114AF;TIRHUTA LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "114B0;TIRHUTA VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "114B1;TIRHUTA VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "114B2;TIRHUTA VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "114B3;TIRHUTA VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114B4;TIRHUTA VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114B5;TIRHUTA VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114B6;TIRHUTA VOWEL SIGN VOCALIC RR;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114B7;TIRHUTA VOWEL SIGN VOCALIC L;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114B8;TIRHUTA VOWEL SIGN VOCALIC LL;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114B9;TIRHUTA VOWEL SIGN E;Mc;0;L;;;;;N;;;;;" ∷
+    "114BA;TIRHUTA VOWEL SIGN SHORT E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114BB;TIRHUTA VOWEL SIGN AI;Mc;0;L;114B9 114BA;;;;N;;;;;" ∷
+    "114BC;TIRHUTA VOWEL SIGN O;Mc;0;L;114B9 114B0;;;;N;;;;;" ∷
+    "114BD;TIRHUTA VOWEL SIGN SHORT O;Mc;0;L;;;;;N;;;;;" ∷
+    "114BE;TIRHUTA VOWEL SIGN AU;Mc;0;L;114B9 114BD;;;;N;;;;;" ∷
+    "114BF;TIRHUTA SIGN CANDRABINDU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114C0;TIRHUTA SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "114C1;TIRHUTA SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "114C2;TIRHUTA SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "114C3;TIRHUTA SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "114C4;TIRHUTA SIGN AVAGRAHA;Lo;0;L;;;;;N;;;;;" ∷
+    "114C5;TIRHUTA GVANG;Lo;0;L;;;;;N;;;;;" ∷
+    "114C6;TIRHUTA ABBREVIATION SIGN;Po;0;L;;;;;N;;;;;" ∷
+    "114C7;TIRHUTA OM;Lo;0;L;;;;;N;;;;;" ∷
+    "114D0;TIRHUTA DIGIT ZERO;Nd;0;L;;0;0;0;N;;;;;" ∷
+    "114D1;TIRHUTA DIGIT ONE;Nd;0;L;;1;1;1;N;;;;;" ∷
+    "114D2;TIRHUTA DIGIT TWO;Nd;0;L;;2;2;2;N;;;;;" ∷
+    "114D3;TIRHUTA DIGIT THREE;Nd;0;L;;3;3;3;N;;;;;" ∷
+    "114D4;TIRHUTA DIGIT FOUR;Nd;0;L;;4;4;4;N;;;;;" ∷
+    "114D5;TIRHUTA DIGIT FIVE;Nd;0;L;;5;5;5;N;;;;;" ∷
+    "114D6;TIRHUTA DIGIT SIX;Nd;0;L;;6;6;6;N;;;;;" ∷
+    "114D7;TIRHUTA DIGIT SEVEN;Nd;0;L;;7;7;7;N;;;;;" ∷
+    "114D8;TIRHUTA DIGIT EIGHT;Nd;0;L;;8;8;8;N;;;;;" ∷
+    "114D9;TIRHUTA DIGIT NINE;Nd;0;L;;9;9;9;N;;;;;" ∷
+    "11580;SIDDHAM LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11581;SIDDHAM LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11582;SIDDHAM LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11583;SIDDHAM LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11584;SIDDHAM LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11585;SIDDHAM LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "11586;SIDDHAM LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "11587;SIDDHAM LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "11588;SIDDHAM LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "11589;SIDDHAM LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "1158A;SIDDHAM LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "1158B;SIDDHAM LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "1158C;SIDDHAM LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "1158D;SIDDHAM LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "1158E;SIDDHAM LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "1158F;SIDDHAM LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11590;SIDDHAM LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11591;SIDDHAM LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11592;SIDDHAM LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11593;SIDDHAM LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11594;SIDDHAM LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11595;SIDDHAM LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11596;SIDDHAM LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11597;SIDDHAM LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11598;SIDDHAM LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "11599;SIDDHAM LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1159A;SIDDHAM LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1159B;SIDDHAM LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1159C;SIDDHAM LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "1159D;SIDDHAM LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "1159E;SIDDHAM LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "1159F;SIDDHAM LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A0;SIDDHAM LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A1;SIDDHAM LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A2;SIDDHAM LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A3;SIDDHAM LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A4;SIDDHAM LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A5;SIDDHAM LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A6;SIDDHAM LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A7;SIDDHAM LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A8;SIDDHAM LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "115A9;SIDDHAM LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "115AA;SIDDHAM LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "115AB;SIDDHAM LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "115AC;SIDDHAM LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "115AD;SIDDHAM LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "115AE;SIDDHAM LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "115AF;SIDDHAM VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "115B0;SIDDHAM VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "115B1;SIDDHAM VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "115B2;SIDDHAM VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115B3;SIDDHAM VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115B4;SIDDHAM VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115B5;SIDDHAM VOWEL SIGN VOCALIC RR;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115B8;SIDDHAM VOWEL SIGN E;Mc;0;L;;;;;N;;;;;" ∷
+    "115B9;SIDDHAM VOWEL SIGN AI;Mc;0;L;;;;;N;;;;;" ∷
+    "115BA;SIDDHAM VOWEL SIGN O;Mc;0;L;115B8 115AF;;;;N;;;;;" ∷
+    "115BB;SIDDHAM VOWEL SIGN AU;Mc;0;L;115B9 115AF;;;;N;;;;;" ∷
+    "115BC;SIDDHAM SIGN CANDRABINDU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115BD;SIDDHAM SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115BE;SIDDHAM SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "115BF;SIDDHAM SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "115C0;SIDDHAM SIGN NUKTA;Mn;7;NSM;;;;;N;;;;;" ∷
+    "115C1;SIDDHAM SIGN SIDDHAM;Po;0;L;;;;;N;;;;;" ∷
+    "115C2;SIDDHAM DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "115C3;SIDDHAM DOUBLE DANDA;Po;0;L;;;;;N;;;;;" ∷
+    "115C4;SIDDHAM SEPARATOR DOT;Po;0;L;;;;;N;;;;;" ∷
+    "115C5;SIDDHAM SEPARATOR BAR;Po;0;L;;;;;N;;;;;" ∷
+    "115C6;SIDDHAM REPETITION MARK-1;Po;0;L;;;;;N;;;;;" ∷
+    "115C7;SIDDHAM REPETITION MARK-2;Po;0;L;;;;;N;;;;;" ∷
+    "115C8;SIDDHAM REPETITION MARK-3;Po;0;L;;;;;N;;;;;" ∷
+    "115C9;SIDDHAM END OF TEXT MARK;Po;0;L;;;;;N;;;;;" ∷
+    "115CA;SIDDHAM SECTION MARK WITH TRIDENT AND U-SHAPED ORNAMENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115CB;SIDDHAM SECTION MARK WITH TRIDENT AND DOTTED CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115CC;SIDDHAM SECTION MARK WITH RAYS AND DOTTED CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115CD;SIDDHAM SECTION MARK WITH RAYS AND DOTTED DOUBLE CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115CE;SIDDHAM SECTION MARK WITH RAYS AND DOTTED TRIPLE CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115CF;SIDDHAM SECTION MARK DOUBLE RING;Po;0;L;;;;;N;;;;;" ∷
+    "115D0;SIDDHAM SECTION MARK DOUBLE RING WITH RAYS;Po;0;L;;;;;N;;;;;" ∷
+    "115D1;SIDDHAM SECTION MARK WITH DOUBLE CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115D2;SIDDHAM SECTION MARK WITH TRIPLE CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115D3;SIDDHAM SECTION MARK WITH QUADRUPLE CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115D4;SIDDHAM SECTION MARK WITH SEPTUPLE CRESCENTS;Po;0;L;;;;;N;;;;;" ∷
+    "115D5;SIDDHAM SECTION MARK WITH CIRCLES AND RAYS;Po;0;L;;;;;N;;;;;" ∷
+    "115D6;SIDDHAM SECTION MARK WITH CIRCLES AND TWO ENCLOSURES;Po;0;L;;;;;N;;;;;" ∷
+    "115D7;SIDDHAM SECTION MARK WITH CIRCLES AND FOUR ENCLOSURES;Po;0;L;;;;;N;;;;;" ∷
+    "115D8;SIDDHAM LETTER THREE-CIRCLE ALTERNATE I;Lo;0;L;;;;;N;;;;;" ∷
+    "115D9;SIDDHAM LETTER TWO-CIRCLE ALTERNATE I;Lo;0;L;;;;;N;;;;;" ∷
+    "115DA;SIDDHAM LETTER TWO-CIRCLE ALTERNATE II;Lo;0;L;;;;;N;;;;;" ∷
+    "115DB;SIDDHAM LETTER ALTERNATE U;Lo;0;L;;;;;N;;;;;" ∷
+    "115DC;SIDDHAM VOWEL SIGN ALTERNATE U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "115DD;SIDDHAM VOWEL SIGN ALTERNATE UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11600;MODI LETTER A;Lo;0;L;;;;;N;;;;;" ∷
+    "11601;MODI LETTER AA;Lo;0;L;;;;;N;;;;;" ∷
+    "11602;MODI LETTER I;Lo;0;L;;;;;N;;;;;" ∷
+    "11603;MODI LETTER II;Lo;0;L;;;;;N;;;;;" ∷
+    "11604;MODI LETTER U;Lo;0;L;;;;;N;;;;;" ∷
+    "11605;MODI LETTER UU;Lo;0;L;;;;;N;;;;;" ∷
+    "11606;MODI LETTER VOCALIC R;Lo;0;L;;;;;N;;;;;" ∷
+    "11607;MODI LETTER VOCALIC RR;Lo;0;L;;;;;N;;;;;" ∷
+    "11608;MODI LETTER VOCALIC L;Lo;0;L;;;;;N;;;;;" ∷
+    "11609;MODI LETTER VOCALIC LL;Lo;0;L;;;;;N;;;;;" ∷
+    "1160A;MODI LETTER E;Lo;0;L;;;;;N;;;;;" ∷
+    "1160B;MODI LETTER AI;Lo;0;L;;;;;N;;;;;" ∷
+    "1160C;MODI LETTER O;Lo;0;L;;;;;N;;;;;" ∷
+    "1160D;MODI LETTER AU;Lo;0;L;;;;;N;;;;;" ∷
+    "1160E;MODI LETTER KA;Lo;0;L;;;;;N;;;;;" ∷
+    "1160F;MODI LETTER KHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11610;MODI LETTER GA;Lo;0;L;;;;;N;;;;;" ∷
+    "11611;MODI LETTER GHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11612;MODI LETTER NGA;Lo;0;L;;;;;N;;;;;" ∷
+    "11613;MODI LETTER CA;Lo;0;L;;;;;N;;;;;" ∷
+    "11614;MODI LETTER CHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11615;MODI LETTER JA;Lo;0;L;;;;;N;;;;;" ∷
+    "11616;MODI LETTER JHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11617;MODI LETTER NYA;Lo;0;L;;;;;N;;;;;" ∷
+    "11618;MODI LETTER TTA;Lo;0;L;;;;;N;;;;;" ∷
+    "11619;MODI LETTER TTHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1161A;MODI LETTER DDA;Lo;0;L;;;;;N;;;;;" ∷
+    "1161B;MODI LETTER DDHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1161C;MODI LETTER NNA;Lo;0;L;;;;;N;;;;;" ∷
+    "1161D;MODI LETTER TA;Lo;0;L;;;;;N;;;;;" ∷
+    "1161E;MODI LETTER THA;Lo;0;L;;;;;N;;;;;" ∷
+    "1161F;MODI LETTER DA;Lo;0;L;;;;;N;;;;;" ∷
+    "11620;MODI LETTER DHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11621;MODI LETTER NA;Lo;0;L;;;;;N;;;;;" ∷
+    "11622;MODI LETTER PA;Lo;0;L;;;;;N;;;;;" ∷
+    "11623;MODI LETTER PHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11624;MODI LETTER BA;Lo;0;L;;;;;N;;;;;" ∷
+    "11625;MODI LETTER BHA;Lo;0;L;;;;;N;;;;;" ∷
+    "11626;MODI LETTER MA;Lo;0;L;;;;;N;;;;;" ∷
+    "11627;MODI LETTER YA;Lo;0;L;;;;;N;;;;;" ∷
+    "11628;MODI LETTER RA;Lo;0;L;;;;;N;;;;;" ∷
+    "11629;MODI LETTER LA;Lo;0;L;;;;;N;;;;;" ∷
+    "1162A;MODI LETTER VA;Lo;0;L;;;;;N;;;;;" ∷
+    "1162B;MODI LETTER SHA;Lo;0;L;;;;;N;;;;;" ∷
+    "1162C;MODI LETTER SSA;Lo;0;L;;;;;N;;;;;" ∷
+    "1162D;MODI LETTER SA;Lo;0;L;;;;;N;;;;;" ∷
+    "1162E;MODI LETTER HA;Lo;0;L;;;;;N;;;;;" ∷
+    "1162F;MODI LETTER LLA;Lo;0;L;;;;;N;;;;;" ∷
+    "11630;MODI VOWEL SIGN AA;Mc;0;L;;;;;N;;;;;" ∷
+    "11631;MODI VOWEL SIGN I;Mc;0;L;;;;;N;;;;;" ∷
+    "11632;MODI VOWEL SIGN II;Mc;0;L;;;;;N;;;;;" ∷
+    "11633;MODI VOWEL SIGN U;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11634;MODI VOWEL SIGN UU;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11635;MODI VOWEL SIGN VOCALIC R;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11636;MODI VOWEL SIGN VOCALIC RR;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11637;MODI VOWEL SIGN VOCALIC L;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11638;MODI VOWEL SIGN VOCALIC LL;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11639;MODI VOWEL SIGN E;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1163A;MODI VOWEL SIGN AI;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1163B;MODI VOWEL SIGN O;Mc;0;L;;;;;N;;;;;" ∷
+    "1163C;MODI VOWEL SIGN AU;Mc;0;L;;;;;N;;;;;" ∷
+    "1163D;MODI SIGN ANUSVARA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "1163E;MODI SIGN VISARGA;Mc;0;L;;;;;N;;;;;" ∷
+    "1163F;MODI SIGN VIRAMA;Mn;9;NSM;;;;;N;;;;;" ∷
+    "11640;MODI SIGN ARDHACANDRA;Mn;0;NSM;;;;;N;;;;;" ∷
+    "11641;MODI DANDA;Po;0;L;;;;;N;;;;;" ∷
+    []

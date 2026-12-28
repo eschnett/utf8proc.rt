@@ -1,0 +1,1007 @@
+-- DerivedCoreProperties.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "A9BC..A9BD    ; Grapheme_Extend # Mn   [2] JAVANESE VOWEL SIGN PEPET..JAVANESE CONSONANT SIGN KERET" ∷
+    "A9C0          ; Grapheme_Extend # Mc       JAVANESE PANGKON" ∷
+    "A9E5          ; Grapheme_Extend # Mn       MYANMAR SIGN SHAN SAW" ∷
+    "AA29..AA2E    ; Grapheme_Extend # Mn   [6] CHAM VOWEL SIGN AA..CHAM VOWEL SIGN OE" ∷
+    "AA31..AA32    ; Grapheme_Extend # Mn   [2] CHAM VOWEL SIGN AU..CHAM VOWEL SIGN UE" ∷
+    "AA35..AA36    ; Grapheme_Extend # Mn   [2] CHAM CONSONANT SIGN LA..CHAM CONSONANT SIGN WA" ∷
+    "AA43          ; Grapheme_Extend # Mn       CHAM CONSONANT SIGN FINAL NG" ∷
+    "AA4C          ; Grapheme_Extend # Mn       CHAM CONSONANT SIGN FINAL M" ∷
+    "AA7C          ; Grapheme_Extend # Mn       MYANMAR SIGN TAI LAING TONE-2" ∷
+    "AAB0          ; Grapheme_Extend # Mn       TAI VIET MAI KANG" ∷
+    "AAB2..AAB4    ; Grapheme_Extend # Mn   [3] TAI VIET VOWEL I..TAI VIET VOWEL U" ∷
+    "AAB7..AAB8    ; Grapheme_Extend # Mn   [2] TAI VIET MAI KHIT..TAI VIET VOWEL IA" ∷
+    "AABE..AABF    ; Grapheme_Extend # Mn   [2] TAI VIET VOWEL AM..TAI VIET TONE MAI EK" ∷
+    "AAC1          ; Grapheme_Extend # Mn       TAI VIET TONE MAI THO" ∷
+    "AAEC..AAED    ; Grapheme_Extend # Mn   [2] MEETEI MAYEK VOWEL SIGN UU..MEETEI MAYEK VOWEL SIGN AAI" ∷
+    "AAF6          ; Grapheme_Extend # Mn       MEETEI MAYEK VIRAMA" ∷
+    "ABE5          ; Grapheme_Extend # Mn       MEETEI MAYEK VOWEL SIGN ANAP" ∷
+    "ABE8          ; Grapheme_Extend # Mn       MEETEI MAYEK VOWEL SIGN UNAP" ∷
+    "ABED          ; Grapheme_Extend # Mn       MEETEI MAYEK APUN IYEK" ∷
+    "FB1E          ; Grapheme_Extend # Mn       HEBREW POINT JUDEO-SPANISH VARIKA" ∷
+    "FE00..FE0F    ; Grapheme_Extend # Mn  [16] VARIATION SELECTOR-1..VARIATION SELECTOR-16" ∷
+    "FE20..FE2F    ; Grapheme_Extend # Mn  [16] COMBINING LIGATURE LEFT HALF..COMBINING CYRILLIC TITLO RIGHT HALF" ∷
+    "FF9E..FF9F    ; Grapheme_Extend # Lm   [2] HALFWIDTH KATAKANA VOICED SOUND MARK..HALFWIDTH KATAKANA SEMI-VOICED SOUND MARK" ∷
+    "101FD         ; Grapheme_Extend # Mn       PHAISTOS DISC SIGN COMBINING OBLIQUE STROKE" ∷
+    "102E0         ; Grapheme_Extend # Mn       COPTIC EPACT THOUSANDS MARK" ∷
+    "10376..1037A  ; Grapheme_Extend # Mn   [5] COMBINING OLD PERMIC LETTER AN..COMBINING OLD PERMIC LETTER SII" ∷
+    "10A01..10A03  ; Grapheme_Extend # Mn   [3] KHAROSHTHI VOWEL SIGN I..KHAROSHTHI VOWEL SIGN VOCALIC R" ∷
+    "10A05..10A06  ; Grapheme_Extend # Mn   [2] KHAROSHTHI VOWEL SIGN E..KHAROSHTHI VOWEL SIGN O" ∷
+    "10A0C..10A0F  ; Grapheme_Extend # Mn   [4] KHAROSHTHI VOWEL LENGTH MARK..KHAROSHTHI SIGN VISARGA" ∷
+    "10A38..10A3A  ; Grapheme_Extend # Mn   [3] KHAROSHTHI SIGN BAR ABOVE..KHAROSHTHI SIGN DOT BELOW" ∷
+    "10A3F         ; Grapheme_Extend # Mn       KHAROSHTHI VIRAMA" ∷
+    "10AE5..10AE6  ; Grapheme_Extend # Mn   [2] MANICHAEAN ABBREVIATION MARK ABOVE..MANICHAEAN ABBREVIATION MARK BELOW" ∷
+    "10D24..10D27  ; Grapheme_Extend # Mn   [4] HANIFI ROHINGYA SIGN HARBAHAY..HANIFI ROHINGYA SIGN TASSI" ∷
+    "10D69..10D6D  ; Grapheme_Extend # Mn   [5] GARAY VOWEL SIGN E..GARAY CONSONANT NASALIZATION MARK" ∷
+    "10EAB..10EAC  ; Grapheme_Extend # Mn   [2] YEZIDI COMBINING HAMZA MARK..YEZIDI COMBINING MADDA MARK" ∷
+    "10ECB..10ECF  ; Grapheme_Extend # Mn   [5] ARABIC NORTHEAST POINTING ARROWHEAD ABOVE..ARABIC LARGE CIRCLE ABOVE" ∷
+    "10EF0..10EFF  ; Grapheme_Extend # Mn  [16] ARABIC SMALL LOW UPRIGHT RECTANGULAR ZERO..ARABIC SMALL LOW WORD MADDA" ∷
+    "10F46..10F50  ; Grapheme_Extend # Mn  [11] SOGDIAN COMBINING DOT BELOW..SOGDIAN COMBINING STROKE BELOW" ∷
+    "10F82..10F85  ; Grapheme_Extend # Mn   [4] OLD UYGHUR COMBINING DOT ABOVE..OLD UYGHUR COMBINING TWO DOTS BELOW" ∷
+    "11001         ; Grapheme_Extend # Mn       BRAHMI SIGN ANUSVARA" ∷
+    "11038..11046  ; Grapheme_Extend # Mn  [15] BRAHMI VOWEL SIGN AA..BRAHMI VIRAMA" ∷
+    "11070         ; Grapheme_Extend # Mn       BRAHMI SIGN OLD TAMIL VIRAMA" ∷
+    "11073..11074  ; Grapheme_Extend # Mn   [2] BRAHMI VOWEL SIGN OLD TAMIL SHORT E..BRAHMI VOWEL SIGN OLD TAMIL SHORT O" ∷
+    "1107F..11081  ; Grapheme_Extend # Mn   [3] BRAHMI NUMBER JOINER..KAITHI SIGN ANUSVARA" ∷
+    "110B3..110B6  ; Grapheme_Extend # Mn   [4] KAITHI VOWEL SIGN U..KAITHI VOWEL SIGN AI" ∷
+    "110B9..110BA  ; Grapheme_Extend # Mn   [2] KAITHI SIGN VIRAMA..KAITHI SIGN NUKTA" ∷
+    "110C2         ; Grapheme_Extend # Mn       KAITHI VOWEL SIGN VOCALIC R" ∷
+    "11100..11102  ; Grapheme_Extend # Mn   [3] CHAKMA SIGN CANDRABINDU..CHAKMA SIGN VISARGA" ∷
+    "11127..1112B  ; Grapheme_Extend # Mn   [5] CHAKMA VOWEL SIGN A..CHAKMA VOWEL SIGN UU" ∷
+    "1112D..11134  ; Grapheme_Extend # Mn   [8] CHAKMA VOWEL SIGN AI..CHAKMA MAAYYAA" ∷
+    "11173         ; Grapheme_Extend # Mn       MAHAJANI SIGN NUKTA" ∷
+    "11180..11181  ; Grapheme_Extend # Mn   [2] SHARADA SIGN CANDRABINDU..SHARADA SIGN ANUSVARA" ∷
+    "111B6..111BE  ; Grapheme_Extend # Mn   [9] SHARADA VOWEL SIGN U..SHARADA VOWEL SIGN O" ∷
+    "111C0         ; Grapheme_Extend # Mc       SHARADA SIGN VIRAMA" ∷
+    "111C9..111CC  ; Grapheme_Extend # Mn   [4] SHARADA SANDHI MARK..SHARADA EXTRA SHORT VOWEL MARK" ∷
+    "111CF         ; Grapheme_Extend # Mn       SHARADA SIGN INVERTED CANDRABINDU" ∷
+    "1122F..11231  ; Grapheme_Extend # Mn   [3] KHOJKI VOWEL SIGN U..KHOJKI VOWEL SIGN AI" ∷
+    "11234         ; Grapheme_Extend # Mn       KHOJKI SIGN ANUSVARA" ∷
+    "11235         ; Grapheme_Extend # Mc       KHOJKI SIGN VIRAMA" ∷
+    "11236..11237  ; Grapheme_Extend # Mn   [2] KHOJKI SIGN NUKTA..KHOJKI SIGN SHADDA" ∷
+    "1123E         ; Grapheme_Extend # Mn       KHOJKI SIGN SUKUN" ∷
+    "11241         ; Grapheme_Extend # Mn       KHOJKI VOWEL SIGN VOCALIC R" ∷
+    "112DF         ; Grapheme_Extend # Mn       KHUDAWADI SIGN ANUSVARA" ∷
+    "112E3..112EA  ; Grapheme_Extend # Mn   [8] KHUDAWADI VOWEL SIGN U..KHUDAWADI SIGN VIRAMA" ∷
+    "11300..11301  ; Grapheme_Extend # Mn   [2] GRANTHA SIGN COMBINING ANUSVARA ABOVE..GRANTHA SIGN CANDRABINDU" ∷
+    "1133B..1133C  ; Grapheme_Extend # Mn   [2] COMBINING BINDU BELOW..GRANTHA SIGN NUKTA" ∷
+    "1133E         ; Grapheme_Extend # Mc       GRANTHA VOWEL SIGN AA" ∷
+    "11340         ; Grapheme_Extend # Mn       GRANTHA VOWEL SIGN II" ∷
+    "1134D         ; Grapheme_Extend # Mc       GRANTHA SIGN VIRAMA" ∷
+    "11357         ; Grapheme_Extend # Mc       GRANTHA AU LENGTH MARK" ∷
+    "11366..1136C  ; Grapheme_Extend # Mn   [7] COMBINING GRANTHA DIGIT ZERO..COMBINING GRANTHA DIGIT SIX" ∷
+    "11370..11374  ; Grapheme_Extend # Mn   [5] COMBINING GRANTHA LETTER A..COMBINING GRANTHA LETTER PA" ∷
+    "113B8         ; Grapheme_Extend # Mc       TULU-TIGALARI VOWEL SIGN AA" ∷
+    "113BB..113C0  ; Grapheme_Extend # Mn   [6] TULU-TIGALARI VOWEL SIGN U..TULU-TIGALARI VOWEL SIGN VOCALIC LL" ∷
+    "113C2         ; Grapheme_Extend # Mc       TULU-TIGALARI VOWEL SIGN EE" ∷
+    "113C5         ; Grapheme_Extend # Mc       TULU-TIGALARI VOWEL SIGN AI" ∷
+    "113C7..113C9  ; Grapheme_Extend # Mc   [3] TULU-TIGALARI VOWEL SIGN OO..TULU-TIGALARI AU LENGTH MARK" ∷
+    "113CE         ; Grapheme_Extend # Mn       TULU-TIGALARI SIGN VIRAMA" ∷
+    "113CF         ; Grapheme_Extend # Mc       TULU-TIGALARI SIGN LOOPED VIRAMA" ∷
+    "113D0         ; Grapheme_Extend # Mn       TULU-TIGALARI CONJOINER" ∷
+    "113D2         ; Grapheme_Extend # Mn       TULU-TIGALARI GEMINATION MARK" ∷
+    "113E1..113E2  ; Grapheme_Extend # Mn   [2] TULU-TIGALARI VEDIC TONE SVARITA..TULU-TIGALARI VEDIC TONE ANUDATTA" ∷
+    "11438..1143F  ; Grapheme_Extend # Mn   [8] NEWA VOWEL SIGN U..NEWA VOWEL SIGN AI" ∷
+    "11442..11444  ; Grapheme_Extend # Mn   [3] NEWA SIGN VIRAMA..NEWA SIGN ANUSVARA" ∷
+    "11446         ; Grapheme_Extend # Mn       NEWA SIGN NUKTA" ∷
+    "1145E         ; Grapheme_Extend # Mn       NEWA SANDHI MARK" ∷
+    "114B0         ; Grapheme_Extend # Mc       TIRHUTA VOWEL SIGN AA" ∷
+    "114B3..114B8  ; Grapheme_Extend # Mn   [6] TIRHUTA VOWEL SIGN U..TIRHUTA VOWEL SIGN VOCALIC LL" ∷
+    "114BA         ; Grapheme_Extend # Mn       TIRHUTA VOWEL SIGN SHORT E" ∷
+    "114BD         ; Grapheme_Extend # Mc       TIRHUTA VOWEL SIGN SHORT O" ∷
+    "114BF..114C0  ; Grapheme_Extend # Mn   [2] TIRHUTA SIGN CANDRABINDU..TIRHUTA SIGN ANUSVARA" ∷
+    "114C2..114C3  ; Grapheme_Extend # Mn   [2] TIRHUTA SIGN VIRAMA..TIRHUTA SIGN NUKTA" ∷
+    "115AF         ; Grapheme_Extend # Mc       SIDDHAM VOWEL SIGN AA" ∷
+    "115B2..115B5  ; Grapheme_Extend # Mn   [4] SIDDHAM VOWEL SIGN U..SIDDHAM VOWEL SIGN VOCALIC RR" ∷
+    "115BC..115BD  ; Grapheme_Extend # Mn   [2] SIDDHAM SIGN CANDRABINDU..SIDDHAM SIGN ANUSVARA" ∷
+    "115BF..115C0  ; Grapheme_Extend # Mn   [2] SIDDHAM SIGN VIRAMA..SIDDHAM SIGN NUKTA" ∷
+    "115DC..115DD  ; Grapheme_Extend # Mn   [2] SIDDHAM VOWEL SIGN ALTERNATE U..SIDDHAM VOWEL SIGN ALTERNATE UU" ∷
+    "11633..1163A  ; Grapheme_Extend # Mn   [8] MODI VOWEL SIGN U..MODI VOWEL SIGN AI" ∷
+    "1163D         ; Grapheme_Extend # Mn       MODI SIGN ANUSVARA" ∷
+    "1163F..11640  ; Grapheme_Extend # Mn   [2] MODI SIGN VIRAMA..MODI SIGN ARDHACANDRA" ∷
+    "116AB         ; Grapheme_Extend # Mn       TAKRI SIGN ANUSVARA" ∷
+    "116AD         ; Grapheme_Extend # Mn       TAKRI VOWEL SIGN AA" ∷
+    "116B0..116B5  ; Grapheme_Extend # Mn   [6] TAKRI VOWEL SIGN U..TAKRI VOWEL SIGN AU" ∷
+    "116B6         ; Grapheme_Extend # Mc       TAKRI SIGN VIRAMA" ∷
+    "116B7         ; Grapheme_Extend # Mn       TAKRI SIGN NUKTA" ∷
+    "1171D         ; Grapheme_Extend # Mn       AHOM CONSONANT SIGN MEDIAL LA" ∷
+    "1171F         ; Grapheme_Extend # Mn       AHOM CONSONANT SIGN MEDIAL LIGATING RA" ∷
+    "11722..11725  ; Grapheme_Extend # Mn   [4] AHOM VOWEL SIGN I..AHOM VOWEL SIGN UU" ∷
+    "11727..1172B  ; Grapheme_Extend # Mn   [5] AHOM VOWEL SIGN AW..AHOM SIGN KILLER" ∷
+    "1182F..11837  ; Grapheme_Extend # Mn   [9] DOGRA VOWEL SIGN U..DOGRA SIGN ANUSVARA" ∷
+    "11839..1183A  ; Grapheme_Extend # Mn   [2] DOGRA SIGN VIRAMA..DOGRA SIGN NUKTA" ∷
+    "11930         ; Grapheme_Extend # Mc       DIVES AKURU VOWEL SIGN AA" ∷
+    "1193B..1193C  ; Grapheme_Extend # Mn   [2] DIVES AKURU SIGN ANUSVARA..DIVES AKURU SIGN CANDRABINDU" ∷
+    "1193D         ; Grapheme_Extend # Mc       DIVES AKURU SIGN HALANTA" ∷
+    "1193E         ; Grapheme_Extend # Mn       DIVES AKURU VIRAMA" ∷
+    "11943         ; Grapheme_Extend # Mn       DIVES AKURU SIGN NUKTA" ∷
+    "119D4..119D7  ; Grapheme_Extend # Mn   [4] NANDINAGARI VOWEL SIGN U..NANDINAGARI VOWEL SIGN VOCALIC RR" ∷
+    "119DA..119DB  ; Grapheme_Extend # Mn   [2] NANDINAGARI VOWEL SIGN E..NANDINAGARI VOWEL SIGN AI" ∷
+    "119E0         ; Grapheme_Extend # Mn       NANDINAGARI SIGN VIRAMA" ∷
+    "11A01..11A0A  ; Grapheme_Extend # Mn  [10] ZANABAZAR SQUARE VOWEL SIGN I..ZANABAZAR SQUARE VOWEL LENGTH MARK" ∷
+    "11A33..11A38  ; Grapheme_Extend # Mn   [6] ZANABAZAR SQUARE FINAL CONSONANT MARK..ZANABAZAR SQUARE SIGN ANUSVARA" ∷
+    "11A3B..11A3E  ; Grapheme_Extend # Mn   [4] ZANABAZAR SQUARE CLUSTER-FINAL LETTER YA..ZANABAZAR SQUARE CLUSTER-FINAL LETTER VA" ∷
+    "11A47         ; Grapheme_Extend # Mn       ZANABAZAR SQUARE SUBJOINER" ∷
+    "11A51..11A56  ; Grapheme_Extend # Mn   [6] SOYOMBO VOWEL SIGN I..SOYOMBO VOWEL SIGN OE" ∷
+    "11A59..11A5B  ; Grapheme_Extend # Mn   [3] SOYOMBO VOWEL SIGN VOCALIC R..SOYOMBO VOWEL LENGTH MARK" ∷
+    "11A8A..11A96  ; Grapheme_Extend # Mn  [13] SOYOMBO FINAL CONSONANT SIGN G..SOYOMBO SIGN ANUSVARA" ∷
+    "11A98..11A99  ; Grapheme_Extend # Mn   [2] SOYOMBO GEMINATION MARK..SOYOMBO SUBJOINER" ∷
+    "11B60         ; Grapheme_Extend # Mn       SHARADA VOWEL SIGN OE" ∷
+    "11B62..11B64  ; Grapheme_Extend # Mn   [3] SHARADA VOWEL SIGN UE..SHARADA VOWEL SIGN SHORT E" ∷
+    "11B66         ; Grapheme_Extend # Mn       SHARADA VOWEL SIGN CANDRA E" ∷
+    "11C30..11C36  ; Grapheme_Extend # Mn   [7] BHAIKSUKI VOWEL SIGN I..BHAIKSUKI VOWEL SIGN VOCALIC L" ∷
+    "11C38..11C3D  ; Grapheme_Extend # Mn   [6] BHAIKSUKI VOWEL SIGN E..BHAIKSUKI SIGN ANUSVARA" ∷
+    "11C3F         ; Grapheme_Extend # Mn       BHAIKSUKI SIGN VIRAMA" ∷
+    "11C92..11CA7  ; Grapheme_Extend # Mn  [22] MARCHEN SUBJOINED LETTER KA..MARCHEN SUBJOINED LETTER ZA" ∷
+    "11CAA..11CB0  ; Grapheme_Extend # Mn   [7] MARCHEN SUBJOINED LETTER RA..MARCHEN VOWEL SIGN AA" ∷
+    "11CB2..11CB3  ; Grapheme_Extend # Mn   [2] MARCHEN VOWEL SIGN U..MARCHEN VOWEL SIGN E" ∷
+    "11CB5..11CB6  ; Grapheme_Extend # Mn   [2] MARCHEN SIGN ANUSVARA..MARCHEN SIGN CANDRABINDU" ∷
+    "11D31..11D36  ; Grapheme_Extend # Mn   [6] MASARAM GONDI VOWEL SIGN AA..MASARAM GONDI VOWEL SIGN VOCALIC R" ∷
+    "11D3A         ; Grapheme_Extend # Mn       MASARAM GONDI VOWEL SIGN E" ∷
+    "11D3C..11D3D  ; Grapheme_Extend # Mn   [2] MASARAM GONDI VOWEL SIGN AI..MASARAM GONDI VOWEL SIGN O" ∷
+    "11D3F..11D45  ; Grapheme_Extend # Mn   [7] MASARAM GONDI VOWEL SIGN AU..MASARAM GONDI VIRAMA" ∷
+    "11D47         ; Grapheme_Extend # Mn       MASARAM GONDI RA-KARA" ∷
+    "11D90..11D91  ; Grapheme_Extend # Mn   [2] GUNJALA GONDI VOWEL SIGN EE..GUNJALA GONDI VOWEL SIGN AI" ∷
+    "11D95         ; Grapheme_Extend # Mn       GUNJALA GONDI SIGN ANUSVARA" ∷
+    "11D97         ; Grapheme_Extend # Mn       GUNJALA GONDI VIRAMA" ∷
+    "11DF0         ; Grapheme_Extend # Mn       BENGALI SIGN COMBINING ANUSVARA ABOVE" ∷
+    "11EF3..11EF4  ; Grapheme_Extend # Mn   [2] MAKASAR VOWEL SIGN I..MAKASAR VOWEL SIGN U" ∷
+    "11F00..11F01  ; Grapheme_Extend # Mn   [2] KAWI SIGN CANDRABINDU..KAWI SIGN ANUSVARA" ∷
+    "11F36..11F3A  ; Grapheme_Extend # Mn   [5] KAWI VOWEL SIGN I..KAWI VOWEL SIGN VOCALIC R" ∷
+    "11F40         ; Grapheme_Extend # Mn       KAWI VOWEL SIGN EU" ∷
+    "11F41         ; Grapheme_Extend # Mc       KAWI SIGN KILLER" ∷
+    "11F42         ; Grapheme_Extend # Mn       KAWI CONJOINER" ∷
+    "11F5A         ; Grapheme_Extend # Mn       KAWI SIGN NUKTA" ∷
+    "13440         ; Grapheme_Extend # Mn       EGYPTIAN HIEROGLYPH MIRROR HORIZONTALLY" ∷
+    "13447..13455  ; Grapheme_Extend # Mn  [15] EGYPTIAN HIEROGLYPH MODIFIER DAMAGED AT TOP START..EGYPTIAN HIEROGLYPH MODIFIER DAMAGED" ∷
+    "1611E..16129  ; Grapheme_Extend # Mn  [12] GURUNG KHEMA VOWEL SIGN AA..GURUNG KHEMA VOWEL LENGTH MARK" ∷
+    "1612D..1612F  ; Grapheme_Extend # Mn   [3] GURUNG KHEMA SIGN ANUSVARA..GURUNG KHEMA SIGN THOLHOMA" ∷
+    "16AF0..16AF4  ; Grapheme_Extend # Mn   [5] BASSA VAH COMBINING HIGH TONE..BASSA VAH COMBINING HIGH-LOW TONE" ∷
+    "16B30..16B36  ; Grapheme_Extend # Mn   [7] PAHAWH HMONG MARK CIM TUB..PAHAWH HMONG MARK CIM TAUM" ∷
+    "16F4F         ; Grapheme_Extend # Mn       MIAO SIGN CONSONANT MODIFIER BAR" ∷
+    "16F8F..16F92  ; Grapheme_Extend # Mn   [4] MIAO TONE RIGHT..MIAO TONE BELOW" ∷
+    "16FE4         ; Grapheme_Extend # Mn       KHITAN SMALL SCRIPT FILLER" ∷
+    "16FF0..16FF1  ; Grapheme_Extend # Mc   [2] VIETNAMESE ALTERNATE READING MARK CA..VIETNAMESE ALTERNATE READING MARK NHAY" ∷
+    "1BC9D..1BC9E  ; Grapheme_Extend # Mn   [2] DUPLOYAN THICK LETTER SELECTOR..DUPLOYAN DOUBLE MARK" ∷
+    "1CF00..1CF2D  ; Grapheme_Extend # Mn  [46] ZNAMENNY COMBINING MARK GORAZDO NIZKO S KRYZHEM ON LEFT..ZNAMENNY COMBINING MARK KRYZH ON LEFT" ∷
+    "1CF30..1CF46  ; Grapheme_Extend # Mn  [23] ZNAMENNY COMBINING TONAL RANGE MARK MRACHNO..ZNAMENNY PRIZNAK MODIFIER ROG" ∷
+    "1D127..1D128  ; Grapheme_Extend # Mn   [2] MUSICAL SYMBOL COMBINING STRESS..MUSICAL SYMBOL COMBINING UNSTRESS" ∷
+    "1D165..1D166  ; Grapheme_Extend # Mc   [2] MUSICAL SYMBOL COMBINING STEM..MUSICAL SYMBOL COMBINING SPRECHGESANG STEM" ∷
+    "1D167..1D169  ; Grapheme_Extend # Mn   [3] MUSICAL SYMBOL COMBINING TREMOLO-1..MUSICAL SYMBOL COMBINING TREMOLO-3" ∷
+    "1D16D..1D172  ; Grapheme_Extend # Mc   [6] MUSICAL SYMBOL COMBINING AUGMENTATION DOT..MUSICAL SYMBOL COMBINING FLAG-5" ∷
+    "1D17B..1D182  ; Grapheme_Extend # Mn   [8] MUSICAL SYMBOL COMBINING ACCENT..MUSICAL SYMBOL COMBINING LOURE" ∷
+    "1D185..1D18B  ; Grapheme_Extend # Mn   [7] MUSICAL SYMBOL COMBINING DOIT..MUSICAL SYMBOL COMBINING TRIPLE TONGUE" ∷
+    "1D1AA..1D1AD  ; Grapheme_Extend # Mn   [4] MUSICAL SYMBOL COMBINING DOWN BOW..MUSICAL SYMBOL COMBINING SNAP PIZZICATO" ∷
+    "1D242..1D244  ; Grapheme_Extend # Mn   [3] COMBINING GREEK MUSICAL TRISEME..COMBINING GREEK MUSICAL PENTASEME" ∷
+    "1D250..1D252  ; Grapheme_Extend # Mc   [3] MUSICAL SYMBOL COMBINING FLAG-6..MUSICAL SYMBOL COMBINING FLAG-8" ∷
+    "1D25B..1D25C  ; Grapheme_Extend # Mn   [2] MUSICAL SYMBOL COMBINING TREMOLO-4..MUSICAL SYMBOL COMBINING TREMOLO-5" ∷
+    "1D25F         ; Grapheme_Extend # Mc       MUSICAL SYMBOL COMBINING BUZZ ROLL STEM" ∷
+    "1D280..1D281  ; Grapheme_Extend # Mc   [2] MUSICAL SYMBOL COMBINING STEM BOW BEHIND BRIDGE..MUSICAL SYMBOL COMBINING STEM BOW ON TOP OF BRIDGE" ∷
+    "1DA00..1DA36  ; Grapheme_Extend # Mn  [55] SIGNWRITING HEAD RIM..SIGNWRITING AIR SUCKING IN" ∷
+    "1DA3B..1DA6C  ; Grapheme_Extend # Mn  [50] SIGNWRITING MOUTH CLOSED NEUTRAL..SIGNWRITING EXCITEMENT" ∷
+    "1DA75         ; Grapheme_Extend # Mn       SIGNWRITING UPPER BODY TILTING FROM HIP JOINTS" ∷
+    "1DA84         ; Grapheme_Extend # Mn       SIGNWRITING LOCATION HEAD NECK" ∷
+    "1DA9B..1DA9F  ; Grapheme_Extend # Mn   [5] SIGNWRITING FILL MODIFIER-2..SIGNWRITING FILL MODIFIER-6" ∷
+    "1DAA1..1DAAF  ; Grapheme_Extend # Mn  [15] SIGNWRITING ROTATION MODIFIER-2..SIGNWRITING ROTATION MODIFIER-16" ∷
+    "1E000..1E006  ; Grapheme_Extend # Mn   [7] COMBINING GLAGOLITIC LETTER AZU..COMBINING GLAGOLITIC LETTER ZHIVETE" ∷
+    "1E008..1E018  ; Grapheme_Extend # Mn  [17] COMBINING GLAGOLITIC LETTER ZEMLJA..COMBINING GLAGOLITIC LETTER HERU" ∷
+    "1E01B..1E021  ; Grapheme_Extend # Mn   [7] COMBINING GLAGOLITIC LETTER SHTA..COMBINING GLAGOLITIC LETTER YATI" ∷
+    "1E023..1E024  ; Grapheme_Extend # Mn   [2] COMBINING GLAGOLITIC LETTER YU..COMBINING GLAGOLITIC LETTER SMALL YUS" ∷
+    "1E026..1E02A  ; Grapheme_Extend # Mn   [5] COMBINING GLAGOLITIC LETTER YO..COMBINING GLAGOLITIC LETTER FITA" ∷
+    "1E08F         ; Grapheme_Extend # Mn       COMBINING CYRILLIC SMALL LETTER BYELORUSSIAN-UKRAINIAN I" ∷
+    "1E130..1E136  ; Grapheme_Extend # Mn   [7] NYIAKENG PUACHUE HMONG TONE-B..NYIAKENG PUACHUE HMONG TONE-D" ∷
+    "1E2AE         ; Grapheme_Extend # Mn       TOTO SIGN RISING TONE" ∷
+    "1E2EC..1E2EF  ; Grapheme_Extend # Mn   [4] WANCHO TONE TUP..WANCHO TONE KOINI" ∷
+    "1E4EC..1E4EF  ; Grapheme_Extend # Mn   [4] NAG MUNDARI SIGN MUHOR..NAG MUNDARI SIGN SUTUH" ∷
+    "1E5EE..1E5EF  ; Grapheme_Extend # Mn   [2] OL ONAL SIGN MU..OL ONAL SIGN IKIR" ∷
+    "1E6E3         ; Grapheme_Extend # Mn       TAI YO SIGN UE" ∷
+    "1E6E6         ; Grapheme_Extend # Mn       TAI YO SIGN AU" ∷
+    "1E6EE..1E6EF  ; Grapheme_Extend # Mn   [2] TAI YO SIGN AY..TAI YO SIGN ANG" ∷
+    "1E6F5         ; Grapheme_Extend # Mn       TAI YO SIGN OM" ∷
+    "1E8D0..1E8D6  ; Grapheme_Extend # Mn   [7] MENDE KIKAKUI COMBINING NUMBER TEENS..MENDE KIKAKUI COMBINING NUMBER MILLIONS" ∷
+    "1E944..1E94A  ; Grapheme_Extend # Mn   [7] ADLAM ALIF LENGTHENER..ADLAM NUKTA" ∷
+    "E0020..E007F  ; Grapheme_Extend # Cf  [96] TAG SPACE..CANCEL TAG" ∷
+    "E0100..E01EF  ; Grapheme_Extend # Mn [240] VARIATION SELECTOR-17..VARIATION SELECTOR-256" ∷
+    "0020          ; Grapheme_Base # Zs       SPACE" ∷
+    "0021..0023    ; Grapheme_Base # Po   [3] EXCLAMATION MARK..NUMBER SIGN" ∷
+    "0024          ; Grapheme_Base # Sc       DOLLAR SIGN" ∷
+    "0025..0027    ; Grapheme_Base # Po   [3] PERCENT SIGN..APOSTROPHE" ∷
+    "0028          ; Grapheme_Base # Ps       LEFT PARENTHESIS" ∷
+    "0029          ; Grapheme_Base # Pe       RIGHT PARENTHESIS" ∷
+    "002A          ; Grapheme_Base # Po       ASTERISK" ∷
+    "002B          ; Grapheme_Base # Sm       PLUS SIGN" ∷
+    "002C          ; Grapheme_Base # Po       COMMA" ∷
+    "002D          ; Grapheme_Base # Pd       HYPHEN-MINUS" ∷
+    "002E..002F    ; Grapheme_Base # Po   [2] FULL STOP..SOLIDUS" ∷
+    "0030..0039    ; Grapheme_Base # Nd  [10] DIGIT ZERO..DIGIT NINE" ∷
+    "003A..003B    ; Grapheme_Base # Po   [2] COLON..SEMICOLON" ∷
+    "003C..003E    ; Grapheme_Base # Sm   [3] LESS-THAN SIGN..GREATER-THAN SIGN" ∷
+    "003F..0040    ; Grapheme_Base # Po   [2] QUESTION MARK..COMMERCIAL AT" ∷
+    "0041..005A    ; Grapheme_Base # L&  [26] LATIN CAPITAL LETTER A..LATIN CAPITAL LETTER Z" ∷
+    "005B          ; Grapheme_Base # Ps       LEFT SQUARE BRACKET" ∷
+    "005C          ; Grapheme_Base # Po       REVERSE SOLIDUS" ∷
+    "005D          ; Grapheme_Base # Pe       RIGHT SQUARE BRACKET" ∷
+    "005E          ; Grapheme_Base # Sk       CIRCUMFLEX ACCENT" ∷
+    "005F          ; Grapheme_Base # Pc       LOW LINE" ∷
+    "0060          ; Grapheme_Base # Sk       GRAVE ACCENT" ∷
+    "0061..007A    ; Grapheme_Base # L&  [26] LATIN SMALL LETTER A..LATIN SMALL LETTER Z" ∷
+    "007B          ; Grapheme_Base # Ps       LEFT CURLY BRACKET" ∷
+    "007C          ; Grapheme_Base # Sm       VERTICAL LINE" ∷
+    "007D          ; Grapheme_Base # Pe       RIGHT CURLY BRACKET" ∷
+    "007E          ; Grapheme_Base # Sm       TILDE" ∷
+    "00A0          ; Grapheme_Base # Zs       NO-BREAK SPACE" ∷
+    "00A1          ; Grapheme_Base # Po       INVERTED EXCLAMATION MARK" ∷
+    "00A2..00A5    ; Grapheme_Base # Sc   [4] CENT SIGN..YEN SIGN" ∷
+    "00A6          ; Grapheme_Base # So       BROKEN BAR" ∷
+    "00A7          ; Grapheme_Base # Po       SECTION SIGN" ∷
+    "00A8          ; Grapheme_Base # Sk       DIAERESIS" ∷
+    "00A9          ; Grapheme_Base # So       COPYRIGHT SIGN" ∷
+    "00AA          ; Grapheme_Base # Lo       FEMININE ORDINAL INDICATOR" ∷
+    "00AB          ; Grapheme_Base # Pi       LEFT-POINTING DOUBLE ANGLE QUOTATION MARK" ∷
+    "00AC          ; Grapheme_Base # Sm       NOT SIGN" ∷
+    "00AE          ; Grapheme_Base # So       REGISTERED SIGN" ∷
+    "00AF          ; Grapheme_Base # Sk       MACRON" ∷
+    "00B0          ; Grapheme_Base # So       DEGREE SIGN" ∷
+    "00B1          ; Grapheme_Base # Sm       PLUS-MINUS SIGN" ∷
+    "00B2..00B3    ; Grapheme_Base # No   [2] SUPERSCRIPT TWO..SUPERSCRIPT THREE" ∷
+    "00B4          ; Grapheme_Base # Sk       ACUTE ACCENT" ∷
+    "00B5          ; Grapheme_Base # L&       MICRO SIGN" ∷
+    "00B6..00B7    ; Grapheme_Base # Po   [2] PILCROW SIGN..MIDDLE DOT" ∷
+    "00B8          ; Grapheme_Base # Sk       CEDILLA" ∷
+    "00B9          ; Grapheme_Base # No       SUPERSCRIPT ONE" ∷
+    "00BA          ; Grapheme_Base # Lo       MASCULINE ORDINAL INDICATOR" ∷
+    "00BB          ; Grapheme_Base # Pf       RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK" ∷
+    "00BC..00BE    ; Grapheme_Base # No   [3] VULGAR FRACTION ONE QUARTER..VULGAR FRACTION THREE QUARTERS" ∷
+    "00BF          ; Grapheme_Base # Po       INVERTED QUESTION MARK" ∷
+    "00C0..00D6    ; Grapheme_Base # L&  [23] LATIN CAPITAL LETTER A WITH GRAVE..LATIN CAPITAL LETTER O WITH DIAERESIS" ∷
+    "00D7          ; Grapheme_Base # Sm       MULTIPLICATION SIGN" ∷
+    "00D8..00F6    ; Grapheme_Base # L&  [31] LATIN CAPITAL LETTER O WITH STROKE..LATIN SMALL LETTER O WITH DIAERESIS" ∷
+    "00F7          ; Grapheme_Base # Sm       DIVISION SIGN" ∷
+    "00F8..01BA    ; Grapheme_Base # L& [195] LATIN SMALL LETTER O WITH STROKE..LATIN SMALL LETTER EZH WITH TAIL" ∷
+    "01BB          ; Grapheme_Base # Lo       LATIN LETTER TWO WITH STROKE" ∷
+    "01BC..01BF    ; Grapheme_Base # L&   [4] LATIN CAPITAL LETTER TONE FIVE..LATIN LETTER WYNN" ∷
+    "01C0..01C3    ; Grapheme_Base # Lo   [4] LATIN LETTER DENTAL CLICK..LATIN LETTER RETROFLEX CLICK" ∷
+    "01C4..0293    ; Grapheme_Base # L& [208] LATIN CAPITAL LETTER DZ WITH CARON..LATIN SMALL LETTER EZH WITH CURL" ∷
+    "0294..0295    ; Grapheme_Base # Lo   [2] LATIN LETTER GLOTTAL STOP..LATIN LETTER PHARYNGEAL VOICED FRICATIVE" ∷
+    "0296..02AF    ; Grapheme_Base # L&  [26] LATIN LETTER INVERTED GLOTTAL STOP..LATIN SMALL LETTER TURNED H WITH FISHHOOK AND TAIL" ∷
+    "02B0..02C1    ; Grapheme_Base # Lm  [18] MODIFIER LETTER SMALL H..MODIFIER LETTER REVERSED GLOTTAL STOP" ∷
+    "02C2..02C5    ; Grapheme_Base # Sk   [4] MODIFIER LETTER LEFT ARROWHEAD..MODIFIER LETTER DOWN ARROWHEAD" ∷
+    "02C6..02D1    ; Grapheme_Base # Lm  [12] MODIFIER LETTER CIRCUMFLEX ACCENT..MODIFIER LETTER HALF TRIANGULAR COLON" ∷
+    "02D2..02DF    ; Grapheme_Base # Sk  [14] MODIFIER LETTER CENTRED RIGHT HALF RING..MODIFIER LETTER CROSS ACCENT" ∷
+    "02E0..02E4    ; Grapheme_Base # Lm   [5] MODIFIER LETTER SMALL GAMMA..MODIFIER LETTER SMALL REVERSED GLOTTAL STOP" ∷
+    "02E5..02EB    ; Grapheme_Base # Sk   [7] MODIFIER LETTER EXTRA-HIGH TONE BAR..MODIFIER LETTER YANG DEPARTING TONE MARK" ∷
+    "02EC          ; Grapheme_Base # Lm       MODIFIER LETTER VOICING" ∷
+    "02ED          ; Grapheme_Base # Sk       MODIFIER LETTER UNASPIRATED" ∷
+    "02EE          ; Grapheme_Base # Lm       MODIFIER LETTER DOUBLE APOSTROPHE" ∷
+    "02EF..02FF    ; Grapheme_Base # Sk  [17] MODIFIER LETTER LOW DOWN ARROWHEAD..MODIFIER LETTER LOW LEFT ARROW" ∷
+    "0370..0373    ; Grapheme_Base # L&   [4] GREEK CAPITAL LETTER HETA..GREEK SMALL LETTER ARCHAIC SAMPI" ∷
+    "0374          ; Grapheme_Base # Lm       GREEK NUMERAL SIGN" ∷
+    "0375          ; Grapheme_Base # Sk       GREEK LOWER NUMERAL SIGN" ∷
+    "0376..0377    ; Grapheme_Base # L&   [2] GREEK CAPITAL LETTER PAMPHYLIAN DIGAMMA..GREEK SMALL LETTER PAMPHYLIAN DIGAMMA" ∷
+    "037A          ; Grapheme_Base # Lm       GREEK YPOGEGRAMMENI" ∷
+    "037B..037D    ; Grapheme_Base # L&   [3] GREEK SMALL REVERSED LUNATE SIGMA SYMBOL..GREEK SMALL REVERSED DOTTED LUNATE SIGMA SYMBOL" ∷
+    "037E          ; Grapheme_Base # Po       GREEK QUESTION MARK" ∷
+    "037F          ; Grapheme_Base # L&       GREEK CAPITAL LETTER YOT" ∷
+    "0384..0385    ; Grapheme_Base # Sk   [2] GREEK TONOS..GREEK DIALYTIKA TONOS" ∷
+    "0386          ; Grapheme_Base # L&       GREEK CAPITAL LETTER ALPHA WITH TONOS" ∷
+    "0387          ; Grapheme_Base # Po       GREEK ANO TELEIA" ∷
+    "0388..038A    ; Grapheme_Base # L&   [3] GREEK CAPITAL LETTER EPSILON WITH TONOS..GREEK CAPITAL LETTER IOTA WITH TONOS" ∷
+    "038C          ; Grapheme_Base # L&       GREEK CAPITAL LETTER OMICRON WITH TONOS" ∷
+    "038E..03A1    ; Grapheme_Base # L&  [20] GREEK CAPITAL LETTER UPSILON WITH TONOS..GREEK CAPITAL LETTER RHO" ∷
+    "03A3..03F5    ; Grapheme_Base # L&  [83] GREEK CAPITAL LETTER SIGMA..GREEK LUNATE EPSILON SYMBOL" ∷
+    "03F6          ; Grapheme_Base # Sm       GREEK REVERSED LUNATE EPSILON SYMBOL" ∷
+    "03F7..0481    ; Grapheme_Base # L& [139] GREEK CAPITAL LETTER SHO..CYRILLIC SMALL LETTER KOPPA" ∷
+    "0482          ; Grapheme_Base # So       CYRILLIC THOUSANDS SIGN" ∷
+    "048A..052F    ; Grapheme_Base # L& [166] CYRILLIC CAPITAL LETTER SHORT I WITH TAIL..CYRILLIC SMALL LETTER EL WITH DESCENDER" ∷
+    "0531..0556    ; Grapheme_Base # L&  [38] ARMENIAN CAPITAL LETTER AYB..ARMENIAN CAPITAL LETTER FEH" ∷
+    "0558..0559    ; Grapheme_Base # Lm   [2] MODIFIER LETTER ARMENIAN SMALL EH..ARMENIAN MODIFIER LETTER LEFT HALF RING" ∷
+    "055A..055F    ; Grapheme_Base # Po   [6] ARMENIAN APOSTROPHE..ARMENIAN ABBREVIATION MARK" ∷
+    "0560..0588    ; Grapheme_Base # L&  [41] ARMENIAN SMALL LETTER TURNED AYB..ARMENIAN SMALL LETTER YI WITH STROKE" ∷
+    "0589          ; Grapheme_Base # Po       ARMENIAN FULL STOP" ∷
+    "058A          ; Grapheme_Base # Pd       ARMENIAN HYPHEN" ∷
+    "058B..058C    ; Grapheme_Base # Lm   [2] MODIFIER LETTER ARMENIAN SMALL INI..MODIFIER LETTER ARMENIAN SMALL YI" ∷
+    "058D..058E    ; Grapheme_Base # So   [2] RIGHT-FACING ARMENIAN ETERNITY SIGN..LEFT-FACING ARMENIAN ETERNITY SIGN" ∷
+    "058F          ; Grapheme_Base # Sc       ARMENIAN DRAM SIGN" ∷
+    "05BE          ; Grapheme_Base # Pd       HEBREW PUNCTUATION MAQAF" ∷
+    "05C0          ; Grapheme_Base # Po       HEBREW PUNCTUATION PASEQ" ∷
+    "05C3          ; Grapheme_Base # Po       HEBREW PUNCTUATION SOF PASUQ" ∷
+    "05C6          ; Grapheme_Base # Po       HEBREW PUNCTUATION NUN HAFUKHA" ∷
+    "05D0..05EA    ; Grapheme_Base # Lo  [27] HEBREW LETTER ALEF..HEBREW LETTER TAV" ∷
+    "05EF..05F2    ; Grapheme_Base # Lo   [4] HEBREW YOD TRIANGLE..HEBREW LIGATURE YIDDISH DOUBLE YOD" ∷
+    "05F3..05F4    ; Grapheme_Base # Po   [2] HEBREW PUNCTUATION GERESH..HEBREW PUNCTUATION GERSHAYIM" ∷
+    "0606..0608    ; Grapheme_Base # Sm   [3] ARABIC-INDIC CUBE ROOT..ARABIC RAY" ∷
+    "0609..060A    ; Grapheme_Base # Po   [2] ARABIC-INDIC PER MILLE SIGN..ARABIC-INDIC PER TEN THOUSAND SIGN" ∷
+    "060B          ; Grapheme_Base # Sc       AFGHANI SIGN" ∷
+    "060C..060D    ; Grapheme_Base # Po   [2] ARABIC COMMA..ARABIC DATE SEPARATOR" ∷
+    "060E..060F    ; Grapheme_Base # So   [2] ARABIC POETIC VERSE SIGN..ARABIC SIGN MISRA" ∷
+    "061B          ; Grapheme_Base # Po       ARABIC SEMICOLON" ∷
+    "061D..061F    ; Grapheme_Base # Po   [3] ARABIC END OF TEXT MARK..ARABIC QUESTION MARK" ∷
+    "0620..063F    ; Grapheme_Base # Lo  [32] ARABIC LETTER KASHMIRI YEH..ARABIC LETTER FARSI YEH WITH THREE DOTS ABOVE" ∷
+    "0640          ; Grapheme_Base # Lm       ARABIC TATWEEL" ∷
+    "0641..064A    ; Grapheme_Base # Lo  [10] ARABIC LETTER FEH..ARABIC LETTER YEH" ∷
+    "0660..0669    ; Grapheme_Base # Nd  [10] ARABIC-INDIC DIGIT ZERO..ARABIC-INDIC DIGIT NINE" ∷
+    "066A..066D    ; Grapheme_Base # Po   [4] ARABIC PERCENT SIGN..ARABIC FIVE POINTED STAR" ∷
+    "066E..066F    ; Grapheme_Base # Lo   [2] ARABIC LETTER DOTLESS BEH..ARABIC LETTER DOTLESS QAF" ∷
+    "0671..06D3    ; Grapheme_Base # Lo  [99] ARABIC LETTER ALEF WASLA..ARABIC LETTER YEH BARREE WITH HAMZA ABOVE" ∷
+    "06D4          ; Grapheme_Base # Po       ARABIC FULL STOP" ∷
+    "06D5          ; Grapheme_Base # Lo       ARABIC LETTER AE" ∷
+    "06DE          ; Grapheme_Base # So       ARABIC START OF RUB EL HIZB" ∷
+    "06E5..06E6    ; Grapheme_Base # Lm   [2] ARABIC SMALL WAW..ARABIC SMALL YEH" ∷
+    "06E9          ; Grapheme_Base # So       ARABIC PLACE OF SAJDAH" ∷
+    "06EE..06EF    ; Grapheme_Base # Lo   [2] ARABIC LETTER DAL WITH INVERTED V..ARABIC LETTER REH WITH INVERTED V" ∷
+    "06F0..06F9    ; Grapheme_Base # Nd  [10] EXTENDED ARABIC-INDIC DIGIT ZERO..EXTENDED ARABIC-INDIC DIGIT NINE" ∷
+    "06FA..06FC    ; Grapheme_Base # Lo   [3] ARABIC LETTER SHEEN WITH DOT BELOW..ARABIC LETTER GHAIN WITH DOT BELOW" ∷
+    "06FD..06FE    ; Grapheme_Base # So   [2] ARABIC SIGN SINDHI AMPERSAND..ARABIC SIGN SINDHI POSTPOSITION MEN" ∷
+    "06FF          ; Grapheme_Base # Lo       ARABIC LETTER HEH WITH INVERTED V" ∷
+    "0700..070D    ; Grapheme_Base # Po  [14] SYRIAC END OF PARAGRAPH..SYRIAC HARKLEAN ASTERISCUS" ∷
+    "0710          ; Grapheme_Base # Lo       SYRIAC LETTER ALAPH" ∷
+    "0712..072F    ; Grapheme_Base # Lo  [30] SYRIAC LETTER BETH..SYRIAC LETTER PERSIAN DHALATH" ∷
+    "074D..07A5    ; Grapheme_Base # Lo  [89] SYRIAC LETTER SOGDIAN ZHAIN..THAANA LETTER WAAVU" ∷
+    "07B1          ; Grapheme_Base # Lo       THAANA LETTER NAA" ∷
+    "07C0..07C9    ; Grapheme_Base # Nd  [10] NKO DIGIT ZERO..NKO DIGIT NINE" ∷
+    "07CA..07EA    ; Grapheme_Base # Lo  [33] NKO LETTER A..NKO LETTER JONA RA" ∷
+    "07F4..07F5    ; Grapheme_Base # Lm   [2] NKO HIGH TONE APOSTROPHE..NKO LOW TONE APOSTROPHE" ∷
+    "07F6          ; Grapheme_Base # So       NKO SYMBOL OO DENNEN" ∷
+    "07F7..07F9    ; Grapheme_Base # Po   [3] NKO SYMBOL GBAKURUNEN..NKO EXCLAMATION MARK" ∷
+    "07FA          ; Grapheme_Base # Lm       NKO LAJANYALAN" ∷
+    "07FE..07FF    ; Grapheme_Base # Sc   [2] NKO DOROME SIGN..NKO TAMAN SIGN" ∷
+    "0800..0815    ; Grapheme_Base # Lo  [22] SAMARITAN LETTER ALAF..SAMARITAN LETTER TAAF" ∷
+    "081A          ; Grapheme_Base # Lm       SAMARITAN MODIFIER LETTER EPENTHETIC YUT" ∷
+    "0824          ; Grapheme_Base # Lm       SAMARITAN MODIFIER LETTER SHORT A" ∷
+    "0828          ; Grapheme_Base # Lm       SAMARITAN MODIFIER LETTER I" ∷
+    "0830..083E    ; Grapheme_Base # Po  [15] SAMARITAN PUNCTUATION NEQUDAA..SAMARITAN PUNCTUATION ANNAAU" ∷
+    "0840..0858    ; Grapheme_Base # Lo  [25] MANDAIC LETTER HALQA..MANDAIC LETTER AIN" ∷
+    "085E          ; Grapheme_Base # Po       MANDAIC PUNCTUATION" ∷
+    "0860..086A    ; Grapheme_Base # Lo  [11] SYRIAC LETTER MALAYALAM NGA..SYRIAC LETTER MALAYALAM SSA" ∷
+    "0870..0887    ; Grapheme_Base # Lo  [24] ARABIC LETTER ALEF WITH ATTACHED FATHA..ARABIC BASELINE ROUND DOT" ∷
+    "0888          ; Grapheme_Base # Sk       ARABIC RAISED ROUND DOT" ∷
+    "0889..088F    ; Grapheme_Base # Lo   [7] ARABIC LETTER NOON WITH INVERTED SMALL V..ARABIC LETTER NOON WITH RING ABOVE" ∷
+    "08A0..08C8    ; Grapheme_Base # Lo  [41] ARABIC LETTER BEH WITH SMALL V BELOW..ARABIC LETTER GRAF" ∷
+    "08C9          ; Grapheme_Base # Lm       ARABIC SMALL FARSI YEH" ∷
+    "0903          ; Grapheme_Base # Mc       DEVANAGARI SIGN VISARGA" ∷
+    "0904..0939    ; Grapheme_Base # Lo  [54] DEVANAGARI LETTER SHORT A..DEVANAGARI LETTER HA" ∷
+    "093B          ; Grapheme_Base # Mc       DEVANAGARI VOWEL SIGN OOE" ∷
+    "093D          ; Grapheme_Base # Lo       DEVANAGARI SIGN AVAGRAHA" ∷
+    "093E..0940    ; Grapheme_Base # Mc   [3] DEVANAGARI VOWEL SIGN AA..DEVANAGARI VOWEL SIGN II" ∷
+    "0949..094C    ; Grapheme_Base # Mc   [4] DEVANAGARI VOWEL SIGN CANDRA O..DEVANAGARI VOWEL SIGN AU" ∷
+    "094E..094F    ; Grapheme_Base # Mc   [2] DEVANAGARI VOWEL SIGN PRISHTHAMATRA E..DEVANAGARI VOWEL SIGN AW" ∷
+    "0950          ; Grapheme_Base # Lo       DEVANAGARI OM" ∷
+    "0958..0961    ; Grapheme_Base # Lo  [10] DEVANAGARI LETTER QA..DEVANAGARI LETTER VOCALIC LL" ∷
+    "0964..0965    ; Grapheme_Base # Po   [2] DEVANAGARI DANDA..DEVANAGARI DOUBLE DANDA" ∷
+    "0966..096F    ; Grapheme_Base # Nd  [10] DEVANAGARI DIGIT ZERO..DEVANAGARI DIGIT NINE" ∷
+    "0970          ; Grapheme_Base # Po       DEVANAGARI ABBREVIATION SIGN" ∷
+    "0971          ; Grapheme_Base # Lm       DEVANAGARI SIGN HIGH SPACING DOT" ∷
+    "0972..0980    ; Grapheme_Base # Lo  [15] DEVANAGARI LETTER CANDRA A..BENGALI ANJI" ∷
+    "0982..0983    ; Grapheme_Base # Mc   [2] BENGALI SIGN ANUSVARA..BENGALI SIGN VISARGA" ∷
+    "0985..098C    ; Grapheme_Base # Lo   [8] BENGALI LETTER A..BENGALI LETTER VOCALIC L" ∷
+    "098F..0990    ; Grapheme_Base # Lo   [2] BENGALI LETTER E..BENGALI LETTER AI" ∷
+    "0993..09A8    ; Grapheme_Base # Lo  [22] BENGALI LETTER O..BENGALI LETTER NA" ∷
+    "09AA..09B0    ; Grapheme_Base # Lo   [7] BENGALI LETTER PA..BENGALI LETTER RA" ∷
+    "09B2          ; Grapheme_Base # Lo       BENGALI LETTER LA" ∷
+    "09B6..09B9    ; Grapheme_Base # Lo   [4] BENGALI LETTER SHA..BENGALI LETTER HA" ∷
+    "09BD          ; Grapheme_Base # Lo       BENGALI SIGN AVAGRAHA" ∷
+    "09BF..09C0    ; Grapheme_Base # Mc   [2] BENGALI VOWEL SIGN I..BENGALI VOWEL SIGN II" ∷
+    "09C7..09C8    ; Grapheme_Base # Mc   [2] BENGALI VOWEL SIGN E..BENGALI VOWEL SIGN AI" ∷
+    "09CB..09CC    ; Grapheme_Base # Mc   [2] BENGALI VOWEL SIGN O..BENGALI VOWEL SIGN AU" ∷
+    "09CE          ; Grapheme_Base # Lo       BENGALI LETTER KHANDA TA" ∷
+    "09DC..09DD    ; Grapheme_Base # Lo   [2] BENGALI LETTER RRA..BENGALI LETTER RHA" ∷
+    "09DF..09E1    ; Grapheme_Base # Lo   [3] BENGALI LETTER YYA..BENGALI LETTER VOCALIC LL" ∷
+    "09E6..09EF    ; Grapheme_Base # Nd  [10] BENGALI DIGIT ZERO..BENGALI DIGIT NINE" ∷
+    "09F0..09F1    ; Grapheme_Base # Lo   [2] BENGALI LETTER RA WITH MIDDLE DIAGONAL..BENGALI LETTER RA WITH LOWER DIAGONAL" ∷
+    "09F2..09F3    ; Grapheme_Base # Sc   [2] BENGALI RUPEE MARK..BENGALI RUPEE SIGN" ∷
+    "09F4..09F9    ; Grapheme_Base # No   [6] BENGALI CURRENCY NUMERATOR ONE..BENGALI CURRENCY DENOMINATOR SIXTEEN" ∷
+    "09FA          ; Grapheme_Base # So       BENGALI ISSHAR" ∷
+    "09FB          ; Grapheme_Base # Sc       BENGALI GANDA MARK" ∷
+    "09FC          ; Grapheme_Base # Lo       BENGALI LETTER VEDIC ANUSVARA" ∷
+    "09FD          ; Grapheme_Base # Po       BENGALI ABBREVIATION SIGN" ∷
+    "0A03          ; Grapheme_Base # Mc       GURMUKHI SIGN VISARGA" ∷
+    "0A05..0A0A    ; Grapheme_Base # Lo   [6] GURMUKHI LETTER A..GURMUKHI LETTER UU" ∷
+    "0A0F..0A10    ; Grapheme_Base # Lo   [2] GURMUKHI LETTER EE..GURMUKHI LETTER AI" ∷
+    "0A13..0A28    ; Grapheme_Base # Lo  [22] GURMUKHI LETTER OO..GURMUKHI LETTER NA" ∷
+    "0A2A..0A30    ; Grapheme_Base # Lo   [7] GURMUKHI LETTER PA..GURMUKHI LETTER RA" ∷
+    "0A32..0A33    ; Grapheme_Base # Lo   [2] GURMUKHI LETTER LA..GURMUKHI LETTER LLA" ∷
+    "0A35..0A36    ; Grapheme_Base # Lo   [2] GURMUKHI LETTER VA..GURMUKHI LETTER SHA" ∷
+    "0A38..0A39    ; Grapheme_Base # Lo   [2] GURMUKHI LETTER SA..GURMUKHI LETTER HA" ∷
+    "0A3E..0A40    ; Grapheme_Base # Mc   [3] GURMUKHI VOWEL SIGN AA..GURMUKHI VOWEL SIGN II" ∷
+    "0A59..0A5C    ; Grapheme_Base # Lo   [4] GURMUKHI LETTER KHHA..GURMUKHI LETTER RRA" ∷
+    "0A5E          ; Grapheme_Base # Lo       GURMUKHI LETTER FA" ∷
+    "0A66..0A6F    ; Grapheme_Base # Nd  [10] GURMUKHI DIGIT ZERO..GURMUKHI DIGIT NINE" ∷
+    "0A72..0A74    ; Grapheme_Base # Lo   [3] GURMUKHI IRI..GURMUKHI EK ONKAR" ∷
+    "0A76          ; Grapheme_Base # Po       GURMUKHI ABBREVIATION SIGN" ∷
+    "0A83          ; Grapheme_Base # Mc       GUJARATI SIGN VISARGA" ∷
+    "0A85..0A8D    ; Grapheme_Base # Lo   [9] GUJARATI LETTER A..GUJARATI VOWEL CANDRA E" ∷
+    "0A8F..0A91    ; Grapheme_Base # Lo   [3] GUJARATI LETTER E..GUJARATI VOWEL CANDRA O" ∷
+    "0A93..0AA8    ; Grapheme_Base # Lo  [22] GUJARATI LETTER O..GUJARATI LETTER NA" ∷
+    "0AAA..0AB0    ; Grapheme_Base # Lo   [7] GUJARATI LETTER PA..GUJARATI LETTER RA" ∷
+    "0AB2..0AB3    ; Grapheme_Base # Lo   [2] GUJARATI LETTER LA..GUJARATI LETTER LLA" ∷
+    "0AB5..0AB9    ; Grapheme_Base # Lo   [5] GUJARATI LETTER VA..GUJARATI LETTER HA" ∷
+    "0ABD          ; Grapheme_Base # Lo       GUJARATI SIGN AVAGRAHA" ∷
+    "0ABE..0AC0    ; Grapheme_Base # Mc   [3] GUJARATI VOWEL SIGN AA..GUJARATI VOWEL SIGN II" ∷
+    "0AC9          ; Grapheme_Base # Mc       GUJARATI VOWEL SIGN CANDRA O" ∷
+    "0ACB..0ACC    ; Grapheme_Base # Mc   [2] GUJARATI VOWEL SIGN O..GUJARATI VOWEL SIGN AU" ∷
+    "0AD0          ; Grapheme_Base # Lo       GUJARATI OM" ∷
+    "0AE0..0AE1    ; Grapheme_Base # Lo   [2] GUJARATI LETTER VOCALIC RR..GUJARATI LETTER VOCALIC LL" ∷
+    "0AE6..0AEF    ; Grapheme_Base # Nd  [10] GUJARATI DIGIT ZERO..GUJARATI DIGIT NINE" ∷
+    "0AF0          ; Grapheme_Base # Po       GUJARATI ABBREVIATION SIGN" ∷
+    "0AF1          ; Grapheme_Base # Sc       GUJARATI RUPEE SIGN" ∷
+    "0AF9          ; Grapheme_Base # Lo       GUJARATI LETTER ZHA" ∷
+    "0B02..0B03    ; Grapheme_Base # Mc   [2] ORIYA SIGN ANUSVARA..ORIYA SIGN VISARGA" ∷
+    "0B05..0B0C    ; Grapheme_Base # Lo   [8] ORIYA LETTER A..ORIYA LETTER VOCALIC L" ∷
+    "0B0F..0B10    ; Grapheme_Base # Lo   [2] ORIYA LETTER E..ORIYA LETTER AI" ∷
+    "0B13..0B28    ; Grapheme_Base # Lo  [22] ORIYA LETTER O..ORIYA LETTER NA" ∷
+    "0B2A..0B30    ; Grapheme_Base # Lo   [7] ORIYA LETTER PA..ORIYA LETTER RA" ∷
+    "0B32..0B33    ; Grapheme_Base # Lo   [2] ORIYA LETTER LA..ORIYA LETTER LLA" ∷
+    "0B35..0B39    ; Grapheme_Base # Lo   [5] ORIYA LETTER VA..ORIYA LETTER HA" ∷
+    "0B3D          ; Grapheme_Base # Lo       ORIYA SIGN AVAGRAHA" ∷
+    "0B40          ; Grapheme_Base # Mc       ORIYA VOWEL SIGN II" ∷
+    "0B47..0B48    ; Grapheme_Base # Mc   [2] ORIYA VOWEL SIGN E..ORIYA VOWEL SIGN AI" ∷
+    "0B4B..0B4C    ; Grapheme_Base # Mc   [2] ORIYA VOWEL SIGN O..ORIYA VOWEL SIGN AU" ∷
+    "0B5C..0B5D    ; Grapheme_Base # Lo   [2] ORIYA LETTER RRA..ORIYA LETTER RHA" ∷
+    "0B5F..0B61    ; Grapheme_Base # Lo   [3] ORIYA LETTER YYA..ORIYA LETTER VOCALIC LL" ∷
+    "0B66..0B6F    ; Grapheme_Base # Nd  [10] ORIYA DIGIT ZERO..ORIYA DIGIT NINE" ∷
+    "0B70          ; Grapheme_Base # So       ORIYA ISSHAR" ∷
+    "0B71          ; Grapheme_Base # Lo       ORIYA LETTER WA" ∷
+    "0B72..0B77    ; Grapheme_Base # No   [6] ORIYA FRACTION ONE QUARTER..ORIYA FRACTION THREE SIXTEENTHS" ∷
+    "0B83          ; Grapheme_Base # Lo       TAMIL SIGN VISARGA" ∷
+    "0B85..0B8A    ; Grapheme_Base # Lo   [6] TAMIL LETTER A..TAMIL LETTER UU" ∷
+    "0B8E..0B90    ; Grapheme_Base # Lo   [3] TAMIL LETTER E..TAMIL LETTER AI" ∷
+    "0B92..0B95    ; Grapheme_Base # Lo   [4] TAMIL LETTER O..TAMIL LETTER KA" ∷
+    "0B99..0B9A    ; Grapheme_Base # Lo   [2] TAMIL LETTER NGA..TAMIL LETTER CA" ∷
+    "0B9C          ; Grapheme_Base # Lo       TAMIL LETTER JA" ∷
+    "0B9E..0B9F    ; Grapheme_Base # Lo   [2] TAMIL LETTER NYA..TAMIL LETTER TTA" ∷
+    "0BA3..0BA4    ; Grapheme_Base # Lo   [2] TAMIL LETTER NNA..TAMIL LETTER TA" ∷
+    "0BA8..0BAA    ; Grapheme_Base # Lo   [3] TAMIL LETTER NA..TAMIL LETTER PA" ∷
+    "0BAE..0BB9    ; Grapheme_Base # Lo  [12] TAMIL LETTER MA..TAMIL LETTER HA" ∷
+    "0BBF          ; Grapheme_Base # Mc       TAMIL VOWEL SIGN I" ∷
+    "0BC1..0BC2    ; Grapheme_Base # Mc   [2] TAMIL VOWEL SIGN U..TAMIL VOWEL SIGN UU" ∷
+    "0BC6..0BC8    ; Grapheme_Base # Mc   [3] TAMIL VOWEL SIGN E..TAMIL VOWEL SIGN AI" ∷
+    "0BCA..0BCC    ; Grapheme_Base # Mc   [3] TAMIL VOWEL SIGN O..TAMIL VOWEL SIGN AU" ∷
+    "0BD0          ; Grapheme_Base # Lo       TAMIL OM" ∷
+    "0BE6..0BEF    ; Grapheme_Base # Nd  [10] TAMIL DIGIT ZERO..TAMIL DIGIT NINE" ∷
+    "0BF0..0BF2    ; Grapheme_Base # No   [3] TAMIL NUMBER TEN..TAMIL NUMBER ONE THOUSAND" ∷
+    "0BF3..0BF8    ; Grapheme_Base # So   [6] TAMIL DAY SIGN..TAMIL AS ABOVE SIGN" ∷
+    "0BF9          ; Grapheme_Base # Sc       TAMIL RUPEE SIGN" ∷
+    "0BFA          ; Grapheme_Base # So       TAMIL NUMBER SIGN" ∷
+    "0C01..0C03    ; Grapheme_Base # Mc   [3] TELUGU SIGN CANDRABINDU..TELUGU SIGN VISARGA" ∷
+    "0C05..0C0C    ; Grapheme_Base # Lo   [8] TELUGU LETTER A..TELUGU LETTER VOCALIC L" ∷
+    "0C0E..0C10    ; Grapheme_Base # Lo   [3] TELUGU LETTER E..TELUGU LETTER AI" ∷
+    "0C12..0C28    ; Grapheme_Base # Lo  [23] TELUGU LETTER O..TELUGU LETTER NA" ∷
+    "0C2A..0C39    ; Grapheme_Base # Lo  [16] TELUGU LETTER PA..TELUGU LETTER HA" ∷
+    "0C3D          ; Grapheme_Base # Lo       TELUGU SIGN AVAGRAHA" ∷
+    "0C41..0C44    ; Grapheme_Base # Mc   [4] TELUGU VOWEL SIGN U..TELUGU VOWEL SIGN VOCALIC RR" ∷
+    "0C58..0C5A    ; Grapheme_Base # Lo   [3] TELUGU LETTER TSA..TELUGU LETTER RRRA" ∷
+    "0C5C..0C5D    ; Grapheme_Base # Lo   [2] TELUGU ARCHAIC SHRII..TELUGU LETTER NAKAARA POLLU" ∷
+    "0C60..0C61    ; Grapheme_Base # Lo   [2] TELUGU LETTER VOCALIC RR..TELUGU LETTER VOCALIC LL" ∷
+    "0C66..0C6F    ; Grapheme_Base # Nd  [10] TELUGU DIGIT ZERO..TELUGU DIGIT NINE" ∷
+    "0C77          ; Grapheme_Base # Po       TELUGU SIGN SIDDHAM" ∷
+    "0C78..0C7E    ; Grapheme_Base # No   [7] TELUGU FRACTION DIGIT ZERO FOR ODD POWERS OF FOUR..TELUGU FRACTION DIGIT THREE FOR EVEN POWERS OF FOUR" ∷
+    "0C7F          ; Grapheme_Base # So       TELUGU SIGN TUUMU" ∷
+    "0C80          ; Grapheme_Base # Lo       KANNADA SIGN SPACING CANDRABINDU" ∷
+    "0C82..0C83    ; Grapheme_Base # Mc   [2] KANNADA SIGN ANUSVARA..KANNADA SIGN VISARGA" ∷
+    "0C84          ; Grapheme_Base # Po       KANNADA SIGN SIDDHAM" ∷
+    "0C85..0C8C    ; Grapheme_Base # Lo   [8] KANNADA LETTER A..KANNADA LETTER VOCALIC L" ∷
+    "0C8E..0C90    ; Grapheme_Base # Lo   [3] KANNADA LETTER E..KANNADA LETTER AI" ∷
+    "0C92..0CA8    ; Grapheme_Base # Lo  [23] KANNADA LETTER O..KANNADA LETTER NA" ∷
+    "0CAA..0CB3    ; Grapheme_Base # Lo  [10] KANNADA LETTER PA..KANNADA LETTER LLA" ∷
+    "0CB5..0CB9    ; Grapheme_Base # Lo   [5] KANNADA LETTER VA..KANNADA LETTER HA" ∷
+    "0CBD          ; Grapheme_Base # Lo       KANNADA SIGN AVAGRAHA" ∷
+    "0CBE          ; Grapheme_Base # Mc       KANNADA VOWEL SIGN AA" ∷
+    "0CC1          ; Grapheme_Base # Mc       KANNADA VOWEL SIGN U" ∷
+    "0CC3..0CC4    ; Grapheme_Base # Mc   [2] KANNADA VOWEL SIGN VOCALIC R..KANNADA VOWEL SIGN VOCALIC RR" ∷
+    "0CDC..0CDE    ; Grapheme_Base # Lo   [3] KANNADA ARCHAIC SHRII..KANNADA LETTER FA" ∷
+    "0CE0..0CE1    ; Grapheme_Base # Lo   [2] KANNADA LETTER VOCALIC RR..KANNADA LETTER VOCALIC LL" ∷
+    "0CE6..0CEF    ; Grapheme_Base # Nd  [10] KANNADA DIGIT ZERO..KANNADA DIGIT NINE" ∷
+    "0CF1..0CF2    ; Grapheme_Base # Lo   [2] KANNADA SIGN JIHVAMULIYA..KANNADA SIGN UPADHMANIYA" ∷
+    "0CF3          ; Grapheme_Base # Mc       KANNADA SIGN COMBINING ANUSVARA ABOVE RIGHT" ∷
+    "0D02..0D03    ; Grapheme_Base # Mc   [2] MALAYALAM SIGN ANUSVARA..MALAYALAM SIGN VISARGA" ∷
+    "0D04..0D0C    ; Grapheme_Base # Lo   [9] MALAYALAM LETTER VEDIC ANUSVARA..MALAYALAM LETTER VOCALIC L" ∷
+    "0D0E..0D10    ; Grapheme_Base # Lo   [3] MALAYALAM LETTER E..MALAYALAM LETTER AI" ∷
+    "0D12..0D3A    ; Grapheme_Base # Lo  [41] MALAYALAM LETTER O..MALAYALAM LETTER TTTA" ∷
+    "0D3D          ; Grapheme_Base # Lo       MALAYALAM SIGN AVAGRAHA" ∷
+    "0D3F..0D40    ; Grapheme_Base # Mc   [2] MALAYALAM VOWEL SIGN I..MALAYALAM VOWEL SIGN II" ∷
+    "0D46..0D48    ; Grapheme_Base # Mc   [3] MALAYALAM VOWEL SIGN E..MALAYALAM VOWEL SIGN AI" ∷
+    "0D4A..0D4C    ; Grapheme_Base # Mc   [3] MALAYALAM VOWEL SIGN O..MALAYALAM VOWEL SIGN AU" ∷
+    "0D4E          ; Grapheme_Base # Lo       MALAYALAM LETTER DOT REPH" ∷
+    "0D4F          ; Grapheme_Base # So       MALAYALAM SIGN PARA" ∷
+    "0D54..0D56    ; Grapheme_Base # Lo   [3] MALAYALAM LETTER CHILLU M..MALAYALAM LETTER CHILLU LLL" ∷
+    "0D58..0D5E    ; Grapheme_Base # No   [7] MALAYALAM FRACTION ONE ONE-HUNDRED-AND-SIXTIETH..MALAYALAM FRACTION ONE FIFTH" ∷
+    "0D5F..0D61    ; Grapheme_Base # Lo   [3] MALAYALAM LETTER ARCHAIC II..MALAYALAM LETTER VOCALIC LL" ∷
+    "0D66..0D6F    ; Grapheme_Base # Nd  [10] MALAYALAM DIGIT ZERO..MALAYALAM DIGIT NINE" ∷
+    "0D70..0D78    ; Grapheme_Base # No   [9] MALAYALAM NUMBER TEN..MALAYALAM FRACTION THREE SIXTEENTHS" ∷
+    "0D79          ; Grapheme_Base # So       MALAYALAM DATE MARK" ∷
+    "0D7A..0D7F    ; Grapheme_Base # Lo   [6] MALAYALAM LETTER CHILLU NN..MALAYALAM LETTER CHILLU K" ∷
+    "0D82..0D83    ; Grapheme_Base # Mc   [2] SINHALA SIGN ANUSVARAYA..SINHALA SIGN VISARGAYA" ∷
+    "0D85..0D96    ; Grapheme_Base # Lo  [18] SINHALA LETTER AYANNA..SINHALA LETTER AUYANNA" ∷
+    "0D9A..0DB1    ; Grapheme_Base # Lo  [24] SINHALA LETTER ALPAPRAANA KAYANNA..SINHALA LETTER DANTAJA NAYANNA" ∷
+    "0DB3..0DBB    ; Grapheme_Base # Lo   [9] SINHALA LETTER SANYAKA DAYANNA..SINHALA LETTER RAYANNA" ∷
+    "0DBD          ; Grapheme_Base # Lo       SINHALA LETTER DANTAJA LAYANNA" ∷
+    "0DC0..0DC6    ; Grapheme_Base # Lo   [7] SINHALA LETTER VAYANNA..SINHALA LETTER FAYANNA" ∷
+    "0DD0..0DD1    ; Grapheme_Base # Mc   [2] SINHALA VOWEL SIGN KETTI AEDA-PILLA..SINHALA VOWEL SIGN DIGA AEDA-PILLA" ∷
+    "0DD8..0DDE    ; Grapheme_Base # Mc   [7] SINHALA VOWEL SIGN GAETTA-PILLA..SINHALA VOWEL SIGN KOMBUVA HAA GAYANUKITTA" ∷
+    "0DE6..0DEF    ; Grapheme_Base # Nd  [10] SINHALA LITH DIGIT ZERO..SINHALA LITH DIGIT NINE" ∷
+    "0DF2..0DF3    ; Grapheme_Base # Mc   [2] SINHALA VOWEL SIGN DIGA GAETTA-PILLA..SINHALA VOWEL SIGN DIGA GAYANUKITTA" ∷
+    "0DF4          ; Grapheme_Base # Po       SINHALA PUNCTUATION KUNDDALIYA" ∷
+    "0E01..0E30    ; Grapheme_Base # Lo  [48] THAI CHARACTER KO KAI..THAI CHARACTER SARA A" ∷
+    "0E32..0E33    ; Grapheme_Base # Lo   [2] THAI CHARACTER SARA AA..THAI CHARACTER SARA AM" ∷
+    "0E3F          ; Grapheme_Base # Sc       THAI CURRENCY SYMBOL BAHT" ∷
+    "0E40..0E45    ; Grapheme_Base # Lo   [6] THAI CHARACTER SARA E..THAI CHARACTER LAKKHANGYAO" ∷
+    "0E46          ; Grapheme_Base # Lm       THAI CHARACTER MAIYAMOK" ∷
+    "0E4F          ; Grapheme_Base # Po       THAI CHARACTER FONGMAN" ∷
+    "0E50..0E59    ; Grapheme_Base # Nd  [10] THAI DIGIT ZERO..THAI DIGIT NINE" ∷
+    "0E5A..0E5B    ; Grapheme_Base # Po   [2] THAI CHARACTER ANGKHANKHU..THAI CHARACTER KHOMUT" ∷
+    "0E81..0E82    ; Grapheme_Base # Lo   [2] LAO LETTER KO..LAO LETTER KHO SUNG" ∷
+    "0E84          ; Grapheme_Base # Lo       LAO LETTER KHO TAM" ∷
+    "0E86..0E8A    ; Grapheme_Base # Lo   [5] LAO LETTER PALI GHA..LAO LETTER SO TAM" ∷
+    "0E8C..0EA3    ; Grapheme_Base # Lo  [24] LAO LETTER PALI JHA..LAO LETTER LO LING" ∷
+    "0EA5          ; Grapheme_Base # Lo       LAO LETTER LO LOOT" ∷
+    "0EA7..0EB0    ; Grapheme_Base # Lo  [10] LAO LETTER WO..LAO VOWEL SIGN A" ∷
+    "0EB2..0EB3    ; Grapheme_Base # Lo   [2] LAO VOWEL SIGN AA..LAO VOWEL SIGN AM" ∷
+    "0EBD          ; Grapheme_Base # Lo       LAO SEMIVOWEL SIGN NYO" ∷
+    "0EC0..0EC4    ; Grapheme_Base # Lo   [5] LAO VOWEL SIGN E..LAO VOWEL SIGN AI" ∷
+    "0EC6          ; Grapheme_Base # Lm       LAO KO LA" ∷
+    "0ED0..0ED9    ; Grapheme_Base # Nd  [10] LAO DIGIT ZERO..LAO DIGIT NINE" ∷
+    "0EDC..0EDF    ; Grapheme_Base # Lo   [4] LAO HO NO..LAO LETTER KHMU NYO" ∷
+    "0F00          ; Grapheme_Base # Lo       TIBETAN SYLLABLE OM" ∷
+    "0F01..0F03    ; Grapheme_Base # So   [3] TIBETAN MARK GTER YIG MGO TRUNCATED A..TIBETAN MARK GTER YIG MGO -UM GTER TSHEG MA" ∷
+    "0F04..0F12    ; Grapheme_Base # Po  [15] TIBETAN MARK INITIAL YIG MGO MDUN MA..TIBETAN MARK RGYA GRAM SHAD" ∷
+    "0F13          ; Grapheme_Base # So       TIBETAN MARK CARET -DZUD RTAGS ME LONG CAN" ∷
+    "0F14          ; Grapheme_Base # Po       TIBETAN MARK GTER TSHEG" ∷
+    "0F15..0F17    ; Grapheme_Base # So   [3] TIBETAN LOGOTYPE SIGN CHAD RTAGS..TIBETAN ASTROLOGICAL SIGN SGRA GCAN -CHAR RTAGS" ∷
+    "0F1A..0F1F    ; Grapheme_Base # So   [6] TIBETAN SIGN RDEL DKAR GCIG..TIBETAN SIGN RDEL DKAR RDEL NAG" ∷
+    "0F20..0F29    ; Grapheme_Base # Nd  [10] TIBETAN DIGIT ZERO..TIBETAN DIGIT NINE" ∷
+    "0F2A..0F33    ; Grapheme_Base # No  [10] TIBETAN DIGIT HALF ONE..TIBETAN DIGIT HALF ZERO" ∷
+    "0F34          ; Grapheme_Base # So       TIBETAN MARK BSDUS RTAGS" ∷
+    "0F36          ; Grapheme_Base # So       TIBETAN MARK CARET -DZUD RTAGS BZHI MIG CAN" ∷
+    "0F38          ; Grapheme_Base # So       TIBETAN MARK CHE MGO" ∷
+    "0F3A          ; Grapheme_Base # Ps       TIBETAN MARK GUG RTAGS GYON" ∷
+    "0F3B          ; Grapheme_Base # Pe       TIBETAN MARK GUG RTAGS GYAS" ∷
+    "0F3C          ; Grapheme_Base # Ps       TIBETAN MARK ANG KHANG GYON" ∷
+    "0F3D          ; Grapheme_Base # Pe       TIBETAN MARK ANG KHANG GYAS" ∷
+    "0F3E..0F3F    ; Grapheme_Base # Mc   [2] TIBETAN SIGN YAR TSHES..TIBETAN SIGN MAR TSHES" ∷
+    "0F40..0F47    ; Grapheme_Base # Lo   [8] TIBETAN LETTER KA..TIBETAN LETTER JA" ∷
+    "0F49..0F6C    ; Grapheme_Base # Lo  [36] TIBETAN LETTER NYA..TIBETAN LETTER RRA" ∷
+    "0F7F          ; Grapheme_Base # Mc       TIBETAN SIGN RNAM BCAD" ∷
+    "0F85          ; Grapheme_Base # Po       TIBETAN MARK PALUTA" ∷
+    "0F88..0F8C    ; Grapheme_Base # Lo   [5] TIBETAN SIGN LCE TSA CAN..TIBETAN SIGN INVERTED MCHU CAN" ∷
+    "0FBE..0FC5    ; Grapheme_Base # So   [8] TIBETAN KU RU KHA..TIBETAN SYMBOL RDO RJE" ∷
+    "0FC7..0FCC    ; Grapheme_Base # So   [6] TIBETAN SYMBOL RDO RJE RGYA GRAM..TIBETAN SYMBOL NOR BU BZHI -KHYIL" ∷
+    "0FCE..0FCF    ; Grapheme_Base # So   [2] TIBETAN SIGN RDEL NAG RDEL DKAR..TIBETAN SIGN RDEL NAG GSUM" ∷
+    "0FD0..0FD4    ; Grapheme_Base # Po   [5] TIBETAN MARK BSKA- SHOG GI MGO RGYAN..TIBETAN MARK CLOSING BRDA RNYING YIG MGO SGAB MA" ∷
+    "0FD5..0FD8    ; Grapheme_Base # So   [4] RIGHT-FACING SVASTI SIGN..LEFT-FACING SVASTI SIGN WITH DOTS" ∷
+    "0FD9..0FDA    ; Grapheme_Base # Po   [2] TIBETAN MARK LEADING MCHAN RTAGS..TIBETAN MARK TRAILING MCHAN RTAGS" ∷
+    "1000..102A    ; Grapheme_Base # Lo  [43] MYANMAR LETTER KA..MYANMAR LETTER AU" ∷
+    "102B..102C    ; Grapheme_Base # Mc   [2] MYANMAR VOWEL SIGN TALL AA..MYANMAR VOWEL SIGN AA" ∷
+    "1031          ; Grapheme_Base # Mc       MYANMAR VOWEL SIGN E" ∷
+    "1038          ; Grapheme_Base # Mc       MYANMAR SIGN VISARGA" ∷
+    "103B..103C    ; Grapheme_Base # Mc   [2] MYANMAR CONSONANT SIGN MEDIAL YA..MYANMAR CONSONANT SIGN MEDIAL RA" ∷
+    "103F          ; Grapheme_Base # Lo       MYANMAR LETTER GREAT SA" ∷
+    "1040..1049    ; Grapheme_Base # Nd  [10] MYANMAR DIGIT ZERO..MYANMAR DIGIT NINE" ∷
+    "104A..104F    ; Grapheme_Base # Po   [6] MYANMAR SIGN LITTLE SECTION..MYANMAR SYMBOL GENITIVE" ∷
+    "1050..1055    ; Grapheme_Base # Lo   [6] MYANMAR LETTER SHA..MYANMAR LETTER VOCALIC LL" ∷
+    "1056..1057    ; Grapheme_Base # Mc   [2] MYANMAR VOWEL SIGN VOCALIC R..MYANMAR VOWEL SIGN VOCALIC RR" ∷
+    "105A..105D    ; Grapheme_Base # Lo   [4] MYANMAR LETTER MON NGA..MYANMAR LETTER MON BBE" ∷
+    "1061          ; Grapheme_Base # Lo       MYANMAR LETTER SGAW KAREN SHA" ∷
+    "1062..1064    ; Grapheme_Base # Mc   [3] MYANMAR VOWEL SIGN SGAW KAREN EU..MYANMAR TONE MARK SGAW KAREN KE PHO" ∷
+    "1065..1066    ; Grapheme_Base # Lo   [2] MYANMAR LETTER WESTERN PWO KAREN THA..MYANMAR LETTER WESTERN PWO KAREN PWA" ∷
+    "1067..106D    ; Grapheme_Base # Mc   [7] MYANMAR VOWEL SIGN WESTERN PWO KAREN EU..MYANMAR SIGN WESTERN PWO KAREN TONE-5" ∷
+    "106E..1070    ; Grapheme_Base # Lo   [3] MYANMAR LETTER EASTERN PWO KAREN NNA..MYANMAR LETTER EASTERN PWO KAREN GHWA" ∷
+    "1075..1081    ; Grapheme_Base # Lo  [13] MYANMAR LETTER SHAN KA..MYANMAR LETTER SHAN HA" ∷
+    "1083..1084    ; Grapheme_Base # Mc   [2] MYANMAR VOWEL SIGN SHAN AA..MYANMAR VOWEL SIGN SHAN E" ∷
+    "1087..108C    ; Grapheme_Base # Mc   [6] MYANMAR SIGN SHAN TONE-2..MYANMAR SIGN SHAN COUNCIL TONE-3" ∷
+    "108E          ; Grapheme_Base # Lo       MYANMAR LETTER RUMAI PALAUNG FA" ∷
+    "108F          ; Grapheme_Base # Mc       MYANMAR SIGN RUMAI PALAUNG TONE-5" ∷
+    "1090..1099    ; Grapheme_Base # Nd  [10] MYANMAR SHAN DIGIT ZERO..MYANMAR SHAN DIGIT NINE" ∷
+    "109A..109C    ; Grapheme_Base # Mc   [3] MYANMAR SIGN KHAMTI TONE-1..MYANMAR VOWEL SIGN AITON A" ∷
+    "109E..109F    ; Grapheme_Base # So   [2] MYANMAR SYMBOL SHAN ONE..MYANMAR SYMBOL SHAN EXCLAMATION" ∷
+    "10A0..10C5    ; Grapheme_Base # L&  [38] GEORGIAN CAPITAL LETTER AN..GEORGIAN CAPITAL LETTER HOE" ∷
+    "10C7          ; Grapheme_Base # L&       GEORGIAN CAPITAL LETTER YN" ∷
+    "10CD          ; Grapheme_Base # L&       GEORGIAN CAPITAL LETTER AEN" ∷
+    "10D0..10FA    ; Grapheme_Base # L&  [43] GEORGIAN LETTER AN..GEORGIAN LETTER AIN" ∷
+    "10FB          ; Grapheme_Base # Po       GEORGIAN PARAGRAPH SEPARATOR" ∷
+    "10FC          ; Grapheme_Base # Lm       MODIFIER LETTER GEORGIAN NAR" ∷
+    "10FD..10FF    ; Grapheme_Base # L&   [3] GEORGIAN LETTER AEN..GEORGIAN LETTER LABIAL SIGN" ∷
+    "1100..1248    ; Grapheme_Base # Lo [329] HANGUL CHOSEONG KIYEOK..ETHIOPIC SYLLABLE QWA" ∷
+    "124A..124D    ; Grapheme_Base # Lo   [4] ETHIOPIC SYLLABLE QWI..ETHIOPIC SYLLABLE QWE" ∷
+    "1250..1256    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE QHA..ETHIOPIC SYLLABLE QHO" ∷
+    "1258          ; Grapheme_Base # Lo       ETHIOPIC SYLLABLE QHWA" ∷
+    "125A..125D    ; Grapheme_Base # Lo   [4] ETHIOPIC SYLLABLE QHWI..ETHIOPIC SYLLABLE QHWE" ∷
+    "1260..1288    ; Grapheme_Base # Lo  [41] ETHIOPIC SYLLABLE BA..ETHIOPIC SYLLABLE XWA" ∷
+    "128A..128D    ; Grapheme_Base # Lo   [4] ETHIOPIC SYLLABLE XWI..ETHIOPIC SYLLABLE XWE" ∷
+    "1290..12B0    ; Grapheme_Base # Lo  [33] ETHIOPIC SYLLABLE NA..ETHIOPIC SYLLABLE KWA" ∷
+    "12B2..12B5    ; Grapheme_Base # Lo   [4] ETHIOPIC SYLLABLE KWI..ETHIOPIC SYLLABLE KWE" ∷
+    "12B8..12BE    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE KXA..ETHIOPIC SYLLABLE KXO" ∷
+    "12C0          ; Grapheme_Base # Lo       ETHIOPIC SYLLABLE KXWA" ∷
+    "12C2..12C5    ; Grapheme_Base # Lo   [4] ETHIOPIC SYLLABLE KXWI..ETHIOPIC SYLLABLE KXWE" ∷
+    "12C8..12D6    ; Grapheme_Base # Lo  [15] ETHIOPIC SYLLABLE WA..ETHIOPIC SYLLABLE PHARYNGEAL O" ∷
+    "12D8..1310    ; Grapheme_Base # Lo  [57] ETHIOPIC SYLLABLE ZA..ETHIOPIC SYLLABLE GWA" ∷
+    "1312..1315    ; Grapheme_Base # Lo   [4] ETHIOPIC SYLLABLE GWI..ETHIOPIC SYLLABLE GWE" ∷
+    "1318..135A    ; Grapheme_Base # Lo  [67] ETHIOPIC SYLLABLE GGA..ETHIOPIC SYLLABLE FYA" ∷
+    "1360..1368    ; Grapheme_Base # Po   [9] ETHIOPIC SECTION MARK..ETHIOPIC PARAGRAPH SEPARATOR" ∷
+    "1369..137C    ; Grapheme_Base # No  [20] ETHIOPIC DIGIT ONE..ETHIOPIC NUMBER TEN THOUSAND" ∷
+    "1380..138F    ; Grapheme_Base # Lo  [16] ETHIOPIC SYLLABLE SEBATBEIT MWA..ETHIOPIC SYLLABLE PWE" ∷
+    "1390..1399    ; Grapheme_Base # So  [10] ETHIOPIC TONAL MARK YIZET..ETHIOPIC TONAL MARK KURT" ∷
+    "13A0..13F5    ; Grapheme_Base # L&  [86] CHEROKEE LETTER A..CHEROKEE LETTER MV" ∷
+    "13F8..13FD    ; Grapheme_Base # L&   [6] CHEROKEE SMALL LETTER YE..CHEROKEE SMALL LETTER MV" ∷
+    "1400          ; Grapheme_Base # Pd       CANADIAN SYLLABICS HYPHEN" ∷
+    "1401..166C    ; Grapheme_Base # Lo [620] CANADIAN SYLLABICS E..CANADIAN SYLLABICS CARRIER TTSA" ∷
+    "166D          ; Grapheme_Base # So       CANADIAN SYLLABICS CHI SIGN" ∷
+    "166E          ; Grapheme_Base # Po       CANADIAN SYLLABICS FULL STOP" ∷
+    "166F..167F    ; Grapheme_Base # Lo  [17] CANADIAN SYLLABICS QAI..CANADIAN SYLLABICS BLACKFOOT W" ∷
+    "1680          ; Grapheme_Base # Zs       OGHAM SPACE MARK" ∷
+    "1681..169A    ; Grapheme_Base # Lo  [26] OGHAM LETTER BEITH..OGHAM LETTER PEITH" ∷
+    "169B          ; Grapheme_Base # Ps       OGHAM FEATHER MARK" ∷
+    "169C          ; Grapheme_Base # Pe       OGHAM REVERSED FEATHER MARK" ∷
+    "16A0..16EA    ; Grapheme_Base # Lo  [75] RUNIC LETTER FEHU FEOH FE F..RUNIC LETTER X" ∷
+    "16EB..16ED    ; Grapheme_Base # Po   [3] RUNIC SINGLE PUNCTUATION..RUNIC CROSS PUNCTUATION" ∷
+    "16EE..16F0    ; Grapheme_Base # Nl   [3] RUNIC ARLAUG SYMBOL..RUNIC BELGTHOR SYMBOL" ∷
+    "16F1..16F8    ; Grapheme_Base # Lo   [8] RUNIC LETTER K..RUNIC LETTER FRANKS CASKET AESC" ∷
+    "1700..1711    ; Grapheme_Base # Lo  [18] TAGALOG LETTER A..TAGALOG LETTER HA" ∷
+    "171F..1731    ; Grapheme_Base # Lo  [19] TAGALOG LETTER ARCHAIC RA..HANUNOO LETTER HA" ∷
+    "1735..1736    ; Grapheme_Base # Po   [2] PHILIPPINE SINGLE PUNCTUATION..PHILIPPINE DOUBLE PUNCTUATION" ∷
+    "1740..1751    ; Grapheme_Base # Lo  [18] BUHID LETTER A..BUHID LETTER HA" ∷
+    "1760..176C    ; Grapheme_Base # Lo  [13] TAGBANWA LETTER A..TAGBANWA LETTER YA" ∷
+    "176E..1770    ; Grapheme_Base # Lo   [3] TAGBANWA LETTER LA..TAGBANWA LETTER SA" ∷
+    "1780..17B3    ; Grapheme_Base # Lo  [52] KHMER LETTER KA..KHMER INDEPENDENT VOWEL QAU" ∷
+    "17B6          ; Grapheme_Base # Mc       KHMER VOWEL SIGN AA" ∷
+    "17BE..17C5    ; Grapheme_Base # Mc   [8] KHMER VOWEL SIGN OE..KHMER VOWEL SIGN AU" ∷
+    "17C7..17C8    ; Grapheme_Base # Mc   [2] KHMER SIGN REAHMUK..KHMER SIGN YUUKALEAPINTU" ∷
+    "17D4..17D6    ; Grapheme_Base # Po   [3] KHMER SIGN KHAN..KHMER SIGN CAMNUC PII KUUH" ∷
+    "17D7          ; Grapheme_Base # Lm       KHMER SIGN LEK TOO" ∷
+    "17D8..17DA    ; Grapheme_Base # Po   [3] KHMER SIGN BEYYAL..KHMER SIGN KOOMUUT" ∷
+    "17DB          ; Grapheme_Base # Sc       KHMER CURRENCY SYMBOL RIEL" ∷
+    "17DC          ; Grapheme_Base # Lo       KHMER SIGN AVAKRAHASANYA" ∷
+    "17E0..17E9    ; Grapheme_Base # Nd  [10] KHMER DIGIT ZERO..KHMER DIGIT NINE" ∷
+    "17F0..17F9    ; Grapheme_Base # No  [10] KHMER SYMBOL LEK ATTAK SON..KHMER SYMBOL LEK ATTAK PRAM-BUON" ∷
+    "1800..1805    ; Grapheme_Base # Po   [6] MONGOLIAN BIRGA..MONGOLIAN FOUR DOTS" ∷
+    "1806          ; Grapheme_Base # Pd       MONGOLIAN TODO SOFT HYPHEN" ∷
+    "1807..180A    ; Grapheme_Base # Po   [4] MONGOLIAN SIBE SYLLABLE BOUNDARY MARKER..MONGOLIAN NIRUGU" ∷
+    "1810..1819    ; Grapheme_Base # Nd  [10] MONGOLIAN DIGIT ZERO..MONGOLIAN DIGIT NINE" ∷
+    "1820..1842    ; Grapheme_Base # Lo  [35] MONGOLIAN LETTER A..MONGOLIAN LETTER CHI" ∷
+    "1843          ; Grapheme_Base # Lm       MONGOLIAN LETTER TODO LONG VOWEL SIGN" ∷
+    "1844..1878    ; Grapheme_Base # Lo  [53] MONGOLIAN LETTER TODO E..MONGOLIAN LETTER CHA WITH TWO DOTS" ∷
+    "1880..1884    ; Grapheme_Base # Lo   [5] MONGOLIAN LETTER ALI GALI ANUSVARA ONE..MONGOLIAN LETTER ALI GALI INVERTED UBADAMA" ∷
+    "1887..18A8    ; Grapheme_Base # Lo  [34] MONGOLIAN LETTER ALI GALI A..MONGOLIAN LETTER MANCHU ALI GALI BHA" ∷
+    "18AA          ; Grapheme_Base # Lo       MONGOLIAN LETTER MANCHU ALI GALI LHA" ∷
+    "18B0..18F5    ; Grapheme_Base # Lo  [70] CANADIAN SYLLABICS OY..CANADIAN SYLLABICS CARRIER DENTAL S" ∷
+    "1900..191E    ; Grapheme_Base # Lo  [31] LIMBU VOWEL-CARRIER LETTER..LIMBU LETTER TRA" ∷
+    "1923..1926    ; Grapheme_Base # Mc   [4] LIMBU VOWEL SIGN EE..LIMBU VOWEL SIGN AU" ∷
+    "1929..192B    ; Grapheme_Base # Mc   [3] LIMBU SUBJOINED LETTER YA..LIMBU SUBJOINED LETTER WA" ∷
+    "1930..1931    ; Grapheme_Base # Mc   [2] LIMBU SMALL LETTER KA..LIMBU SMALL LETTER NGA" ∷
+    "1933..1938    ; Grapheme_Base # Mc   [6] LIMBU SMALL LETTER TA..LIMBU SMALL LETTER LA" ∷
+    "1940          ; Grapheme_Base # So       LIMBU SIGN LOO" ∷
+    "1944..1945    ; Grapheme_Base # Po   [2] LIMBU EXCLAMATION MARK..LIMBU QUESTION MARK" ∷
+    "1946..194F    ; Grapheme_Base # Nd  [10] LIMBU DIGIT ZERO..LIMBU DIGIT NINE" ∷
+    "1950..196D    ; Grapheme_Base # Lo  [30] TAI LE LETTER KA..TAI LE LETTER AI" ∷
+    "1970..1974    ; Grapheme_Base # Lo   [5] TAI LE LETTER TONE-2..TAI LE LETTER TONE-6" ∷
+    "1980..19AB    ; Grapheme_Base # Lo  [44] NEW TAI LUE LETTER HIGH QA..NEW TAI LUE LETTER LOW SUA" ∷
+    "19B0..19C9    ; Grapheme_Base # Lo  [26] NEW TAI LUE VOWEL SIGN VOWEL SHORTENER..NEW TAI LUE TONE MARK-2" ∷
+    "19D0..19D9    ; Grapheme_Base # Nd  [10] NEW TAI LUE DIGIT ZERO..NEW TAI LUE DIGIT NINE" ∷
+    "19DA          ; Grapheme_Base # No       NEW TAI LUE THAM DIGIT ONE" ∷
+    "19DE..19FF    ; Grapheme_Base # So  [34] NEW TAI LUE SIGN LAE..KHMER SYMBOL DAP-PRAM ROC" ∷
+    "1A00..1A16    ; Grapheme_Base # Lo  [23] BUGINESE LETTER KA..BUGINESE LETTER HA" ∷
+    "1A19..1A1A    ; Grapheme_Base # Mc   [2] BUGINESE VOWEL SIGN E..BUGINESE VOWEL SIGN O" ∷
+    "1A1E..1A1F    ; Grapheme_Base # Po   [2] BUGINESE PALLAWA..BUGINESE END OF SECTION" ∷
+    "1A20..1A54    ; Grapheme_Base # Lo  [53] TAI THAM LETTER HIGH KA..TAI THAM LETTER GREAT SA" ∷
+    "1A55          ; Grapheme_Base # Mc       TAI THAM CONSONANT SIGN MEDIAL RA" ∷
+    "1A57          ; Grapheme_Base # Mc       TAI THAM CONSONANT SIGN LA TANG LAI" ∷
+    "1A61          ; Grapheme_Base # Mc       TAI THAM VOWEL SIGN A" ∷
+    "1A63..1A64    ; Grapheme_Base # Mc   [2] TAI THAM VOWEL SIGN AA..TAI THAM VOWEL SIGN TALL AA" ∷
+    "1A6D..1A72    ; Grapheme_Base # Mc   [6] TAI THAM VOWEL SIGN OY..TAI THAM VOWEL SIGN THAM AI" ∷
+    "1A80..1A89    ; Grapheme_Base # Nd  [10] TAI THAM HORA DIGIT ZERO..TAI THAM HORA DIGIT NINE" ∷
+    "1A90..1A99    ; Grapheme_Base # Nd  [10] TAI THAM THAM DIGIT ZERO..TAI THAM THAM DIGIT NINE" ∷
+    "1AA0..1AA6    ; Grapheme_Base # Po   [7] TAI THAM SIGN WIANG..TAI THAM SIGN REVERSED ROTATED RANA" ∷
+    "1AA7          ; Grapheme_Base # Lm       TAI THAM SIGN MAI YAMOK" ∷
+    "1AA8..1AAD    ; Grapheme_Base # Po   [6] TAI THAM SIGN KAAN..TAI THAM SIGN CAANG" ∷
+    "1B04          ; Grapheme_Base # Mc       BALINESE SIGN BISAH" ∷
+    "1B05..1B33    ; Grapheme_Base # Lo  [47] BALINESE LETTER AKARA..BALINESE LETTER HA" ∷
+    "1B3E..1B41    ; Grapheme_Base # Mc   [4] BALINESE VOWEL SIGN TALING..BALINESE VOWEL SIGN TALING REPA TEDUNG" ∷
+    "1B45..1B4C    ; Grapheme_Base # Lo   [8] BALINESE LETTER KAF SASAK..BALINESE LETTER ARCHAIC JNYA" ∷
+    "1B4E..1B4F    ; Grapheme_Base # Po   [2] BALINESE INVERTED CARIK SIKI..BALINESE INVERTED CARIK PAREREN" ∷
+    "1B50..1B59    ; Grapheme_Base # Nd  [10] BALINESE DIGIT ZERO..BALINESE DIGIT NINE" ∷
+    "1B5A..1B60    ; Grapheme_Base # Po   [7] BALINESE PANTI..BALINESE PAMENENG" ∷
+    "1B61..1B6A    ; Grapheme_Base # So  [10] BALINESE MUSICAL SYMBOL DONG..BALINESE MUSICAL SYMBOL DANG GEDE" ∷
+    "1B74..1B7C    ; Grapheme_Base # So   [9] BALINESE MUSICAL SYMBOL RIGHT-HAND OPEN DUG..BALINESE MUSICAL SYMBOL LEFT-HAND OPEN PING" ∷
+    "1B7D..1B7F    ; Grapheme_Base # Po   [3] BALINESE PANTI LANTANG..BALINESE PANTI BAWAK" ∷
+    "1B82          ; Grapheme_Base # Mc       SUNDANESE SIGN PANGWISAD" ∷
+    "1B83..1BA0    ; Grapheme_Base # Lo  [30] SUNDANESE LETTER A..SUNDANESE LETTER HA" ∷
+    "1BA1          ; Grapheme_Base # Mc       SUNDANESE CONSONANT SIGN PAMINGKAL" ∷
+    "1BA6..1BA7    ; Grapheme_Base # Mc   [2] SUNDANESE VOWEL SIGN PANAELAENG..SUNDANESE VOWEL SIGN PANOLONG" ∷
+    "1BAE..1BAF    ; Grapheme_Base # Lo   [2] SUNDANESE LETTER KHA..SUNDANESE LETTER SYA" ∷
+    "1BB0..1BB9    ; Grapheme_Base # Nd  [10] SUNDANESE DIGIT ZERO..SUNDANESE DIGIT NINE" ∷
+    "1BBA..1BE5    ; Grapheme_Base # Lo  [44] SUNDANESE AVAGRAHA..BATAK LETTER U" ∷
+    "1BE7          ; Grapheme_Base # Mc       BATAK VOWEL SIGN E" ∷
+    "1BEA..1BEC    ; Grapheme_Base # Mc   [3] BATAK VOWEL SIGN I..BATAK VOWEL SIGN O" ∷
+    "1BEE          ; Grapheme_Base # Mc       BATAK VOWEL SIGN U" ∷
+    "1BFC..1BFF    ; Grapheme_Base # Po   [4] BATAK SYMBOL BINDU NA METEK..BATAK SYMBOL BINDU PANGOLAT" ∷
+    "1C00..1C23    ; Grapheme_Base # Lo  [36] LEPCHA LETTER KA..LEPCHA LETTER A" ∷
+    "1C24..1C2B    ; Grapheme_Base # Mc   [8] LEPCHA SUBJOINED LETTER YA..LEPCHA VOWEL SIGN UU" ∷
+    "1C34..1C35    ; Grapheme_Base # Mc   [2] LEPCHA CONSONANT SIGN NYIN-DO..LEPCHA CONSONANT SIGN KANG" ∷
+    "1C3B..1C3F    ; Grapheme_Base # Po   [5] LEPCHA PUNCTUATION TA-ROL..LEPCHA PUNCTUATION TSHOOK" ∷
+    "1C40..1C49    ; Grapheme_Base # Nd  [10] LEPCHA DIGIT ZERO..LEPCHA DIGIT NINE" ∷
+    "1C4D..1C4F    ; Grapheme_Base # Lo   [3] LEPCHA LETTER TTA..LEPCHA LETTER DDA" ∷
+    "1C50..1C59    ; Grapheme_Base # Nd  [10] OL CHIKI DIGIT ZERO..OL CHIKI DIGIT NINE" ∷
+    "1C5A..1C77    ; Grapheme_Base # Lo  [30] OL CHIKI LETTER LA..OL CHIKI LETTER OH" ∷
+    "1C78..1C7D    ; Grapheme_Base # Lm   [6] OL CHIKI MU TTUDDAG..OL CHIKI AHAD" ∷
+    "1C7E..1C7F    ; Grapheme_Base # Po   [2] OL CHIKI PUNCTUATION MUCAAD..OL CHIKI PUNCTUATION DOUBLE MUCAAD" ∷
+    "1C80..1C8A    ; Grapheme_Base # L&  [11] CYRILLIC SMALL LETTER ROUNDED VE..CYRILLIC SMALL LETTER TJE" ∷
+    "1C90..1CBA    ; Grapheme_Base # L&  [43] GEORGIAN MTAVRULI CAPITAL LETTER AN..GEORGIAN MTAVRULI CAPITAL LETTER AIN" ∷
+    "1CBD..1CBF    ; Grapheme_Base # L&   [3] GEORGIAN MTAVRULI CAPITAL LETTER AEN..GEORGIAN MTAVRULI CAPITAL LETTER LABIAL SIGN" ∷
+    "1CC0..1CC7    ; Grapheme_Base # Po   [8] SUNDANESE PUNCTUATION BINDU SURYA..SUNDANESE PUNCTUATION BINDU BA SATANGA" ∷
+    "1CD3          ; Grapheme_Base # Po       VEDIC SIGN NIHSHVASA" ∷
+    "1CE1          ; Grapheme_Base # Mc       VEDIC TONE ATHARVAVEDIC INDEPENDENT SVARITA" ∷
+    "1CE9..1CEC    ; Grapheme_Base # Lo   [4] VEDIC SIGN ANUSVARA ANTARGOMUKHA..VEDIC SIGN ANUSVARA VAMAGOMUKHA WITH TAIL" ∷
+    "1CEE..1CF3    ; Grapheme_Base # Lo   [6] VEDIC SIGN HEXIFORM LONG ANUSVARA..VEDIC SIGN ROTATED ARDHAVISARGA" ∷
+    "1CF5..1CF6    ; Grapheme_Base # Lo   [2] VEDIC SIGN JIHVAMULIYA..VEDIC SIGN UPADHMANIYA" ∷
+    "1CF7          ; Grapheme_Base # Mc       VEDIC SIGN ATIKRAMA" ∷
+    "1CFA          ; Grapheme_Base # Lo       VEDIC SIGN DOUBLE ANUSVARA ANTARGOMUKHA" ∷
+    "1D00..1D2B    ; Grapheme_Base # L&  [44] LATIN LETTER SMALL CAPITAL A..CYRILLIC LETTER SMALL CAPITAL EL" ∷
+    "1D2C..1D6A    ; Grapheme_Base # Lm  [63] MODIFIER LETTER CAPITAL A..GREEK SUBSCRIPT SMALL LETTER CHI" ∷
+    "1D6B..1D77    ; Grapheme_Base # L&  [13] LATIN SMALL LETTER UE..LATIN SMALL LETTER TURNED G" ∷
+    "1D78          ; Grapheme_Base # Lm       MODIFIER LETTER CYRILLIC EN" ∷
+    "1D79..1D9A    ; Grapheme_Base # L&  [34] LATIN SMALL LETTER INSULAR G..LATIN SMALL LETTER EZH WITH RETROFLEX HOOK" ∷
+    "1D9B..1DBF    ; Grapheme_Base # Lm  [37] MODIFIER LETTER SMALL TURNED ALPHA..MODIFIER LETTER SMALL THETA" ∷
+    "1E00..1F15    ; Grapheme_Base # L& [278] LATIN CAPITAL LETTER A WITH RING BELOW..GREEK SMALL LETTER EPSILON WITH DASIA AND OXIA" ∷
+    "1F18..1F1D    ; Grapheme_Base # L&   [6] GREEK CAPITAL LETTER EPSILON WITH PSILI..GREEK CAPITAL LETTER EPSILON WITH DASIA AND OXIA" ∷
+    "1F20..1F45    ; Grapheme_Base # L&  [38] GREEK SMALL LETTER ETA WITH PSILI..GREEK SMALL LETTER OMICRON WITH DASIA AND OXIA" ∷
+    "1F48..1F4D    ; Grapheme_Base # L&   [6] GREEK CAPITAL LETTER OMICRON WITH PSILI..GREEK CAPITAL LETTER OMICRON WITH DASIA AND OXIA" ∷
+    "1F50..1F57    ; Grapheme_Base # L&   [8] GREEK SMALL LETTER UPSILON WITH PSILI..GREEK SMALL LETTER UPSILON WITH DASIA AND PERISPOMENI" ∷
+    "1F59          ; Grapheme_Base # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA" ∷
+    "1F5B          ; Grapheme_Base # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA AND VARIA" ∷
+    "1F5D          ; Grapheme_Base # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA AND OXIA" ∷
+    "1F5F..1F7D    ; Grapheme_Base # L&  [31] GREEK CAPITAL LETTER UPSILON WITH DASIA AND PERISPOMENI..GREEK SMALL LETTER OMEGA WITH OXIA" ∷
+    "1F80..1FB4    ; Grapheme_Base # L&  [53] GREEK SMALL LETTER ALPHA WITH PSILI AND YPOGEGRAMMENI..GREEK SMALL LETTER ALPHA WITH OXIA AND YPOGEGRAMMENI" ∷
+    "1FB6..1FBC    ; Grapheme_Base # L&   [7] GREEK SMALL LETTER ALPHA WITH PERISPOMENI..GREEK CAPITAL LETTER ALPHA WITH PROSGEGRAMMENI" ∷
+    "1FBD          ; Grapheme_Base # Sk       GREEK KORONIS" ∷
+    "1FBE          ; Grapheme_Base # L&       GREEK PROSGEGRAMMENI" ∷
+    "1FBF..1FC1    ; Grapheme_Base # Sk   [3] GREEK PSILI..GREEK DIALYTIKA AND PERISPOMENI" ∷
+    "1FC2..1FC4    ; Grapheme_Base # L&   [3] GREEK SMALL LETTER ETA WITH VARIA AND YPOGEGRAMMENI..GREEK SMALL LETTER ETA WITH OXIA AND YPOGEGRAMMENI" ∷
+    "1FC6..1FCC    ; Grapheme_Base # L&   [7] GREEK SMALL LETTER ETA WITH PERISPOMENI..GREEK CAPITAL LETTER ETA WITH PROSGEGRAMMENI" ∷
+    "1FCD..1FCF    ; Grapheme_Base # Sk   [3] GREEK PSILI AND VARIA..GREEK PSILI AND PERISPOMENI" ∷
+    "1FD0..1FD3    ; Grapheme_Base # L&   [4] GREEK SMALL LETTER IOTA WITH VRACHY..GREEK SMALL LETTER IOTA WITH DIALYTIKA AND OXIA" ∷
+    "1FD6..1FDB    ; Grapheme_Base # L&   [6] GREEK SMALL LETTER IOTA WITH PERISPOMENI..GREEK CAPITAL LETTER IOTA WITH OXIA" ∷
+    "1FDD..1FDF    ; Grapheme_Base # Sk   [3] GREEK DASIA AND VARIA..GREEK DASIA AND PERISPOMENI" ∷
+    "1FE0..1FEC    ; Grapheme_Base # L&  [13] GREEK SMALL LETTER UPSILON WITH VRACHY..GREEK CAPITAL LETTER RHO WITH DASIA" ∷
+    "1FED..1FEF    ; Grapheme_Base # Sk   [3] GREEK DIALYTIKA AND VARIA..GREEK VARIA" ∷
+    "1FF2..1FF4    ; Grapheme_Base # L&   [3] GREEK SMALL LETTER OMEGA WITH VARIA AND YPOGEGRAMMENI..GREEK SMALL LETTER OMEGA WITH OXIA AND YPOGEGRAMMENI" ∷
+    "1FF6..1FFC    ; Grapheme_Base # L&   [7] GREEK SMALL LETTER OMEGA WITH PERISPOMENI..GREEK CAPITAL LETTER OMEGA WITH PROSGEGRAMMENI" ∷
+    "1FFD..1FFE    ; Grapheme_Base # Sk   [2] GREEK OXIA..GREEK DASIA" ∷
+    "2000..200A    ; Grapheme_Base # Zs  [11] EN QUAD..HAIR SPACE" ∷
+    "2010..2015    ; Grapheme_Base # Pd   [6] HYPHEN..HORIZONTAL BAR" ∷
+    "2016..2017    ; Grapheme_Base # Po   [2] DOUBLE VERTICAL LINE..DOUBLE LOW LINE" ∷
+    "2018          ; Grapheme_Base # Pi       LEFT SINGLE QUOTATION MARK" ∷
+    "2019          ; Grapheme_Base # Pf       RIGHT SINGLE QUOTATION MARK" ∷
+    "201A          ; Grapheme_Base # Ps       SINGLE LOW-9 QUOTATION MARK" ∷
+    "201B..201C    ; Grapheme_Base # Pi   [2] SINGLE HIGH-REVERSED-9 QUOTATION MARK..LEFT DOUBLE QUOTATION MARK" ∷
+    "201D          ; Grapheme_Base # Pf       RIGHT DOUBLE QUOTATION MARK" ∷
+    "201E          ; Grapheme_Base # Ps       DOUBLE LOW-9 QUOTATION MARK" ∷
+    "201F          ; Grapheme_Base # Pi       DOUBLE HIGH-REVERSED-9 QUOTATION MARK" ∷
+    "2020..2027    ; Grapheme_Base # Po   [8] DAGGER..HYPHENATION POINT" ∷
+    "202F          ; Grapheme_Base # Zs       NARROW NO-BREAK SPACE" ∷
+    "2030..2038    ; Grapheme_Base # Po   [9] PER MILLE SIGN..CARET" ∷
+    "2039          ; Grapheme_Base # Pi       SINGLE LEFT-POINTING ANGLE QUOTATION MARK" ∷
+    "203A          ; Grapheme_Base # Pf       SINGLE RIGHT-POINTING ANGLE QUOTATION MARK" ∷
+    "203B..203E    ; Grapheme_Base # Po   [4] REFERENCE MARK..OVERLINE" ∷
+    "203F..2040    ; Grapheme_Base # Pc   [2] UNDERTIE..CHARACTER TIE" ∷
+    "2041..2043    ; Grapheme_Base # Po   [3] CARET INSERTION POINT..HYPHEN BULLET" ∷
+    "2044          ; Grapheme_Base # Sm       FRACTION SLASH" ∷
+    "2045          ; Grapheme_Base # Ps       LEFT SQUARE BRACKET WITH QUILL" ∷
+    "2046          ; Grapheme_Base # Pe       RIGHT SQUARE BRACKET WITH QUILL" ∷
+    "2047..2051    ; Grapheme_Base # Po  [11] DOUBLE QUESTION MARK..TWO ASTERISKS ALIGNED VERTICALLY" ∷
+    "2052          ; Grapheme_Base # Sm       COMMERCIAL MINUS SIGN" ∷
+    "2053          ; Grapheme_Base # Po       SWUNG DASH" ∷
+    "2054          ; Grapheme_Base # Pc       INVERTED UNDERTIE" ∷
+    "2055..205E    ; Grapheme_Base # Po  [10] FLOWER PUNCTUATION MARK..VERTICAL FOUR DOTS" ∷
+    "205F          ; Grapheme_Base # Zs       MEDIUM MATHEMATICAL SPACE" ∷
+    "2070          ; Grapheme_Base # No       SUPERSCRIPT ZERO" ∷
+    "2071          ; Grapheme_Base # Lm       SUPERSCRIPT LATIN SMALL LETTER I" ∷
+    "2074..2079    ; Grapheme_Base # No   [6] SUPERSCRIPT FOUR..SUPERSCRIPT NINE" ∷
+    "207A..207C    ; Grapheme_Base # Sm   [3] SUPERSCRIPT PLUS SIGN..SUPERSCRIPT EQUALS SIGN" ∷
+    "207D          ; Grapheme_Base # Ps       SUPERSCRIPT LEFT PARENTHESIS" ∷
+    "207E          ; Grapheme_Base # Pe       SUPERSCRIPT RIGHT PARENTHESIS" ∷
+    "207F          ; Grapheme_Base # Lm       SUPERSCRIPT LATIN SMALL LETTER N" ∷
+    "2080..2089    ; Grapheme_Base # No  [10] SUBSCRIPT ZERO..SUBSCRIPT NINE" ∷
+    "208A..208C    ; Grapheme_Base # Sm   [3] SUBSCRIPT PLUS SIGN..SUBSCRIPT EQUALS SIGN" ∷
+    "208D          ; Grapheme_Base # Ps       SUBSCRIPT LEFT PARENTHESIS" ∷
+    "208E          ; Grapheme_Base # Pe       SUBSCRIPT RIGHT PARENTHESIS" ∷
+    "208F..209F    ; Grapheme_Base # Lm  [17] MODIFIER LETTER HIGH AND LOW VERTICAL LINE..LATIN SUBSCRIPT SMALL LETTER Z" ∷
+    "20A0..20C4    ; Grapheme_Base # Sc  [37] EURO-CURRENCY SIGN..OMANI RIAL SIGN" ∷
+    "2100..2101    ; Grapheme_Base # So   [2] ACCOUNT OF..ADDRESSED TO THE SUBJECT" ∷
+    "2102          ; Grapheme_Base # L&       DOUBLE-STRUCK CAPITAL C" ∷
+    "2103..2106    ; Grapheme_Base # So   [4] DEGREE CELSIUS..CADA UNA" ∷
+    "2107          ; Grapheme_Base # L&       EULER CONSTANT" ∷
+    "2108..2109    ; Grapheme_Base # So   [2] SCRUPLE..DEGREE FAHRENHEIT" ∷
+    "210A..2113    ; Grapheme_Base # L&  [10] SCRIPT SMALL G..SCRIPT SMALL L" ∷
+    "2114          ; Grapheme_Base # So       L B BAR SYMBOL" ∷
+    "2115          ; Grapheme_Base # L&       DOUBLE-STRUCK CAPITAL N" ∷
+    "2116..2117    ; Grapheme_Base # So   [2] NUMERO SIGN..SOUND RECORDING COPYRIGHT" ∷
+    "2118          ; Grapheme_Base # Sm       SCRIPT CAPITAL P" ∷
+    "2119..211D    ; Grapheme_Base # L&   [5] DOUBLE-STRUCK CAPITAL P..DOUBLE-STRUCK CAPITAL R" ∷
+    "211E..2123    ; Grapheme_Base # So   [6] PRESCRIPTION TAKE..VERSICLE" ∷
+    "2124          ; Grapheme_Base # L&       DOUBLE-STRUCK CAPITAL Z" ∷
+    "2125          ; Grapheme_Base # So       OUNCE SIGN" ∷
+    "2126          ; Grapheme_Base # L&       OHM SIGN" ∷
+    "2127          ; Grapheme_Base # So       INVERTED OHM SIGN" ∷
+    "2128          ; Grapheme_Base # L&       BLACK-LETTER CAPITAL Z" ∷
+    "2129          ; Grapheme_Base # So       TURNED GREEK SMALL LETTER IOTA" ∷
+    "212A..212D    ; Grapheme_Base # L&   [4] KELVIN SIGN..BLACK-LETTER CAPITAL C" ∷
+    "212E          ; Grapheme_Base # So       ESTIMATED SYMBOL" ∷
+    "212F..2134    ; Grapheme_Base # L&   [6] SCRIPT SMALL E..SCRIPT SMALL O" ∷
+    "2135..2138    ; Grapheme_Base # Lo   [4] ALEF SYMBOL..DALET SYMBOL" ∷
+    "2139          ; Grapheme_Base # L&       INFORMATION SOURCE" ∷
+    "213A..213B    ; Grapheme_Base # So   [2] ROTATED CAPITAL Q..FACSIMILE SIGN" ∷
+    "213C..213F    ; Grapheme_Base # L&   [4] DOUBLE-STRUCK SMALL PI..DOUBLE-STRUCK CAPITAL PI" ∷
+    "2140..2144    ; Grapheme_Base # Sm   [5] DOUBLE-STRUCK N-ARY SUMMATION..TURNED SANS-SERIF CAPITAL Y" ∷
+    "2145..2149    ; Grapheme_Base # L&   [5] DOUBLE-STRUCK ITALIC CAPITAL D..DOUBLE-STRUCK ITALIC SMALL J" ∷
+    "214A          ; Grapheme_Base # So       PROPERTY LINE" ∷
+    "214B          ; Grapheme_Base # Sm       TURNED AMPERSAND" ∷
+    "214C..214D    ; Grapheme_Base # So   [2] PER SIGN..AKTIESELSKAB" ∷
+    "214E          ; Grapheme_Base # L&       TURNED SMALL F" ∷
+    "214F          ; Grapheme_Base # So       SYMBOL FOR SAMARITAN SOURCE" ∷
+    "2150..215F    ; Grapheme_Base # No  [16] VULGAR FRACTION ONE SEVENTH..FRACTION NUMERATOR ONE" ∷
+    "2160..2182    ; Grapheme_Base # Nl  [35] ROMAN NUMERAL ONE..ROMAN NUMERAL TEN THOUSAND" ∷
+    "2183..2184    ; Grapheme_Base # L&   [2] ROMAN NUMERAL REVERSED ONE HUNDRED..LATIN SMALL LETTER REVERSED C" ∷
+    "2185..2188    ; Grapheme_Base # Nl   [4] ROMAN NUMERAL SIX LATE FORM..ROMAN NUMERAL ONE HUNDRED THOUSAND" ∷
+    "2189          ; Grapheme_Base # No       VULGAR FRACTION ZERO THIRDS" ∷
+    "218A..218B    ; Grapheme_Base # So   [2] TURNED DIGIT TWO..TURNED DIGIT THREE" ∷
+    "2190..2194    ; Grapheme_Base # Sm   [5] LEFTWARDS ARROW..LEFT RIGHT ARROW" ∷
+    "2195..2199    ; Grapheme_Base # So   [5] UP DOWN ARROW..SOUTH WEST ARROW" ∷
+    "219A..219B    ; Grapheme_Base # Sm   [2] LEFTWARDS ARROW WITH STROKE..RIGHTWARDS ARROW WITH STROKE" ∷
+    "219C..219F    ; Grapheme_Base # So   [4] LEFTWARDS WAVE ARROW..UPWARDS TWO HEADED ARROW" ∷
+    "21A0          ; Grapheme_Base # Sm       RIGHTWARDS TWO HEADED ARROW" ∷
+    "21A1..21A2    ; Grapheme_Base # So   [2] DOWNWARDS TWO HEADED ARROW..LEFTWARDS ARROW WITH TAIL" ∷
+    "21A3          ; Grapheme_Base # Sm       RIGHTWARDS ARROW WITH TAIL" ∷
+    "21A4..21A5    ; Grapheme_Base # So   [2] LEFTWARDS ARROW FROM BAR..UPWARDS ARROW FROM BAR" ∷
+    "21A6          ; Grapheme_Base # Sm       RIGHTWARDS ARROW FROM BAR" ∷
+    "21A7..21AD    ; Grapheme_Base # So   [7] DOWNWARDS ARROW FROM BAR..LEFT RIGHT WAVE ARROW" ∷
+    "21AE          ; Grapheme_Base # Sm       LEFT RIGHT ARROW WITH STROKE" ∷
+    "21AF..21CD    ; Grapheme_Base # So  [31] DOWNWARDS ZIGZAG ARROW..LEFTWARDS DOUBLE ARROW WITH STROKE" ∷
+    "21CE..21CF    ; Grapheme_Base # Sm   [2] LEFT RIGHT DOUBLE ARROW WITH STROKE..RIGHTWARDS DOUBLE ARROW WITH STROKE" ∷
+    "21D0..21D1    ; Grapheme_Base # So   [2] LEFTWARDS DOUBLE ARROW..UPWARDS DOUBLE ARROW" ∷
+    "21D2          ; Grapheme_Base # Sm       RIGHTWARDS DOUBLE ARROW" ∷
+    "21D3          ; Grapheme_Base # So       DOWNWARDS DOUBLE ARROW" ∷
+    "21D4          ; Grapheme_Base # Sm       LEFT RIGHT DOUBLE ARROW" ∷
+    "21D5..21F3    ; Grapheme_Base # So  [31] UP DOWN DOUBLE ARROW..UP DOWN WHITE ARROW" ∷
+    "21F4..22FF    ; Grapheme_Base # Sm [268] RIGHT ARROW WITH SMALL CIRCLE..Z NOTATION BAG MEMBERSHIP" ∷
+    "2300..2307    ; Grapheme_Base # So   [8] DIAMETER SIGN..WAVY LINE" ∷
+    "2308          ; Grapheme_Base # Ps       LEFT CEILING" ∷
+    "2309          ; Grapheme_Base # Pe       RIGHT CEILING" ∷
+    "230A          ; Grapheme_Base # Ps       LEFT FLOOR" ∷
+    "230B          ; Grapheme_Base # Pe       RIGHT FLOOR" ∷
+    "230C..231F    ; Grapheme_Base # So  [20] BOTTOM RIGHT CROP..BOTTOM RIGHT CORNER" ∷
+    "2320..2321    ; Grapheme_Base # Sm   [2] TOP HALF INTEGRAL..BOTTOM HALF INTEGRAL" ∷
+    "2322..2328    ; Grapheme_Base # So   [7] FROWN..KEYBOARD" ∷
+    "2329          ; Grapheme_Base # Ps       LEFT-POINTING ANGLE BRACKET" ∷
+    "232A          ; Grapheme_Base # Pe       RIGHT-POINTING ANGLE BRACKET" ∷
+    "232B..237B    ; Grapheme_Base # So  [81] ERASE TO THE LEFT..NOT CHECK MARK" ∷
+    "237C          ; Grapheme_Base # Sm       RIGHT ANGLE WITH DOWNWARDS ZIGZAG ARROW" ∷
+    "237D..239A    ; Grapheme_Base # So  [30] SHOULDERED OPEN BOX..CLEAR SCREEN SYMBOL" ∷
+    "239B..23B3    ; Grapheme_Base # Sm  [25] LEFT PARENTHESIS UPPER HOOK..SUMMATION BOTTOM" ∷
+    "23B4..23DB    ; Grapheme_Base # So  [40] TOP SQUARE BRACKET..FUSE" ∷
+    "23DC..23E1    ; Grapheme_Base # Sm   [6] TOP PARENTHESIS..BOTTOM TORTOISE SHELL BRACKET" ∷
+    "23E2..2429    ; Grapheme_Base # So  [72] WHITE TRAPEZIUM..SYMBOL FOR DELETE MEDIUM SHADE FORM" ∷
+    "2440..244A    ; Grapheme_Base # So  [11] OCR HOOK..OCR DOUBLE BACKSLASH" ∷
+    "2460..249B    ; Grapheme_Base # No  [60] CIRCLED DIGIT ONE..NUMBER TWENTY FULL STOP" ∷
+    "249C..24E9    ; Grapheme_Base # So  [78] PARENTHESIZED LATIN SMALL LETTER A..CIRCLED LATIN SMALL LETTER Z" ∷
+    "24EA..24FF    ; Grapheme_Base # No  [22] CIRCLED DIGIT ZERO..NEGATIVE CIRCLED DIGIT ZERO" ∷
+    "2500..25B6    ; Grapheme_Base # So [183] BOX DRAWINGS LIGHT HORIZONTAL..BLACK RIGHT-POINTING TRIANGLE" ∷
+    "25B7          ; Grapheme_Base # Sm       WHITE RIGHT-POINTING TRIANGLE" ∷
+    "25B8..25C0    ; Grapheme_Base # So   [9] BLACK RIGHT-POINTING SMALL TRIANGLE..BLACK LEFT-POINTING TRIANGLE" ∷
+    "25C1          ; Grapheme_Base # Sm       WHITE LEFT-POINTING TRIANGLE" ∷
+    "25C2..25F7    ; Grapheme_Base # So  [54] BLACK LEFT-POINTING SMALL TRIANGLE..WHITE CIRCLE WITH UPPER RIGHT QUADRANT" ∷
+    "25F8..25FF    ; Grapheme_Base # Sm   [8] UPPER LEFT TRIANGLE..LOWER RIGHT TRIANGLE" ∷
+    "2600..266E    ; Grapheme_Base # So [111] BLACK SUN WITH RAYS..MUSIC NATURAL SIGN" ∷
+    "266F          ; Grapheme_Base # Sm       MUSIC SHARP SIGN" ∷
+    "2670..2767    ; Grapheme_Base # So [248] WEST SYRIAC CROSS..ROTATED FLORAL HEART BULLET" ∷
+    "2768          ; Grapheme_Base # Ps       MEDIUM LEFT PARENTHESIS ORNAMENT" ∷
+    "2769          ; Grapheme_Base # Pe       MEDIUM RIGHT PARENTHESIS ORNAMENT" ∷
+    "276A          ; Grapheme_Base # Ps       MEDIUM FLATTENED LEFT PARENTHESIS ORNAMENT" ∷
+    "276B          ; Grapheme_Base # Pe       MEDIUM FLATTENED RIGHT PARENTHESIS ORNAMENT" ∷
+    "276C          ; Grapheme_Base # Ps       MEDIUM LEFT-POINTING ANGLE BRACKET ORNAMENT" ∷
+    "276D          ; Grapheme_Base # Pe       MEDIUM RIGHT-POINTING ANGLE BRACKET ORNAMENT" ∷
+    "276E          ; Grapheme_Base # Ps       HEAVY LEFT-POINTING ANGLE QUOTATION MARK ORNAMENT" ∷
+    "276F          ; Grapheme_Base # Pe       HEAVY RIGHT-POINTING ANGLE QUOTATION MARK ORNAMENT" ∷
+    "2770          ; Grapheme_Base # Ps       HEAVY LEFT-POINTING ANGLE BRACKET ORNAMENT" ∷
+    "2771          ; Grapheme_Base # Pe       HEAVY RIGHT-POINTING ANGLE BRACKET ORNAMENT" ∷
+    "2772          ; Grapheme_Base # Ps       LIGHT LEFT TORTOISE SHELL BRACKET ORNAMENT" ∷
+    "2773          ; Grapheme_Base # Pe       LIGHT RIGHT TORTOISE SHELL BRACKET ORNAMENT" ∷
+    "2774          ; Grapheme_Base # Ps       MEDIUM LEFT CURLY BRACKET ORNAMENT" ∷
+    "2775          ; Grapheme_Base # Pe       MEDIUM RIGHT CURLY BRACKET ORNAMENT" ∷
+    "2776..2793    ; Grapheme_Base # No  [30] DINGBAT NEGATIVE CIRCLED DIGIT ONE..DINGBAT NEGATIVE CIRCLED SANS-SERIF NUMBER TEN" ∷
+    "2794..27BF    ; Grapheme_Base # So  [44] HEAVY WIDE-HEADED RIGHTWARDS ARROW..DOUBLE CURLY LOOP" ∷
+    "27C0..27C4    ; Grapheme_Base # Sm   [5] THREE DIMENSIONAL ANGLE..OPEN SUPERSET" ∷
+    "27C5          ; Grapheme_Base # Ps       LEFT S-SHAPED BAG DELIMITER" ∷
+    "27C6          ; Grapheme_Base # Pe       RIGHT S-SHAPED BAG DELIMITER" ∷
+    "27C7..27E5    ; Grapheme_Base # Sm  [31] OR WITH DOT INSIDE..WHITE SQUARE WITH RIGHTWARDS TICK" ∷
+    "27E6          ; Grapheme_Base # Ps       MATHEMATICAL LEFT WHITE SQUARE BRACKET" ∷
+    "27E7          ; Grapheme_Base # Pe       MATHEMATICAL RIGHT WHITE SQUARE BRACKET" ∷
+    "27E8          ; Grapheme_Base # Ps       MATHEMATICAL LEFT ANGLE BRACKET" ∷
+    "27E9          ; Grapheme_Base # Pe       MATHEMATICAL RIGHT ANGLE BRACKET" ∷
+    "27EA          ; Grapheme_Base # Ps       MATHEMATICAL LEFT DOUBLE ANGLE BRACKET" ∷
+    "27EB          ; Grapheme_Base # Pe       MATHEMATICAL RIGHT DOUBLE ANGLE BRACKET" ∷
+    "27EC          ; Grapheme_Base # Ps       MATHEMATICAL LEFT WHITE TORTOISE SHELL BRACKET" ∷
+    "27ED          ; Grapheme_Base # Pe       MATHEMATICAL RIGHT WHITE TORTOISE SHELL BRACKET" ∷
+    "27EE          ; Grapheme_Base # Ps       MATHEMATICAL LEFT FLATTENED PARENTHESIS" ∷
+    "27EF          ; Grapheme_Base # Pe       MATHEMATICAL RIGHT FLATTENED PARENTHESIS" ∷
+    "27F0..27FF    ; Grapheme_Base # Sm  [16] UPWARDS QUADRUPLE ARROW..LONG RIGHTWARDS SQUIGGLE ARROW" ∷
+    "2800..28FF    ; Grapheme_Base # So [256] BRAILLE PATTERN BLANK..BRAILLE PATTERN DOTS-12345678" ∷
+    "2900..2982    ; Grapheme_Base # Sm [131] RIGHTWARDS TWO-HEADED ARROW WITH VERTICAL STROKE..Z NOTATION TYPE COLON" ∷
+    "2983          ; Grapheme_Base # Ps       LEFT WHITE CURLY BRACKET" ∷
+    "2984          ; Grapheme_Base # Pe       RIGHT WHITE CURLY BRACKET" ∷
+    "2985          ; Grapheme_Base # Ps       LEFT WHITE PARENTHESIS" ∷
+    "2986          ; Grapheme_Base # Pe       RIGHT WHITE PARENTHESIS" ∷
+    "2987          ; Grapheme_Base # Ps       Z NOTATION LEFT IMAGE BRACKET" ∷
+    "2988          ; Grapheme_Base # Pe       Z NOTATION RIGHT IMAGE BRACKET" ∷
+    "2989          ; Grapheme_Base # Ps       Z NOTATION LEFT BINDING BRACKET" ∷
+    "298A          ; Grapheme_Base # Pe       Z NOTATION RIGHT BINDING BRACKET" ∷
+    "298B          ; Grapheme_Base # Ps       LEFT SQUARE BRACKET WITH UNDERBAR" ∷
+    "298C          ; Grapheme_Base # Pe       RIGHT SQUARE BRACKET WITH UNDERBAR" ∷
+    "298D          ; Grapheme_Base # Ps       LEFT SQUARE BRACKET WITH TICK IN TOP CORNER" ∷
+    "298E          ; Grapheme_Base # Pe       RIGHT SQUARE BRACKET WITH TICK IN BOTTOM CORNER" ∷
+    "298F          ; Grapheme_Base # Ps       LEFT SQUARE BRACKET WITH TICK IN BOTTOM CORNER" ∷
+    "2990          ; Grapheme_Base # Pe       RIGHT SQUARE BRACKET WITH TICK IN TOP CORNER" ∷
+    "2991          ; Grapheme_Base # Ps       LEFT ANGLE BRACKET WITH DOT" ∷
+    "2992          ; Grapheme_Base # Pe       RIGHT ANGLE BRACKET WITH DOT" ∷
+    "2993          ; Grapheme_Base # Ps       LEFT ARC LESS-THAN BRACKET" ∷
+    "2994          ; Grapheme_Base # Pe       RIGHT ARC GREATER-THAN BRACKET" ∷
+    "2995          ; Grapheme_Base # Ps       DOUBLE LEFT ARC GREATER-THAN BRACKET" ∷
+    "2996          ; Grapheme_Base # Pe       DOUBLE RIGHT ARC LESS-THAN BRACKET" ∷
+    "2997          ; Grapheme_Base # Ps       LEFT BLACK TORTOISE SHELL BRACKET" ∷
+    "2998          ; Grapheme_Base # Pe       RIGHT BLACK TORTOISE SHELL BRACKET" ∷
+    "2999..29D7    ; Grapheme_Base # Sm  [63] DOTTED FENCE..BLACK HOURGLASS" ∷
+    "29D8          ; Grapheme_Base # Ps       LEFT WIGGLY FENCE" ∷
+    "29D9          ; Grapheme_Base # Pe       RIGHT WIGGLY FENCE" ∷
+    "29DA          ; Grapheme_Base # Ps       LEFT DOUBLE WIGGLY FENCE" ∷
+    "29DB          ; Grapheme_Base # Pe       RIGHT DOUBLE WIGGLY FENCE" ∷
+    "29DC..29FB    ; Grapheme_Base # Sm  [32] INCOMPLETE INFINITY..TRIPLE PLUS" ∷
+    "29FC          ; Grapheme_Base # Ps       LEFT-POINTING CURVED ANGLE BRACKET" ∷
+    "29FD          ; Grapheme_Base # Pe       RIGHT-POINTING CURVED ANGLE BRACKET" ∷
+    "29FE..2AFF    ; Grapheme_Base # Sm [258] TINY..N-ARY WHITE VERTICAL BAR" ∷
+    "2B00..2B2F    ; Grapheme_Base # So  [48] NORTH EAST WHITE ARROW..WHITE VERTICAL ELLIPSE" ∷
+    "2B30..2B44    ; Grapheme_Base # Sm  [21] LEFT ARROW WITH SMALL CIRCLE..RIGHTWARDS ARROW THROUGH SUPERSET" ∷
+    "2B45..2B46    ; Grapheme_Base # So   [2] LEFTWARDS QUADRUPLE ARROW..RIGHTWARDS QUADRUPLE ARROW" ∷
+    "2B47..2B4C    ; Grapheme_Base # Sm   [6] REVERSE TILDE OPERATOR ABOVE RIGHTWARDS ARROW..RIGHTWARDS ARROW ABOVE REVERSE TILDE OPERATOR" ∷
+    "2B4D..2B73    ; Grapheme_Base # So  [39] DOWNWARDS TRIANGLE-HEADED ZIGZAG ARROW..DOWNWARDS TRIANGLE-HEADED ARROW TO BAR" ∷
+    "2B76..2BFF    ; Grapheme_Base # So [138] NORTH WEST TRIANGLE-HEADED ARROW TO BAR..HELLSCHREIBER PAUSE SYMBOL" ∷
+    "2C00..2C7B    ; Grapheme_Base # L& [124] GLAGOLITIC CAPITAL LETTER AZU..LATIN LETTER SMALL CAPITAL TURNED E" ∷
+    "2C7C..2C7D    ; Grapheme_Base # Lm   [2] LATIN SUBSCRIPT SMALL LETTER J..MODIFIER LETTER CAPITAL V" ∷
+    "2C7E..2CE4    ; Grapheme_Base # L& [103] LATIN CAPITAL LETTER S WITH SWASH TAIL..COPTIC SYMBOL KAI" ∷
+    "2CE5..2CEA    ; Grapheme_Base # So   [6] COPTIC SYMBOL MI RO..COPTIC SYMBOL SHIMA SIMA" ∷
+    "2CEB..2CEE    ; Grapheme_Base # L&   [4] COPTIC CAPITAL LETTER CRYPTOGRAMMIC SHEI..COPTIC SMALL LETTER CRYPTOGRAMMIC GANGIA" ∷
+    "2CF2..2CF3    ; Grapheme_Base # L&   [2] COPTIC CAPITAL LETTER BOHAIRIC KHEI..COPTIC SMALL LETTER BOHAIRIC KHEI" ∷
+    "2CF9..2CFC    ; Grapheme_Base # Po   [4] COPTIC OLD NUBIAN FULL STOP..COPTIC OLD NUBIAN VERSE DIVIDER" ∷
+    "2CFD          ; Grapheme_Base # No       COPTIC FRACTION ONE HALF" ∷
+    "2CFE..2CFF    ; Grapheme_Base # Po   [2] COPTIC FULL STOP..COPTIC MORPHOLOGICAL DIVIDER" ∷
+    "2D00..2D25    ; Grapheme_Base # L&  [38] GEORGIAN SMALL LETTER AN..GEORGIAN SMALL LETTER HOE" ∷
+    "2D27          ; Grapheme_Base # L&       GEORGIAN SMALL LETTER YN" ∷
+    "2D2D          ; Grapheme_Base # L&       GEORGIAN SMALL LETTER AEN" ∷
+    "2D30..2D67    ; Grapheme_Base # Lo  [56] TIFINAGH LETTER YA..TIFINAGH LETTER YO" ∷
+    "2D6F          ; Grapheme_Base # Lm       TIFINAGH MODIFIER LETTER LABIALIZATION MARK" ∷
+    "2D70          ; Grapheme_Base # Po       TIFINAGH SEPARATOR MARK" ∷
+    "2D80..2D96    ; Grapheme_Base # Lo  [23] ETHIOPIC SYLLABLE LOA..ETHIOPIC SYLLABLE GGWE" ∷
+    "2DA0..2DA6    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE SSA..ETHIOPIC SYLLABLE SSO" ∷
+    "2DA8..2DAE    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE CCA..ETHIOPIC SYLLABLE CCO" ∷
+    "2DB0..2DB6    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE ZZA..ETHIOPIC SYLLABLE ZZO" ∷
+    "2DB8..2DBE    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE CCHA..ETHIOPIC SYLLABLE CCHO" ∷
+    "2DC0..2DC6    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE QYA..ETHIOPIC SYLLABLE QYO" ∷
+    "2DC8..2DCE    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE KYA..ETHIOPIC SYLLABLE KYO" ∷
+    "2DD0..2DD6    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE XYA..ETHIOPIC SYLLABLE XYO" ∷
+    "2DD8..2DDE    ; Grapheme_Base # Lo   [7] ETHIOPIC SYLLABLE GYA..ETHIOPIC SYLLABLE GYO" ∷
+    "2E00..2E01    ; Grapheme_Base # Po   [2] RIGHT ANGLE SUBSTITUTION MARKER..RIGHT ANGLE DOTTED SUBSTITUTION MARKER" ∷
+    "2E02          ; Grapheme_Base # Pi       LEFT SUBSTITUTION BRACKET" ∷
+    "2E03          ; Grapheme_Base # Pf       RIGHT SUBSTITUTION BRACKET" ∷
+    "2E04          ; Grapheme_Base # Pi       LEFT DOTTED SUBSTITUTION BRACKET" ∷
+    "2E05          ; Grapheme_Base # Pf       RIGHT DOTTED SUBSTITUTION BRACKET" ∷
+    "2E06..2E08    ; Grapheme_Base # Po   [3] RAISED INTERPOLATION MARKER..DOTTED TRANSPOSITION MARKER" ∷
+    "2E09          ; Grapheme_Base # Pi       LEFT TRANSPOSITION BRACKET" ∷
+    "2E0A          ; Grapheme_Base # Pf       RIGHT TRANSPOSITION BRACKET" ∷
+    "2E0B          ; Grapheme_Base # Po       RAISED SQUARE" ∷
+    "2E0C          ; Grapheme_Base # Pi       LEFT RAISED OMISSION BRACKET" ∷
+    "2E0D          ; Grapheme_Base # Pf       RIGHT RAISED OMISSION BRACKET" ∷
+    "2E0E..2E16    ; Grapheme_Base # Po   [9] EDITORIAL CORONIS..DOTTED RIGHT-POINTING ANGLE" ∷
+    "2E17          ; Grapheme_Base # Pd       DOUBLE OBLIQUE HYPHEN" ∷
+    []

@@ -1,0 +1,250 @@
+-- emoji-data.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "1F4EF         ; Extended_Pictographic# E1.0   [1] (\u{1F4EF})       postal horn" ∷
+    "1F4F0..1F4F4  ; Extended_Pictographic# E0.6   [5] (\u{1F4F0}..\u{1F4F4})    newspaper..mobile phone off" ∷
+    "1F4F5         ; Extended_Pictographic# E1.0   [1] (\u{1F4F5})       no mobile phones" ∷
+    "1F4F6..1F4F7  ; Extended_Pictographic# E0.6   [2] (\u{1F4F6}..\u{1F4F7})    antenna bars..camera" ∷
+    "1F4F8         ; Extended_Pictographic# E1.0   [1] (\u{1F4F8})       camera with flash" ∷
+    "1F4F9..1F4FC  ; Extended_Pictographic# E0.6   [4] (\u{1F4F9}..\u{1F4FC})    video camera..videocassette" ∷
+    "1F4FD         ; Extended_Pictographic# E0.7   [1] (\u{1F4FD}\u{FE0F})       film projector" ∷
+    "1F4FF..1F502  ; Extended_Pictographic# E1.0   [4] (\u{1F4FF}..\u{1F502})    prayer beads..repeat single button" ∷
+    "1F503         ; Extended_Pictographic# E0.6   [1] (\u{1F503})       clockwise vertical arrows" ∷
+    "1F504..1F507  ; Extended_Pictographic# E1.0   [4] (\u{1F504}..\u{1F507})    counterclockwise arrows button..muted speaker" ∷
+    "1F508         ; Extended_Pictographic# E0.7   [1] (\u{1F508})       speaker low volume" ∷
+    "1F509         ; Extended_Pictographic# E1.0   [1] (\u{1F509})       speaker medium volume" ∷
+    "1F50A..1F514  ; Extended_Pictographic# E0.6  [11] (\u{1F50A}..\u{1F514})    speaker high volume..bell" ∷
+    "1F515         ; Extended_Pictographic# E1.0   [1] (\u{1F515})       bell with slash" ∷
+    "1F516..1F52B  ; Extended_Pictographic# E0.6  [22] (\u{1F516}..\u{1F52B})    bookmark..water pistol" ∷
+    "1F52C..1F52D  ; Extended_Pictographic# E1.0   [2] (\u{1F52C}..\u{1F52D})    microscope..telescope" ∷
+    "1F52E..1F53D  ; Extended_Pictographic# E0.6  [16] (\u{1F52E}..\u{1F53D})    crystal ball..downwards button" ∷
+    "1F549..1F54A  ; Extended_Pictographic# E0.7   [2] (\u{1F549}\u{FE0F}..\u{1F54A}\u{FE0F})    om..dove" ∷
+    "1F54B..1F54E  ; Extended_Pictographic# E1.0   [4] (\u{1F54B}..\u{1F54E})    kaaba..menorah" ∷
+    "1F550..1F55B  ; Extended_Pictographic# E0.6  [12] (\u{1F550}..\u{1F55B})    one o\u{2019}clock..twelve o\u{2019}clock" ∷
+    "1F55C..1F567  ; Extended_Pictographic# E0.7  [12] (\u{1F55C}..\u{1F567})    one-thirty..twelve-thirty" ∷
+    "1F56F..1F570  ; Extended_Pictographic# E0.7   [2] (\u{1F56F}\u{FE0F}..\u{1F570}\u{FE0F})    candle..mantelpiece clock" ∷
+    "1F573..1F579  ; Extended_Pictographic# E0.7   [7] (\u{1F573}\u{FE0F}..\u{1F579}\u{FE0F})    hole..joystick" ∷
+    "1F57A         ; Extended_Pictographic# E3.0   [1] (\u{1F57A})       man dancing" ∷
+    "1F587         ; Extended_Pictographic# E0.7   [1] (\u{1F587}\u{FE0F})       linked paperclips" ∷
+    "1F58A..1F58D  ; Extended_Pictographic# E0.7   [4] (\u{1F58A}\u{FE0F}..\u{1F58D}\u{FE0F})    pen..crayon" ∷
+    "1F590         ; Extended_Pictographic# E0.7   [1] (\u{1F590}\u{FE0F})       hand with fingers splayed" ∷
+    "1F595..1F596  ; Extended_Pictographic# E1.0   [2] (\u{1F595}..\u{1F596})    middle finger..vulcan salute" ∷
+    "1F5A4         ; Extended_Pictographic# E3.0   [1] (\u{1F5A4})       black heart" ∷
+    "1F5A5         ; Extended_Pictographic# E0.7   [1] (\u{1F5A5}\u{FE0F})       desktop computer" ∷
+    "1F5A8         ; Extended_Pictographic# E0.7   [1] (\u{1F5A8}\u{FE0F})       printer" ∷
+    "1F5B1..1F5B2  ; Extended_Pictographic# E0.7   [2] (\u{1F5B1}\u{FE0F}..\u{1F5B2}\u{FE0F})    computer mouse..trackball" ∷
+    "1F5BC         ; Extended_Pictographic# E0.7   [1] (\u{1F5BC}\u{FE0F})       framed picture" ∷
+    "1F5C2..1F5C4  ; Extended_Pictographic# E0.7   [3] (\u{1F5C2}\u{FE0F}..\u{1F5C4}\u{FE0F})    card index dividers..file cabinet" ∷
+    "1F5D1..1F5D3  ; Extended_Pictographic# E0.7   [3] (\u{1F5D1}\u{FE0F}..\u{1F5D3}\u{FE0F})    wastebasket..spiral calendar" ∷
+    "1F5DC..1F5DE  ; Extended_Pictographic# E0.7   [3] (\u{1F5DC}\u{FE0F}..\u{1F5DE}\u{FE0F})    clamp..rolled-up newspaper" ∷
+    "1F5E1         ; Extended_Pictographic# E0.7   [1] (\u{1F5E1}\u{FE0F})       dagger" ∷
+    "1F5E3         ; Extended_Pictographic# E0.7   [1] (\u{1F5E3}\u{FE0F})       speaking head" ∷
+    "1F5E8         ; Extended_Pictographic# E2.0   [1] (\u{1F5E8}\u{FE0F})       left speech bubble" ∷
+    "1F5EF         ; Extended_Pictographic# E0.7   [1] (\u{1F5EF}\u{FE0F})       right anger bubble" ∷
+    "1F5F3         ; Extended_Pictographic# E0.7   [1] (\u{1F5F3}\u{FE0F})       ballot box with ballot" ∷
+    "1F5FA         ; Extended_Pictographic# E0.7   [1] (\u{1F5FA}\u{FE0F})       world map" ∷
+    "1F5FB..1F5FF  ; Extended_Pictographic# E0.6   [5] (\u{1F5FB}..\u{1F5FF})    mount fuji..moai" ∷
+    "1F600         ; Extended_Pictographic# E1.0   [1] (\u{1F600})       grinning face" ∷
+    "1F601..1F606  ; Extended_Pictographic# E0.6   [6] (\u{1F601}..\u{1F606})    beaming face with smiling eyes..grinning squinting face" ∷
+    "1F607..1F608  ; Extended_Pictographic# E1.0   [2] (\u{1F607}..\u{1F608})    smiling face with halo..smiling face with horns" ∷
+    "1F609..1F60D  ; Extended_Pictographic# E0.6   [5] (\u{1F609}..\u{1F60D})    winking face..smiling face with heart-eyes" ∷
+    "1F60E         ; Extended_Pictographic# E1.0   [1] (\u{1F60E})       smiling face with sunglasses" ∷
+    "1F60F         ; Extended_Pictographic# E0.6   [1] (\u{1F60F})       smirking face" ∷
+    "1F610         ; Extended_Pictographic# E0.7   [1] (\u{1F610})       neutral face" ∷
+    "1F611         ; Extended_Pictographic# E1.0   [1] (\u{1F611})       expressionless face" ∷
+    "1F612..1F614  ; Extended_Pictographic# E0.6   [3] (\u{1F612}..\u{1F614})    unamused face..pensive face" ∷
+    "1F615         ; Extended_Pictographic# E1.0   [1] (\u{1F615})       confused face" ∷
+    "1F616         ; Extended_Pictographic# E0.6   [1] (\u{1F616})       confounded face" ∷
+    "1F617         ; Extended_Pictographic# E1.0   [1] (\u{1F617})       kissing face" ∷
+    "1F618         ; Extended_Pictographic# E0.6   [1] (\u{1F618})       face blowing a kiss" ∷
+    "1F619         ; Extended_Pictographic# E1.0   [1] (\u{1F619})       kissing face with smiling eyes" ∷
+    "1F61A         ; Extended_Pictographic# E0.6   [1] (\u{1F61A})       kissing face with closed eyes" ∷
+    "1F61B         ; Extended_Pictographic# E1.0   [1] (\u{1F61B})       face with tongue" ∷
+    "1F61C..1F61E  ; Extended_Pictographic# E0.6   [3] (\u{1F61C}..\u{1F61E})    winking face with tongue..disappointed face" ∷
+    "1F61F         ; Extended_Pictographic# E1.0   [1] (\u{1F61F})       worried face" ∷
+    "1F620..1F625  ; Extended_Pictographic# E0.6   [6] (\u{1F620}..\u{1F625})    angry face..sad but relieved face" ∷
+    "1F626..1F627  ; Extended_Pictographic# E1.0   [2] (\u{1F626}..\u{1F627})    frowning face with open mouth..anguished face" ∷
+    "1F628..1F62B  ; Extended_Pictographic# E0.6   [4] (\u{1F628}..\u{1F62B})    fearful face..tired face" ∷
+    "1F62C         ; Extended_Pictographic# E1.0   [1] (\u{1F62C})       grimacing face" ∷
+    "1F62D         ; Extended_Pictographic# E0.6   [1] (\u{1F62D})       loudly crying face" ∷
+    "1F62E..1F62F  ; Extended_Pictographic# E1.0   [2] (\u{1F62E}..\u{1F62F})    face with open mouth..hushed face" ∷
+    "1F630..1F633  ; Extended_Pictographic# E0.6   [4] (\u{1F630}..\u{1F633})    anxious face with sweat..flushed face" ∷
+    "1F634         ; Extended_Pictographic# E1.0   [1] (\u{1F634})       sleeping face" ∷
+    "1F635         ; Extended_Pictographic# E0.6   [1] (\u{1F635})       face with crossed-out eyes" ∷
+    "1F636         ; Extended_Pictographic# E1.0   [1] (\u{1F636})       face without mouth" ∷
+    "1F637..1F640  ; Extended_Pictographic# E0.6  [10] (\u{1F637}..\u{1F640})    face with medical mask..weary cat" ∷
+    "1F641..1F644  ; Extended_Pictographic# E1.0   [4] (\u{1F641}..\u{1F644})    slightly frowning face..face with rolling eyes" ∷
+    "1F645..1F64F  ; Extended_Pictographic# E0.6  [11] (\u{1F645}..\u{1F64F})    person gesturing NO..folded hands" ∷
+    "1F680         ; Extended_Pictographic# E0.6   [1] (\u{1F680})       rocket" ∷
+    "1F681..1F682  ; Extended_Pictographic# E1.0   [2] (\u{1F681}..\u{1F682})    helicopter..locomotive" ∷
+    "1F683..1F685  ; Extended_Pictographic# E0.6   [3] (\u{1F683}..\u{1F685})    railway car..bullet train" ∷
+    "1F686         ; Extended_Pictographic# E1.0   [1] (\u{1F686})       train" ∷
+    "1F687         ; Extended_Pictographic# E0.6   [1] (\u{1F687})       metro" ∷
+    "1F688         ; Extended_Pictographic# E1.0   [1] (\u{1F688})       light rail" ∷
+    "1F689         ; Extended_Pictographic# E0.6   [1] (\u{1F689})       station" ∷
+    "1F68A..1F68B  ; Extended_Pictographic# E1.0   [2] (\u{1F68A}..\u{1F68B})    tram..tram car" ∷
+    "1F68C         ; Extended_Pictographic# E0.6   [1] (\u{1F68C})       bus" ∷
+    "1F68D         ; Extended_Pictographic# E0.7   [1] (\u{1F68D})       oncoming bus" ∷
+    "1F68E         ; Extended_Pictographic# E1.0   [1] (\u{1F68E})       trolleybus" ∷
+    "1F68F         ; Extended_Pictographic# E0.6   [1] (\u{1F68F})       bus stop" ∷
+    "1F690         ; Extended_Pictographic# E1.0   [1] (\u{1F690})       minibus" ∷
+    "1F691..1F693  ; Extended_Pictographic# E0.6   [3] (\u{1F691}..\u{1F693})    ambulance..police car" ∷
+    "1F694         ; Extended_Pictographic# E0.7   [1] (\u{1F694})       oncoming police car" ∷
+    "1F695         ; Extended_Pictographic# E0.6   [1] (\u{1F695})       taxi" ∷
+    "1F696         ; Extended_Pictographic# E1.0   [1] (\u{1F696})       oncoming taxi" ∷
+    "1F697         ; Extended_Pictographic# E0.6   [1] (\u{1F697})       automobile" ∷
+    "1F698         ; Extended_Pictographic# E0.7   [1] (\u{1F698})       oncoming automobile" ∷
+    "1F699..1F69A  ; Extended_Pictographic# E0.6   [2] (\u{1F699}..\u{1F69A})    sport utility vehicle..delivery truck" ∷
+    "1F69B..1F6A1  ; Extended_Pictographic# E1.0   [7] (\u{1F69B}..\u{1F6A1})    articulated lorry..aerial tramway" ∷
+    "1F6A2         ; Extended_Pictographic# E0.6   [1] (\u{1F6A2})       ship" ∷
+    "1F6A3         ; Extended_Pictographic# E1.0   [1] (\u{1F6A3})       person rowing boat" ∷
+    "1F6A4..1F6A5  ; Extended_Pictographic# E0.6   [2] (\u{1F6A4}..\u{1F6A5})    speedboat..horizontal traffic light" ∷
+    "1F6A6         ; Extended_Pictographic# E1.0   [1] (\u{1F6A6})       vertical traffic light" ∷
+    "1F6A7..1F6AD  ; Extended_Pictographic# E0.6   [7] (\u{1F6A7}..\u{1F6AD})    construction..no smoking" ∷
+    "1F6AE..1F6B1  ; Extended_Pictographic# E1.0   [4] (\u{1F6AE}..\u{1F6B1})    litter in bin sign..non-potable water" ∷
+    "1F6B2         ; Extended_Pictographic# E0.6   [1] (\u{1F6B2})       bicycle" ∷
+    "1F6B3..1F6B5  ; Extended_Pictographic# E1.0   [3] (\u{1F6B3}..\u{1F6B5})    no bicycles..person mountain biking" ∷
+    "1F6B6         ; Extended_Pictographic# E0.6   [1] (\u{1F6B6})       person walking" ∷
+    "1F6B7..1F6B8  ; Extended_Pictographic# E1.0   [2] (\u{1F6B7}..\u{1F6B8})    no pedestrians..children crossing" ∷
+    "1F6B9..1F6BE  ; Extended_Pictographic# E0.6   [6] (\u{1F6B9}..\u{1F6BE})    men\u{2019}s room..water closet" ∷
+    "1F6BF         ; Extended_Pictographic# E1.0   [1] (\u{1F6BF})       shower" ∷
+    "1F6C0         ; Extended_Pictographic# E0.6   [1] (\u{1F6C0})       person taking bath" ∷
+    "1F6C1..1F6C5  ; Extended_Pictographic# E1.0   [5] (\u{1F6C1}..\u{1F6C5})    bathtub..left luggage" ∷
+    "1F6CB         ; Extended_Pictographic# E0.7   [1] (\u{1F6CB}\u{FE0F})       couch and lamp" ∷
+    "1F6CC         ; Extended_Pictographic# E1.0   [1] (\u{1F6CC})       person in bed" ∷
+    "1F6CD..1F6CF  ; Extended_Pictographic# E0.7   [3] (\u{1F6CD}\u{FE0F}..\u{1F6CF}\u{FE0F})    shopping bags..bed" ∷
+    "1F6D0         ; Extended_Pictographic# E1.0   [1] (\u{1F6D0})       place of worship" ∷
+    "1F6D1..1F6D2  ; Extended_Pictographic# E3.0   [2] (\u{1F6D1}..\u{1F6D2})    stop sign..shopping cart" ∷
+    "1F6D5         ; Extended_Pictographic# E12.0  [1] (\u{1F6D5})       hindu temple" ∷
+    "1F6D6..1F6D7  ; Extended_Pictographic# E13.0  [2] (\u{1F6D6}..\u{1F6D7})    hut..elevator" ∷
+    "1F6D8         ; Extended_Pictographic# E17.0  [1] (\u{1F6D8})       landslide" ∷
+    "1F6D9         ; Extended_Pictographic# E18.0  [1] (\u{1F6D9})       lighthouse" ∷
+    "1F6DA..1F6DB  ; Extended_Pictographic# E0.0   [2] (\u{1F6DA}..\u{1F6DB})    <reserved-1F6DA>..<reserved-1F6DB>" ∷
+    "1F6DC         ; Extended_Pictographic# E15.0  [1] (\u{1F6DC})       wireless" ∷
+    "1F6DD..1F6DF  ; Extended_Pictographic# E14.0  [3] (\u{1F6DD}..\u{1F6DF})    playground slide..ring buoy" ∷
+    "1F6E0..1F6E5  ; Extended_Pictographic# E0.7   [6] (\u{1F6E0}\u{FE0F}..\u{1F6E5}\u{FE0F})    hammer and wrench..motor boat" ∷
+    "1F6E9         ; Extended_Pictographic# E0.7   [1] (\u{1F6E9}\u{FE0F})       small airplane" ∷
+    "1F6EB..1F6EC  ; Extended_Pictographic# E1.0   [2] (\u{1F6EB}..\u{1F6EC})    airplane departure..airplane arrival" ∷
+    "1F6ED..1F6EF  ; Extended_Pictographic# E0.0   [3] (\u{1F6ED}..\u{1F6EF})    <reserved-1F6ED>..<reserved-1F6EF>" ∷
+    "1F6F0         ; Extended_Pictographic# E0.7   [1] (\u{1F6F0}\u{FE0F})       satellite" ∷
+    "1F6F3         ; Extended_Pictographic# E0.7   [1] (\u{1F6F3}\u{FE0F})       passenger ship" ∷
+    "1F6F4..1F6F6  ; Extended_Pictographic# E3.0   [3] (\u{1F6F4}..\u{1F6F6})    kick scooter..canoe" ∷
+    "1F6F7..1F6F8  ; Extended_Pictographic# E5.0   [2] (\u{1F6F7}..\u{1F6F8})    sled..flying saucer" ∷
+    "1F6F9         ; Extended_Pictographic# E11.0  [1] (\u{1F6F9})       skateboard" ∷
+    "1F6FA         ; Extended_Pictographic# E12.0  [1] (\u{1F6FA})       auto rickshaw" ∷
+    "1F6FB..1F6FC  ; Extended_Pictographic# E13.0  [2] (\u{1F6FB}..\u{1F6FC})    pickup truck..roller skate" ∷
+    "1F6FD..1F6FF  ; Extended_Pictographic# E0.0   [3] (\u{1F6FD}..\u{1F6FF})    <reserved-1F6FD>..<reserved-1F6FF>" ∷
+    "1F7DC..1F7DF  ; Extended_Pictographic# E0.0   [4] (\u{1F7DC}..\u{1F7DF})    <reserved-1F7DC>..<reserved-1F7DF>" ∷
+    "1F7E0..1F7EB  ; Extended_Pictographic# E12.0 [12] (\u{1F7E0}..\u{1F7EB})    orange circle..brown square" ∷
+    "1F7EC..1F7EF  ; Extended_Pictographic# E0.0   [4] (\u{1F7EC}..\u{1F7EF})    <reserved-1F7EC>..<reserved-1F7EF>" ∷
+    "1F7F0         ; Extended_Pictographic# E14.0  [1] (\u{1F7F0})       heavy equals sign" ∷
+    "1F80C..1F80F  ; Extended_Pictographic# E0.0   [4] (\u{1F80C}..\u{1F80F})    <reserved-1F80C>..<reserved-1F80F>" ∷
+    "1F848..1F84F  ; Extended_Pictographic# E0.0   [8] (\u{1F848}..\u{1F84F})    <reserved-1F848>..<reserved-1F84F>" ∷
+    "1F85A..1F85F  ; Extended_Pictographic# E0.0   [6] (\u{1F85A}..\u{1F85F})    <reserved-1F85A>..<reserved-1F85F>" ∷
+    "1F888..1F88F  ; Extended_Pictographic# E0.0   [8] (\u{1F888}..\u{1F88F})    <reserved-1F888>..<reserved-1F88F>" ∷
+    "1F8AE..1F8AF  ; Extended_Pictographic# E0.0   [2] (\u{1F8AE}..\u{1F8AF})    <reserved-1F8AE>..<reserved-1F8AF>" ∷
+    "1F8BC..1F8BF  ; Extended_Pictographic# E0.0   [4] (\u{1F8BC}..\u{1F8BF})    <reserved-1F8BC>..<reserved-1F8BF>" ∷
+    "1F8C2..1F8CF  ; Extended_Pictographic# E0.0  [14] (\u{1F8C2}..\u{1F8CF})    <reserved-1F8C2>..<reserved-1F8CF>" ∷
+    "1F8D9..1F8FF  ; Extended_Pictographic# E0.0  [39] (\u{1F8D9}..\u{1F8FF})    <reserved-1F8D9>..<reserved-1F8FF>" ∷
+    "1F90C         ; Extended_Pictographic# E13.0  [1] (\u{1F90C})       pinched fingers" ∷
+    "1F90D..1F90F  ; Extended_Pictographic# E12.0  [3] (\u{1F90D}..\u{1F90F})    white heart..pinching hand" ∷
+    "1F910..1F918  ; Extended_Pictographic# E1.0   [9] (\u{1F910}..\u{1F918})    zipper-mouth face..sign of the horns" ∷
+    "1F919..1F91E  ; Extended_Pictographic# E3.0   [6] (\u{1F919}..\u{1F91E})    call me hand..crossed fingers" ∷
+    "1F91F         ; Extended_Pictographic# E5.0   [1] (\u{1F91F})       love-you gesture" ∷
+    "1F920..1F927  ; Extended_Pictographic# E3.0   [8] (\u{1F920}..\u{1F927})    cowboy hat face..sneezing face" ∷
+    "1F928..1F92F  ; Extended_Pictographic# E5.0   [8] (\u{1F928}..\u{1F92F})    face with raised eyebrow..exploding head" ∷
+    "1F930         ; Extended_Pictographic# E3.0   [1] (\u{1F930})       pregnant woman" ∷
+    "1F931..1F932  ; Extended_Pictographic# E5.0   [2] (\u{1F931}..\u{1F932})    breast-feeding..palms up together" ∷
+    "1F933..1F93A  ; Extended_Pictographic# E3.0   [8] (\u{1F933}..\u{1F93A})    selfie..person fencing" ∷
+    "1F93C..1F93E  ; Extended_Pictographic# E3.0   [3] (\u{1F93C}..\u{1F93E})    people wrestling..person playing handball" ∷
+    "1F93F         ; Extended_Pictographic# E12.0  [1] (\u{1F93F})       diving mask" ∷
+    "1F940..1F945  ; Extended_Pictographic# E3.0   [6] (\u{1F940}..\u{1F945})    wilted flower..goal net" ∷
+    "1F947..1F94B  ; Extended_Pictographic# E3.0   [5] (\u{1F947}..\u{1F94B})    1st place medal..martial arts uniform" ∷
+    "1F94C         ; Extended_Pictographic# E5.0   [1] (\u{1F94C})       curling stone" ∷
+    "1F94D..1F94F  ; Extended_Pictographic# E11.0  [3] (\u{1F94D}..\u{1F94F})    lacrosse..flying disc" ∷
+    "1F950..1F95E  ; Extended_Pictographic# E3.0  [15] (\u{1F950}..\u{1F95E})    croissant..pancakes" ∷
+    "1F95F..1F96B  ; Extended_Pictographic# E5.0  [13] (\u{1F95F}..\u{1F96B})    dumpling..canned food" ∷
+    "1F96C..1F970  ; Extended_Pictographic# E11.0  [5] (\u{1F96C}..\u{1F970})    leafy green..smiling face with hearts" ∷
+    "1F971         ; Extended_Pictographic# E12.0  [1] (\u{1F971})       yawning face" ∷
+    "1F972         ; Extended_Pictographic# E13.0  [1] (\u{1F972})       smiling face with tear" ∷
+    "1F973..1F976  ; Extended_Pictographic# E11.0  [4] (\u{1F973}..\u{1F976})    partying face..cold face" ∷
+    "1F977..1F978  ; Extended_Pictographic# E13.0  [2] (\u{1F977}..\u{1F978})    ninja..disguised face" ∷
+    "1F979         ; Extended_Pictographic# E14.0  [1] (\u{1F979})       face holding back tears" ∷
+    "1F97A         ; Extended_Pictographic# E11.0  [1] (\u{1F97A})       pleading face" ∷
+    "1F97B         ; Extended_Pictographic# E12.0  [1] (\u{1F97B})       sari" ∷
+    "1F97C..1F97F  ; Extended_Pictographic# E11.0  [4] (\u{1F97C}..\u{1F97F})    lab coat..flat shoe" ∷
+    "1F980..1F984  ; Extended_Pictographic# E1.0   [5] (\u{1F980}..\u{1F984})    crab..unicorn" ∷
+    "1F985..1F991  ; Extended_Pictographic# E3.0  [13] (\u{1F985}..\u{1F991})    eagle..squid" ∷
+    "1F992..1F997  ; Extended_Pictographic# E5.0   [6] (\u{1F992}..\u{1F997})    giraffe..cricket" ∷
+    "1F998..1F9A2  ; Extended_Pictographic# E11.0 [11] (\u{1F998}..\u{1F9A2})    kangaroo..swan" ∷
+    "1F9A3..1F9A4  ; Extended_Pictographic# E13.0  [2] (\u{1F9A3}..\u{1F9A4})    mammoth..dodo" ∷
+    "1F9A5..1F9AA  ; Extended_Pictographic# E12.0  [6] (\u{1F9A5}..\u{1F9AA})    sloth..oyster" ∷
+    "1F9AB..1F9AD  ; Extended_Pictographic# E13.0  [3] (\u{1F9AB}..\u{1F9AD})    beaver..seal" ∷
+    "1F9AE..1F9AF  ; Extended_Pictographic# E12.0  [2] (\u{1F9AE}..\u{1F9AF})    guide dog..white cane" ∷
+    "1F9B0..1F9B9  ; Extended_Pictographic# E11.0 [10] (\u{1F9B0}..\u{1F9B9})    red hair..supervillain" ∷
+    "1F9BA..1F9BF  ; Extended_Pictographic# E12.0  [6] (\u{1F9BA}..\u{1F9BF})    safety vest..mechanical leg" ∷
+    "1F9C0         ; Extended_Pictographic# E1.0   [1] (\u{1F9C0})       cheese wedge" ∷
+    "1F9C1..1F9C2  ; Extended_Pictographic# E11.0  [2] (\u{1F9C1}..\u{1F9C2})    cupcake..salt" ∷
+    "1F9C3..1F9CA  ; Extended_Pictographic# E12.0  [8] (\u{1F9C3}..\u{1F9CA})    beverage box..ice" ∷
+    "1F9CB         ; Extended_Pictographic# E13.0  [1] (\u{1F9CB})       bubble tea" ∷
+    "1F9CC         ; Extended_Pictographic# E14.0  [1] (\u{1F9CC})       troll" ∷
+    "1F9CD..1F9CF  ; Extended_Pictographic# E12.0  [3] (\u{1F9CD}..\u{1F9CF})    person standing..deaf person" ∷
+    "1F9D0..1F9E6  ; Extended_Pictographic# E5.0  [23] (\u{1F9D0}..\u{1F9E6})    face with monocle..socks" ∷
+    "1F9E7..1F9FF  ; Extended_Pictographic# E11.0 [25] (\u{1F9E7}..\u{1F9FF})    red envelope..nazar amulet" ∷
+    "1FA58..1FA5F  ; Extended_Pictographic# E0.0   [8] (\u{1FA58}..\u{1FA5F})    <reserved-1FA58>..<reserved-1FA5F>" ∷
+    "1FA6E..1FA6F  ; Extended_Pictographic# E0.0   [2] (\u{1FA6E}..\u{1FA6F})    <reserved-1FA6E>..<reserved-1FA6F>" ∷
+    "1FA70..1FA73  ; Extended_Pictographic# E12.0  [4] (\u{1FA70}..\u{1FA73})    ballet shoes..shorts" ∷
+    "1FA74         ; Extended_Pictographic# E13.0  [1] (\u{1FA74})       thong sandal" ∷
+    "1FA75..1FA77  ; Extended_Pictographic# E15.0  [3] (\u{1FA75}..\u{1FA77})    light blue heart..pink heart" ∷
+    "1FA78..1FA7A  ; Extended_Pictographic# E12.0  [3] (\u{1FA78}..\u{1FA7A})    drop of blood..stethoscope" ∷
+    "1FA7B..1FA7C  ; Extended_Pictographic# E14.0  [2] (\u{1FA7B}..\u{1FA7C})    x-ray..crutch" ∷
+    "1FA7D..1FA7F  ; Extended_Pictographic# E0.0   [3] (\u{1FA7D}..\u{1FA7F})    <reserved-1FA7D>..<reserved-1FA7F>" ∷
+    "1FA80..1FA82  ; Extended_Pictographic# E12.0  [3] (\u{1FA80}..\u{1FA82})    yo-yo..parachute" ∷
+    "1FA83..1FA86  ; Extended_Pictographic# E13.0  [4] (\u{1FA83}..\u{1FA86})    boomerang..nesting dolls" ∷
+    "1FA87..1FA88  ; Extended_Pictographic# E15.0  [2] (\u{1FA87}..\u{1FA88})    maracas..flute" ∷
+    "1FA89         ; Extended_Pictographic# E16.0  [1] (\u{1FA89})       harp" ∷
+    "1FA8A         ; Extended_Pictographic# E17.0  [1] (\u{1FA8A})       trombone" ∷
+    "1FA8B..1FA8D  ; Extended_Pictographic# E18.0  [3] (\u{1FA8B}..\u{1FA8D})    meteor..net with handle" ∷
+    "1FA8E         ; Extended_Pictographic# E17.0  [1] (\u{1FA8E})       treasure chest" ∷
+    "1FA8F         ; Extended_Pictographic# E16.0  [1] (\u{1FA8F})       shovel" ∷
+    "1FA90..1FA95  ; Extended_Pictographic# E12.0  [6] (\u{1FA90}..\u{1FA95})    ringed planet..banjo" ∷
+    "1FA96..1FAA8  ; Extended_Pictographic# E13.0 [19] (\u{1FA96}..\u{1FAA8})    military helmet..rock" ∷
+    "1FAA9..1FAAC  ; Extended_Pictographic# E14.0  [4] (\u{1FAA9}..\u{1FAAC})    mirror ball..hamsa" ∷
+    "1FAAD..1FAAF  ; Extended_Pictographic# E15.0  [3] (\u{1FAAD}..\u{1FAAF})    folding hand fan..khanda" ∷
+    "1FAB0..1FAB6  ; Extended_Pictographic# E13.0  [7] (\u{1FAB0}..\u{1FAB6})    fly..feather" ∷
+    "1FAB7..1FABA  ; Extended_Pictographic# E14.0  [4] (\u{1FAB7}..\u{1FABA})    lotus..nest with eggs" ∷
+    "1FABB..1FABD  ; Extended_Pictographic# E15.0  [3] (\u{1FABB}..\u{1FABD})    hyacinth..wing" ∷
+    "1FABE         ; Extended_Pictographic# E16.0  [1] (\u{1FABE})       leafless tree" ∷
+    "1FABF         ; Extended_Pictographic# E15.0  [1] (\u{1FABF})       goose" ∷
+    "1FAC0..1FAC2  ; Extended_Pictographic# E13.0  [3] (\u{1FAC0}..\u{1FAC2})    anatomical heart..people hugging" ∷
+    "1FAC3..1FAC5  ; Extended_Pictographic# E14.0  [3] (\u{1FAC3}..\u{1FAC5})    pregnant man..person with crown" ∷
+    "1FAC6         ; Extended_Pictographic# E16.0  [1] (\u{1FAC6})       fingerprint" ∷
+    "1FAC7         ; Extended_Pictographic# E0.0   [1] (\u{1FAC7})       <reserved-1FAC7>" ∷
+    "1FAC8         ; Extended_Pictographic# E17.0  [1] (\u{1FAC8})       hairy creature" ∷
+    "1FAC9..1FACB  ; Extended_Pictographic# E0.0   [3] (\u{1FAC9}..\u{1FACB})    <reserved-1FAC9>..<reserved-1FACB>" ∷
+    "1FACC         ; Extended_Pictographic# E18.0  [1] (\u{1FACC})       monarch butterfly" ∷
+    "1FACD         ; Extended_Pictographic# E17.0  [1] (\u{1FACD})       orca" ∷
+    "1FACE..1FACF  ; Extended_Pictographic# E15.0  [2] (\u{1FACE}..\u{1FACF})    moose..donkey" ∷
+    "1FAD0..1FAD6  ; Extended_Pictographic# E13.0  [7] (\u{1FAD0}..\u{1FAD6})    blueberries..teapot" ∷
+    "1FAD7..1FAD9  ; Extended_Pictographic# E14.0  [3] (\u{1FAD7}..\u{1FAD9})    pouring liquid..jar" ∷
+    "1FADA..1FADB  ; Extended_Pictographic# E15.0  [2] (\u{1FADA}..\u{1FADB})    ginger root..pea pod" ∷
+    "1FADC         ; Extended_Pictographic# E16.0  [1] (\u{1FADC})       root vegetable" ∷
+    "1FADD         ; Extended_Pictographic# E18.0  [1] (\u{1FADD})       pickle" ∷
+    "1FADE         ; Extended_Pictographic# E0.0   [1] (\u{1FADE})       <reserved-1FADE>" ∷
+    "1FADF         ; Extended_Pictographic# E16.0  [1] (\u{1FADF})       splatter" ∷
+    "1FAE0..1FAE7  ; Extended_Pictographic# E14.0  [8] (\u{1FAE0}..\u{1FAE7})    melting face..bubbles" ∷
+    "1FAE8         ; Extended_Pictographic# E15.0  [1] (\u{1FAE8})       shaking face" ∷
+    "1FAE9         ; Extended_Pictographic# E16.0  [1] (\u{1FAE9})       face with bags under eyes" ∷
+    "1FAEA         ; Extended_Pictographic# E17.0  [1] (\u{1FAEA})       distorted face" ∷
+    "1FAEB         ; Extended_Pictographic# E18.0  [1] (\u{1FAEB})       cracking face" ∷
+    "1FAEC..1FAEE  ; Extended_Pictographic# E0.0   [3] (\u{1FAEC}..\u{1FAEE})    <reserved-1FAEC>..<reserved-1FAEE>" ∷
+    "1FAEF         ; Extended_Pictographic# E17.0  [1] (\u{1FAEF})       fight cloud" ∷
+    "1FAF0..1FAF6  ; Extended_Pictographic# E14.0  [7] (\u{1FAF0}..\u{1FAF6})    hand with index finger and thumb crossed..heart hands" ∷
+    "1FAF7..1FAF8  ; Extended_Pictographic# E15.0  [2] (\u{1FAF7}..\u{1FAF8})    leftwards pushing hand..rightwards pushing hand" ∷
+    "1FAF9..1FAFA  ; Extended_Pictographic# E18.0  [2] (\u{1FAF9}..\u{1FAFA})    leftwards thumb sign..rightwards thumb sign" ∷
+    "1FAFB..1FAFF  ; Extended_Pictographic# E0.0   [5] (\u{1FAFB}..\u{1FAFF})    <reserved-1FAFB>..<reserved-1FAFF>" ∷
+    "1FC00..1FFFD  ; Extended_Pictographic# E0.0[1022] (\u{1FC00}..\u{1FFFD})    <reserved-1FC00>..<reserved-1FFFD>" ∷
+    []

@@ -1,0 +1,11 @@
+//! Character properties of Unicode 18.
+#![total]
+
+pub mod types;
+
+/// The version of the Unicode data.
+pub fn version() -> u8
+    ensures { result ≡ 18 }
+{
+    18
+}

@@ -1,0 +1,116 @@
+-- How to read a line of the Unicode files. Its fields are separated by `;`, and a comment starts with `#`.
+from Prim.Native.Char use Char, code
+from Prim.Native.Nat use ℕ, suc, zero, ◌*◌, ◌+◌, ◌-◌
+from Prim.Native.String use String, compare, find, len, slice, [] as empty, ◌∷◌ as ◌▸◌
+from native.Bool use eqb, leb, ltb
+from native.Compare use is_eq
+from std.Bool use Bool, cond, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+
+-- ---- Parts of a text
+
+abbrev pub same : String → String → Bool
+same s t = is_eq (compare s t)
+
+-- What is before the first `mark`. That is everything if there is none, since `find` gives a number past the end then.
+abbrev pub before : (mark s : String) → String
+before mark s = slice s 0 (find s mark)
+
+-- What is after the first `mark`, or nothing if there is none.
+abbrev pub after : (mark s : String) → String
+after mark s = slice s (find s mark + len mark) (len s)
+
+abbrev pub has : (mark s : String) → Bool
+has mark s = leb (find s mark) (len s)
+
+-- Without the spaces at its start, and at both ends if there are none inside.
+abbrev pub trim_start : String → String
+trim_start empty = empty
+trim_start (c ▸ s) = cond (eqb (code c) 32) (trim_start s) (c ▸ s)
+
+abbrev pub is_blank : String → Bool
+is_blank s = same (trim_start s) ""
+
+abbrev pub trim_end : String → String
+trim_end empty = empty
+trim_end (c ▸ s) = cond (is_blank (c ▸ s)) empty (c ▸ trim_end s)
+
+-- Field `n`, counted from 0, without the spaces around it.
+abbrev pub raw_field : ℕ → String → String
+raw_field zero line = before ";" line
+raw_field (suc n) line = raw_field n (after ";" line)
+
+abbrev pub field : ℕ → String → String
+field n line = trim_end (trim_start (raw_field n (before "#" line)))
+
+-- ---- Numbers
+
+abbrev pub hex_digit : ℕ → ℕ
+hex_digit c = cond (ltb c 58) (c - 48) (c - 55)
+
+abbrev pub hex_from : ℕ → String → ℕ
+hex_from n empty = n
+hex_from n (c ▸ s) = hex_from (n * 16 + hex_digit (code c)) s
+
+abbrev pub hex : String → ℕ
+hex s = hex_from 0 s
+
+abbrev pub decimal_from : ℕ → String → ℕ
+decimal_from n empty = n
+decimal_from n (c ▸ s) = decimal_from (n * 10 + (code c - 48)) s
+
+abbrev pub decimal : String → ℕ
+decimal s = decimal_from 0 s
+
+-- The hexadecimal numbers in a text, which single spaces separate. The first argument is at least how many there are.
+abbrev pub hexes_within : ℕ → String → List ℕ
+hexes_within zero s = []
+hexes_within (suc n) s = cond (is_blank s) [] (hex (before " " s) ∷ hexes_within n (after " " s))
+
+abbrev pub hexes : String → List ℕ
+hexes s = hexes_within (len s) s
+
+-- ---- Lines and the code points that they are about
+
+-- A line with its first and its last code point.
+abbrev pub Row : Type 0
+Row = ℕ × ℕ × String
+
+-- `0600..0605    ; Prepend` or `06DD          ; Prepend`
+abbrev pub row : String → Row
+row line =
+    let codes = field 0 line in
+    (hex (before ".." codes), cond (has ".." codes) (hex (after ".." codes)) (hex codes), line)
+
+abbrev pub rows : List String → List Row
+rows [] = []
+rows (line ∷ lines) = row line ∷ rows lines
+
+-- UnicodeData.txt has two lines for a large range, which differ only in the code point and in the name. The names end with
+-- `, First>` and `, Last>`. `start` is the code point of the latest `First`.
+abbrev pub characters_from : (start : ℕ) → List String → List Row
+characters_from start [] = []
+characters_from start (line ∷ lines) =
+    let code = hex (raw_field 0 line) in
+    let name = raw_field 1 line in
+    cond (has ", First>" name) (characters_from code lines)
+      ((cond (has ", Last>" name) start code, code, line) ∷ characters_from start lines)
+
+abbrev pub characters : List String → List Row
+characters lines = characters_from 0 lines
+
+-- The first line about a code point.
+abbrev pub at : List Row → ℕ → Option String
+at [] c = none
+at ((first, last, line) ∷ more) c = cond (leb first c && leb c last) (some line) (at more c)
+
+-- The lines whose field 1 is `value`.
+abbrev pub only : String → List Row → List Row
+only value [] = []
+only value ((first, last, line) ∷ more) =
+    cond (same (field 1 line) value) ((first, last, line) ∷ only value more) (only value more)
+
+abbrev pub concat : List (List String) → List String
+concat [] = []
+concat (x ∷ xs) = x ++ concat xs
