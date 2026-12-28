@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the table of characters that compose: composition/src/tables.rt and composition/proofs/AllPairs.antt.
+"""Makes the table of characters that compose: composition/src/tables.rt and composition/lemmas/AllPairs.antt.
 
 It is a hash table without collisions. A pair's hash gives a bucket, the bucket's number shifts the hash to a slot, and the slot has
 both characters and the composite in one word. It isn't trusted, since proofs check that each pair is found and that each entry is
@@ -60,7 +60,7 @@ def main():
                   f'pub(crate) static SHIFT: [u16; {BUCKETS}] = [\n{rows(map(str, shifts))}\n];\n\n/// The first character in the lowest 21 '
                   'bits, the second in the next 21, and the composite above.\n'
                   f'pub(crate) static SLOT: [u64; {SLOTS}] = [\n{rows(map(hex, words))}\n];\n')
-    with open(os.path.join(ROOT, 'composition/proofs/AllPairs.antt'), 'w') as out:
+    with open(os.path.join(ROOT, 'composition/lemmas/AllPairs.antt'), 'w') as out:
         out.write('-- The composites with the two characters that they map to, made by tools/make_pairs.py. Proofs check them.\n'
                   'from Prim.Native.Nat use ℕ\nfrom std.List use List, [], ◌∷◌\n\nunfoldable pub pairs : List (ℕ × ℕ × ℕ)\npairs =\n')
         for i in range(0, len(found), 5):

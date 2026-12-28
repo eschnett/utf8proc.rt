@@ -1,0 +1,351 @@
+-- Normalizing twice changes nothing, and each text has only one normalization form of each kind.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite
+from Rattle.composition.specs.Lemmas.Unique use composite_decomposes, is_starter, one_composite
+from Rattle.decomposition.specs use Decomposes, mapped
+from Rattle.normalization.specs use
+    CannotJoin, Composes, HasOrder, IsComposed, IsDecomposed, IsOpen, IsOrdered, IsReorderable, Reorders
+from Rattle.unicode.specs.Properties use combining_class
+from native.Bool use leb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+joined [] b c = refl
+joined (x ∷ a) b c = ap (λ l. x ∷ l) (joined a b c)
+
+no_more : (a : List ℕ) → a ++ [] ≡ a
+no_more [] = refl
+no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
+
+-- ---- Decomposition
+
+side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
+side_by_side k _ _ b y Decomposes.finished two = two
+side_by_side k _ _ b y (Decomposes.stays c codes result is one) two =
+    Decomposes.stays c (codes ++ b) (result ++ y) is (side_by_side k codes result b y one two)
+side_by_side k _ _ b y (Decomposes.maps c codes to result is one) two =
+    Decomposes.maps c (codes ++ b) to (result ++ y) is
+      (subst (λ l. Decomposes k l (result ++ y)) (joined to codes b) (side_by_side k (to ++ codes) result b y one two))
+
+none_some : (x : List ℕ) → none ≡ some x → ⊥
+none_some x e = grind
+
+same_some : (x y : List ℕ) → some x ≡ some y → x ≡ y
+same_some x y e = grind
+
+-- There is only one full decomposition.
+pub one_decomposition : (k : Bool) (codes a b : List ℕ) → Decomposes k codes a → Decomposes k codes b → a ≡ b
+one_decomposition k _ _ b Decomposes.finished two = by_end b two
+  where
+    by_end : (b : List ℕ) → Decomposes k [] b → [] ≡ b
+    by_end _ Decomposes.finished = refl
+one_decomposition k _ _ b (Decomposes.stays c codes result is more) two =
+    by_two b two (λ y m. one_decomposition k codes result y more m)
+  where
+    by_two : (b : List ℕ) → Decomposes k (c ∷ codes) b → ((y : List ℕ) → Decomposes k codes y → result ≡ y) → c ∷ result ≡ b
+    by_two _ (Decomposes.stays c' codes' result' is' more') rest = ap (λ l. c ∷ l) (rest result' more')
+    by_two b (Decomposes.maps c' codes' to result' is' more') rest = absurd (none_some to (sym is ∙ is'))
+one_decomposition k _ a b (Decomposes.maps c codes to result is more) two =
+    by_two b two (λ y m. one_decomposition k (to ++ codes) a y more m)
+  where
+    by_two : (b : List ℕ) → Decomposes k (c ∷ codes) b → ((y : List ℕ) → Decomposes k (to ++ codes) y → a ≡ y) → a ≡ b
+    by_two _ (Decomposes.stays c' codes' result' is' more') rest = absurd (none_some to (sym is' ∙ is))
+    by_two b (Decomposes.maps c' codes' to' result' is' more') rest =
+      rest b (subst (λ t. Decomposes k (t ++ codes) b) (same_some to' to (sym is' ∙ is)) more')
+
+-- Characters that have no mapping
+AllStay : Bool → List ℕ → Type 0
+AllStay k [] = Unit {0}
+AllStay k (c ∷ codes) = (mapped k c ≡ none) × AllStay k codes
+
+stay_decompose : (k : Bool) (codes : List ℕ) → AllStay k codes → Decomposes k codes codes
+unfolding AllStay
+stay_decompose k [] all = Decomposes.finished
+stay_decompose k (c ∷ codes) all = Decomposes.stays c codes codes all.0 (stay_decompose k codes all.1)
+
+decomposed_stay : (k : Bool) (codes result : List ℕ) → Decomposes k codes result → AllStay k result
+unfolding AllStay
+decomposed_stay k _ _ Decomposes.finished = tt
+decomposed_stay k _ _ (Decomposes.stays c codes result is more) = (is, decomposed_stay k codes result more)
+decomposed_stay k _ _ (Decomposes.maps c codes to result is more) = decomposed_stay k (to ++ codes) result more
+
+exchanged_stay : (k : Bool) (before after : List ℕ) (a b : ℕ) → AllStay k (before ++ (a ∷ b ∷ after)) → AllStay k (before ++ (b ∷ a ∷ after))
+unfolding AllStay
+exchanged_stay k [] after a b all = (all.1.0, (all.0, all.1.1))
+exchanged_stay k (c ∷ before) after a b all = (all.0, exchanged_stay k before after a b all.1)
+
+reordered_stay : (k : Bool) (a b : List ℕ) → Reorders a b → AllStay k a → AllStay k b
+reordered_stay k a b (Reorders.same codes) all = all
+reordered_stay k a b (Reorders.exchange before x y after result pair more) all =
+    reordered_stay k _ b more (exchanged_stay k before after x y all)
+
+-- ---- Order
+
+then : (a b c : List ℕ) → Reorders a b → Reorders b c → Reorders a c
+then a b c (Reorders.same codes) two = two
+then a b c (Reorders.exchange before x y after result pair more) two = Reorders.exchange before x y after c pair (then _ b c more two)
+
+-- Whether `c` goes behind `d`
+abbrev goes_behind : ℕ → ℕ → Bool
+goes_behind c d = ltb 0 (combining_class d) && ltb (combining_class d) (combining_class c)
+
+-- Puts a character into an ordered text that it is before.
+abbrev insert : ℕ → List ℕ → List ℕ
+insert c [] = c ∷ []
+insert c (d ∷ codes) = cond (goes_behind c d) (d ∷ insert c codes) (c ∷ d ∷ codes)
+
+abbrev sorted : List ℕ → List ℕ
+sorted [] = []
+sorted (c ∷ codes) = insert c (sorted codes)
+
+-- Inserting a reorderable pair gives the same in either order.
+swaps : (a b : ℕ) (codes : List ℕ) → IsReorderable a b → insert a (insert b codes) ≡ insert b (insert a codes)
+swaps a b [] pair =
+    let yes_ : goes_behind a b ≡ true = grind_qf only (pair) in
+    let no_ : goes_behind b a ≡ false = grind_qf only (pair) in
+    ap (λ t. cond t (b ∷ a ∷ []) (a ∷ b ∷ [])) yes_ ∙ sym (ap (λ t. cond t (a ∷ b ∷ []) (b ∷ a ∷ [])) no_)
+swaps a b (d ∷ codes) pair = by_cases (goes_behind a d) (goes_behind b d) refl refl (swaps a b codes pair)
+  where
+    behind : goes_behind a b ≡ true
+    behind = grind_qf only (pair)
+    not_behind : goes_behind b a ≡ false
+    not_behind = grind_qf only (pair)
+    by_cases : (x y : Bool) → goes_behind a d ≡ x → goes_behind b d ≡ y → insert a (insert b codes) ≡ insert b (insert a codes)
+        → insert a (cond y (d ∷ insert b codes) (b ∷ d ∷ codes)) ≡ insert b (cond x (d ∷ insert a codes) (a ∷ d ∷ codes))
+    by_cases true true p q more =
+      ap (λ t. cond t (d ∷ insert a (insert b codes)) (a ∷ d ∷ insert b codes)) p ∙ ap (λ l. d ∷ l) more
+      ∙ sym (ap (λ t. cond t (d ∷ insert b (insert a codes)) (b ∷ d ∷ insert a codes)) q)
+    by_cases true false p q more =
+      ap (λ t. cond t (b ∷ insert a (d ∷ codes)) (a ∷ b ∷ d ∷ codes)) behind
+      ∙ ap (λ t. b ∷ cond t (d ∷ insert a codes) (a ∷ d ∷ codes)) p
+      ∙ sym (ap (λ t. cond t (d ∷ insert b (insert a codes)) (b ∷ d ∷ insert a codes)) q)
+    by_cases false true p q more = absurd (grind_qf only (p, q, pair))
+    by_cases false false p q more =
+      ap (λ t. cond t (b ∷ insert a (d ∷ codes)) (a ∷ b ∷ d ∷ codes)) behind
+      ∙ ap (λ t. b ∷ cond t (d ∷ insert a codes) (a ∷ d ∷ codes)) p
+      ∙ sym (ap (λ t. cond t (a ∷ insert b (d ∷ codes)) (b ∷ a ∷ d ∷ codes)) not_behind)
+
+exchanged_sorted : (before after : List ℕ) (a b : ℕ) → IsReorderable a b → sorted (before ++ (a ∷ b ∷ after)) ≡ sorted (before ++ (b ∷ a ∷ after))
+exchanged_sorted [] after a b pair = swaps a b (sorted after) pair
+exchanged_sorted (c ∷ before) after a b pair = ap (insert c) (exchanged_sorted before after a b pair)
+
+reordered_sorted : (a b : List ℕ) → Reorders a b → sorted a ≡ sorted b
+reordered_sorted a b (Reorders.same codes) = refl
+reordered_sorted a b (Reorders.exchange before x y after result pair more) =
+    exchanged_sorted before after x y pair ∙ reordered_sorted _ b more
+
+ordered_sorted : (codes : List ℕ) → IsOrdered codes → sorted codes ≡ codes
+ordered_sorted [] h = refl
+ordered_sorted (a ∷ []) h = refl
+ordered_sorted (a ∷ b ∷ codes) h =
+    let no_ : goes_behind a b ≡ false = by_bool (goes_behind a b) refl in
+    ap (insert a) (ordered_sorted (b ∷ codes) h.1) ∙ ap (λ t. cond t (b ∷ insert a codes) (a ∷ b ∷ codes)) no_
+  where
+    by_bool : (t : Bool) → goes_behind a b ≡ t → t ≡ false
+    by_bool false e = refl
+    by_bool true e =
+      let pair : IsReorderable a b = grind_qf only (e) in absurd (h.0 pair)
+
+-- There is only one canonical order.
+pub one_order : (codes a b : List ℕ) → HasOrder codes a → HasOrder codes b → a ≡ b
+one_order codes a b one two =
+    sym (ordered_sorted a one.1) ∙ sym (reordered_sorted codes a one.0) ∙ reordered_sorted codes b two.0 ∙ ordered_sorted b two.1
+
+-- ---- NFD and NFKD
+
+pub one_decomposed : (k : Bool) (codes a b : List ℕ) → IsDecomposed k codes a → IsDecomposed k codes b → a ≡ b
+one_decomposed k codes a b (full, d, o) (full', d', o') =
+    one_order full a b o (subst (λ f. HasOrder f b) (one_decomposition k codes full' full d' d) o')
+
+pub decomposed_twice : (k : Bool) (codes result : List ℕ) → IsDecomposed k codes result → IsDecomposed k result result
+decomposed_twice k codes result (full, d, o) =
+    (result, stay_decompose k result (reordered_stay k full result o.0 (decomposed_stay k codes full d)), (Reorders.same result, o.1))
+
+-- ---- Undoing a composition
+
+-- The full decomposition of a text is made of those of its parts.
+record Apart (k : Bool) (a b y : List ℕ) : Type 0 where
+  left : List ℕ
+  right : List ℕ
+  is : y ≡ left ++ right
+  one : Decomposes k a left
+  two : Decomposes k b right
+
+apart : (k : Bool) (codes y : List ℕ) → Decomposes k codes y → (a b : List ℕ) → codes ≡ a ++ b → Apart k a b y
+apart k codes y whole [] b e =
+    record { left = []; right = y; is = refl; one = Decomposes.finished; two = subst (λ l. Decomposes k l y) e whole }
+apart k _ _ Decomposes.finished (x ∷ a) b e = grind
+apart k _ _ (Decomposes.stays c codes result is more) (x ∷ a) b e =
+    let both : (c ≡ x) × (codes ≡ a ++ b) = grind only (e) in
+    let r = apart k codes result more a b both.1 in
+    record { left = c ∷ r.left; right = r.right; is = ap (λ l. c ∷ l) r.is;
+      one = subst (λ v. Decomposes k (v ∷ a) (c ∷ r.left)) both.0 (Decomposes.stays c a r.left is r.one); two = r.two }
+apart k _ y (Decomposes.maps c codes to result is more) (x ∷ a) b e =
+    let both : (c ≡ x) × (codes ≡ a ++ b) = grind only (e) in
+    let r = apart k (to ++ codes) y more (to ++ a) b (ap (λ l. to ++ l) both.1 ∙ sym (joined to a b)) in
+    record { left = r.left; right = r.right; is = r.is;
+      one = subst (λ v. Decomposes k (v ∷ a) r.left) both.0 (Decomposes.maps c a to r.left is r.one); two = r.two }
+
+-- The marks in a text that is being composed have no mapping. Only starters are composites.
+MarksStay : Bool → List ℕ → Type 0
+MarksStay k [] = Unit {0}
+MarksStay k (c ∷ codes) = (0 < combining_class c → mapped k c ≡ none) × MarksStay k codes
+
+marks_joined : (k : Bool) (a b : List ℕ) → MarksStay k a → MarksStay k b → MarksStay k (a ++ b)
+unfolding MarksStay
+marks_joined k [] b one two = two
+marks_joined k (c ∷ a) b one two = (one.0, marks_joined k a b one.1 two)
+
+marks_apart : (k : Bool) (a b : List ℕ) → MarksStay k (a ++ b) → MarksStay k a × MarksStay k b
+unfolding MarksStay
+marks_apart k [] b all = (tt, all)
+marks_apart k (c ∷ a) b all = let r = marks_apart k a b all.1 in ((all.0, r.0), r.1)
+
+open_stay : (k : Bool) (c : ℕ) (between : List ℕ) → IsOpen c between → MarksStay k between → AllStay k between
+unfolding MarksStay AllStay
+open_stay k c [] open_ marks = tt
+open_stay k c (b ∷ between) open_ marks = (marks.0 open_.0.0, open_stay k c between open_.1 marks.1)
+
+-- `c` goes forward over the marks that it isn't blocked by.
+goes_forward : (front between rest : List ℕ) (c : ℕ) → IsOpen c between
+    → Reorders (front ++ (c ∷ (between ++ rest))) (front ++ (between ++ (c ∷ rest)))
+goes_forward front [] rest c open_ = Reorders.same _
+goes_forward front (b ∷ between) rest c open_ =
+    Reorders.exchange front c b (between ++ rest) _ (open_.0.1, open_.0.0)
+      (subst (λ l. Reorders l (front ++ (b ∷ (between ++ (c ∷ rest))))) (joined front (b ∷ []) (c ∷ (between ++ rest)))
+        (subst (λ l. Reorders ((front ++ (b ∷ [])) ++ (c ∷ (between ++ rest))) l) (joined front (b ∷ []) (between ++ (c ∷ rest)))
+          (goes_forward (front ++ (b ∷ [])) between rest c open_.1)))
+
+-- The decomposition of what is composed so far, with the rest, can be put in the order of the text that was composed.
+undone : (k : Bool) (target done rest result : List ℕ) → Composes done rest result → AllStay k rest → MarksStay k done → (full : List ℕ)
+    → Decomposes k done full → Reorders (full ++ rest) target → (whole : List ℕ) × Decomposes k result whole × Reorders whole target
+unfolding MarksStay AllStay
+undone k target _ _ _ (Composes.finished done) rest_stays marks full d order = (full, d, subst (λ l. Reorders l target) (no_more full) order)
+undone k target _ _ _ (Composes.stays done rest result c cannot more) rest_stays marks full d order =
+    undone k target (done ++ (c ∷ [])) rest result more rest_stays.1 (marks_joined k done (c ∷ []) marks (λ some_. rest_stays.0, tt)) (full ++ (c ∷ []))
+      (side_by_side k done full (c ∷ []) (c ∷ []) d (Decomposes.stays c [] [] rest_stays.0 Decomposes.finished))
+      (subst (λ l. Reorders l target) (sym (joined full (c ∷ []) rest)) order)
+undone k target _ _ _ (Composes.joins before between rest result l c p l_zero open_ composite more) rest_stays marks full d order =
+    let r = apart k (before ++ (l ∷ between)) full d before (l ∷ between) refl in
+    let q = apart k (l ∷ between) r.right r.two (l ∷ []) between refl in
+    let parts = marks_apart k before (l ∷ between) marks in
+    let between_stays = open_stay k c between open_ parts.1.1 in
+    let between_is : q.right ≡ between = one_decomposition k between q.right between q.two (stay_decompose k between between_stays) in
+    let front : List ℕ = r.left ++ q.left in
+    let full_is : full ≡ front ++ between =
+      r.is ∙ ap (λ v. r.left ++ v) (q.is ∙ ap (λ v. q.left ++ v) between_is) ∙ sym (joined r.left q.left between) in
+    let new : Decomposes k (p ∷ between) (q.left ++ (c ∷ between)) =
+      composite_decomposes k p l c between (q.left ++ (c ∷ between)) composite
+        (side_by_side k (l ∷ []) q.left (c ∷ between) (c ∷ between) q.one
+          (Decomposes.stays c between between rest_stays.0 (stay_decompose k between between_stays))) in
+    let full' : List ℕ = r.left ++ (q.left ++ (c ∷ between)) in
+    let back : Reorders (full' ++ rest) (full ++ (c ∷ rest)) =
+      subst (λ v. Reorders v (full ++ (c ∷ rest)))
+        (sym (ap (λ v. v ++ rest) (sym (joined r.left q.left (c ∷ between))) ∙ joined front (c ∷ between) rest))
+        (subst (Reorders (front ++ (c ∷ (between ++ rest)))) (sym (ap (λ v. v ++ (c ∷ rest)) full_is ∙ joined front between (c ∷ rest)))
+          (goes_forward front between rest c open_)) in
+    undone k target (before ++ (p ∷ between)) rest result more rest_stays.1
+      (marks_joined k before (p ∷ between) parts.0 (λ some_. absurd (starts some_), parts.1.1)) full'
+      (side_by_side k before r.left (p ∷ between) (q.left ++ (c ∷ between)) r.one new) (then _ _ _ back order)
+  where
+    starts : 0 < combining_class p → ⊥
+    starts some_ = omega (some_, is_starter p l c composite)
+
+-- Decomposing a composed text gives back what it was composed from.
+pub composed_decomposes : (k : Bool) (codes decomposed result : List ℕ) → IsDecomposed k codes decomposed → Composes [] decomposed result
+    → IsDecomposed k result decomposed
+unfolding MarksStay
+composed_decomposes k codes decomposed result (full, d, o) composes =
+    let (whole, dec, order) = undone k decomposed [] decomposed result composes
+          (reordered_stay k full decomposed o.0 (decomposed_stay k codes full d)) tt [] Decomposes.finished (Reorders.same decomposed) in
+    (whole, dec, (order, o.1))
+
+-- ---- NFC and NFKC
+
+-- Normalizing twice changes nothing.
+pub composed_twice : (k : Bool) (codes result : List ℕ) → IsComposed k codes result → IsComposed k result result
+composed_twice k codes result (decomposed, d, composes) =
+    (decomposed, composed_decomposes k codes decomposed result d composes, composes)
+
+-- ---- There is only one composition.
+
+no_starter : (c : ℕ) (marks before between : List ℕ) (l : ℕ) → IsOpen c marks → combining_class l ≡ 0 → marks ≡ before ++ (l ∷ between) → ⊥
+no_starter c [] [] between l open_ zero_ e = grind
+no_starter c [] (x ∷ before) between l open_ zero_ e = grind
+no_starter c (m ∷ marks) [] between l open_ zero_ e =
+    let is : m ≡ l = grind only (e) in omega (open_.0.0, ap combining_class is, zero_)
+no_starter c (m ∷ marks) (x ∷ before) between l open_ zero_ e = no_starter c marks before between l open_.1 zero_ (grind only (e))
+
+same_starter : (c : ℕ) (before between before' between' : List ℕ) (l l' : ℕ) → IsOpen c between → IsOpen c between' → combining_class l ≡ 0
+    → combining_class l' ≡ 0 → before ++ (l ∷ between) ≡ before' ++ (l' ∷ between') → (before ≡ before') × (l ≡ l') × (between ≡ between')
+same_starter c [] between [] between' l l' o o' z z' e =
+    let both : (l ≡ l') × (between ≡ between') = grind only (e) in (refl, both.0, both.1)
+same_starter c [] between (x ∷ before') between' l l' o o' z z' e = absurd (no_starter c between before' between' l' o z' (grind only (e)))
+same_starter c (x ∷ before) between [] between' l l' o o' z z' e = absurd (no_starter c between' before between l o' z (grind only (e)))
+same_starter c (x ∷ before) between (y ∷ before') between' l l' o o' z z' e =
+    let both : (x ≡ y) × (before ++ (l ∷ between) ≡ before' ++ (l' ∷ between')) = grind only (e) in
+    let r = same_starter c before between before' between' l l' o o' z z' both.1 in
+    (ap (λ v. v ∷ before) both.0 ∙ ap (λ v. y ∷ v) r.0, r.1, r.2)
+
+record Joined (done : List ℕ) (c : ℕ) (rest result : List ℕ) : Type 0 where
+  before : List ℕ
+  between : List ℕ
+  l : ℕ
+  p : ℕ
+  is : done ≡ before ++ (l ∷ between)
+  zero_ : combining_class l ≡ 0
+  open_ : IsOpen c between
+  composite : IsComposite p l c
+  more : Composes (before ++ (p ∷ between)) rest result
+
+-- What the next step was
+next : (done rest result : List ℕ) (c : ℕ) → Composes done (c ∷ rest) result
+    → Joined done c rest result ⊎ (CannotJoin done c × Composes (done ++ (c ∷ [])) rest result)
+next done rest result c composes = by_text done (c ∷ rest) result composes c rest refl
+  where
+    by_text : (done text result : List ℕ) → Composes done text result → (c : ℕ) (rest : List ℕ) → text ≡ c ∷ rest
+        → Joined done c rest result ⊎ (CannotJoin done c × Composes (done ++ (c ∷ [])) rest result)
+    by_text _ _ _ (Composes.finished done) c rest e = grind
+    by_text _ _ _ (Composes.stays done rest' result c' cannot more) c rest e =
+      let both : (c' ≡ c) × (rest' ≡ rest) = grind only (e) in
+      inr (subst (CannotJoin done) both.0 cannot,
+        subst (λ x. Composes (done ++ (x ∷ [])) rest result) both.0 (subst (λ x. Composes (done ++ (c' ∷ [])) x result) both.1 more))
+    by_text _ _ _ (Composes.joins before between rest' result l c' p zero_ open_ composite more) c rest e =
+      let both : (c' ≡ c) × (rest' ≡ rest) = grind only (e) in
+      inl (record { before = before; between = between; l = l; p = p; is = refl; zero_ = zero_; open_ = subst (λ x. IsOpen x between) both.0 open_;
+        composite = subst (IsComposite p l) both.0 composite; more = subst (λ x. Composes (before ++ (p ∷ between)) x result) both.1 more })
+
+at_end : (done result : List ℕ) → Composes done [] result → done ≡ result
+at_end done result composes = by_text done [] result composes refl
+  where
+    by_text : (done text result : List ℕ) → Composes done text result → text ≡ [] → done ≡ result
+    by_text _ _ _ (Composes.finished done) e = refl
+    by_text _ _ _ (Composes.stays done rest result c cannot more) e = grind
+    by_text _ _ _ (Composes.joins before between rest result l c p zero_ open_ composite more) e = grind
+
+one_composition : (rest done a b : List ℕ) → Composes done rest a → Composes done rest b → a ≡ b
+one_composition [] done a b one two = sym (at_end done a one) ∙ at_end done b two
+one_composition (c ∷ rest) done a b one two =
+    elim (next done rest a c one) [
+      | inl x ↦ elim (next done rest b c two) [
+          | inl y ↦
+            let same_ = same_starter c x.before x.between y.before y.between x.l y.l x.open_ y.open_ x.zero_ y.zero_ (sym x.is ∙ y.is) in
+            let p_is : x.p ≡ y.p = one_composite x.p y.p y.l c (subst (λ v. IsComposite x.p v c) same_.1 x.composite) y.composite in
+            let done_is : x.before ++ (x.p ∷ x.between) ≡ y.before ++ (y.p ∷ y.between) =
+              ap (λ v. v ++ (x.p ∷ x.between)) same_.0 ∙ ap (λ v. y.before ++ (v ∷ x.between)) p_is ∙ ap (λ v. y.before ++ (y.p ∷ v)) same_.2 in
+            one_composition rest (y.before ++ (y.p ∷ y.between)) a b (subst (λ v. Composes v rest a) done_is x.more) y.more
+          | inr y ↦ absurd (y.0 x.before x.between x.l x.p x.is x.zero_ x.open_ x.composite)
+        ]
+      | inr x ↦ elim (next done rest b c two) [
+          | inl y ↦ absurd (x.0 y.before y.between y.l y.p y.is y.zero_ y.open_ y.composite)
+          | inr y ↦ one_composition rest (done ++ (c ∷ [])) a b x.1 y.1
+        ]
+    ]
+
+pub one_composed : (k : Bool) (codes a b : List ℕ) → IsComposed k codes a → IsComposed k codes b → a ≡ b
+one_composed k codes a b (d, is, composes) (d', is', composes') =
+    one_composition d [] a b composes (subst (λ v. Composes [] v b) (one_decomposed k codes d' d is' is) composes')

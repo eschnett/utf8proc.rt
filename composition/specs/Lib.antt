@@ -1,4 +1,5 @@
 -- Which characters compose to which, from section 3.11.6 of the Unicode Standard.
+pub mod Lemmas
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
 from Rattle.decomposition.specs use L_BASE, N_COUNT, S_BASE, T_BASE, T_COUNT, V_BASE, is_syllable
 unfoldable pub from Rattle.unicode.specs.Properties use combining_class

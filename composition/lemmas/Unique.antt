@@ -1,0 +1,160 @@
+-- Two characters have at most one composite, and it is a starter that maps to them.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite, syllable_parts
+from Rattle.composition.specs.Lemmas.AllPairs use pairs
+from Rattle.composition.specs.Lemmas.Pairs use Among, Entry, every, every_at, is_listed_, syllable_starts
+from Rattle.decomposition.specs use Decomposes, if_any, is_syllable, jamo, mapped
+from Rattle.unicode.specs.Properties use combining_class, has_compatibility_mapping, mapping
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+in_range : (p : ℕ) → is_syllable p ≡ true → (0xAC00 ≤ p) × (p < 0xAC00 + 11172)
+in_range p e = grind_qf only (e)
+
+pub is_starter : (p l c : ℕ) → IsComposite p l c → combining_class p ≡ 0
+is_starter p l c (inl (syllable, parts)) = let r = in_range p syllable in syllable_starts p r.0 (omega (r.1))
+is_starter p l c (inr (canonical, maps, kept, zero_, first_zero)) = zero_
+
+-- ---- Uniqueness
+
+-- What a syllable is, by its parts
+abbrev joined : ℕ → ℕ → ℕ
+joined l c = cond (ltb c 0x1176) (0xAC00 + ((l - 0x1100) * 21 + (c - 0x1161)) * 28) (l + (c - 0x11A7))
+
+syllable_is : (p l c : ℕ) → is_syllable p ≡ true → syllable_parts p ≡ (l, c) → (p ≡ joined l c) × (0x1161 ≤ c) × (c < 0x11C3)
+syllable_is p l c syllable parts = by_case (eqb ((p - 0xAC00) % 28) 0) refl parts (in_range p syllable)
+  where
+    by_case : (b : Bool) → eqb ((p - 0xAC00) % 28) 0 ≡ b
+        → ◌≡◌ {A = ℕ × ℕ}
+          (cond b (0x1100 + (p - 0xAC00) / 588, 0x1161 + (p - 0xAC00) % 588 / 28) (p - (p - 0xAC00) % 28, 0x11A7 + (p - 0xAC00) % 28)) (l, c)
+        → (0xAC00 ≤ p) × (p < 0xAC00 + 11172) → (p ≡ joined l c) × (0x1161 ≤ c) × (c < 0x11C3)
+    by_case true h parts range =
+      let zero_ : (p - 0xAC00) % 28 ≡ 0 = grind_qf only (h) in
+      let l_is : 0x1100 + (p - 0xAC00) / 588 ≡ l = ap (λ x. x.0) parts in
+      let c_is : 0x1161 + (p - 0xAC00) % 588 / 28 ≡ c = ap (λ x. x.1) parts in
+      let low : ltb c 0x1176 ≡ true = grind_qf only (c_is) in
+      let value : p ≡ 0xAC00 + ((l - 0x1100) * 21 + (c - 0x1161)) * 28 = omega (zero_, l_is, c_is, range) in
+      (value ∙ ap (λ t. cond t (0xAC00 + ((l - 0x1100) * 21 + (c - 0x1161)) * 28) (l + (c - 0x11A7))) (sym low), omega (c_is), omega (c_is))
+    by_case false h parts range =
+      let some_ : 0 < (p - 0xAC00) % 28 = grind_qf only (h) in
+      let l_is : p - (p - 0xAC00) % 28 ≡ l = ap (λ x. x.0) parts in
+      let c_is : 0x11A7 + (p - 0xAC00) % 28 ≡ c = ap (λ x. x.1) parts in
+      let high : ltb c 0x1176 ≡ false = grind_qf only (c_is) in
+      (omega (l_is, c_is, range) ∙ ap (λ t. cond t (0xAC00 + ((l - 0x1100) * 21 + (c - 0x1161)) * 28) (l + (c - 0x11A7))) (sym high), omega (c_is), omega (c_is))
+
+abbrev first_with : ℕ → ℕ → List Entry → ℕ
+first_with l c [] = 0
+first_with l c ((p, x, y) ∷ entries) = cond (eqb x l && eqb y c) p (first_with l c entries)
+
+abbrev is_first : Entry → Bool
+is_first (p, l, c) = eqb (first_with l c pairs) p && (ltb c 0x1161 || leb 0x11C3 c)
+
+all_first : every is_first pairs ≡ true
+unfolding pairs
+all_first = refl
+
+listed : (p l c : ℕ) → Among (p, l, c) pairs → (first_with l c pairs ≡ p) × ((c < 0x1161) ⊎ (0x11C3 ≤ c))
+listed p l c among = by_and (first_with l c pairs) (every_at is_first pairs all_first (p, l, c) among)
+  where
+    by_and : (n : ℕ) → (eqb n p && (ltb c 0x1161 || leb 0x11C3 c)) ≡ true → (n ≡ p) × ((c < 0x1161) ⊎ (0x11C3 ≤ c))
+    by_and n h = grind_qf only (h)
+
+pub one_composite : (p q l c : ℕ) → IsComposite p l c → IsComposite q l c → p ≡ q
+one_composite p q l c (inl (s, e)) (inl (s', e')) = (syllable_is p l c s e).0 ∙ sym (syllable_is q l c s' e').0
+one_composite p q l c (inl (s, e)) (inr (canonical, maps, kept, zero_, first_zero)) =
+    let r = syllable_is p l c s e in
+    absurd (elim (listed q l c (is_listed_ q l c canonical maps kept zero_ first_zero)).1 [ inl x ↦ omega (x, r.1) | inr x ↦ omega (x, r.2) ])
+one_composite p q l c (inr (canonical, maps, kept, zero_, first_zero)) (inl (s, e)) =
+    let r = syllable_is q l c s e in
+    absurd (elim (listed p l c (is_listed_ p l c canonical maps kept zero_ first_zero)).1 [ inl x ↦ omega (x, r.1) | inr x ↦ omega (x, r.2) ])
+one_composite p q l c (inr (a, b, d, e, f)) (inr (a', b', d', e', f')) =
+    sym (listed p l c (is_listed_ p l c a b d e f)).0 ∙ (listed q l c (is_listed_ q l c a' b' d' e' f')).0
+
+-- ---- Decomposing a composite
+
+not_syllables : every (λ e. not (is_syllable e.0)) pairs ≡ true
+unfolding pairs
+not_syllables = refl
+
+syllable_maps : (k : Bool) (p : ℕ) → is_syllable p ≡ true → mapped k p ≡ some (jamo p)
+unfolding mapped
+syllable_maps k p syllable = ap (λ t. cond t (some (jamo p)) (cond (has_compatibility_mapping p && not k) none (if_any (mapping p)))) syllable
+
+listed_maps : (k : Bool) (p l c : ℕ) → has_compatibility_mapping p ≡ false → mapping p ≡ l ∷ c ∷ [] → is_syllable p ≡ false
+    → mapped k p ≡ some (l ∷ c ∷ [])
+unfolding mapped
+listed_maps k p l c canonical maps other =
+    ap (λ t. cond t (some (jamo p)) (cond (has_compatibility_mapping p && not k) none (if_any (mapping p)))) other
+    ∙ ap (λ t. cond (t && not k) none (if_any (mapping p))) canonical ∙ ap if_any maps
+
+-- The jamo of a syllable with a trailing consonant are those of the syllable without it, and the consonant.
+jamo_parts : (p l c : ℕ) → is_syllable p ≡ true → syllable_parts p ≡ (l, c)
+    → (jamo p ≡ l ∷ c ∷ []) ⊎ ((is_syllable l ≡ true) × (jamo p ≡ jamo l ++ (c ∷ [])))
+jamo_parts p l c syllable parts = by_case (eqb ((p - 0xAC00) % 28) 0) refl parts (in_range p syllable)
+  where
+    last_zero : p - (p - 0xAC00) % 28 ≡ l → (0xAC00 ≤ p) × (p < 0xAC00 + 11172) → (l - 0xAC00) % 28 ≡ 0
+    last_zero e range = omega (e, range)
+    by_case : (b : Bool) → eqb ((p - 0xAC00) % 28) 0 ≡ b
+        → ◌≡◌ {A = ℕ × ℕ}
+          (cond b (0x1100 + (p - 0xAC00) / 588, 0x1161 + (p - 0xAC00) % 588 / 28) (p - (p - 0xAC00) % 28, 0x11A7 + (p - 0xAC00) % 28)) (l, c)
+        → (0xAC00 ≤ p) × (p < 0xAC00 + 11172) → (jamo p ≡ l ∷ c ∷ []) ⊎ ((is_syllable l ≡ true) × (jamo p ≡ jamo l ++ (c ∷ [])))
+    by_case true h parts range =
+      let l_is : 0x1100 + (p - 0xAC00) / 588 ≡ l = ap (λ x. x.0) parts in
+      let c_is : 0x1161 + (p - 0xAC00) % 588 / 28 ≡ c = ap (λ x. x.1) parts in
+      inl (ap (λ t. cond t ((0x1100 + (p - 0xAC00) / 588) ∷ (0x1161 + (p - 0xAC00) % 588 / 28) ∷ [])
+          ((0x1100 + (p - 0xAC00) / 588) ∷ (0x1161 + (p - 0xAC00) % 588 / 28) ∷ (0x11A7 + (p - 0xAC00) % 28) ∷ [])) h
+        ∙ ap (λ v. v ∷ (0x1161 + (p - 0xAC00) % 588 / 28) ∷ []) l_is ∙ ap (λ v. l ∷ v ∷ []) c_is)
+    by_case false h parts range =
+      let l_is : p - (p - 0xAC00) % 28 ≡ l = ap (λ x. x.0) parts in
+      let c_is : 0x11A7 + (p - 0xAC00) % 28 ≡ c = ap (λ x. x.1) parts in
+      let zero_ : eqb ((l - 0xAC00) % 28) 0 ≡ true = grind_qf only (last_zero l_is range) in
+      let first : 0x1100 + (p - 0xAC00) / 588 ≡ 0x1100 + (l - 0xAC00) / 588 = omega (l_is, range) in
+      let second : 0x1161 + (p - 0xAC00) % 588 / 28 ≡ 0x1161 + (l - 0xAC00) % 588 / 28 = omega (l_is, range) in
+      let l_range : (0xAC00 ≤ l) × (l < 0xAC00 + 11172) = (omega (l_is, range), omega (l_is, range)) in
+      inr (grind_qf only (l_range),
+        ap (λ t. cond t ((0x1100 + (p - 0xAC00) / 588) ∷ (0x1161 + (p - 0xAC00) % 588 / 28) ∷ [])
+            ((0x1100 + (p - 0xAC00) / 588) ∷ (0x1161 + (p - 0xAC00) % 588 / 28) ∷ (0x11A7 + (p - 0xAC00) % 28) ∷ [])) h
+          ∙ ap (λ v. v ∷ (0x1161 + (p - 0xAC00) % 588 / 28) ∷ (0x11A7 + (p - 0xAC00) % 28) ∷ []) first
+          ∙ ap (λ v. (0x1100 + (l - 0xAC00) / 588) ∷ v ∷ (0x11A7 + (p - 0xAC00) % 28) ∷ []) second
+          ∙ ap (λ v. (0x1100 + (l - 0xAC00) / 588) ∷ (0x1161 + (l - 0xAC00) % 588 / 28) ∷ v ∷ []) c_is
+          ∙ ap (λ t. cond t ((0x1100 + (l - 0xAC00) / 588) ∷ (0x1161 + (l - 0xAC00) % 588 / 28) ∷ [])
+              ((0x1100 + (l - 0xAC00) / 588) ∷ (0x1161 + (l - 0xAC00) % 588 / 28) ∷ (0x11A7 + (l - 0xAC00) % 28) ∷ []) ++ (c ∷ [])) (sym zero_))
+
+-- What a mapped character gives is what its mapping gives.
+from_mapped : (k : Bool) (c : ℕ) (to codes y : List ℕ) → mapped k c ≡ some to → Decomposes k (c ∷ codes) y → Decomposes k (to ++ codes) y
+from_mapped k c to codes _ is (Decomposes.stays c' codes' result no_ more) = absurd (nothing (sym no_ ∙ is))
+  where
+    nothing : none ≡ some to → ⊥
+    nothing e = grind
+from_mapped k c to codes y is (Decomposes.maps c' codes' to' y' is' more) =
+    subst (λ t. Decomposes k (t ++ codes) y) (same_ (sym is' ∙ is)) more
+  where
+    same_ : some to' ≡ some to → to' ≡ to
+    same_ e = grind
+
+-- A composite decomposes to what its two characters decompose to.
+pub composite_decomposes : (k : Bool) (p l c : ℕ) (codes y : List ℕ) → IsComposite p l c → Decomposes k (l ∷ c ∷ codes) y → Decomposes k (p ∷ codes) y
+composite_decomposes k p l c codes y (inl (syllable, parts)) more =
+    elim (jamo_parts p l c syllable parts) [
+      | inl is ↦ Decomposes.maps p codes (l ∷ c ∷ []) y (syllable_maps k p syllable ∙ ap some is) more
+      | inr (l_syllable, is) ↦
+        Decomposes.maps p codes (jamo l ++ (c ∷ [])) y (syllable_maps k p syllable ∙ ap some is)
+          (subst (λ t. Decomposes k t y) (sym (joined_ (jamo l) (c ∷ []) codes))
+            (from_mapped k l (jamo l) (c ∷ codes) y (syllable_maps k l l_syllable) more))
+    ]
+  where
+    joined_ : (a b d : List ℕ) → (a ++ b) ++ d ≡ a ++ (b ++ d)
+    joined_ [] b d = refl
+    joined_ (x ∷ a) b d = ap (λ v. x ∷ v) (joined_ a b d)
+composite_decomposes k p l c codes y (inr (canonical, maps, kept, zero_, first_zero)) more =
+    let other : is_syllable p ≡ false =
+      by_not (is_syllable p) (every_at (λ e. not (is_syllable e.0)) pairs not_syllables (p, l, c) (is_listed_ p l c canonical maps kept zero_ first_zero)) in
+    Decomposes.maps p codes (l ∷ c ∷ []) y (listed_maps k p l c canonical maps other) more
+  where
+    by_not : (b : Bool) → not b ≡ true → b ≡ false
+    by_not true h = sym h
+    by_not false h = refl

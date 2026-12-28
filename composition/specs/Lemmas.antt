@@ -1,0 +1,4 @@
+-- Facts about composites that other crates use
+pub mod AllPairs
+pub mod Pairs
+pub mod Unique

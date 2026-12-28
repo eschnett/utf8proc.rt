@@ -7,8 +7,8 @@ from Rattle.composition.crate.needs {𝓁} use
     pair-returns-goal, pair-returns-then-c-2-goal, pair-returns-then-c-goal, pair-returns-then-c-lt69632-goal,
     pair-returns-then-entry-c-clause-starter-goal, pair-returns-then-entry-c-goal, pair-returns-then-l-clause-starter-goal,
     pair-returns-then-l-eq0-clause-starter-goal
-from Rattle.composition.crate.proofs.AllPairs use pairs
-from Rattle.composition.crate.proofs.Pairs use Among, Entry, every, every_at, is_composite, is_listed_, same, same_sound, syllable_starts
+from Rattle.composition.specs.Lemmas.AllPairs use pairs
+from Rattle.composition.specs.Lemmas.Pairs use Among, Entry, every, every_at, is_composite, is_listed_, same, same_sound, syllable_starts
 from Rattle.composition.specs use IsComposite, mixed_of, slot_of, syllable_parts
 from Rattle.decomposition.specs use is_syllable
 from native.Bits use bit_and-two-pow-sub-one

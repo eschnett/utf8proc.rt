@@ -1,7 +1,5 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
-pub mod AllPairs
-pub mod Pairs
 pub mod Lookup
 pub from Rattle.composition.crate.proofs.Lookup {𝓁} use
     pair-returns, pair-returns-then-c, pair-returns-then-c-2, pair-returns-then-c-lt69632, pair-returns-then-entry-c,

@@ -1,7 +1,7 @@
 -- The list of pairs has just the primary composites that aren't Hangul.
 from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
 from Prim.Native.String use String
-from Rattle.composition.crate.proofs.AllPairs use firsts, pairs
+from Rattle.composition.specs.Lemmas.AllPairs use firsts, pairs
 from Rattle.composition.specs use IsComposite, syllable_parts
 from Rattle.decomposition.specs use is_syllable
 from Rattle.unicode.specs.Files use composition_exclusions, unicode_data
