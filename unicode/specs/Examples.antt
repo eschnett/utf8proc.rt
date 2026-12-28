@@ -78,6 +78,11 @@ from std.Bool use false, true
 from std.List use List, [], ◌∷◌
 from std.Option use Option, none, some
 from std.Path use refl, ◌≡◌
+from Rattle.unicode.specs.Files.EastAsianWidth0 use lines as east_asian_width0
+from Rattle.unicode.specs.Files.EastAsianWidth1 use lines as east_asian_width1
+from Rattle.unicode.specs.Files.EastAsianWidth2 use lines as east_asian_width2
+from Rattle.unicode.specs.Files use east_asian_width
+from Rattle.unicode.specs.Properties use is_ambiguous, width
 
 range : row "0600..0605    ; Prepend # Cf   [6] ARABIC NUMBER SIGN" ≡ (0x600, 0x605, "0600..0605    ; Prepend # Cf   [6] ARABIC NUMBER SIGN")
 range = refl
@@ -271,3 +276,47 @@ example42 = refl
 example43 : is_composition_exclusion 0x41 ≡ false
 unfolding is_composition_exclusion  composition_exclusions composition_exclusions0
 example43 = refl
+
+width0 : width 0x41 ≡ 1
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width0 = refl
+
+width1 : width 0x4E00 ≡ 2
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width1 = refl
+
+width2 : width 0x301 ≡ 0
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width2 = refl
+
+width3 : width 0xAD ≡ 1
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width3 = refl
+
+width4 : width 0x2028 ≡ 0
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width4 = refl
+
+width5 : width 0x378 ≡ 1
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width5 = refl
+
+width6 : width 0x3FFFD ≡ 1
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width6 = refl
+
+width7 : width 0xA1 ≡ 1
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width7 = refl
+
+width8 : width 0x200B ≡ 0
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width8 = refl
+
+width9 : width 0x1F600 ≡ 2
+unfolding width category east_asian assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+width9 = refl
+
+ambiguous : is_ambiguous 0xA1 ≡ true
+unfolding is_ambiguous east_asian unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 east_asian_width east_asian_width0 east_asian_width1 east_asian_width2
+ambiguous = refl

@@ -1,0 +1,219 @@
+-- The simple case mappings. The tables have what to add to a code point, modulo 2^32.
+from RattleGenerated.Prelude use ThisTarget
+mod Cases {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.unicode.crate.contracts {𝓁} use
+    tables-CASE_PAGE-value, tables-CASE_WORDS-value, tables-TO_LOWER-value, tables-TO_TITLE-value, tables-TO_UPPER-value
+from Rattle.unicode.crate.needs {𝓁} use
+    lowercase-in_bounds-value-goal, lowercase-returns-goal, titlecase-in_bounds-value-goal, titlecase-returns-goal,
+    uppercase-in_bounds-value-goal, uppercase-returns-goal
+from Rattle.unicode.crate.proofs.AllRuns use case_runs
+from Rattle.unicode.crate.proofs.Classes {𝓁} use case_under
+from Rattle.unicode.crate.proofs.Compared {𝓁} use case_lookup
+from Rattle.unicode.crate.proofs.Found {𝓁} use got, same_number, same_number_sound
+from Rattle.unicode.specs.Class use class_of
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Properties use assigned, data_field_of, lowercase, titlecase, uppercase
+from Rattle.unicode.specs.Read use Row, at, hex, is_blank, raw_field
+from native.Bool use eqb, leb, ltb
+from native.List use get_or
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+
+abbrev or : ℕ → Option ℕ → ℕ
+or c none = c
+or c (some to) = to
+
+abbrev shift : Option ℕ → ℕ → ℕ
+shift none code = 0
+shift (some to) code = (to + 4294967296 - code) % 4294967296
+
+abbrev is_own : Option ℕ → (first last code : ℕ) → Bool
+is_own none first last code = true
+is_own (some to) first last code = eqb first last && eqb first code && ltb to 4294967296
+
+-- `aim` is where a line's character goes.
+mod _ (aim : String → Option ℕ) where
+  abbrev delta : Option String → ℕ
+  delta none = 0
+  delta (some line) = shift (aim line) (hex (raw_field 0 line))
+
+  abbrev target : ℕ → Option String → ℕ
+  target c none = c
+  target c (some line) = or c (aim line)
+
+  -- Each line with a mapping is about its own code point alone.
+  abbrev all_own : List Row → Bool
+  all_own [] = true
+  all_own ((first, last, line) ∷ more) = is_own (aim line) first last (hex (raw_field 0 line)) && all_own more
+
+  one : (to : Option ℕ) (c first last code : ℕ) → c < 4294967296 → first ≤ c → c ≤ last → is_own to first last code ≡ true
+      → (c + shift to code) % 4294967296 ≡ or c to
+  one none c first last code less a b own = omega
+  one (some to) c first last code less a b own =
+      let facts : (first ≡ last) × (first ≡ code) × (to < 4294967296) = grind_qf in
+      let same_ : c ≡ code = omega in
+      omega
+
+  moved : (rows : List Row) → all_own rows ≡ true → (c : ℕ) → c < 4294967296
+      → (c + delta (at rows c)) % 4294967296 ≡ target c (at rows c)
+  moved [] own c less = omega
+  moved ((first, last, line) ∷ more) own c less =
+      by_case (leb first c && leb c last)
+        (λ inside. one (aim line) c first last (hex (raw_field 0 line)) less (grind_qf) (grind_qf) (grind_qf))
+        (moved more (grind_qf) c less)
+    where
+      by_case : (b : Bool) → (b ≡ true → (c + delta (some line)) % 4294967296 ≡ target c (some line))
+          → (c + delta (at more c)) % 4294967296 ≡ target c (at more c)
+          → (c + delta (cond b (some line) (at more c))) % 4294967296 ≡ target c (cond b (some line) (at more c))
+      by_case true here rest = here refl
+      by_case false here rest = rest
+
+abbrev field_aim : ℕ → String → Option ℕ
+field_aim n line = cond (is_blank (raw_field n line)) none (some (hex (raw_field n line)))
+
+abbrev title_aim : String → Option ℕ
+title_aim line = cond (is_blank (raw_field 14 line)) (field_aim 12 line) (some (hex (raw_field 14 line)))
+
+either : (b : Bool) (c to : ℕ) → cond b c to ≡ or c (cond b none (some to))
+either true c to = refl
+either false c to = refl
+
+or_first : (b : Bool) (c x to : ℕ) (o : Option ℕ) → x ≡ or c o → cond b x to ≡ or c (cond b o (some to))
+or_first true c x to o e = e
+or_first false c x to o e = refl
+
+upper_line : (c : ℕ) (o : Option String)
+    → cond (is_blank (data_field_of 12 o)) c (hex (data_field_of 12 o)) ≡ target (field_aim 12) c o
+upper_line c none = refl
+upper_line c (some line) = either (is_blank (raw_field 12 line)) c (hex (raw_field 12 line))
+
+uppercase_is : (c : ℕ) → uppercase c ≡ target (field_aim 12) c (at assigned c)
+unfolding uppercase
+uppercase_is c = upper_line c (at assigned c)
+
+uppercase_found : (c : ℕ) → c < 2 ^ 32
+    → (c + get_or tables-TO_UPPER-value (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c) 0) % 4294967296 ≡ uppercase c
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 case_runs
+uppercase_found c less =
+    ap (λ d. (c + d) % 4294967296)
+      (sym (case_lookup same_number same_number_sound (delta (field_aim 12)) (λ k. get_or tables-TO_UPPER-value k 0) assigned refl refl c less))
+    ∙ moved (field_aim 12) assigned refl c less ∙ sym (uppercase_is c)
+
+pub uppercase-in_bounds-value : uppercase-in_bounds-value-goal
+uppercase-in_bounds-value known = subst (λ k. k < 189) (sym known.case_class.ensures.value) (case_under known.args.code)
+
+pub uppercase-returns : uppercase-returns-goal
+uppercase-returns known =
+    let found : get_or tables-TO_UPPER-value (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value known.args.code) 0
+          ≡ known.element-value.value =
+      ap (λ k. get_or tables-TO_UPPER-value k 0) (sym known.case_class.ensures.value)
+      ∙ got tables-TO_UPPER-value known.case_class.result known.element-value.value 0 known.element-value.is in
+    let sum : known.wrapping_add.result ≡ (known.args.code + known.element-value.value) % 4294967296 = known.wrapping_add.ensures.value in
+    sum ∙ ap (λ d. (known.args.code + d) % 4294967296) (sym found) ∙ uppercase_found known.args.code known.ranges.code
+
+lower_line : (c : ℕ) (o : Option String)
+    → cond (is_blank (data_field_of 13 o)) c (hex (data_field_of 13 o)) ≡ target (field_aim 13) c o
+lower_line c none = refl
+lower_line c (some line) = either (is_blank (raw_field 13 line)) c (hex (raw_field 13 line))
+
+lowercase_is : (c : ℕ) → lowercase c ≡ target (field_aim 13) c (at assigned c)
+unfolding lowercase
+lowercase_is c = lower_line c (at assigned c)
+
+lowercase_found : (c : ℕ) → c < 2 ^ 32
+    → (c + get_or tables-TO_LOWER-value (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c) 0) % 4294967296 ≡ lowercase c
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 case_runs
+lowercase_found c less =
+    ap (λ d. (c + d) % 4294967296)
+      (sym (case_lookup same_number same_number_sound (delta (field_aim 13)) (λ k. get_or tables-TO_LOWER-value k 0) assigned refl refl c less))
+    ∙ moved (field_aim 13) assigned refl c less ∙ sym (lowercase_is c)
+
+pub lowercase-in_bounds-value : lowercase-in_bounds-value-goal
+lowercase-in_bounds-value known = subst (λ k. k < 189) (sym known.case_class.ensures.value) (case_under known.args.code)
+
+pub lowercase-returns : lowercase-returns-goal
+lowercase-returns known =
+    let found : get_or tables-TO_LOWER-value (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value known.args.code) 0
+          ≡ known.element-value.value =
+      ap (λ k. get_or tables-TO_LOWER-value k 0) (sym known.case_class.ensures.value)
+      ∙ got tables-TO_LOWER-value known.case_class.result known.element-value.value 0 known.element-value.is in
+    let sum : known.wrapping_add.result ≡ (known.args.code + known.element-value.value) % 4294967296 = known.wrapping_add.ensures.value in
+    sum ∙ ap (λ d. (known.args.code + d) % 4294967296) (sym found) ∙ lowercase_found known.args.code known.ranges.code
+
+title_line : (c : ℕ) (o : Option String)
+    → cond (is_blank (data_field_of 14 o)) (cond (is_blank (data_field_of 12 o)) c (hex (data_field_of 12 o))) (hex (data_field_of 14 o))
+      ≡ target title_aim c o
+title_line c none = refl
+title_line c (some line) =
+    or_first (is_blank (raw_field 14 line)) c _ (hex (raw_field 14 line)) (field_aim 12 line)
+      (either (is_blank (raw_field 12 line)) c (hex (raw_field 12 line)))
+
+titlecase_is : (c : ℕ) → titlecase c ≡ target title_aim c (at assigned c)
+unfolding titlecase uppercase
+titlecase_is c = title_line c (at assigned c)
+
+titlecase_found : (c : ℕ) → c < 2 ^ 32
+    → (c + get_or tables-TO_TITLE-value (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c) 0) % 4294967296 ≡ titlecase c
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 case_runs
+titlecase_found c less =
+    ap (λ d. (c + d) % 4294967296)
+      (sym (case_lookup same_number same_number_sound (delta title_aim) (λ k. get_or tables-TO_TITLE-value k 0) assigned refl refl c less))
+    ∙ moved title_aim assigned refl c less ∙ sym (titlecase_is c)
+
+pub titlecase-in_bounds-value : titlecase-in_bounds-value-goal
+titlecase-in_bounds-value known = subst (λ k. k < 189) (sym known.case_class.ensures.value) (case_under known.args.code)
+
+pub titlecase-returns : titlecase-returns-goal
+titlecase-returns known =
+    let found : get_or tables-TO_TITLE-value (class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value known.args.code) 0
+          ≡ known.element-value.value =
+      ap (λ k. get_or tables-TO_TITLE-value k 0) (sym known.case_class.ensures.value)
+      ∙ got tables-TO_TITLE-value known.case_class.result known.element-value.value 0 known.element-value.is in
+    let sum : known.wrapping_add.result ≡ (known.args.code + known.element-value.value) % 4294967296 = known.wrapping_add.ensures.value in
+    sum ∙ ap (λ d. (known.args.code + d) % 4294967296) (sym found) ∙ titlecase_found known.args.code known.ranges.code

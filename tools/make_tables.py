@@ -54,6 +54,27 @@ def runs(found):
     return out
 
 
+def cases():
+    """The class of each code point by its simple case mappings, and what to add for each modulo 2^32."""
+    data, ids, found = characters(), {(0, 0, 0): 0}, []
+    for code in range(COUNT):
+        fields = data.get(code)
+        upper, lower, title = (int(fields[n], 16) if fields and fields[n] else None for n in (12, 13, 14))
+        title = title if title is not None else upper
+        key = tuple((to - code) % 2 ** 32 if to is not None else 0 for to in (upper, lower, title))
+        found.append(ids.setdefault(key, len(ids)))
+    return found, list(ids)
+
+
+def pack(found):
+    """The page of each 256 code points, and the pages' classes in words."""
+    pages = {}
+    page = [pages.setdefault(tuple(found[i:i + 256]), len(pages)) for i in range(0, len(found), 256)]
+    assert len(pages) <= 256
+    flat = bytes(value for one in pages for value in one)
+    return page, [int.from_bytes(flat[i:i + 8], 'little') for i in range(0, len(flat), 8)]
+
+
 def rows(values):
     out, line = [], '   '
     for value in values:
@@ -72,11 +93,11 @@ def static(name, kind, values, comment):
 def main():
     found, ids = classes()
     assert len(ids) <= 256
-    pages = {}
-    page = [pages.setdefault(tuple(found[i:i + 256]), len(pages)) for i in range(0, COUNT, 256)]
-    assert len(pages) <= 256
-    flat = bytes(value for one in pages for value in one)
-    words = [int.from_bytes(flat[i:i + 8], 'little') for i in range(0, len(flat), 8)]
+    page, words = pack(found)
+    cased, shifts = cases()
+    assert len(shifts) <= 256
+    limit = max(i for i in range(COUNT) if cased[i]) // 256 * 256 + 256
+    case_page, case_words = pack(cased[:limit])
     flag = lambda values: ['true' if value else 'false' for value in values]
     column = lambda n: [key[n] for key in ids]
     parts = [
@@ -94,6 +115,13 @@ def main():
         static('WIDTH', 'u8', column(8), 'The width in columns.'),
         static('IS_AMBIGUOUS', 'bool', flag(column(9)), 'Whether the East Asian width is ambiguous.'),
     ]
+    parts += [
+        static('CASE_PAGE', 'u8', case_page, 'The same for case mappings. Later code points have none.'),
+        static('CASE_WORDS', 'u64', [hex(word) for word in case_words], 'The classes for case mappings.'),
+        static('TO_UPPER', 'u32', [shift[0] for shift in shifts], 'What to add for the upper case, modulo 2^32.'),
+        static('TO_LOWER', 'u32', [shift[1] for shift in shifts], 'What to add for the lower case, modulo 2^32.'),
+        static('TO_TITLE', 'u32', [shift[2] for shift in shifts], 'What to add for the title case, modulo 2^32.'),
+    ]
     with open(os.path.join(ROOT, 'unicode/src/tables.rt'), 'w') as out:
         out.write('\n'.join(parts))
     lines = [f'({last}, ({one}, {more})) ∷' for last, (one, more) in runs(found)]
@@ -103,9 +131,16 @@ def main():
                   'unfoldable pub runs : List Run\nruns =\n')
         for i in range(0, len(lines), 5):
             out.write('    ' + ' '.join(lines[i:i + 5]) + '\n')
+        out.write('    []\n\nunfoldable pub case_runs : List Run\ncase_runs =\n')
+        ends = [code for code in range(COUNT) if code == COUNT - 1 or cased[code] != cased[code + 1]]
+        lines = [f'({2 ** 32 - 1 if code == COUNT - 1 else code}, ({cased[code]}, 0)) ∷' for code in ends]
+        for i in range(0, len(lines), 5):
+            out.write('    ' + ' '.join(lines[i:i + 5]) + '\n')
         out.write('    []\n')
     size = len(page) + 8 * len(words) + 10 * len(ids)
-    print(f'{len(ids)} classes, {len(pages)} pages, {len(words)} words, {len(lines)} runs, {size / 1024:.1f} KiB')
+    case_size = len(case_page) + 8 * len(case_words) + 12 * len(shifts)
+    print(f'{len(ids)} classes, {len(words)} words, {size / 1024:.1f} KiB')
+    print(f'case: {len(shifts)} classes, limit {limit:#x}, {len(case_words)} words, {len(lines)} runs, {case_size / 1024:.1f} KiB')
 
 
 if __name__ == '__main__':

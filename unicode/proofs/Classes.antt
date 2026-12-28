@@ -1,9 +1,10 @@
 from RattleGenerated.Prelude use ThisTarget
 mod Classes {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
-from Rattle.unicode.crate.contracts {𝓁} use tables-PAGE-value, tables-WORDS-value
+from Rattle.unicode.crate.contracts {𝓁} use tables-CASE_PAGE-value, tables-CASE_WORDS-value, tables-PAGE-value, tables-WORDS-value
 from Rattle.unicode.crate.needs {𝓁} use
-    class_of-in_bounds-value-2-goal, class_of-returns-goal,
+    case_class-in_bounds-value-2-goal, case_class-returns-goal, class_of-in_bounds-value-2-goal, class_of-returns-goal,
+    is_ambiguous-in_bounds-value-goal, width-in_bounds-value-goal,
     category-in_bounds-value-goal, combining_class-in_bounds-value-goal, bidi_class-in_bounds-value-goal,
     is_mirrored-in_bounds-value-goal, grapheme_break-in_bounds-value-goal, conjunct-in_bounds-value-goal,
     is_default_ignorable-in_bounds-value-goal, is_pictographic-in_bounds-value-goal
@@ -34,6 +35,14 @@ class_of-in_bounds-value-2 known =
     let page = bounded 185 tables-PAGE-value (known.args.code / 2 ^ 8) known.element-value.value pages_under known.element-value.is in
     omega (page, bit_and-le_right known.args.code 255)
 
+case_pages_under : under 29 tables-CASE_PAGE-value ≡ true
+case_pages_under = refl
+
+pub case_class-in_bounds-value-2 : case_class-in_bounds-value-2-goal
+case_class-in_bounds-value-2 known =
+    let page = bounded 29 tables-CASE_PAGE-value (known.args.code / 2 ^ 8) known.element-value.value case_pages_under known.element-value.is in
+    omega (page, bit_and-le_right known.args.code 255)
+
 got : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → get_or xs i 0 ≡ x
 got [] i x e = grind
 got (y ∷ xs) zero x e = grind
@@ -48,10 +57,10 @@ one_byte words p low c w is found =
     ∙ ap (λ n. get_or words (p * 32 + low / 8) 0 / 2 ^ (n * 8) % 256) shift
     ∙ ap (λ word. word / 2 ^ (low % 8 * 8) % 256) (got words (p * 32 + low / 8) w found)
 
-inside : (page words : List ℕ) (c p : ℕ) → c < 0x110000 → get_or page (c / 256) 0 ≡ p
-    → class_of page words c ≡ byte_at words (p * 256 + c % 256)
-inside page words c p less is =
-    let no : leb 0x110000 c ≡ false = grind_qf in
+inside : (limit : ℕ) (page words : List ℕ) (c p : ℕ) → c < limit → get_or page (c / 256) 0 ≡ p
+    → class_of limit page words c ≡ byte_at words (p * 256 + c % 256)
+inside limit page words c p less is =
+    let no : leb limit c ≡ false = grind_qf in
     ap (λ b. cond b 0 (byte_at words (get_or page (c / 256) 0 * 256 + c % 256))) no
     ∙ ap (λ q. byte_at words (q * 256 + c % 256)) is
 
@@ -66,8 +75,22 @@ class_of-returns known =
       ap (λ q. get_elem? tables-WORDS-value (q * 32 + low / 8)) (sym known.page.is) ∙ known.element-value-2.is in
     bit_and-two-pow-sub-one 8 (w / 2 ^ (low % 8 * 8))
     ∙ sym (one_byte tables-WORDS-value p low c w is_low found)
-    ∙ sym (inside tables-PAGE-value tables-WORDS-value c p (known.if-code-ge1114112.is)
+    ∙ sym (inside 0x110000 tables-PAGE-value tables-WORDS-value c p (known.if-code-ge1114112.is)
       (got tables-PAGE-value (c / 256) p known.element-value.is))
+
+pub case_class-returns : case_class-returns-goal
+case_class-returns known =
+    let c = known.args.code in
+    let p = known.element-value.value in
+    let w = known.element-value-2.value in
+    let low = known.low.result in
+    let is_low : low ≡ c % 256 = known.low.is ∙ bit_and-two-pow-sub-one 8 c in
+    let found : get_elem? tables-CASE_WORDS-value (p * 32 + low / 8) ≡ some w =
+      ap (λ q. get_elem? tables-CASE_WORDS-value (q * 32 + low / 8)) (sym known.page.is) ∙ known.element-value-2.is in
+    bit_and-two-pow-sub-one 8 (w / 2 ^ (low % 8 * 8))
+    ∙ sym (one_byte tables-CASE_WORDS-value p low c w is_low found)
+    ∙ sym (inside 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c p (known.if-code-ge125440.is)
+      (got tables-CASE_PAGE-value (c / 256) p known.element-value.is))
 
 -- ---- Each byte is a class
 
@@ -98,18 +121,26 @@ word_under n [] i k some_ all less = subst (λ z. z % 256 < n) (sym (nothing (2 
 word_under n (w ∷ words) zero k some_ all less = byte_under 8 n w k (grind_qf only (all)) less
 word_under n (w ∷ words) (suc i) k some_ all less = word_under n words i k some_ (grind_qf only (all)) less
 
+class_below : (limit n : ℕ) (page words : List ℕ) → 0 < n → all_under n words ≡ true → (c : ℕ) → class_of limit page words c < n
+class_below limit n page words some_ all c = by_side (leb limit c)
+  where
+    by_side : (b : Bool) → cond b 0 (byte_at words (get_or page (c / 256) 0 * 256 + c % 256)) < n
+    by_side true = some_
+    by_side false =
+      word_under n words ((get_or page (c / 256) 0 * 256 + c % 256) / 8) ((get_or page (c / 256) 0 * 256 + c % 256) % 8) some_ all
+        (omega)
+
 words_under : all_under 251 tables-WORDS-value ≡ true
 words_under = refl
 
-pub class_under : (c : ℕ) → class_of tables-PAGE-value tables-WORDS-value c < 251
-class_under c = by_side (leb 0x110000 c)
-  where
-    by_side : (b : Bool)
-        → cond b 0 (byte_at tables-WORDS-value (get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256)) < 251
-    by_side true = omega
-    by_side false =
-      word_under 251 tables-WORDS-value ((get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256) / 8)
-        ((get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256) % 8) (omega) words_under (omega)
+case_words_under : all_under 189 tables-CASE_WORDS-value ≡ true
+case_words_under = refl
+
+pub class_under : (c : ℕ) → class_of 0x110000 tables-PAGE-value tables-WORDS-value c < 251
+class_under = class_below 0x110000 251 tables-PAGE-value tables-WORDS-value (omega) words_under
+
+pub case_under : (c : ℕ) → class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_WORDS-value c < 189
+case_under = class_below 0x1EA00 189 tables-CASE_PAGE-value tables-CASE_WORDS-value (omega) case_words_under
 
 pub category-in_bounds-value : category-in_bounds-value-goal
 category-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
@@ -134,3 +165,9 @@ is_default_ignorable-in_bounds-value known = subst (λ k. k < 251) (sym known.cl
 
 pub is_pictographic-in_bounds-value : is_pictographic-in_bounds-value-goal
 is_pictographic-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
+
+pub width-in_bounds-value : width-in_bounds-value-goal
+width-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)
+
+pub is_ambiguous-in_bounds-value : is_ambiguous-in_bounds-value-goal
+is_ambiguous-in_bounds-value known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)

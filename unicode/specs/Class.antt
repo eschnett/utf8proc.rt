@@ -1,4 +1,4 @@
--- How the class of a code point is found in the tables. Only `class_of` promises this, which isn't public.
+-- How the class of a code point is found in the tables. Only two functions promise this, which aren't public.
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌^◌
 from native.Bool use leb
 from native.List use get_or
@@ -8,5 +8,6 @@ from std.List use List
 abbrev pub byte_at : List ℕ → ℕ → ℕ
 byte_at words i = get_or words (i / 8) 0 / 2 ^ (i % 8 * 8) % 256
 
-abbrev pub class_of : (page words : List ℕ) → ℕ → ℕ
-class_of page words c = cond (leb 0x110000 c) 0 (byte_at words (get_or page (c / 256) 0 * 256 + c % 256))
+-- From `limit` on, everything has class 0.
+abbrev pub class_of : (limit : ℕ) (page words : List ℕ) → ℕ → ℕ
+class_of limit page words c = cond (leb limit c) 0 (byte_at words (get_or page (c / 256) 0 * 256 + c % 256))

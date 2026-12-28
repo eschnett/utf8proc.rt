@@ -9,7 +9,8 @@ from Rattle.unicode.specs.Read use
     Row, after, at, characters, concat, decimal, field, has, hex, hexes, is_blank, only, raw_field, rows, same
 from Rattle.unicode.types use
     types-Bidi as Bidi, types-Category as Category, types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
-from std.Bool use Bool, cond, false, true
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true, ◌||◌
 from std.List use List, [], ◌∷◌
 from std.Option use Option, none, some
 
@@ -148,6 +149,46 @@ east_asian_of (some line) = field 1 line
 unfoldable pub east_asian : ℕ → String
 unfolding east_asian_width
 east_asian c = east_asian_of (at (rows (concat east_asian_width)) c)
+
+unfoldable pub is_ambiguous : ℕ → Bool
+is_ambiguous c = same (east_asian c) "A"
+
+-- ---- Width
+
+abbrev pub is_unassigned : Category → Bool
+is_unassigned Category.Cn = true
+is_unassigned _ = false
+
+abbrev pub is_nonspacing : Category → Bool
+is_nonspacing Category.Mn = true
+is_nonspacing _ = false
+
+-- Marks, separators, controls and surrogates
+abbrev pub takes_no_space : Category → Bool
+takes_no_space Category.Mc = true
+takes_no_space Category.Me = true
+takes_no_space Category.Zl = true
+takes_no_space Category.Zp = true
+takes_no_space Category.Cc = true
+takes_no_space Category.Cf = true
+takes_no_space Category.Cs = true
+takes_no_space _ = false
+
+-- How many columns a character takes in a terminal. No standard says this, so these are utf8proc's rules, from the comments
+-- in its data_generator.jl. The first that applies counts:
+-- 1. An unassigned character takes 1, since it may turn out to be a letter. A soft hyphen, U+00AD, is usually shown.
+-- 2. The line and the paragraph separator, U+2028 and U+2029, take no space on their line, nor does a nonspacing mark.
+-- 3. The East Asian width decides, if it isn't neutral. If it is ambiguous, it is 1.
+-- 4. The category decides.
+abbrev pub width_by : Category → (east_asian : String) → (is_hyphen is_separator : Bool) → ℕ
+width_by category wide is_hyphen is_separator =
+    cond (is_unassigned category || is_hyphen) 1
+      (cond (is_nonspacing category || is_separator) 0
+        (cond (same wide "W" || same wide "F") 2
+          (cond (same wide "Na" || same wide "H" || same wide "A") 1 (cond (takes_no_space category) 0 1))))
+
+unfoldable pub width : ℕ → ℕ
+width c = width_by (category c) (east_asian c) (eqb c 0xAD) (eqb c 0x2028 || eqb c 0x2029)
 
 -- ---- CaseFolding.txt
 

@@ -1,0 +1,150 @@
+-- The width depends on the category, the East Asian width and three characters. The runs know all of these.
+from RattleGenerated.Prelude use ThisTarget
+mod Width {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.unicode.crate.contracts {𝓁} use
+    tables-CATEGORY-value, tables-IS_AMBIGUOUS-value, tables-PAGE-value, tables-WIDTH-value, tables-WORDS-value
+from Rattle.unicode.crate.needs {𝓁} use is_ambiguous-returns-goal, width-returns-goal
+from Rattle.unicode.crate.proofs.AllRuns use runs
+from Rattle.unicode.crate.proofs.Compared {𝓁} use key_of, lookup
+from Rattle.unicode.crate.proofs.Found {𝓁} use category_found, got, same_bool, same_bool_sound, same_number, same_number_sound
+from Rattle.unicode.crate.proofs.Runs use Key, Run, agrees_sound, run_at
+from Rattle.unicode.specs.Class use class_of
+from Rattle.unicode.specs.Files use east_asian_width
+from Rattle.unicode.specs.Properties use
+    category, east_asian, east_asian_of, is_ambiguous, is_nonspacing, is_unassigned, takes_no_space, width, width_by
+from Rattle.unicode.specs.Read use Row, at, concat, rows, same
+from Rattle.unicode.types use types-Category as Category
+from native.Bool use eqb, leb
+from native.List use get_or
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Rattle.unicode.specs.Files.EastAsianWidth0 use lines as east_asian_width0
+from Rattle.unicode.specs.Files.EastAsianWidth1 use lines as east_asian_width1
+from Rattle.unicode.specs.Files.EastAsianWidth2 use lines as east_asian_width2
+
+-- ---- The width from numbers
+
+abbrev group : String → ℕ
+group w = cond (same w "W" || same w "F") 3 (cond (same w "A") 2 (cond (same w "Na" || same w "H") 1 0))
+
+abbrev special : (is_hyphen is_separator : Bool) → ℕ
+special is_hyphen is_separator = cond is_hyphen 1 (cond is_separator 2 0)
+
+abbrev from_flags : (unassigned nonspacing no_space : Bool) → ℕ → ℕ → ℕ
+from_flags unassigned nonspacing no_space g s =
+    cond (unassigned || eqb s 1) 1
+      (cond (nonspacing || eqb s 2) 0 (cond (eqb g 3) 2 (cond (eqb g 0) (cond no_space 0 1) 1)))
+
+abbrev from_numbers : Category → ℕ → ℕ → ℕ
+from_numbers c = from_flags (is_unassigned c) (is_nonspacing c) (takes_no_space c)
+
+by_group : (n w f a na h : Bool)
+    → ◌≡◌ {A = ℕ} (cond (w || f) 2 (cond (na || h || a) 1 (cond n 0 1)))
+      (cond (eqb (cond (w || f) 3 (cond a 2 (cond (na || h) 1 0))) 3) 2
+        (cond (eqb (cond (w || f) 3 (cond a 2 (cond (na || h) 1 0))) 0) (cond n 0 1) 1))
+by_group n true f a na h = refl
+by_group n false true a na h = refl
+by_group n false false true true h = refl
+by_group n false false true false true = refl
+by_group n false false true false false = refl
+by_group n false false false true h = refl
+by_group n false false false false true = refl
+by_group n false false false false false = refl
+
+by_flags : (u m n h s : Bool) (x : ℕ) (g : ℕ) → x ≡ cond (eqb g 3) 2 (cond (eqb g 0) (cond n 0 1) 1)
+    → cond (u || h) 1 (cond (m || s) 0 x) ≡ from_flags u m n g (special h s)
+by_flags true m n h s x g e = refl
+by_flags false m n true s x g e = refl
+by_flags false true n false true x g e = refl
+by_flags false true n false false x g e = refl
+by_flags false false n false true x g e = refl
+by_flags false false n false false x g e = e
+
+in_numbers : (c : Category) (w : String) (h s : Bool) → width_by c w h s ≡ from_numbers c (group w) (special h s)
+in_numbers c w h s =
+    by_flags (is_unassigned c) (is_nonspacing c) (takes_no_space c) h s _ (group w)
+      (by_group (takes_no_space c) (same w "W") (same w "F") (same w "A") (same w "Na") (same w "H"))
+
+-- ---- What the runs know
+
+group_known : (c : ℕ) (key : Key) → run_at runs c ≡ some key → group (east_asian c) ≡ key.1 % 4
+unfolding east_asian east_asian_width east_asian_width0 east_asian_width1 east_asian_width2 runs
+group_known c key found =
+    agrees_sound same_number same_number_sound (λ o. group (east_asian_of o)) (λ k. k.1 % 4) 200000 0 runs
+      (rows (concat east_asian_width)) 0 refl refl c key (omega) found
+
+special_rows : List Row
+special_rows = (0xAD, 0xAD, "hyphen") ∷ (0x2028, 0x2029, "separator") ∷ []
+
+special_of : Option String → ℕ
+special_of none = 0
+special_of (some line) = cond (same line "hyphen") 1 2
+
+special_is : (c : ℕ) → special_of (at special_rows c) ≡ special (eqb c 0xAD) (eqb c 0x2028 || eqb c 0x2029)
+unfolding special_of special_rows
+special_is c =
+    let way : (c ≡ 0xAD) ⊎ (c ≡ 0x2028) ⊎ (c ≡ 0x2029) ⊎ ((c < 0xAD) ⊎ ((0xAD < c) × (c < 0x2028)) ⊎ (0x2029 < c)) = omega in
+    grind_qf
+
+special_known : (c : ℕ) (key : Key) → run_at runs c ≡ some key → special (eqb c 0xAD) (eqb c 0x2028 || eqb c 0x2029) ≡ key.1 / 4
+unfolding special_of special_rows runs
+special_known c key found =
+    sym (special_is c)
+    ∙ agrees_sound same_number same_number_sound special_of (λ k. k.1 / 4) 200000 0 runs special_rows 0 refl refl c key (omega) found
+
+abbrev each : (Key → Bool) → List Run → Bool
+each p [] = true
+each p ((last, key) ∷ more) = p key && each p more
+
+each_at : (p : Key → Bool) (those : List Run) → each p those ≡ true → (c : ℕ) (key : Key) → run_at those c ≡ some key → p key ≡ true
+each_at p [] all c key found = grind
+each_at p ((last, k) ∷ more) all c key found = by_case (leb c last) (each_at p more (grind_qf) c key) (grind_qf) found
+  where
+    by_case : (b : Bool) → (run_at more c ≡ some key → p key ≡ true) → p k ≡ true → cond b (some k) (run_at more c) ≡ some key
+        → p key ≡ true
+    by_case true rest one e = grind
+    by_case false rest one e = rest e
+
+abbrev is_right : Key → Bool
+is_right key = eqb (from_numbers (get_or tables-CATEGORY-value key.0 Category.Cn) (key.1 % 4) (key.1 / 4)) (get_or tables-WIDTH-value key.0 0)
+
+all_right : each is_right runs ≡ true
+unfolding runs
+all_right = refl
+
+width_found : (c : ℕ) → c < 2 ^ 32 → width c ≡ get_or tables-WIDTH-value (class_of 0x110000 tables-PAGE-value tables-WORDS-value c) 0
+unfolding width
+width_found c less =
+    let (key, found, is) = key_of c less in
+    let its_category : category c ≡ get_or tables-CATEGORY-value key.0 Category.Cn =
+      category_found c less ∙ ap (λ k. get_or tables-CATEGORY-value k Category.Cn) (sym is) in
+    in_numbers (category c) (east_asian c) (eqb c 0xAD) (eqb c 0x2028 || eqb c 0x2029)
+    ∙ ap (λ x. from_numbers x (group (east_asian c)) (special (eqb c 0xAD) (eqb c 0x2028 || eqb c 0x2029))) its_category
+    ∙ ap (λ g. from_numbers (get_or tables-CATEGORY-value key.0 Category.Cn) g (special (eqb c 0xAD) (eqb c 0x2028 || eqb c 0x2029)))
+      (group_known c key found)
+    ∙ ap (from_numbers (get_or tables-CATEGORY-value key.0 Category.Cn) (key.1 % 4)) (special_known c key found)
+    ∙ same_number_sound _ _ (each_at is_right runs all_right c key found)
+    ∙ ap (λ k. get_or tables-WIDTH-value k 0) is
+
+pub width-returns : width-returns-goal
+width-returns known =
+    sym (got tables-WIDTH-value known.class_of.result known.element-value.value 0 known.element-value.is)
+    ∙ ap (λ k. get_or tables-WIDTH-value k 0) known.class_of.ensures.value ∙ sym (width_found known.args.code known.ranges.code)
+
+ambiguous_found : (c : ℕ) → c < 2 ^ 32
+    → is_ambiguous c ≡ get_or tables-IS_AMBIGUOUS-value (class_of 0x110000 tables-PAGE-value tables-WORDS-value c) false
+unfolding is_ambiguous east_asian east_asian_width east_asian_width0 east_asian_width1 east_asian_width2 runs
+ambiguous_found c less =
+    lookup same_bool same_bool_sound (λ o. same (east_asian_of o) "A") (λ k. get_or tables-IS_AMBIGUOUS-value k false)
+      (rows (concat east_asian_width)) refl refl c less
+
+pub is_ambiguous-returns : is_ambiguous-returns-goal
+is_ambiguous-returns known =
+    sym (got tables-IS_AMBIGUOUS-value known.class_of.result known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_AMBIGUOUS-value k false) known.class_of.ensures.value
+    ∙ sym (ambiguous_found known.args.code known.ranges.code)

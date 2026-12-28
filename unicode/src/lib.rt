@@ -5,14 +5,15 @@ mod tables;
 pub mod types;
 
 use tables::{
-    BIDI, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_IGNORABLE, IS_MIRRORED, IS_PICTOGRAPHIC, PAGE, WORDS,
+    BIDI, CASE_PAGE, CASE_WORDS, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_AMBIGUOUS, IS_IGNORABLE, IS_MIRRORED,
+    IS_PICTOGRAPHIC, PAGE, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
 };
 use types::{Bidi, Category, Conjunct, GraphemeBreak};
 
 /// The class of a code point. Any other number has that of an unassigned one.
 #[inline]
 fn class_of(code: u32) -> usize
-    ensures { result ≡ specs.class_of types.tables-PAGE types.tables-WORDS code }
+    ensures { result ≡ specs.class_of 0x110000 types.tables-PAGE types.tables-WORDS code }
 {
     if code >= 0x110000 {
         return 0;
@@ -20,6 +21,19 @@ fn class_of(code: u32) -> usize
     let page = PAGE[(code >> 8) as usize] as usize;
     let low = (code & 0xff) as usize;
     (WORDS[page * 32 + low / 8] >> (low % 8 * 8) & 0xff) as usize
+}
+
+/// The class of a code point by its case mappings.
+#[inline]
+fn case_class(code: u32) -> usize
+    ensures { result ≡ specs.class_of 0x1EA00 types.tables-CASE_PAGE types.tables-CASE_WORDS code }
+{
+    if code >= 0x1ea00 {
+        return 0;
+    }
+    let page = CASE_PAGE[(code >> 8) as usize] as usize;
+    let low = (code & 0xff) as usize;
+    (CASE_WORDS[page * 32 + low / 8] >> (low % 8 * 8) & 0xff) as usize
 }
 
 /// The general category.
@@ -76,4 +90,39 @@ pub fn is_pictographic(code: u32) -> bool
     ensures { result ≡ specs.is_pictographic code }
 {
     IS_PICTOGRAPHIC[class_of(code)]
+}
+
+/// How many columns it takes in a terminal, by utf8proc's rules.
+pub fn width(code: u32) -> u8
+    ensures { result ≡ specs.width code }
+{
+    WIDTH[class_of(code)]
+}
+
+/// Whether East Asian text shows it in one column or two, depending on the context.
+pub fn is_ambiguous(code: u32) -> bool
+    ensures { result ≡ specs.is_ambiguous code }
+{
+    IS_AMBIGUOUS[class_of(code)]
+}
+
+/// The simple upper case, which is the code point itself if it has none.
+pub fn uppercase(code: u32) -> u32
+    ensures { result ≡ specs.uppercase code }
+{
+    code.wrapping_add(TO_UPPER[case_class(code)])
+}
+
+/// The simple lower case, which is the code point itself if it has none.
+pub fn lowercase(code: u32) -> u32
+    ensures { result ≡ specs.lowercase code }
+{
+    code.wrapping_add(TO_LOWER[case_class(code)])
+}
+
+/// The simple title case. Without one it is the upper case.
+pub fn titlecase(code: u32) -> u32
+    ensures { result ≡ specs.titlecase code }
+{
+    code.wrapping_add(TO_TITLE[case_class(code)])
 }
