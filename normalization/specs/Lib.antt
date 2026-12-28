@@ -1,10 +1,12 @@
 -- The canonical ordering and the normalization forms NFD and NFKD, from section 3.11 of the Unicode Standard.
-from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
 from Rattle.decomposition.specs use Decomposes
 from Rattle.unicode.specs.Properties use combining_class
 from std.Bool use Bool
+from native.List use get_elem?, length
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Logic use ◌⊎◌
+from std.Option use some
 from std.Path use ◌≡◌
 
 -- D108: two characters A and B that follow each other are a reorderable pair if ccc(A) > ccc(B) > 0.
@@ -29,3 +31,44 @@ HasOrder codes result = Reorders codes result × IsOrdered result
 -- D118 and D119: the full decomposition, canonically ordered. That is NFD, or NFKD if it is `compatibly`.
 abbrev pub IsDecomposed : (compatibly : Bool) (codes result : List ℕ) → Type 0
 IsDecomposed compatibly codes result = (full : List ℕ) × Decomposes compatibly codes full × HasOrder full result
+
+-- ---- For the functions that aren't public
+
+abbrev pub has_class_at : List ℕ → (at class : ℕ) → Type 0
+has_class_at codes at class = (c : ℕ) × (get_elem? codes at ≡ some c) × (combining_class c ≡ class)
+
+abbrev pub AllAbove : ℕ → List ℕ → Type 0
+AllAbove class [] = Unit {0}
+AllAbove class (c ∷ codes) = (class < combining_class c) × AllAbove class codes
+
+-- The class of the last character, or 0 if there is none
+abbrev pub last_class : List ℕ → ℕ
+last_class [] = 0
+last_class (c ∷ []) = combining_class c
+last_class (c ∷ d ∷ codes) = last_class (d ∷ codes)
+
+-- The mark `c`, which was at `from`, is at `place` now. It went back over some with a higher class.
+pub record IsSinking (old now : List ℕ) (from place class c : ℕ) : Type 0 where
+  pub before : List ℕ
+  pub over : List ℕ
+  pub after : List ℕ
+  pub its_class : combining_class c ≡ class
+  pub at_place : length before ≡ place
+  pub at_from : length before + length over ≡ from
+  pub was : old ≡ before ++ (over ++ (c ∷ after))
+  pub is : now ≡ before ++ (c ∷ (over ++ after))
+  pub above : AllAbove class over
+
+-- It went as far as it has to.
+abbrev pub HasSunk : (old new : List ℕ) (from class : ℕ) → Type 0
+HasSunk old new from class = (c place : ℕ) × (sinking : IsSinking old new from place class c) × (last_class sinking.before ≤ class)
+
+-- The first `next` characters are ordered, and the last of them has the class `last`.
+pub record IsPartly (old now : List ℕ) (next last : ℕ) : Type 0 where
+  pub done : List ℕ
+  pub rest : List ℕ
+  pub is : now ≡ done ++ rest
+  pub size : length done ≡ next
+  pub reorders : Reorders old now
+  pub ordered : IsOrdered done
+  pub its_last : last_class done ≡ last

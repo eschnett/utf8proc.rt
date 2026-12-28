@@ -1,0 +1,98 @@
+-- The answers for the program.
+from RattleGenerated.Prelude use ThisTarget
+mod Answers {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.needs {𝓁} use
+    order-loop-next-init-goal, order-loop-next-preserved-goal, order-returns-goal, sink-loop-place-init-goal,
+    sink-loop-place-preserved-goal, sink-returns-goal, sink-returns-then-combining_class-class-goal
+from Rattle.normalization.crate.proofs.Order use all_done, at_start, begins, keeps, puts, sinks, starts, stops, sunk
+from Rattle.normalization.specs use HasSunk, IsPartly, IsSinking
+from Rattle.unicode.specs.Properties use combining_class
+from native.List use get_elem?, length, set
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub sink-loop-place-init : sink-loop-place-init-goal
+sink-loop-place-init known =
+    let (c, there, its) = known.requires.its in
+    let is_c : c ≡ known.element-codes.value = grind only (there, known.element-codes.is) in
+    starts known.args.codes.old known.args.from known.args.class known.element-codes.value known.element-codes.is
+      (ap combining_class (sym is_c) ∙ its)
+
+-- the place, as the one after the place before it
+earlier : (now : List ℕ) (old : List ℕ) (from place class c : ℕ) → 0 < place → IsSinking old now from place class c
+    → IsSinking old now from (suc (place - 1)) class c
+earlier now old from place class c some_ = subst (λ p. IsSinking old now from p class c) (omega)
+
+pub sink-returns-then-combining_class-class : sink-returns-then-combining_class-class-goal
+sink-returns-then-combining_class-class known =
+    let place = known.loop-place.place in
+    let now = known.loop-place.codes in
+    let s = earlier now known.args.codes.old known.args.from place known.args.class known.element-codes.value known.loop-place-test.is
+          known.loop-place.invariant in
+    sunk known.args.codes.old now known.args.codes.new known.args.from (suc (place - 1)) known.args.class known.element-codes.value
+      known.end-codes s
+      (stops known.args.codes.old now known.args.from (place - 1) known.args.class known.element-codes.value known.element-codes-2.value s
+        known.element-codes-2.is
+        (subst (λ n. n ≤ known.args.class) known.combining_class.ensures.value known.if-combining_class-class.is))
+
+pub sink-loop-place-preserved : sink-loop-place-preserved-goal
+sink-loop-place-preserved known =
+    let place = known.loop-place.place in
+    let now = known.loop-place.codes in
+    let c = known.element-codes.value in
+    let x = known.element-codes-2.value in
+    let s = earlier now known.args.codes.old known.args.from place known.args.class c known.loop-place-test.is known.loop-place.invariant in
+    let next = sinks known.args.codes.old now known.args.from (place - 1) known.args.class c x s known.element-codes-2.is
+          (subst (λ n. known.args.class < n) known.combining_class.ensures.value known.if-combining_class-class.is) in
+    subst (λ p. IsSinking known.args.codes.old (set (set now (place - 1) c) place x) known.args.from p known.args.class c) (sym known.place.is)
+      (subst (λ p. IsSinking known.args.codes.old (set (set now (place - 1) c) p x) known.args.from (place - 1) known.args.class c)
+        {x = suc (place - 1)} (omega (known.loop-place-test.is)) next)
+
+pub sink-returns : sink-returns-goal
+sink-returns known =
+    let s = known.loop-place.invariant in
+    sunk known.args.codes.old known.loop-place.codes known.args.codes.new known.args.from known.loop-place.place known.args.class
+      known.element-codes.value known.end-codes s
+      (at_start known.args.codes.old known.loop-place.codes known.args.from known.args.class known.element-codes.value known.loop-place.place s
+        known.loop-place-test.is)
+
+pub order-loop-next-init : order-loop-next-init-goal
+order-loop-next-init known = (begins known.args.codes.old, omega)
+
+pub order-loop-next-preserved : order-loop-next-preserved-goal
+order-loop-next-preserved known =
+    let old = known.args.codes.old in
+    let now = known.loop-next.codes in
+    let next = known.loop-next.next in
+    let last = known.loop-next.last in
+    let c = known.element-codes.value in
+    let class = known.combining_class-class.result in
+    let its : class ≡ combining_class c = known.combining_class-class.ensures.value in
+    let inside : known.next.result ≤ length known.after-if-class-eq0.codes =
+      omega (known.next.is, known.loop-next-test.is, known.len.ensures.value, known.after-if-class-eq0.codes-keeps_length) in
+    let part : IsPartly old known.after-if-class-eq0.codes (next + 1) known.after-if-class-eq0.last =
+      elim known.after-if-class-eq0.branch [
+        | inl way ↦
+          let fits : (last ≤ combining_class c) ⊎ (combining_class c ≡ 0) =
+            elim way.after-if-class-eq0-2.branch [
+              | inl zero_ ↦ inr (sym its ∙ zero_.if-class-eq0.is)
+              | inr more ↦ inl (subst (λ n. last ≤ n) its more.if-class-last.is)
+            ] in
+          subst (λ l. IsPartly old known.after-if-class-eq0.codes (next + 1) l) (sym its ∙ sym way.last-is)
+            (subst (λ l. IsPartly old l (next + 1) (combining_class c)) (sym way.codes-is)
+              (keeps old now next last c known.loop-next.invariant.0 known.element-codes.is fits))
+        | inr way ↦
+          subst (λ l. IsPartly old known.after-if-class-eq0.codes (next + 1) l) (sym way.last-is)
+            (subst (λ l. IsPartly old l (next + 1) last) (sym way.codes-is)
+              (puts old now way.borrow-sink.new next last class known.loop-next.invariant.0 way.sink.ensures.value
+                (grind_qf only (way.if-class-eq0.is)) way.if-class-last.is))
+      ] in
+    (subst (λ n. IsPartly old known.after-if-class-eq0.codes n known.after-if-class-eq0.last) (sym known.next.is) part, inside)
+
+pub order-returns : order-returns-goal
+order-returns known =
+    all_done known.args.codes.old known.loop-next.codes known.args.codes.new known.loop-next.next known.loop-next.last known.loop-next.invariant.0
+      (omega (known.loop-next-test.is, known.len.ensures.value)) known.end-codes

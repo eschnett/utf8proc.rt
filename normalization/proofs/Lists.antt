@@ -1,0 +1,73 @@
+-- Lists
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.List use drop, get_elem?, length, set
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+joined [] b c = refl
+joined (x ∷ a) b c = ap (λ l. x ∷ l) (joined a b c)
+
+pub no_more : (a : List ℕ) → a ++ [] ≡ a
+no_more [] = refl
+no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
+
+pub length_joined : (a b : List ℕ) → length (a ++ b) ≡ length a + length b
+length_joined [] b = omega
+length_joined (x ∷ a) b = omega (length_joined a b)
+
+-- Splitting where an element is
+pub record Split (l : List ℕ) (i x : ℕ) : Type 0 where
+  pub before : List ℕ
+  pub after : List ℕ
+  pub is : l ≡ before ++ (x ∷ after)
+  pub size : length before ≡ i
+
+pub split_at : (l : List ℕ) (i x : ℕ) → get_elem? l i ≡ some x → Split l i x
+split_at [] i x e = absurd (nothing e)
+  where
+    nothing : none ≡ some x → ⊥
+    nothing e = grind
+split_at (y ∷ l) zero x e = record { before = []; after = l; is = ap (λ v. v ∷ l) (same e); size = refl }
+  where
+    same : some y ≡ some x → y ≡ x
+    same e = grind
+split_at (y ∷ l) (suc i) x e =
+    let r = split_at l i x e in
+    record { before = y ∷ r.before; after = r.after; is = ap (λ v. y ∷ v) r.is; size = ap suc r.size }
+
+pub at_split : (a b : List ℕ) (x : ℕ) → get_elem? (a ++ (x ∷ b)) (length a) ≡ some x
+at_split [] b x = refl
+at_split (y ∷ a) b x = at_split a b x
+
+pub set_split : (a b : List ℕ) (x y : ℕ) → set (a ++ (x ∷ b)) (length a) y ≡ a ++ (y ∷ b)
+set_split [] b x y = refl
+set_split (z ∷ a) b x y = ap (λ l. z ∷ l) (set_split a b x y)
+
+pub set_next : (a b : List ℕ) (x y z : ℕ) → set (a ++ (x ∷ y ∷ b)) (suc (length a)) z ≡ a ++ (x ∷ z ∷ b)
+set_next [] b x y z = refl
+set_next (w ∷ a) b x y z = ap (λ l. w ∷ l) (set_next a b x y z)
+
+-- Two ways to split a list at the same place are the same.
+pub same_parts : (a b c d : List ℕ) → a ++ b ≡ c ++ d → length a ≡ length c → (a ≡ c) × (b ≡ d)
+same_parts [] b [] d e n = (refl, e)
+same_parts [] b (y ∷ c) d e n = absurd (omega n)
+same_parts (x ∷ a) b [] d e n = absurd (omega n)
+same_parts (x ∷ a) b (y ∷ c) d e n =
+    let both : (x ≡ y) × (a ++ b ≡ c ++ d) = grind only (e) in
+    let rest = same_parts a b c d both.1 (omega n) in
+    (ap (λ v. v ∷ a) both.0 ∙ ap (λ l. y ∷ l) rest.0, rest.1)
+
+-- The last element of a list that isn't empty
+pub record Last (l : List ℕ) : Type 0 where
+  pub front : List ℕ
+  pub x : ℕ
+  pub is : l ≡ front ++ (x ∷ [])
+
+pub last_of : (l : List ℕ) → 0 < length l → Last l
+last_of [] some_ = absurd (omega some_)
+last_of (x ∷ []) some_ = record { front = []; x = x; is = refl }
+last_of (x ∷ y ∷ l) some_ =
+    let r = last_of (y ∷ l) (omega) in
+    record { front = x ∷ r.front; x = r.x; is = ap (λ v. x ∷ v) r.is }

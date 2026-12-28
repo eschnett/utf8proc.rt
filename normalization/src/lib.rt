@@ -1,2 +1,39 @@
 //! Unicode normalization.
 #![total]
+
+/// Moves the mark at `from`, whose combining class is `class`, back over all marks before it with a higher class.
+fn sink(codes: &mut [u32], from: usize, class: u8)
+    requires { from < length codes.old }
+    requires mark { 0 < class }
+    requires its { specs.has_class_at codes.old from class }
+    ensures { specs.HasSunk codes.old codes.new from class }
+{
+    let mark = codes[from];
+    let mut place = from;
+    while place > 0 {
+        let before = codes[place - 1];
+        if unicode::combining_class(before) <= class {
+            return;
+        }
+        codes[place - 1] = mark;
+        codes[place] = before;
+        place -= 1;
+    }
+}
+
+/// Puts combining marks into the canonical order.
+pub fn order(codes: &mut [u32])
+    ensures { specs.HasOrder codes.old codes.new }
+{
+    let mut last = 0;
+    let mut next = 0;
+    while next < codes.len() {
+        let class = unicode::combining_class(codes[next]);
+        if class == 0 || class >= last {
+            last = class;
+        } else {
+            sink(codes, next, class);
+        }
+        next += 1;
+    }
+}

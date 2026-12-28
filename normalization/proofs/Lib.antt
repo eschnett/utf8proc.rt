@@ -1,1 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub mod Lists
+pub mod Order
+pub mod Answers
+pub from Rattle.normalization.crate.proofs.Answers {𝓁} use
+    sink-loop-place-init, sink-returns-then-combining_class-class, sink-loop-place-preserved,
+    sink-returns, order-loop-next-init, order-loop-next-preserved,
+    order-returns
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

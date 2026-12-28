@@ -1,0 +1,179 @@
+-- The canonical ordering, with no reference to the program
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.proofs.Lists use
+    joined, last_of, length_joined, no_more, same_parts, set_next, set_split, split_at
+from Rattle.normalization.specs use AllAbove, HasSunk, IsOrdered, IsPartly, IsReorderable, IsSinking, Reorders, last_class
+from Rattle.unicode.specs.Properties use combining_class
+from native.List use get_elem?, length, set
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Exchanges
+
+pub then : (a b c : List ℕ) → Reorders a b → Reorders b c → Reorders a c
+then a b c (Reorders.same codes) two = two
+then a b c (Reorders.exchange before x y after result pair more) two = Reorders.exchange before x y after c pair (then _ b c more two)
+
+-- A mark goes back over all that have a higher class.
+pub goes_back : (before over after : List ℕ) (c : ℕ) → AllAbove (combining_class c) over → 0 < combining_class c
+    → Reorders (before ++ (over ++ (c ∷ after))) (before ++ (c ∷ (over ++ after)))
+goes_back before [] after c above mark = Reorders.same _
+goes_back before (x ∷ over) after c above mark =
+    let inner : Reorders (before ++ (x ∷ (over ++ (c ∷ after)))) (before ++ (x ∷ c ∷ (over ++ after))) =
+      subst (λ l. Reorders l (before ++ (x ∷ c ∷ (over ++ after)))) (joined before (x ∷ []) (over ++ (c ∷ after)))
+        (subst (λ l. Reorders ((before ++ (x ∷ [])) ++ (over ++ (c ∷ after))) l) (joined before (x ∷ []) (c ∷ (over ++ after)))
+          (goes_back (before ++ (x ∷ [])) over after c above.1 mark)) in
+    then _ _ _ inner (Reorders.exchange before x c (over ++ after) _ (above.0, mark) (Reorders.same _))
+
+-- ---- Order
+
+pub last_with : (l : List ℕ) (c : ℕ) → last_class (l ++ (c ∷ [])) ≡ combining_class c
+last_with [] c = refl
+last_with (x ∷ []) c = refl
+last_with (x ∷ y ∷ l) c = last_with (y ∷ l) c
+
+last_joined : (a b : List ℕ) (c : ℕ) → last_class (a ++ (c ∷ b)) ≡ last_class (c ∷ b)
+last_joined [] b c = refl
+last_joined (x ∷ []) b c = refl
+last_joined (x ∷ y ∷ a) b c = last_joined (y ∷ a) b c
+
+-- Two ordered lists make an ordered one if the place between them isn't a reorderable pair.
+pub ordered_joined : (a b : List ℕ) (c : ℕ) → IsOrdered a → IsOrdered (c ∷ b) → (last_class a ≤ combining_class c) ⊎ (combining_class c ≡ 0)
+    → IsOrdered (a ++ (c ∷ b))
+ordered_joined [] b c one two fits = two
+ordered_joined (x ∷ []) b c one two fits = (λ pair. elim fits [ inl h ↦ omega (h, pair.0) | inr h ↦ omega (h, pair.1) ], two)
+ordered_joined (x ∷ y ∷ a) b c one two fits = (one.0, ordered_joined (y ∷ a) b c one.1 two fits)
+
+pub ordered_start : (a b : List ℕ) → IsOrdered (a ++ b) → IsOrdered a
+ordered_start [] b h = tt
+ordered_start (x ∷ []) b h = tt
+ordered_start (x ∷ y ∷ a) b h = (h.0, ordered_start (y ∷ a) b h.1)
+
+pub ordered_end : (a b : List ℕ) → IsOrdered (a ++ b) → IsOrdered b
+ordered_end [] b h = h
+ordered_end (x ∷ []) [] h = tt
+ordered_end (x ∷ []) (y ∷ b) h = h.1
+ordered_end (x ∷ y ∷ a) b h = ordered_end (y ∷ a) b h.1
+
+-- ---- A mark that sinks
+
+pub starts : (old : List ℕ) (from class c : ℕ) → get_elem? old from ≡ some c → combining_class c ≡ class → IsSinking old old from from class c
+starts old from class c found its =
+    let r = split_at old from c found in
+    record { before = r.before; over = []; after = r.after; its_class = its; at_place = r.size; at_from = omega (r.size); was = r.is; is = r.is;
+      above = tt }
+
+pub sinks : (old now : List ℕ) (from place class c x : ℕ) → IsSinking old now from (suc place) class c → get_elem? now place ≡ some x
+    → class < combining_class x → IsSinking old (set (set now place c) (suc place) x) from place class c
+sinks old now from place class c x s found higher =
+    let r = last_of s.before (omega (s.at_place)) in
+    let front_size : length r.front ≡ place =
+      omega (s.at_place, ap length r.is, length_joined r.front (r.x ∷ [])) in
+    let now_is : now ≡ r.front ++ (r.x ∷ c ∷ (s.over ++ s.after)) =
+      s.is ∙ ap (λ l. l ++ (c ∷ (s.over ++ s.after))) r.is ∙ joined r.front (r.x ∷ []) (c ∷ (s.over ++ s.after)) in
+    let at_x = split_at now place x found in
+    let same_ = same_parts at_x.before (x ∷ at_x.after) r.front (r.x ∷ c ∷ (s.over ++ s.after)) (sym at_x.is ∙ now_is)
+          (at_x.size ∙ sym front_size) in
+    let is_x : r.x ≡ x = grind only (same_.1) in
+    record {
+      before = r.front; over = x ∷ s.over; after = s.after; its_class = s.its_class; at_place = front_size;
+      at_from = omega (s.at_from, s.at_place, front_size);
+      was = s.was ∙ ap (λ l. l ++ (s.over ++ (c ∷ s.after))) r.is ∙ joined r.front (r.x ∷ []) (s.over ++ (c ∷ s.after))
+        ∙ ap (λ v. r.front ++ (v ∷ (s.over ++ (c ∷ s.after)))) is_x;
+      is = ap (λ l. set (set l place c) (suc place) x) now_is
+        ∙ ap (λ n. set (set (r.front ++ (r.x ∷ c ∷ (s.over ++ s.after))) n c) (suc place) x) (sym front_size)
+        ∙ ap (λ l. set l (suc place) x) (set_split r.front (c ∷ (s.over ++ s.after)) r.x c)
+        ∙ ap (λ n. set (r.front ++ (c ∷ c ∷ (s.over ++ s.after))) (suc n) x) (sym front_size)
+        ∙ set_next r.front (s.over ++ s.after) c c x;
+      above = (higher, s.above) }
+
+pub sunk : (old now new : List ℕ) (from place class c : ℕ) → new ≡ now → (s : IsSinking old now from place class c)
+    → last_class s.before ≤ class → HasSunk old new from class
+sunk old now new from place class c e s low =
+    (c, place,
+      record { before = s.before; over = s.over; after = s.after; its_class = s.its_class; at_place = s.at_place; at_from = s.at_from;
+        was = s.was; is = e ∙ s.is; above = s.above },
+      low)
+
+-- It stops behind a character that has no higher class, or at the start.
+pub stops : (old now : List ℕ) (from place class c x : ℕ) (s : IsSinking old now from (suc place) class c) → get_elem? now place ≡ some x
+    → combining_class x ≤ class → last_class s.before ≤ class
+stops old now from place class c x s found low =
+    let r = last_of s.before (omega (s.at_place)) in
+    let front_size : length r.front ≡ place = omega (s.at_place, ap length r.is, length_joined r.front (r.x ∷ [])) in
+    let now_is : now ≡ r.front ++ (r.x ∷ c ∷ (s.over ++ s.after)) =
+      s.is ∙ ap (λ l. l ++ (c ∷ (s.over ++ s.after))) r.is ∙ joined r.front (r.x ∷ []) (c ∷ (s.over ++ s.after)) in
+    let at_x = split_at now place x found in
+    let same_ = same_parts at_x.before (x ∷ at_x.after) r.front (r.x ∷ c ∷ (s.over ++ s.after)) (sym at_x.is ∙ now_is)
+          (at_x.size ∙ sym front_size) in
+    let is_x : r.x ≡ x = grind only (same_.1) in
+    subst (λ n. n ≤ class) (sym (ap last_class r.is ∙ last_with r.front r.x ∙ ap combining_class is_x)) low
+
+pub at_start : (old now : List ℕ) (from class c place : ℕ) (s : IsSinking old now from place class c) → place ≤ 0 → last_class s.before ≤ class
+at_start old now from class c place s none_left = by_list s.before (omega (s.at_place, none_left))
+  where
+    by_list : (l : List ℕ) → length l ≡ 0 → last_class l ≤ class
+    by_list [] e = omega
+    by_list (x ∷ l) e = absurd (omega e)
+
+-- ---- One more character
+
+pub begins : (old : List ℕ) → IsPartly old old 0 0
+begins old = record { done = []; rest = old; is = refl; size = refl; reorders = Reorders.same old; ordered = tt; its_last = refl }
+
+pub keeps : (old now : List ℕ) (next last c : ℕ) → IsPartly old now next last → get_elem? now next ≡ some c
+    → (last ≤ combining_class c) ⊎ (combining_class c ≡ 0) → IsPartly old now (next + 1) (combining_class c)
+keeps old now next last c p found fits =
+    let r = split_at now next c found in
+    let same_ = same_parts r.before (c ∷ r.after) p.done p.rest (sym r.is ∙ p.is) (r.size ∙ sym p.size) in
+    record {
+      done = p.done ++ (c ∷ []); rest = r.after;
+      is = p.is ∙ ap (λ l. p.done ++ l) (sym same_.1) ∙ sym (joined p.done (c ∷ []) r.after);
+      size = length_joined p.done (c ∷ []) ∙ omega (p.size);
+      reorders = p.reorders;
+      ordered = ordered_joined p.done [] c p.ordered tt
+        (elim fits [ inl h ↦ inl (subst (λ n. n ≤ combining_class c) (sym p.its_last) h) | inr h ↦ inr h ]);
+      its_last = last_with p.done c }
+
+-- What is over the mark ends as before, since there is something.
+ends_as : (before over : List ℕ) (c class last : ℕ) → last_class before ≤ class → class < last → last_class (before ++ over) ≡ last
+    → last_class (before ++ (c ∷ over)) ≡ last
+ends_as before [] c class last low less e = absurd (omega (ap last_class (no_more before), low, less, e))
+ends_as before (x ∷ over) c class last low less e = last_joined before (x ∷ over) c ∙ sym (last_joined before over x) ∙ e
+
+-- The mark, and what it went over, are in order.
+over_ordered : (over : List ℕ) (c : ℕ) → AllAbove (combining_class c) over → IsOrdered over → IsOrdered (c ∷ over)
+over_ordered [] c above h = tt
+over_ordered (x ∷ over) c above h = (λ pair. omega (above.0, pair.0), h)
+
+pub puts : (old now new : List ℕ) (next last class : ℕ) → IsPartly old now next last → HasSunk now new next class → 0 < class → class < last
+    → IsPartly old new (next + 1) last
+puts old now new next last class p (c, place, s, low) mark less =
+    let same_ = same_parts p.done p.rest (s.before ++ s.over) (c ∷ s.after)
+          (sym p.is ∙ s.was ∙ sym (joined s.before s.over (c ∷ s.after)))
+          (p.size ∙ sym s.at_from ∙ sym (length_joined s.before s.over)) in
+    let above : AllAbove (combining_class c) s.over = subst (λ n. AllAbove n s.over) (sym s.its_class) s.above in
+    let order_ : IsOrdered (s.before ++ s.over) = subst IsOrdered same_.0 p.ordered in
+    record {
+      done = s.before ++ (c ∷ s.over); rest = s.after;
+      is = s.is ∙ sym (joined s.before (c ∷ s.over) s.after);
+      size = length_joined s.before (c ∷ s.over) ∙ omega (s.at_from);
+      reorders = then old now new p.reorders
+        (subst (λ l. Reorders l new) (sym s.was)
+          (subst (λ l. Reorders (s.before ++ (s.over ++ (c ∷ s.after))) l) (sym s.is)
+            (goes_back s.before s.over s.after c above (subst (λ n. 0 < n) (sym s.its_class) mark))));
+      ordered = ordered_joined s.before s.over c (ordered_start s.before s.over order_)
+        (over_ordered s.over c above (ordered_end s.before s.over order_)) (inl (subst (λ n. last_class s.before ≤ n) (sym s.its_class) low));
+      its_last = ends_as s.before s.over c class last low less (ap last_class (sym same_.0) ∙ p.its_last) }
+
+pub all_done : (old now new : List ℕ) (next last : ℕ) → IsPartly old now next last → length now ≤ next → new ≡ now → Reorders old new × IsOrdered new
+all_done old now new next last p past e =
+    let empty : p.rest ≡ [] = by_list p.rest (omega (ap length p.is, length_joined p.done p.rest, p.size, past)) in
+    let is : now ≡ p.done = p.is ∙ ap (λ l. p.done ++ l) empty ∙ no_more p.done in
+    (subst (Reorders old) (sym e) p.reorders, subst IsOrdered (sym (e ∙ is)) p.ordered)
+  where
+    by_list : (l : List ℕ) → length l ≡ 0 → l ≡ []
+    by_list [] h = refl
+    by_list (x ∷ l) h = absurd (omega h)

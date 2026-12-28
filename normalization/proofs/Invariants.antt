@@ -1,0 +1,19 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattle.normalization.crate.given use order-given, sink-given
+from Rattle.normalization.specs use IsPartly, IsSinking
+from native.List use length
+
+abbrev pub sink {𝓁} : sink-given {𝓁, _}
+sink = record {
+  loop-place = λ now. IsSinking now.args.codes.old now.codes.old now.args.from now.place now.args.class now.mark;
+  loop-place-measure = λ now. now.place;
+}
+
+abbrev pub order {𝓁} : order-given {𝓁, _}
+order = record {
+  loop-next = λ now. IsPartly now.args.codes.old now.codes.old now.next now.last × (now.next ≤ length now.codes.old);
+  loop-next-measure = λ now. length now.codes - now.next;
+}
