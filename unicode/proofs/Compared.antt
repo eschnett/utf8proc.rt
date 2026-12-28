@@ -1,0 +1,61 @@
+-- The class of each number is that of its run. A computation compares all code points.
+from RattleGenerated.Prelude use ThisTarget
+mod Compared {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.unicode.crate.contracts {𝓁} use tables-PAGE-value, tables-WORDS-value
+from Rattle.unicode.crate.proofs.AllRuns use runs
+from Rattle.unicode.crate.proofs.Pages use HasClass, over_pages, pages_follow
+from Rattle.unicode.crate.proofs.Runs use Key, Run, agrees, agrees_sound, ascends, run_at
+from Rattle.unicode.specs.Class use byte_at, class_of
+from Rattle.unicode.specs.Read use Row, at
+from Prim.Native.String use String
+from native.Bool use leb
+from native.List use get_or
+from std.Bool use Bool, cond, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- the run after the last code point
+abbrev beyond : List Run
+beyond = (4294967295, (0, 0)) ∷ []
+
+compared : over_pages tables-WORDS-value 0 tables-PAGE-value runs ≡ some beyond
+unfolding runs
+compared = refl
+
+abbrev class : ℕ → ℕ
+class = class_of tables-PAGE-value tables-WORDS-value
+
+with_key : (o : Option Key) (x : ℕ) → HasClass o x → (key : Key) × (o ≡ some key) × (key.0 ≡ x)
+with_key none x has = absurd has
+with_key (some key) x has = (key, refl, has)
+
+pub its_run : (c : ℕ) → c < 2 ^ 32 → (key : Key) × (run_at runs c ≡ some key) × (key.0 ≡ class c)
+its_run c less =
+    let all = pages_follow tables-WORDS-value 0 tables-PAGE-value runs beyond compared in
+    let way : (c < 0x110000) ⊎ (0x110000 ≤ c) = omega in
+    elim way [
+      | inl near ↦
+        let there : HasClass (run_at runs c) (byte_at tables-WORDS-value (get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256)) =
+          subst (λ x. HasClass (run_at runs x) (byte_at tables-WORDS-value (get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256)))
+            (omega) (all.0 c near) in
+        let (key, found, is) = with_key _ _ there in
+        let no : leb 0x110000 c ≡ false = grind_qf in
+        (key, found, is ∙ sym (ap (λ b. cond b 0 (byte_at tables-WORDS-value (get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256))) no))
+      | inr far ↦
+        let yes : leb 0x110000 c ≡ true = grind_qf in
+        let last : leb c 4294967295 ≡ true = grind_qf in
+        ((0, 0), all.1 c far ∙ ap (λ b. cond b (some (0, 0)) none) last,
+          sym (ap (λ b. cond b 0 (byte_at tables-WORDS-value (get_or tables-PAGE-value (c / 256) 0 * 256 + c % 256))) yes))
+    ]
+
+-- What is right for the runs is right for the lookup. `column` gives the value of a class.
+pub lookup : {V : Type 0} (same : V → V → Bool) (sound : (x y : V) → same x y ≡ true → x ≡ y) (value : Option String → V)
+    (column : ℕ → V) (rows : List Row) → ascends 0 rows ≡ true
+    → agrees same sound value (λ key. column key.0) 200000 0 runs rows ≡ true
+    → (c : ℕ) → c < 2 ^ 32 → value (at rows c) ≡ column (class c)
+lookup same sound value column rows up all c less =
+    let (key, found, is) = its_run c less in
+    agrees_sound same sound value (λ key. column key.0) 200000 0 runs rows 0 up all c key (omega) found ∙ ap column is

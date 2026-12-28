@@ -1,0 +1,125 @@
+-- Checking a table against the rows of a file. Both are turned into walks over the code points, in ascending order.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌≤◌, ◌<◌
+from Prim.Native.String use String
+from Rattle.unicode.specs.Read use Row, at
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- A run goes from after the last one to its own last code point. The two numbers of its key are the class, and what only
+-- the proofs need.
+abbrev pub Key : Type 0
+Key = ℕ × ℕ
+
+abbrev pub Run : Type 0
+Run = ℕ × Key
+
+abbrev pub run_at : List Run → ℕ → Option Key
+run_at [] c = none
+run_at ((last, key) ∷ more) c = cond (leb c last) (some key) (run_at more c)
+
+-- Rows that ascend and don't overlap, from `low` on.
+abbrev pub ascends : ℕ → List Row → Bool
+ascends low [] = true
+ascends low ((first, last, line) ∷ more) = leb low first && leb first last && ascends (suc last) more
+
+pub nothing_before : (low : ℕ) (rows : List Row) → ascends low rows ≡ true → (c : ℕ) → c < low → at rows c ≡ none
+nothing_before low [] up c less = refl
+nothing_before low ((first, last, line) ∷ more) up c less =
+    let parts : (low ≤ first) × (first ≤ last) × (ascends (suc last) more ≡ true) = grind_qf in
+    let rest : at more c ≡ none = nothing_before (suc last) more parts.2 c (omega) in
+    grind_qf
+
+mod _ {V : Type 0} (same : V → V → Bool) (sound : (x y : V) → same x y ≡ true → x ≡ y) (value : Option String → V) (column : Key → V)
+    where
+  -- Whether the column has the value of the rows at each code point from `pos` on. The first number is at least how many
+  -- steps it takes.
+  abbrev pub agrees : ℕ → ℕ → List Run → List Row → Bool
+  agrees zero pos runs rows = false
+  agrees (suc n) pos [] rows = true
+  agrees (suc n) pos ((end, key) ∷ runs) [] = same (value none) (column key) && agrees n (suc end) runs []
+  agrees (suc n) pos ((end, key) ∷ runs) ((first, last, line) ∷ rows) =
+      cond (ltb last pos) (agrees n pos ((end, key) ∷ runs) rows)
+        (cond (ltb pos first)
+          (same (value none) (column key)
+            && cond (ltb end first) (agrees n (suc end) runs ((first, last, line) ∷ rows))
+              (agrees n first ((end, key) ∷ runs) ((first, last, line) ∷ rows)))
+          (same (value (some line)) (column key)
+            && cond (leb end last) (agrees n (suc end) runs ((first, last, line) ∷ rows))
+              (agrees n (suc last) ((end, key) ∷ runs) rows)))
+
+  pub agrees_sound : (n pos : ℕ) (runs : List Run) (rows : List Row) (low : ℕ) → ascends low rows ≡ true
+      → agrees n pos runs rows ≡ true → (c : ℕ) (key : Key) → pos ≤ c → run_at runs c ≡ some key → value (at rows c) ≡ column key
+  agrees_sound zero pos runs rows low up all c key from found = grind_qf
+  agrees_sound (suc n) pos [] rows low up all c key from found = grind_qf
+  agrees_sound (suc n) pos ((end, k) ∷ runs) [] low up all c key from found =
+      let one : value none ≡ column k = sound _ _ (grind_qf) in
+      let rest : agrees n (suc end) runs [] ≡ true = grind_qf in
+      let way : (c ≤ end) ⊎ (suc end ≤ c) = omega in
+      elim way [
+        | inl near ↦ grind_qf
+        | inr far ↦ agrees_sound n (suc end) runs [] low up rest c key far (grind_qf)
+      ]
+  agrees_sound (suc n) pos ((end, k) ∷ runs) ((first, last, line) ∷ rows) low up all c key from found =
+      let parts : (low ≤ first) × (first ≤ last) × (ascends (suc last) rows ≡ true) = grind_qf in
+      let none_before : c < first → at ((first, last, line) ∷ rows) c ≡ none =
+        λ less. nothing_before first ((first, last, line) ∷ rows) (grind_qf) c less in
+      let past : last < c → at ((first, last, line) ∷ rows) c ≡ at rows c = λ more. grind_qf in
+      let hit : first ≤ c → c ≤ last → at ((first, last, line) ∷ rows) c ≡ some line = λ a b. grind_qf in
+      let key_near : c ≤ end → k ≡ key = λ near. grind_qf in
+      let key_far : end < c → run_at runs c ≡ some key = λ far. grind_qf in
+      let here : List Row = (first, last, line) ∷ rows in
+      let way : (last < pos) ⊎ (pos ≤ last) = omega in
+      elim way [
+        | inl gone ↦
+          let rest : agrees n pos ((end, k) ∷ runs) rows ≡ true = grind_qf in
+          ap value (past (omega)) ∙ agrees_sound n pos ((end, k) ∷ runs) rows (suc last) parts.2 rest c key from found
+        | inr left ↦
+          let side : (pos < first) ⊎ (first ≤ pos) = omega in
+          elim side [
+            | inl gap ↦
+              let one : value none ≡ column k = sound _ _ (grind_qf) in
+              let near_gap : c < first → c ≤ end → value (at here c) ≡ column key =
+                λ less near. ap value (none_before less) ∙ one ∙ ap column (key_near near) in
+              let size : (end < first) ⊎ (first ≤ end) = omega in
+              elim size [
+                | inl short ↦
+                  let rest : agrees n (suc end) runs here ≡ true = grind_qf in
+                  let place : (c ≤ end) ⊎ (suc end ≤ c) = omega in
+                  elim place [
+                    | inl near ↦ near_gap (omega) near
+                    | inr far ↦ agrees_sound n (suc end) runs here low up rest c key far (key_far far)
+                  ]
+                | inr long ↦
+                  let rest : agrees n first ((end, k) ∷ runs) here ≡ true = grind_qf in
+                  let place : (c < first) ⊎ (first ≤ c) = omega in
+                  elim place [
+                    | inl less ↦ near_gap less (omega)
+                    | inr more ↦ agrees_sound n first ((end, k) ∷ runs) here low up rest c key more found
+                  ]
+              ]
+            | inr begun ↦
+              let one : value (some line) ≡ column k = sound _ _ (grind_qf) in
+              let size : (end ≤ last) ⊎ (last < end) = omega in
+              elim size [
+                | inl short ↦
+                  let rest : agrees n (suc end) runs here ≡ true = grind_qf in
+                  let place : (c ≤ end) ⊎ (suc end ≤ c) = omega in
+                  elim place [
+                    | inl near ↦ ap value (hit (omega) (omega)) ∙ one ∙ ap column (key_near near)
+                    | inr far ↦ agrees_sound n (suc end) runs here low up rest c key far (key_far far)
+                  ]
+                | inr long ↦
+                  let rest : agrees n (suc last) ((end, k) ∷ runs) rows ≡ true = grind_qf in
+                  let place : (c ≤ last) ⊎ (suc last ≤ c) = omega in
+                  elim place [
+                    | inl near ↦ ap value (hit (omega) near) ∙ one ∙ ap column (key_near (omega))
+                    | inr far ↦
+                      ap value (past far) ∙ agrees_sound n (suc last) ((end, k) ∷ runs) rows (suc last) parts.2 rest c key far found
+                  ]
+              ]
+          ]
+      ]

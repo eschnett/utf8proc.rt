@@ -15,11 +15,11 @@ from std.Option use Option, none, some
 
 -- ---- Finding a value by its name
 
-abbrev named {ℓ} : {A : Type ℓ} → A → List (String × A) → String → A
+abbrev pub named {ℓ} : {A : Type ℓ} → A → List (String × A) → String → A
 named default [] name = default
 named default ((key, value) ∷ more) name = cond (same key name) value (named default more name)
 
-abbrev is_listed : Option String → Bool
+abbrev pub is_listed : Option String → Bool
 is_listed none = false
 is_listed (some line) = true
 
@@ -38,33 +38,33 @@ abbrev pub data_field : ℕ → ℕ → String
 data_field n c = data_field_of n (at assigned c)
 
 -- UAX #44: the default is Cn.
+abbrev pub categories : List (String × Category)
+categories =
+    ("Lu", Category.Lu) ∷ ("Ll", Category.Ll) ∷ ("Lt", Category.Lt) ∷ ("Lm", Category.Lm) ∷ ("Lo", Category.Lo)
+    ∷ ("Mn", Category.Mn) ∷ ("Mc", Category.Mc) ∷ ("Me", Category.Me) ∷ ("Nd", Category.Nd) ∷ ("Nl", Category.Nl)
+    ∷ ("No", Category.No) ∷ ("Pc", Category.Pc) ∷ ("Pd", Category.Pd) ∷ ("Ps", Category.Ps) ∷ ("Pe", Category.Pe)
+    ∷ ("Pi", Category.Pi) ∷ ("Pf", Category.Pf) ∷ ("Po", Category.Po) ∷ ("Sm", Category.Sm) ∷ ("Sc", Category.Sc)
+    ∷ ("Sk", Category.Sk) ∷ ("So", Category.So) ∷ ("Zs", Category.Zs) ∷ ("Zl", Category.Zl) ∷ ("Zp", Category.Zp)
+    ∷ ("Cc", Category.Cc) ∷ ("Cf", Category.Cf) ∷ ("Cs", Category.Cs) ∷ ("Co", Category.Co) ∷ []
+
 unfoldable pub category : ℕ → Category
 category c = named Category.Cn categories (data_field 2 c)
-  where
-    categories : List (String × Category)
-    categories =
-      ("Lu", Category.Lu) ∷ ("Ll", Category.Ll) ∷ ("Lt", Category.Lt) ∷ ("Lm", Category.Lm) ∷ ("Lo", Category.Lo)
-      ∷ ("Mn", Category.Mn) ∷ ("Mc", Category.Mc) ∷ ("Me", Category.Me) ∷ ("Nd", Category.Nd) ∷ ("Nl", Category.Nl)
-      ∷ ("No", Category.No) ∷ ("Pc", Category.Pc) ∷ ("Pd", Category.Pd) ∷ ("Ps", Category.Ps) ∷ ("Pe", Category.Pe)
-      ∷ ("Pi", Category.Pi) ∷ ("Pf", Category.Pf) ∷ ("Po", Category.Po) ∷ ("Sm", Category.Sm) ∷ ("Sc", Category.Sc)
-      ∷ ("Sk", Category.Sk) ∷ ("So", Category.So) ∷ ("Zs", Category.Zs) ∷ ("Zl", Category.Zl) ∷ ("Zp", Category.Zp)
-      ∷ ("Cc", Category.Cc) ∷ ("Cf", Category.Cf) ∷ ("Cs", Category.Cs) ∷ ("Co", Category.Co) ∷ []
 
 -- UAX #44: the default is 0.
 unfoldable pub combining_class : ℕ → ℕ
 combining_class c = decimal (data_field 3 c)
 
 -- The defaults for unassigned code points are in another file, so there is no value for those.
+abbrev pub bidi_classes : List (String × Option Bidi)
+bidi_classes =
+    ("L", some Bidi.L) ∷ ("LRE", some Bidi.LRE) ∷ ("LRO", some Bidi.LRO) ∷ ("R", some Bidi.R) ∷ ("AL", some Bidi.AL)
+    ∷ ("RLE", some Bidi.RLE) ∷ ("RLO", some Bidi.RLO) ∷ ("PDF", some Bidi.PDF) ∷ ("EN", some Bidi.EN)
+    ∷ ("ES", some Bidi.ES) ∷ ("ET", some Bidi.ET) ∷ ("AN", some Bidi.AN) ∷ ("CS", some Bidi.CS) ∷ ("NSM", some Bidi.NSM)
+    ∷ ("BN", some Bidi.BN) ∷ ("B", some Bidi.B) ∷ ("S", some Bidi.S) ∷ ("WS", some Bidi.WS) ∷ ("ON", some Bidi.ON)
+    ∷ ("LRI", some Bidi.LRI) ∷ ("RLI", some Bidi.RLI) ∷ ("FSI", some Bidi.FSI) ∷ ("PDI", some Bidi.PDI) ∷ []
+
 unfoldable pub bidi_class : ℕ → Option Bidi
-bidi_class c = named none classes (data_field 4 c)
-  where
-    classes : List (String × Option Bidi)
-    classes =
-      ("L", some Bidi.L) ∷ ("LRE", some Bidi.LRE) ∷ ("LRO", some Bidi.LRO) ∷ ("R", some Bidi.R) ∷ ("AL", some Bidi.AL)
-      ∷ ("RLE", some Bidi.RLE) ∷ ("RLO", some Bidi.RLO) ∷ ("PDF", some Bidi.PDF) ∷ ("EN", some Bidi.EN)
-      ∷ ("ES", some Bidi.ES) ∷ ("ET", some Bidi.ET) ∷ ("AN", some Bidi.AN) ∷ ("CS", some Bidi.CS) ∷ ("NSM", some Bidi.NSM)
-      ∷ ("BN", some Bidi.BN) ∷ ("B", some Bidi.B) ∷ ("S", some Bidi.S) ∷ ("WS", some Bidi.WS) ∷ ("ON", some Bidi.ON)
-      ∷ ("LRI", some Bidi.LRI) ∷ ("RLI", some Bidi.RLI) ∷ ("FSI", some Bidi.FSI) ∷ ("PDI", some Bidi.PDI) ∷ []
+bidi_class c = named none bidi_classes (data_field 4 c)
 
 unfoldable pub is_mirrored : ℕ → Bool
 is_mirrored c = same (data_field 9 c) "Y"

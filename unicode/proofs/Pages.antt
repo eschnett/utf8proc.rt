@@ -1,0 +1,167 @@
+-- Comparing the packed page table with runs.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.unicode.crate.proofs.Runs use Key, Run, run_at
+from Rattle.unicode.specs.Class use byte_at
+from native.Bool use eqb, leb
+from native.List use drop, get_or, get_or-drop, length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub HasClass : Option Key → ℕ → Type 0
+HasClass none x = ⊥
+HasClass (some key) x = key.0 ≡ x
+
+-- The `n` numbers from `pos` on have the classes `f 0`, `f 1` and so on. After them, `rest` says what `runs` does.
+abbrev pub Follows : (pos n : ℕ) (f : ℕ → ℕ) (runs rest : List Run) → Type 0
+Follows pos n f runs rest =
+    ((i : ℕ) → i < n → HasClass (run_at runs (pos + i)) (f i)) × ((c : ℕ) → pos + n ≤ c → run_at runs c ≡ run_at rest c)
+
+abbrev pub then : {A B : Type 0} → Option A → (A → Option B) → Option B
+then none f = none
+then (some a) f = f a
+
+pub joined : (pos n m : ℕ) (f g h : ℕ → ℕ) (a b c : List Run) → Follows pos n f a b → Follows (pos + n) m g b c
+    → ((i : ℕ) → i < n → f i ≡ h i) → ((i : ℕ) → i < m → g i ≡ h (n + i)) → Follows pos (n + m) h a c
+joined pos n m f g h a b c one two low high = (each, λ x far. one.1 x (omega) ∙ two.1 x (omega))
+  where
+    each : (i : ℕ) → i < n + m → HasClass (run_at a (pos + i)) (h i)
+    each i less =
+      let way : (i < n) ⊎ (n ≤ i) = omega in
+      elim way [
+        | inl near ↦ subst (HasClass (run_at a (pos + i))) (low i near) (one.0 i near)
+        | inr far ↦
+          let j : ℕ = i - n in
+          let split : n + j ≡ i = omega in
+          let place : pos + n + j ≡ pos + i = omega in
+          let there : HasClass (run_at b (pos + i)) (g j) = subst (λ x. HasClass (run_at b x) (g j)) place (two.0 j (omega)) in
+          let here : HasClass (run_at a (pos + i)) (g j) =
+            subst (λ o. HasClass o (g j)) (sym (one.1 (pos + i) (omega))) there in
+          subst (HasClass (run_at a (pos + i))) (high j (omega) ∙ ap h split) here
+      ]
+
+-- ---- One number
+
+abbrev pub step : (pos x : ℕ) → List Run → Option (List Run)
+step pos x [] = none
+step pos x ((last, key) ∷ more) = cond (leb pos last && eqb key.0 x) (some (cond (eqb pos last) more ((last, key) ∷ more))) none
+
+pub step_follows : (pos x : ℕ) (runs rest : List Run) → step pos x runs ≡ some rest → Follows pos 1 (λ i. x) runs rest
+step_follows pos x [] rest e = grind
+step_follows pos x ((last, key) ∷ more) rest e =
+    let facts : (pos ≤ last) × (key.0 ≡ x) × (cond (eqb pos last) more ((last, key) ∷ more) ≡ rest) = grind in
+    (λ i less. let at_start : pos + i ≡ pos = omega in
+        let there : run_at ((last, key) ∷ more) (pos + i) ≡ some key = grind_qf in
+        subst (λ o. HasClass o x) (sym there) facts.1,
+      λ c far. grind)
+
+-- ---- A word of eight bytes
+
+abbrev byte : ℕ → ℕ → ℕ
+byte w i = w / 2 ^ (i * 8) % 256
+
+-- the bytes from `j` on, of which there are `n`
+abbrev pub over_bytes : (n j pos w : ℕ) → List Run → Option (List Run)
+over_bytes zero j pos w runs = some runs
+over_bytes (suc n) j pos w runs = then (step pos (byte w j) runs) (over_bytes n (suc j) (suc pos) w)
+
+from_then : {A B : Type 0} (o : Option A) (f : A → Option B) (b : B) → then o f ≡ some b → (a : A) × (o ≡ some a) × (f a ≡ some b)
+from_then none f b e = grind
+from_then (some a) f b e = (a, refl, e)
+
+some_inj : (a b : List Run) → some a ≡ some b → a ≡ b
+some_inj a b e = grind
+
+nothing_new : (pos : ℕ) (f : ℕ → ℕ) (runs rest : List Run) → some runs ≡ some rest → Follows pos 0 f runs rest
+nothing_new pos f runs rest e = (λ i less. absurd (omega), λ c far. ap (λ r. run_at r c) (some_inj runs rest e))
+
+pub bytes_follow : (n j pos w : ℕ) (runs rest : List Run) → over_bytes n j pos w runs ≡ some rest
+    → Follows pos n (λ i. byte w (j + i)) runs rest
+bytes_follow zero j pos w runs rest e = nothing_new pos (λ i. byte w (j + i)) runs rest e
+bytes_follow (suc n) j pos w runs rest e =
+    let (mid, first, others) = from_then (step pos (byte w j) runs) (over_bytes n (suc j) (suc pos) w) rest e in
+    let one = step_follows pos (byte w j) runs mid first in
+    let two = bytes_follow n (suc j) (suc pos) w mid rest others in
+    let two' : Follows (pos + 1) n (λ i. byte w (suc j + i)) mid rest =
+      subst (λ p. Follows p n (λ i. byte w (suc j + i)) mid rest) (omega) two in
+    subst (λ m. Follows pos m (λ i. byte w (j + i)) runs rest) (omega)
+      (joined pos 1 n (λ i. byte w j) (λ i. byte w (suc j + i)) (λ i. byte w (j + i)) runs mid rest one two'
+        (λ i less. ap (byte w) (omega)) (λ i less. ap (byte w) (omega)))
+
+-- ---- Words
+
+abbrev pub over_words : (n pos : ℕ) → List ℕ → List Run → Option (List Run)
+over_words zero pos words runs = some runs
+over_words (suc n) pos [] runs = none
+over_words (suc n) pos (w ∷ words) runs = then (over_bytes 8 0 pos w runs) (over_words n (pos + 8) words)
+
+in_first : (w : ℕ) (words : List ℕ) (i : ℕ) → i < 8 → byte w i ≡ byte_at (w ∷ words) i
+in_first w words i less =
+    let place : i / 8 ≡ 0 = omega in
+    let shift : i % 8 ≡ i = omega in
+    sym (ap (λ q. get_or (w ∷ words) q 0 / 2 ^ (i % 8 * 8) % 256) place ∙ ap (λ r. w / 2 ^ (r * 8) % 256) shift)
+
+in_later : (w : ℕ) (words : List ℕ) (i : ℕ) → byte_at words i ≡ byte_at (w ∷ words) (8 + i)
+in_later w words i =
+    let place : (8 + i) / 8 ≡ suc (i / 8) = omega in
+    let shift : (8 + i) % 8 ≡ i % 8 = omega in
+    sym (ap (λ q. get_or (w ∷ words) q 0 / 2 ^ ((8 + i) % 8 * 8) % 256) place
+      ∙ ap (λ r. get_or words (i / 8) 0 / 2 ^ (r * 8) % 256) shift)
+
+pub words_follow : (n pos : ℕ) (words : List ℕ) (runs rest : List Run) → over_words n pos words runs ≡ some rest
+    → Follows pos (n * 8) (byte_at words) runs rest
+words_follow zero pos words runs rest e = nothing_new pos (byte_at words) runs rest e
+words_follow (suc n) pos [] runs rest e = grind
+words_follow (suc n) pos (w ∷ words) runs rest e =
+    let (mid, first, others) = from_then (over_bytes 8 0 pos w runs) (over_words n (pos + 8) words) rest e in
+    let one : Follows pos 8 (λ i. byte w (0 + i)) runs mid = bytes_follow 8 0 pos w runs mid first in
+    let two = words_follow n (pos + 8) words mid rest others in
+    subst (λ m. Follows pos m (byte_at (w ∷ words)) runs rest) (omega)
+      (joined pos 8 (n * 8) (λ i. byte w (0 + i)) (byte_at words) (byte_at (w ∷ words)) runs mid rest one two
+        (λ i less. ap (byte w) (omega) ∙ in_first w words i less)
+        (λ i less. in_later w words i))
+
+-- ---- Pages
+
+mod _ (words : List ℕ) where
+  abbrev pub place : List ℕ → ℕ → ℕ
+  place pages i = get_or pages (i / 256) 0 * 256 + i % 256
+
+  abbrev pub over_pages : ℕ → List ℕ → List Run → Option (List Run)
+  over_pages pos [] runs = some runs
+  over_pages pos (p ∷ pages) runs = then (over_words 32 pos (drop (p * 32) words) runs) (over_pages (pos + 256) pages)
+
+  in_page : (p i : ℕ) → byte_at (drop (p * 32) words) i ≡ byte_at words (p * 256 + i)
+  in_page p i =
+      let at_word : p * 32 + i / 8 ≡ (p * 256 + i) / 8 = omega in
+      let shift : i % 8 ≡ (p * 256 + i) % 8 = omega in
+      ap (λ x. x / 2 ^ (i % 8 * 8) % 256) (get_or-drop (p * 32) words (i / 8) 0)
+      ∙ ap (λ q. get_or words q 0 / 2 ^ (i % 8 * 8) % 256) at_word
+      ∙ ap (λ r. get_or words ((p * 256 + i) / 8) 0 / 2 ^ (r * 8) % 256) shift
+
+  first_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → i < 256 → p * 256 + i ≡ place (p ∷ pages) i
+  first_page p pages i less =
+      let q : i / 256 ≡ 0 = omega in
+      let r : i % 256 ≡ i = omega in
+      sym (ap (λ n. get_or (p ∷ pages) n 0 * 256 + i % 256) q ∙ ap (λ n. p * 256 + n) r)
+
+  later_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → place pages i ≡ place (p ∷ pages) (256 + i)
+  later_page p pages i =
+      let q : (256 + i) / 256 ≡ suc (i / 256) = omega in
+      let r : (256 + i) % 256 ≡ i % 256 = omega in
+      sym (ap (λ n. get_or (p ∷ pages) n 0 * 256 + (256 + i) % 256) q ∙ ap (λ n. get_or pages (i / 256) 0 * 256 + n) r)
+
+  pub pages_follow : (pos : ℕ) (pages : List ℕ) (runs rest : List Run) → over_pages pos pages runs ≡ some rest
+      → Follows pos (length pages * 256) (λ i. byte_at words (place pages i)) runs rest
+  pages_follow pos [] runs rest e = nothing_new pos (λ i. byte_at words (place [] i)) runs rest e
+  pages_follow pos (p ∷ pages) runs rest e =
+      let (mid, first, others) = from_then (over_words 32 pos (drop (p * 32) words) runs) (over_pages (pos + 256) pages) rest e in
+      let one : Follows pos 256 (byte_at (drop (p * 32) words)) runs mid = words_follow 32 pos (drop (p * 32) words) runs mid first in
+      let two = pages_follow (pos + 256) pages mid rest others in
+      subst (λ m. Follows pos m (λ i. byte_at words (place (p ∷ pages) i)) runs rest) (omega)
+        (joined pos 256 (length pages * 256) (byte_at (drop (p * 32) words)) (λ i. byte_at words (place pages i))
+          (λ i. byte_at words (place (p ∷ pages) i)) runs mid rest one two
+          (λ i less. in_page p i ∙ ap (byte_at words) (first_page p pages i less))
+          (λ i less. ap (byte_at words) (later_page p pages i)))

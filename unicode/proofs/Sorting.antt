@@ -1,0 +1,115 @@
+-- Two files list their rows by value, so they don't ascend. Sorting them doesn't change what `at` finds, if no two overlap.
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.unicode.crate.proofs.Runs use ascends, nothing_before
+from Rattle.unicode.specs.Read use Row, at
+from native.Bool use leb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev pub or_else : Option String → Option String → Option String
+or_else none o = o
+or_else (some x) o = some x
+
+at_append : (a b : List Row) (c : ℕ) → at (a ++ b) c ≡ or_else (at a c) (at b c)
+at_append [] b c = refl
+at_append ((first, last, line) ∷ a) b c = by_case (leb first c && leb c last) (at_append a b c)
+  where
+    by_case : (t : Bool) → at (a ++ b) c ≡ or_else (at a c) (at b c)
+        → cond t (some line) (at (a ++ b) c) ≡ or_else (cond t (some line) (at a c)) (at b c)
+    by_case true e = refl
+    by_case false e = e
+
+-- Merges two lists. The first number is at least how many rows there are.
+abbrev pub merge : ℕ → List Row → List Row → List Row
+merge zero a b = a ++ b
+merge (suc n) [] b = b
+merge (suc n) (x ∷ a) [] = x ∷ a
+merge (suc n) ((f, l, x) ∷ a) ((g, m, y) ∷ b) =
+    cond (leb f g) ((f, l, x) ∷ merge n a ((g, m, y) ∷ b)) ((g, m, y) ∷ merge n ((f, l, x) ∷ a) b)
+
+empty_left : (o p : Option String) → none ≡ or_else o p → o ≡ none
+empty_left none p e = refl
+empty_left (some x) p e = grind
+
+right_none : (o : Option String) → o ≡ or_else o none
+right_none none = refl
+right_none (some x) = refl
+
+merge_at : (n : ℕ) (a b : List Row) (low : ℕ) → ascends low (merge n a b) ≡ true → (c : ℕ)
+    → at (merge n a b) c ≡ or_else (at a c) (at b c)
+merge_at zero a b low up c = at_append a b c
+merge_at (suc n) [] b low up c = refl
+merge_at (suc n) (x ∷ a) [] low up c = right_none (at (x ∷ a) c)
+merge_at (suc n) ((f, l, x) ∷ a) ((g, m, y) ∷ b) low up c =
+    by_order (leb f g) (λ low' up'. merge_at n a ((g, m, y) ∷ b) low' up' c) (λ low' up'. merge_at n ((f, l, x) ∷ a) b low' up' c) up
+  where
+    left : (t : Bool) → (at (merge n a ((g, m, y) ∷ b)) c ≡ or_else (at a c) (at ((g, m, y) ∷ b) c))
+        → cond t (some x) (at (merge n a ((g, m, y) ∷ b)) c) ≡ or_else (cond t (some x) (at a c)) (at ((g, m, y) ∷ b) c)
+    left true e = refl
+    left false e = e
+    right : (t : Bool) → (t ≡ true → at ((f, l, x) ∷ a) c ≡ none)
+        → (at (merge n ((f, l, x) ∷ a) b) c ≡ or_else (at ((f, l, x) ∷ a) c) (at b c))
+        → cond t (some y) (at (merge n ((f, l, x) ∷ a) b) c) ≡ or_else (at ((f, l, x) ∷ a) c) (cond t (some y) (at b c))
+    right true free e = sym (ap (λ o. or_else o (some y)) (free refl))
+    right false free e = e
+    by_order : (t : Bool)
+        → ((low' : ℕ) → ascends low' (merge n a ((g, m, y) ∷ b)) ≡ true
+          → at (merge n a ((g, m, y) ∷ b)) c ≡ or_else (at a c) (at ((g, m, y) ∷ b) c))
+        → ((low' : ℕ) → ascends low' (merge n ((f, l, x) ∷ a) b) ≡ true
+          → at (merge n ((f, l, x) ∷ a) b) c ≡ or_else (at ((f, l, x) ∷ a) c) (at b c))
+        → ascends low (cond t ((f, l, x) ∷ merge n a ((g, m, y) ∷ b)) ((g, m, y) ∷ merge n ((f, l, x) ∷ a) b)) ≡ true
+        → at (cond t ((f, l, x) ∷ merge n a ((g, m, y) ∷ b)) ((g, m, y) ∷ merge n ((f, l, x) ∷ a) b)) c
+          ≡ or_else (at ((f, l, x) ∷ a) c) (at ((g, m, y) ∷ b) c)
+    by_order true if_left if_right up =
+      let rest : ascends (suc l) (merge n a ((g, m, y) ∷ b)) ≡ true = grind_qf in
+      left (leb f c && leb c l) (if_left (suc l) rest)
+    by_order false if_left if_right up =
+      let rest : ascends (suc m) (merge n ((f, l, x) ∷ a) b) ≡ true = grind_qf in
+      let whole = if_right (suc m) rest in
+      right (leb g c && leb c m)
+        (λ inside. empty_left (at ((f, l, x) ∷ a) c) (at b c)
+          (sym (nothing_before (suc m) (merge n ((f, l, x) ∷ a) b) rest c (grind_qf)) ∙ whole))
+        whole
+
+-- ---- The first rows that ascend, and those after them
+
+abbrev pub prefix : ℕ → List Row → List Row
+prefix low [] = []
+prefix low ((first, last, line) ∷ more) = cond (leb low first) ((first, last, line) ∷ prefix first more) []
+
+abbrev pub suffix : ℕ → List Row → List Row
+suffix low [] = []
+suffix low ((first, last, line) ∷ more) = cond (leb low first) (suffix first more) ((first, last, line) ∷ more)
+
+both : (low : ℕ) (rows : List Row) → prefix low rows ++ suffix low rows ≡ rows
+both low [] = refl
+both low ((first, last, line) ∷ more) = by_case (leb low first) (both first more)
+  where
+    by_case : (t : Bool) → prefix first more ++ suffix first more ≡ more
+        → cond t ((first, last, line) ∷ prefix first more) [] ++ cond t (suffix first more) ((first, last, line) ∷ more)
+          ≡ (first, last, line) ∷ more
+    by_case true e = ap (λ r. (first, last, line) ∷ r) e
+    by_case false e = refl
+
+-- `n` is at least how many groups there are.
+abbrev pub sort : ℕ → List Row → List Row
+sort zero rows = rows
+sort (suc n) rows = merge 100000 (prefix 0 rows) (sort n (suffix 0 rows))
+
+abbrev pub sorts : ℕ → List Row → Bool
+sorts zero rows = true
+sorts (suc n) rows = ascends 0 (sort (suc n) rows) && sorts n (suffix 0 rows)
+
+pub sort_at : (n : ℕ) (rows : List Row) → sorts n rows ≡ true → (c : ℕ) → at (sort n rows) c ≡ at rows c
+sort_at zero rows ok c = refl
+sort_at (suc n) rows ok c =
+    let up : ascends 0 (merge 100000 (prefix 0 rows) (sort n (suffix 0 rows))) ≡ true = grind_qf in
+    let rest : sorts n (suffix 0 rows) ≡ true = grind_qf in
+    merge_at 100000 (prefix 0 rows) (sort n (suffix 0 rows)) 0 up c
+    ∙ ap (or_else (at (prefix 0 rows) c)) (sort_at n (suffix 0 rows) rest c)
+    ∙ sym (at_append (prefix 0 rows) (suffix 0 rows) c)
+    ∙ ap (λ r. at r c) (both 0 rows)

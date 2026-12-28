@@ -1,0 +1,401 @@
+-- Each lookup gives what the files say.
+from RattleGenerated.Prelude use ThisTarget
+mod Found {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌, ◌^◌
+from Prim.Native.String use String
+from Rattle.unicode.crate.contracts {𝓁} use
+    tables-BIDI-value, tables-CATEGORY-value, tables-COMBINING_CLASS-value, tables-CONJUNCT-value, tables-GRAPHEME_BREAK-value,
+    tables-IS_IGNORABLE-value, tables-IS_MIRRORED-value, tables-IS_PICTOGRAPHIC-value, tables-PAGE-value, tables-WORDS-value
+from Rattle.unicode.crate.needs {𝓁} use
+    bidi_class-returns-goal, category-returns-goal, combining_class-returns-goal, conjunct-returns-goal,
+    grapheme_break-returns-goal, is_default_ignorable-returns-goal, is_mirrored-returns-goal, is_pictographic-returns-goal
+from Rattle.unicode.crate.proofs.AllRuns use runs
+from Rattle.unicode.crate.proofs.Compared {𝓁} use lookup
+from Rattle.unicode.crate.proofs.Sorting use sort, sort_at
+from Rattle.unicode.specs.Class use class_of
+from Rattle.unicode.specs.Files use derived_core_properties, emoji_data, grapheme_break_property, unicode_data
+from Rattle.unicode.specs.Properties use
+    assigned, bidi_class, bidi_classes, categories, category, combining_class, conjunct, conjunct_of, data_field_of, derived,
+    grapheme_break, grapheme_break_of, is_default_ignorable, is_listed, is_mirrored, is_pictographic, named
+from Rattle.unicode.specs.Read use Row, at, concat, decimal, only, rows, same as same_text
+from Rattle.unicode.types use
+    types-Bidi as Bidi, types-Category as Category, types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
+from native.Bool use eqb
+from native.List use get_elem?, get_or
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Rattle.unicode.specs.Files.DerivedCoreProperties0 use lines as derived_core_properties0
+from Rattle.unicode.specs.Files.DerivedCoreProperties1 use lines as derived_core_properties1
+from Rattle.unicode.specs.Files.DerivedCoreProperties2 use lines as derived_core_properties2
+from Rattle.unicode.specs.Files.DerivedCoreProperties3 use lines as derived_core_properties3
+from Rattle.unicode.specs.Files.DerivedCoreProperties4 use lines as derived_core_properties4
+from Rattle.unicode.specs.Files.DerivedCoreProperties5 use lines as derived_core_properties5
+from Rattle.unicode.specs.Files.DerivedCoreProperties6 use lines as derived_core_properties6
+from Rattle.unicode.specs.Files.DerivedCoreProperties7 use lines as derived_core_properties7
+from Rattle.unicode.specs.Files.DerivedCoreProperties8 use lines as derived_core_properties8
+from Rattle.unicode.specs.Files.DerivedCoreProperties9 use lines as derived_core_properties9
+from Rattle.unicode.specs.Files.DerivedCoreProperties10 use lines as derived_core_properties10
+from Rattle.unicode.specs.Files.DerivedCoreProperties11 use lines as derived_core_properties11
+from Rattle.unicode.specs.Files.DerivedCoreProperties12 use lines as derived_core_properties12
+from Rattle.unicode.specs.Files.DerivedCoreProperties13 use lines as derived_core_properties13
+from Rattle.unicode.specs.Files.EmojiData0 use lines as emoji_data0
+from Rattle.unicode.specs.Files.EmojiData1 use lines as emoji_data1
+from Rattle.unicode.specs.Files.GraphemeBreakProperty0 use lines as grapheme_break_property0
+from Rattle.unicode.specs.Files.GraphemeBreakProperty1 use lines as grapheme_break_property1
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+-- ---- Comparing values
+
+got : {A : Type 0} (xs : List A) (i : ℕ) (x d : A) → get_elem? xs i ≡ some x → get_or xs i d ≡ x
+got [] i x d e = grind
+got (y ∷ xs) zero x d e = grind
+got (y ∷ xs) (suc i) x d e = got xs i x d e
+
+abbrev same_number : ℕ → ℕ → Bool
+same_number = eqb
+
+same_number_sound : (x y : ℕ) → same_number x y ≡ true → x ≡ y
+same_number_sound x y e = grind_qf
+
+abbrev same_bool : Bool → Bool → Bool
+same_bool true y = y
+same_bool false true = false
+same_bool false false = true
+
+same_bool_sound : (x y : Bool) → same_bool x y ≡ true → x ≡ y
+same_bool_sound true true e = refl
+same_bool_sound true false e = sym e
+same_bool_sound false true e = e
+same_bool_sound false false e = refl
+
+abbrev all_category : List Category
+all_category = Category.Cn ∷ Category.Lu ∷ Category.Ll ∷ Category.Lt ∷ Category.Lm ∷ Category.Lo ∷ Category.Mn ∷ Category.Mc ∷ Category.Me ∷ Category.Nd ∷ Category.Nl ∷ Category.No ∷ Category.Pc ∷ Category.Pd ∷ Category.Ps ∷ Category.Pe ∷ Category.Pi ∷ Category.Pf ∷ Category.Po ∷ Category.Sm ∷ Category.Sc ∷ Category.Sk ∷ Category.So ∷ Category.Zs ∷ Category.Zl ∷ Category.Zp ∷ Category.Cc ∷ Category.Cf ∷ Category.Cs ∷ Category.Co ∷ []
+
+abbrev number_category : Category → ℕ
+number_category Category.Cn = 0
+number_category Category.Lu = 1
+number_category Category.Ll = 2
+number_category Category.Lt = 3
+number_category Category.Lm = 4
+number_category Category.Lo = 5
+number_category Category.Mn = 6
+number_category Category.Mc = 7
+number_category Category.Me = 8
+number_category Category.Nd = 9
+number_category Category.Nl = 10
+number_category Category.No = 11
+number_category Category.Pc = 12
+number_category Category.Pd = 13
+number_category Category.Ps = 14
+number_category Category.Pe = 15
+number_category Category.Pi = 16
+number_category Category.Pf = 17
+number_category Category.Po = 18
+number_category Category.Sm = 19
+number_category Category.Sc = 20
+number_category Category.Sk = 21
+number_category Category.So = 22
+number_category Category.Zs = 23
+number_category Category.Zl = 24
+number_category Category.Zp = 25
+number_category Category.Cc = 26
+number_category Category.Cf = 27
+number_category Category.Cs = 28
+number_category Category.Co = 29
+
+back_category : (x : Category) → get_or all_category (number_category x) Category.Cn ≡ x
+back_category Category.Cn = refl
+back_category Category.Lu = refl
+back_category Category.Ll = refl
+back_category Category.Lt = refl
+back_category Category.Lm = refl
+back_category Category.Lo = refl
+back_category Category.Mn = refl
+back_category Category.Mc = refl
+back_category Category.Me = refl
+back_category Category.Nd = refl
+back_category Category.Nl = refl
+back_category Category.No = refl
+back_category Category.Pc = refl
+back_category Category.Pd = refl
+back_category Category.Ps = refl
+back_category Category.Pe = refl
+back_category Category.Pi = refl
+back_category Category.Pf = refl
+back_category Category.Po = refl
+back_category Category.Sm = refl
+back_category Category.Sc = refl
+back_category Category.Sk = refl
+back_category Category.So = refl
+back_category Category.Zs = refl
+back_category Category.Zl = refl
+back_category Category.Zp = refl
+back_category Category.Cc = refl
+back_category Category.Cf = refl
+back_category Category.Cs = refl
+back_category Category.Co = refl
+
+abbrev same_category : Category → Category → Bool
+same_category x y = eqb (number_category x) (number_category y)
+
+same_category_sound : (x y : Category) → same_category x y ≡ true → x ≡ y
+same_category_sound x y e =
+    sym (back_category x) ∙ ap (λ i. get_or all_category i Category.Cn) (same_number_sound (number_category x) (number_category y) e) ∙ back_category y
+
+abbrev all_bidi : List Bidi
+all_bidi = Bidi.L ∷ Bidi.LRE ∷ Bidi.LRO ∷ Bidi.R ∷ Bidi.AL ∷ Bidi.RLE ∷ Bidi.RLO ∷ Bidi.PDF ∷ Bidi.EN ∷ Bidi.ES ∷ Bidi.ET ∷ Bidi.AN ∷ Bidi.CS ∷ Bidi.NSM ∷ Bidi.BN ∷ Bidi.B ∷ Bidi.S ∷ Bidi.WS ∷ Bidi.ON ∷ Bidi.LRI ∷ Bidi.RLI ∷ Bidi.FSI ∷ Bidi.PDI ∷ []
+
+abbrev number_bidi : Bidi → ℕ
+number_bidi Bidi.L = 0
+number_bidi Bidi.LRE = 1
+number_bidi Bidi.LRO = 2
+number_bidi Bidi.R = 3
+number_bidi Bidi.AL = 4
+number_bidi Bidi.RLE = 5
+number_bidi Bidi.RLO = 6
+number_bidi Bidi.PDF = 7
+number_bidi Bidi.EN = 8
+number_bidi Bidi.ES = 9
+number_bidi Bidi.ET = 10
+number_bidi Bidi.AN = 11
+number_bidi Bidi.CS = 12
+number_bidi Bidi.NSM = 13
+number_bidi Bidi.BN = 14
+number_bidi Bidi.B = 15
+number_bidi Bidi.S = 16
+number_bidi Bidi.WS = 17
+number_bidi Bidi.ON = 18
+number_bidi Bidi.LRI = 19
+number_bidi Bidi.RLI = 20
+number_bidi Bidi.FSI = 21
+number_bidi Bidi.PDI = 22
+
+back_bidi : (x : Bidi) → get_or all_bidi (number_bidi x) Bidi.L ≡ x
+back_bidi Bidi.L = refl
+back_bidi Bidi.LRE = refl
+back_bidi Bidi.LRO = refl
+back_bidi Bidi.R = refl
+back_bidi Bidi.AL = refl
+back_bidi Bidi.RLE = refl
+back_bidi Bidi.RLO = refl
+back_bidi Bidi.PDF = refl
+back_bidi Bidi.EN = refl
+back_bidi Bidi.ES = refl
+back_bidi Bidi.ET = refl
+back_bidi Bidi.AN = refl
+back_bidi Bidi.CS = refl
+back_bidi Bidi.NSM = refl
+back_bidi Bidi.BN = refl
+back_bidi Bidi.B = refl
+back_bidi Bidi.S = refl
+back_bidi Bidi.WS = refl
+back_bidi Bidi.ON = refl
+back_bidi Bidi.LRI = refl
+back_bidi Bidi.RLI = refl
+back_bidi Bidi.FSI = refl
+back_bidi Bidi.PDI = refl
+
+abbrev same_bidi : Bidi → Bidi → Bool
+same_bidi x y = eqb (number_bidi x) (number_bidi y)
+
+same_bidi_sound : (x y : Bidi) → same_bidi x y ≡ true → x ≡ y
+same_bidi_sound x y e =
+    sym (back_bidi x) ∙ ap (λ i. get_or all_bidi i Bidi.L) (same_number_sound (number_bidi x) (number_bidi y) e) ∙ back_bidi y
+
+abbrev all_break : List GraphemeBreak
+all_break = GraphemeBreak.Other ∷ GraphemeBreak.CR ∷ GraphemeBreak.LF ∷ GraphemeBreak.Control ∷ GraphemeBreak.Extend ∷ GraphemeBreak.RegionalIndicator ∷ GraphemeBreak.Prepend ∷ GraphemeBreak.SpacingMark ∷ GraphemeBreak.HangulL ∷ GraphemeBreak.HangulV ∷ GraphemeBreak.HangulT ∷ GraphemeBreak.HangulLV ∷ GraphemeBreak.HangulLVT ∷ GraphemeBreak.ZWJ ∷ []
+
+abbrev number_break : GraphemeBreak → ℕ
+number_break GraphemeBreak.Other = 0
+number_break GraphemeBreak.CR = 1
+number_break GraphemeBreak.LF = 2
+number_break GraphemeBreak.Control = 3
+number_break GraphemeBreak.Extend = 4
+number_break GraphemeBreak.RegionalIndicator = 5
+number_break GraphemeBreak.Prepend = 6
+number_break GraphemeBreak.SpacingMark = 7
+number_break GraphemeBreak.HangulL = 8
+number_break GraphemeBreak.HangulV = 9
+number_break GraphemeBreak.HangulT = 10
+number_break GraphemeBreak.HangulLV = 11
+number_break GraphemeBreak.HangulLVT = 12
+number_break GraphemeBreak.ZWJ = 13
+
+back_break : (x : GraphemeBreak) → get_or all_break (number_break x) GraphemeBreak.Other ≡ x
+back_break GraphemeBreak.Other = refl
+back_break GraphemeBreak.CR = refl
+back_break GraphemeBreak.LF = refl
+back_break GraphemeBreak.Control = refl
+back_break GraphemeBreak.Extend = refl
+back_break GraphemeBreak.RegionalIndicator = refl
+back_break GraphemeBreak.Prepend = refl
+back_break GraphemeBreak.SpacingMark = refl
+back_break GraphemeBreak.HangulL = refl
+back_break GraphemeBreak.HangulV = refl
+back_break GraphemeBreak.HangulT = refl
+back_break GraphemeBreak.HangulLV = refl
+back_break GraphemeBreak.HangulLVT = refl
+back_break GraphemeBreak.ZWJ = refl
+
+abbrev same_break : GraphemeBreak → GraphemeBreak → Bool
+same_break x y = eqb (number_break x) (number_break y)
+
+same_break_sound : (x y : GraphemeBreak) → same_break x y ≡ true → x ≡ y
+same_break_sound x y e =
+    sym (back_break x) ∙ ap (λ i. get_or all_break i GraphemeBreak.Other) (same_number_sound (number_break x) (number_break y) e) ∙ back_break y
+
+abbrev all_conjunct : List Conjunct
+all_conjunct = Conjunct.NoConjunct ∷ Conjunct.Linker ∷ Conjunct.Consonant ∷ Conjunct.Extends ∷ []
+
+abbrev number_conjunct : Conjunct → ℕ
+number_conjunct Conjunct.NoConjunct = 0
+number_conjunct Conjunct.Linker = 1
+number_conjunct Conjunct.Consonant = 2
+number_conjunct Conjunct.Extends = 3
+
+back_conjunct : (x : Conjunct) → get_or all_conjunct (number_conjunct x) Conjunct.NoConjunct ≡ x
+back_conjunct Conjunct.NoConjunct = refl
+back_conjunct Conjunct.Linker = refl
+back_conjunct Conjunct.Consonant = refl
+back_conjunct Conjunct.Extends = refl
+
+abbrev same_conjunct : Conjunct → Conjunct → Bool
+same_conjunct x y = eqb (number_conjunct x) (number_conjunct y)
+
+same_conjunct_sound : (x y : Conjunct) → same_conjunct x y ≡ true → x ≡ y
+same_conjunct_sound x y e =
+    sym (back_conjunct x) ∙ ap (λ i. get_or all_conjunct i Conjunct.NoConjunct) (same_number_sound (number_conjunct x) (number_conjunct y) e) ∙ back_conjunct y
+
+abbrev same_maybe : Option Bidi → Option Bidi → Bool
+same_maybe none none = true
+same_maybe none (some y) = false
+same_maybe (some x) none = false
+same_maybe (some x) (some y) = same_bidi x y
+
+same_maybe_sound : (x y : Option Bidi) → same_maybe x y ≡ true → x ≡ y
+same_maybe_sound none none e = refl
+same_maybe_sound none (some y) e = grind
+same_maybe_sound (some x) none e = grind
+same_maybe_sound (some x) (some y) e = ap some (same_bidi_sound x y e)
+
+category_found : (c : ℕ) → c < 2 ^ 32 → category c ≡ get_or tables-CATEGORY-value (class_of tables-PAGE-value tables-WORDS-value c) Category.Cn
+unfolding category assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 runs
+category_found c less =
+    lookup same_category same_category_sound (λ o. named Category.Cn categories (data_field_of 2 o)) (λ k. get_or tables-CATEGORY-value k Category.Cn) (assigned) refl refl c less
+
+pub category-returns : category-returns-goal
+category-returns known =
+    sym (got tables-CATEGORY-value known.class_of.result known.element-value.value Category.Cn known.element-value.is)
+    ∙ ap (λ k. get_or tables-CATEGORY-value k Category.Cn) known.class_of.ensures.value ∙ sym (category_found known.args.code known.ranges.code)
+
+combining_class_found : (c : ℕ) → c < 2 ^ 32 → combining_class c ≡ get_or tables-COMBINING_CLASS-value (class_of tables-PAGE-value tables-WORDS-value c) 0
+unfolding combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 runs
+combining_class_found c less =
+    lookup same_number same_number_sound (λ o. decimal (data_field_of 3 o)) (λ k. get_or tables-COMBINING_CLASS-value k 0) (assigned) refl refl c less
+
+pub combining_class-returns : combining_class-returns-goal
+combining_class-returns known =
+    sym (got tables-COMBINING_CLASS-value known.class_of.result known.element-value.value 0 known.element-value.is)
+    ∙ ap (λ k. get_or tables-COMBINING_CLASS-value k 0) known.class_of.ensures.value ∙ sym (combining_class_found known.args.code known.ranges.code)
+
+bidi_class_found : (c : ℕ) → c < 2 ^ 32 → bidi_class c ≡ get_or tables-BIDI-value (class_of tables-PAGE-value tables-WORDS-value c) none
+unfolding bidi_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 runs
+bidi_class_found c less =
+    lookup same_maybe same_maybe_sound (λ o. named none bidi_classes (data_field_of 4 o)) (λ k. get_or tables-BIDI-value k none) (assigned) refl refl c less
+
+pub bidi_class-returns : bidi_class-returns-goal
+bidi_class-returns known =
+    sym (got tables-BIDI-value known.class_of.result known.element-value.value none known.element-value.is)
+    ∙ ap (λ k. get_or tables-BIDI-value k none) known.class_of.ensures.value ∙ sym (bidi_class_found known.args.code known.ranges.code)
+
+is_mirrored_found : (c : ℕ) → c < 2 ^ 32 → is_mirrored c ≡ get_or tables-IS_MIRRORED-value (class_of tables-PAGE-value tables-WORDS-value c) false
+unfolding is_mirrored assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 runs
+is_mirrored_found c less =
+    lookup same_bool same_bool_sound (λ o. same_text (data_field_of 9 o) "Y") (λ k. get_or tables-IS_MIRRORED-value k false) (assigned) refl refl c less
+
+pub is_mirrored-returns : is_mirrored-returns-goal
+is_mirrored-returns known =
+    sym (got tables-IS_MIRRORED-value known.class_of.result known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_MIRRORED-value k false) known.class_of.ensures.value ∙ sym (is_mirrored_found known.args.code known.ranges.code)
+
+is_default_ignorable_found : (c : ℕ) → c < 2 ^ 32 → is_default_ignorable c ≡ get_or tables-IS_IGNORABLE-value (class_of tables-PAGE-value tables-WORDS-value c) false
+unfolding is_default_ignorable derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 runs
+is_default_ignorable_found c less =
+    lookup same_bool same_bool_sound (is_listed) (λ k. get_or tables-IS_IGNORABLE-value k false) (derived "Default_Ignorable_Code_Point") refl refl c less
+
+pub is_default_ignorable-returns : is_default_ignorable-returns-goal
+is_default_ignorable-returns known =
+    sym (got tables-IS_IGNORABLE-value known.class_of.result known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_IGNORABLE-value k false) known.class_of.ensures.value ∙ sym (is_default_ignorable_found known.args.code known.ranges.code)
+
+is_pictographic_found : (c : ℕ) → c < 2 ^ 32 → is_pictographic c ≡ get_or tables-IS_PICTOGRAPHIC-value (class_of tables-PAGE-value tables-WORDS-value c) false
+unfolding is_pictographic  emoji_data emoji_data0 emoji_data1 runs
+is_pictographic_found c less =
+    lookup same_bool same_bool_sound (is_listed) (λ k. get_or tables-IS_PICTOGRAPHIC-value k false) (only "Extended_Pictographic" (rows (concat emoji_data))) refl refl c less
+
+pub is_pictographic-returns : is_pictographic-returns-goal
+is_pictographic-returns known =
+    sym (got tables-IS_PICTOGRAPHIC-value known.class_of.result known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_PICTOGRAPHIC-value k false) known.class_of.ensures.value ∙ sym (is_pictographic_found known.args.code known.ranges.code)
+
+grapheme_break_found : (c : ℕ) → c < 2 ^ 32 → grapheme_break c ≡ get_or tables-GRAPHEME_BREAK-value (class_of tables-PAGE-value tables-WORDS-value c) GraphemeBreak.Other
+unfolding grapheme_break  grapheme_break_property grapheme_break_property0 grapheme_break_property1 runs
+grapheme_break_found c less =
+    ap (grapheme_break_of) (sym (sort_at 20 (rows (concat grapheme_break_property)) refl c)) ∙ lookup same_break same_break_sound (grapheme_break_of) (λ k. get_or tables-GRAPHEME_BREAK-value k GraphemeBreak.Other) (sort 20 (rows (concat grapheme_break_property))) refl refl c less
+
+pub grapheme_break-returns : grapheme_break-returns-goal
+grapheme_break-returns known =
+    sym (got tables-GRAPHEME_BREAK-value known.class_of.result known.element-value.value GraphemeBreak.Other known.element-value.is)
+    ∙ ap (λ k. get_or tables-GRAPHEME_BREAK-value k GraphemeBreak.Other) known.class_of.ensures.value ∙ sym (grapheme_break_found known.args.code known.ranges.code)
+
+conjunct_found : (c : ℕ) → c < 2 ^ 32 → conjunct c ≡ get_or tables-CONJUNCT-value (class_of tables-PAGE-value tables-WORDS-value c) Conjunct.NoConjunct
+unfolding conjunct derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 runs
+conjunct_found c less =
+    ap (conjunct_of) (sym (sort_at 20 (derived "InCB") refl c)) ∙ lookup same_conjunct same_conjunct_sound (conjunct_of) (λ k. get_or tables-CONJUNCT-value k Conjunct.NoConjunct) (sort 20 (derived "InCB")) refl refl c less
+
+pub conjunct-returns : conjunct-returns-goal
+conjunct-returns known =
+    sym (got tables-CONJUNCT-value known.class_of.result known.element-value.value Conjunct.NoConjunct known.element-value.is)
+    ∙ ap (λ k. get_or tables-CONJUNCT-value k Conjunct.NoConjunct) known.class_of.ensures.value ∙ sym (conjunct_found known.args.code known.ranges.code)

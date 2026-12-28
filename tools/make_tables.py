@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes unicode/src/tables.rt from the Unicode files. It isn't trusted: proofs compare the tables with the files' text.
+"""Makes unicode/src/tables.rt and unicode/proofs/AllRuns.antt from the Unicode files. It isn't trusted: proofs compare the tables with the files' text.
 
 Each code point has a class, a byte. All code points of a class have the same small properties. PAGE has a page for each 256
 code points, and WORDS has the classes of the pages, eight in each word, since proofs see at most 10,000 numbers of a static."""
@@ -41,7 +41,20 @@ def classes():
     return found[1:], list(ids)
 
 
-def rows(values, size=100):
+def runs(found):
+    """Code points in a row with the same class. The second number tells what the width depends on besides the category."""
+    wides = ranges('EastAsianWidth')
+    group = {'N': 0, 'Na': 1, 'H': 1, 'A': 2, 'W': 3, 'F': 3}
+    special = {0xad: 1, 0x2028: 2, 0x2029: 2}
+    keys = [(found[code], group[wides.get(code, 'N')] + 4 * special.get(code, 0)) for code in range(COUNT)]
+    out = [[code, keys[code]] for code in range(COUNT) if code == COUNT - 1 or keys[code] != keys[code + 1]]
+    # The last run has all larger numbers of a u32 as well.
+    assert keys[-1] == (0, 0)
+    out[-1][0] = 2 ** 32 - 1
+    return out
+
+
+def rows(values):
     out, line = [], '   '
     for value in values:
         if len(line) + len(value) + 2 > 120:
@@ -83,8 +96,16 @@ def main():
     ]
     with open(os.path.join(ROOT, 'unicode/src/tables.rt'), 'w') as out:
         out.write('\n'.join(parts))
+    lines = [f'({last}, ({one}, {more})) ∷' for last, (one, more) in runs(found)]
+    with open(os.path.join(ROOT, 'unicode/proofs/AllRuns.antt'), 'w') as out:
+        out.write('-- The runs of code points with the same class, made by tools/make_tables.py. Proofs check them.\n'
+                  'from Rattle.unicode.crate.proofs.Runs use Run\nfrom std.List use List, [], ◌∷◌\n\n'
+                  'unfoldable pub runs : List Run\nruns =\n')
+        for i in range(0, len(lines), 5):
+            out.write('    ' + ' '.join(lines[i:i + 5]) + '\n')
+        out.write('    []\n')
     size = len(page) + 8 * len(words) + 10 * len(ids)
-    print(f'{len(ids)} classes, {len(pages)} pages, {len(words)} words, {size / 1024:.1f} KiB')
+    print(f'{len(ids)} classes, {len(pages)} pages, {len(words)} words, {len(lines)} runs, {size / 1024:.1f} KiB')
 
 
 if __name__ == '__main__':
