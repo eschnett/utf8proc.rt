@@ -93,10 +93,10 @@ Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties
 ## How the work is supervised
 
 - **I write the specs and contracts.** Sub-agents write code and proofs for them. They can't change a spec, and have to report one that they think is wrong or too weak.
-- Each sub-agent works on its own branch, in its own worktree, on one package with a written brief. At most two run at a time, since `mn003` is shared.
+- Each sub-agent works on its own branch, in its own worktree, on one package with a written brief. At most two run at a time, since the machine is shared.
 - **I don't rely on their reports.** Before merging I rebuild from a clean state, check that no file of the specs has changed, search for axioms and `unproved`, read the code, plant bugs that the agent wasn't told about, and run the tests with new random seeds.
 - Work goes to `main` only after that. You get a report after each milestone, and the next one starts unless you object or it needs a decision.
-- Nothing is pushed or published. The repository has no remote.
+- `main` is pushed to https://github.com/eschnett/utf8proc.rt after each milestone. Nothing else is published without permission.
 
 ## Decisions for you
 

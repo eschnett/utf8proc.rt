@@ -5,5 +5,5 @@ module(name = "utf8proc")
 bazel_dep(name = "rattle")
 local_path_override(
     module_name = "rattle",
-    path = "/home/eschnetter/src/rattle/rattle",
+    path = "../../src/rattle/rattle",  # The folder `rattle` of a clone of Rattle, from here. Change it to yours.
 )

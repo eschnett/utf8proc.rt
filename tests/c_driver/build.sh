@@ -4,13 +4,13 @@
 #   build.sh [--sanitize] [--library FOLDER] OUTPUT_DIR
 #
 # It compiles against commit f72a402 of utf8proc, which it copies out of the
-# clone in $UTF8PROC_REPO, so later changes of the clone don't matter.
+# clone in $UTF8PROC_REPO (~/src/utf8proc by default), so later changes of the clone don't matter.
 # --sanitize  uses the address and undefined-behaviour sanitizers.
 # --library   compiles against the files in FOLDER instead, such as a copy with a planted bug.
 set -euo pipefail
 
 commit=f72a402
-repo=${UTF8PROC_REPO:-/home/eschnetter/src/utf8proc}
+repo=${UTF8PROC_REPO:-$HOME/src/utf8proc}
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 flags="-O2 -g -std=c99 -Wall -Wextra -DUTF8PROC_STATIC"
 library=
