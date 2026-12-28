@@ -1,0 +1,63 @@
+//! Compares `order` with D109 taken literally, on random texts, and times long runs of marks. `c.c` beside it times the C library.
+#![dialect(Rust)]
+
+use std::time::Instant;
+use unicode::combining_class as class;
+
+fn literal(codes: &mut Vec<u32>) {
+    loop {
+        let mut changed = false;
+        for i in 1..codes.len() {
+            if class(codes[i - 1]) > class(codes[i]) && class(codes[i]) > 0 {
+                codes.swap(i - 1, i);
+                changed = true;
+            }
+        }
+        if !changed {
+            return;
+        }
+    }
+}
+
+fn next(random: &mut u32) -> u32 {
+    *random = random.wrapping_mul(1103515245).wrapping_add(12345);
+    *random >> 8
+}
+
+fn main() {
+    let mut random = 7u32;
+    let pool: [u32; 16] =
+        [0x61, 0x301, 0x323, 0x327, 0x345, 0x5b0, 0x5b4, 0x64b, 0x651, 0xf71, 0xf74, 0x3099, 0x94d, 0x1d165, 0x302, 0x316];
+    let mut wrong = 0;
+    for case in 0..20000u32 {
+        // Few starters make runs longer than 64 common.
+        let starters = [3, 20, 200, 2000][(case % 4) as usize];
+        let length = next(&mut random) % 180;
+        let mut codes: Vec<u32> = Vec::new();
+        for _ in 0..length {
+            let pick = next(&mut random);
+            codes.push(if pick % starters == 0 { 0x61 } else { pool[1 + (pick / 7 % 15) as usize] });
+        }
+        let mut other = codes.clone();
+        normalization::order(&mut codes);
+        literal(&mut other);
+        if codes[..] != other[..] {
+            wrong += 1;
+        }
+    }
+    println!("{wrong} of 20000 random texts differ from D109");
+    for size in [10usize, 60, 100, 1000, 10000, 100000] {
+        // the worst order: pairs of a high and a low class
+        let mut least = u64::MAX;
+        for _ in 0..5 {
+            let mut codes: Vec<u32> = vec![0x61];
+            for i in 0..size {
+                codes.push(if i * 2 < size { 0x301 } else { 0x323 });
+            }
+            let start = Instant::now();
+            normalization::order(&mut codes);
+            least = least.min(start.elapsed().as_nanos() as u64);
+        }
+        println!("{size} marks: {} ns each", least / size as u64);
+    }
+}

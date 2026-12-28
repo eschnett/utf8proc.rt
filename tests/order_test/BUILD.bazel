@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "order_test",
+    o3 = True,
+    proved = False,  # It only tests and measures.
+    whole_program = True,
+    deps = [
+        "//normalization",
+        "//unicode",
+        "@rattle//library/std",
+    ],
+)
