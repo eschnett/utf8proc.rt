@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved on 2026-12-28. Milestones 0 and 1 are in progress.
+Status: approved on 2026-12-28. Milestones 0 to 2 are in progress: the code and proofs of 1 and 2 are done, and the test suite of 0 isn't merged yet.
 
 ## Goal
 
@@ -54,6 +54,8 @@ Each ends with a proved build, tests against the C library, a comparison of time
 - Decoding and encoding one character, and whole strings
 
 *Done when* it is proved that decoding accepts exactly well-formed UTF-8 (Unicode's table 3-7), and that encoding and decoding are inverse to each other.
+
+**Result on 2026-12-28:** proved, in `utf8/`. Decoding and encoding agree with the C library on 17.9 million byte strings and on every code point, except that the C library also encodes surrogates. Decoding is faster than in C. Encoding takes less than half the time for ASCII, but up to 20% more for characters of two to four bytes, which is left for milestone 7.
 
 ### 3. Grapheme breaks
 - The rules GB1 to GB999 of UAX #29 as a spec that looks at the whole string
