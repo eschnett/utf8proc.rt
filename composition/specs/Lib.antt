@@ -1,0 +1,38 @@
+-- Which characters compose to which, from section 3.11.6 of the Unicode Standard.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from Rattle.decomposition.specs use L_BASE, N_COUNT, S_BASE, T_BASE, T_COUNT, V_BASE, is_syllable
+from Rattle.unicode.specs.Properties use combining_class, has_compatibility_mapping, is_composition_exclusion, mapping
+from Rattle.composition.types use tables-FIRST, tables-SECOND
+from native.Bool use eqb
+from native.List use get_or
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Section 3.12: the canonical mapping of a syllable. One with a trailing consonant maps to the syllable without it, and the
+-- consonant.
+abbrev pub syllable_parts : ℕ → ℕ × ℕ
+syllable_parts p =
+    let s = p - S_BASE in
+    let t = s % T_COUNT in
+    cond (eqb t 0) (L_BASE + s / N_COUNT, V_BASE + s % N_COUNT / T_COUNT) (p - t, T_BASE + t)
+
+-- `p` is a primary composite (D114) that has the canonical mapping <l, c>. So it has a canonical mapping to two characters, isn't in
+-- CompositionExclusions.txt (D112), and has no non-starter decomposition (D110b, D111). A singleton maps to one character.
+--
+-- D117 asks for a primary composite that is canonically equivalent to <l, c>. In a text that was decomposed and ordered, these are
+-- the same, since the marks that `l` got before are in order with `c`.
+abbrev pub IsComposite : (p l c : ℕ) → Type 0
+IsComposite p l c =
+    ((is_syllable p ≡ true) × (syllable_parts p ≡ (l, c)))
+    ⊎ ((has_compatibility_mapping p ≡ false) × (mapping p ≡ l ∷ c ∷ []) × (is_composition_exclusion p ≡ false)
+      × (combining_class p ≡ 0) × (combining_class l ≡ 0))
+
+-- ---- For the function that isn't public: how a pair is found in the tables
+
+abbrev pub mixed_of : ℕ → ℕ → ℕ
+mixed_of l c = (l * tables-FIRST % 2 ^ 32 + c * tables-SECOND % 2 ^ 32) % 2 ^ 32
+
+abbrev pub slot_of : (shift slot : List ℕ) → ℕ → ℕ → ℕ
+slot_of shift slot l c = get_or slot ((mixed_of l c / 256 + get_or shift (mixed_of l c / 0x1000000) 0) % 1024) 0

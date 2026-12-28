@@ -1,0 +1,185 @@
+-- Each pair is found in the table, and each entry is a pair.
+from RattleGenerated.Prelude use ThisTarget
+mod Lookup {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.composition.crate.contracts {𝓁} use tables-SHIFT-value, tables-SLOT-value
+from Rattle.composition.crate.needs {𝓁} use
+    pair-returns-goal, pair-returns-then-c-2-goal, pair-returns-then-c-goal, pair-returns-then-c-lt69632-goal,
+    pair-returns-then-entry-l-goal
+from Rattle.composition.crate.proofs.AllPairs use pairs
+from Rattle.composition.crate.proofs.Pairs use Among, Entry, every, every_at, is_composite, is_listed_, same, same_sound
+from Rattle.composition.specs use IsComposite, mixed_of, slot_of, syllable_parts
+from Rattle.decomposition.specs use is_syllable
+from native.Bool use eqb, leb, ltb
+from native.List use get_or
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Hangul
+
+IsHangul : ℕ → ℕ → Type 0
+IsHangul l c =
+    ((0x1100 ≤ l) × (l < 0x1113) × (0x1161 ≤ c) × (c < 0x1176))
+    ⊎ ((0xAC00 ≤ l) × (l < 0xAC00 + 11172) × ((l - 0xAC00) % 28 ≡ 0) × (0x11A7 < c) × (c < 0x11C3))
+
+hangul : (p l c : ℕ) → is_syllable p ≡ true → syllable_parts p ≡ (l, c) → IsHangul l c
+unfolding IsHangul
+hangul p l c syllable parts =
+    let range : (0xAC00 ≤ p) × (p < 0xAC00 + 11172) = grind_qf only (syllable) in
+    by_case (eqb ((p - 0xAC00) % 28) 0) refl parts range
+  where
+    by_case : (b : Bool) → eqb ((p - 0xAC00) % 28) 0 ≡ b
+        → ◌≡◌ {A = ℕ × ℕ}
+          (cond b (0x1100 + (p - 0xAC00) / 588, 0x1161 + (p - 0xAC00) % 588 / 28) (p - (p - 0xAC00) % 28, 0x11A7 + (p - 0xAC00) % 28)) (l, c)
+        → (0xAC00 ≤ p) × (p < 0xAC00 + 11172) → IsHangul l c
+    by_case true h parts range =
+      let l_is : 0x1100 + (p - 0xAC00) / 588 ≡ l = ap (λ x. x.0) parts in
+      let c_is : 0x1161 + (p - 0xAC00) % 588 / 28 ≡ c = ap (λ x. x.1) parts in
+      inl (omega, omega, omega, omega)
+    by_case false h parts range =
+      let some_ : 0 < (p - 0xAC00) % 28 = grind_qf only (h) in
+      let l_is : p - (p - 0xAC00) % 28 ≡ l = ap (λ x. x.0) parts in
+      let c_is : 0x11A7 + (p - 0xAC00) % 28 ≡ c = ap (λ x. x.1) parts in
+      inr (omega, omega, omega, omega, omega)
+
+-- ---- What a computation says of every pair
+
+abbrev in_range : Entry → Bool
+in_range (p, l, c) =
+    leb 0x300 c && ((leb c 0x309A || leb 0x11000 c) && ((ltb c 0x1161 || leb 0x1176 c) && (leb c 0x11A7 || leb 0x11C3 c)))
+
+all_in_range : every in_range pairs ≡ true
+unfolding pairs
+all_in_range = refl
+
+abbrev word : ℕ → ℕ → ℕ → ℕ
+word p l c = l + c * 0x200000 + p * 0x40000000000
+
+abbrev is_found : Entry → Bool
+is_found (p, l, c) = eqb (slot_of tables-SHIFT-value tables-SLOT-value l c) (word p l c) && (ltb l 0x200000 && ltb c 0x200000)
+
+all_found : every is_found pairs ≡ true
+unfolding pairs
+all_found = refl
+
+-- ---- What a computation says of every entry
+
+abbrev is_among : Entry → List Entry → Bool
+is_among e [] = false
+is_among e (x ∷ l) = cond (same x e) true (is_among e l)
+
+is_among_sound : (e : Entry) (l : List Entry) → is_among e l ≡ true → Among e l
+is_among_sound e [] h = grind
+is_among_sound e (x ∷ l) h = by_case (same x e) refl h (is_among_sound e l)
+  where
+    by_case : (b : Bool) → same x e ≡ b → cond b true (is_among e l) ≡ true → (is_among e l ≡ true → Among e l) → (x ≡ e) ⊎ Among e l
+    by_case true s h more = inl (same_sound x e s)
+    by_case false s h more = inr (more h)
+
+abbrev unpack : ℕ → Entry
+unpack w = (w / 0x40000000000, w % 0x200000, w / 0x200000 % 0x200000)
+
+abbrev is_pair : ℕ → Bool
+is_pair w = eqb w 0 || is_among (unpack w) pairs
+
+abbrev all_pairs : List ℕ → Bool
+all_pairs [] = true
+all_pairs (w ∷ l) = is_pair w && all_pairs l
+
+slots_are_pairs : all_pairs tables-SLOT-value ≡ true
+unfolding pairs
+slots_are_pairs = refl
+
+at_slot : (l : List ℕ) (i : ℕ) → all_pairs l ≡ true → is_pair (get_or l i 0) ≡ true
+at_slot [] i all = refl
+at_slot (w ∷ l) zero all = by_and (is_pair w) (all_pairs l) all
+  where
+    by_and : (a b : Bool) → (a && b) ≡ true → a ≡ true
+    by_and true b h = refl
+    by_and false b h = h
+at_slot (w ∷ l) (suc i) all = at_slot l i (by_and (is_pair w) (all_pairs l) all)
+  where
+    by_and : (a b : Bool) → (a && b) ≡ true → b ≡ true
+    by_and true b h = h
+    by_and false b h = grind
+
+-- ---- The answers
+
+-- No pair has such a second character, and it isn't Hangul either.
+none_in : (l c : ℕ) → (IsHangul l c → ⊥) → ((p : ℕ) → in_range (p, l, c) ≡ true → ⊥) → (p : ℕ) → IsComposite p l c → ⊥
+none_in l c not_hangul out p (inl (syllable, parts)) = not_hangul (hangul p l c syllable parts)
+none_in l c not_hangul out p (inr (canonical, maps, kept, zero_, first_zero)) =
+    out p (every_at in_range pairs all_in_range (p, l, c) (is_listed_ p l c canonical maps kept zero_ first_zero))
+
+pub pair-returns-then-c-lt69632 : pair-returns-then-c-lt69632-goal
+unfolding IsHangul
+pair-returns-then-c-lt69632 known =
+    let c = known.args.c in
+    let l = known.args.l in
+    let far : (c < 0x300) ⊎ ((0x309A < c) × (c < 0x11000)) =
+      elim known.after-if-c-lt768-2.branch [ inl way ↦ inl way.if-c-lt768.is | inr way ↦ inr (way.if-c-gt12442.is, way.if-c-lt69632.is) ] in
+    none_in l c (λ h. elim h [ inl x ↦ omega (x, far) | inr x ↦ omega (x.2, far) ]) (λ p h. grind_qf only (h, far))
+
+pub pair-returns-then-c : pair-returns-then-c-goal
+unfolding IsHangul
+pair-returns-then-c known =
+    let c = known.args.c in
+    let l = known.args.l in
+    let c1 = known.if-c-ge4449.is in
+    let c2 = known.if-c.is in
+    let other : (l < 0x1100) ⊎ (0x1113 ≤ l) =
+      elim known.not-then-l-ge4352.branch [ inl way ↦ inl way.if-l-ge4352.is | inr way ↦ inr (omega (way.if-l.is)) ] in
+    none_in l c (λ h. elim h [ inl x ↦ omega (x, other) | inr x ↦ omega (x.2, c1, c2) ]) (λ p h. grind_qf only (h, c1, c2))
+
+pub pair-returns-then-c-2 : pair-returns-then-c-2-goal
+unfolding IsHangul
+pair-returns-then-c-2 known =
+    let c = known.args.c in
+    let l = known.args.l in
+    let c1 = known.if-c-gt4519.is in
+    let c2 = known.if-c-then-c-gt4519.is in
+    let other : (l < 0xAC00) ⊎ ((0xAC00 + 11172 ≤ l) ⊎ ((l - 0xAC00) % 28 ≡ 0 → ⊥)) =
+      elim known.not-then-l-ge44032.branch [
+        | inl way ↦ inl way.if-l-ge44032.is
+        | inr (inl way) ↦ inr (inl way.if-l-then-l-ge44032.is)
+        | inr (inr way) ↦ inr (inr way.if-l-eq0.is)
+      ] in
+    none_in l c (λ h. elim h [
+        | inl x ↦ omega (x, c1)
+        | inr x ↦ elim other [ inl a ↦ omega (a, x.0) | inr (inl a) ↦ omega (a, x.1) | inr (inr a) ↦ a x.2 ]
+      ]) (λ p h. grind_qf only (h, c1, c2))
+
+pub pair-returns-then-entry-l : pair-returns-then-entry-l-goal
+pair-returns-then-entry-l known =
+    let l = known.args.l in
+    let c = known.args.c in
+    let w = known.find-entry.result in
+    let there : is_pair w ≡ true = ap is_pair known.find-entry.ensures.value ∙ at_slot tables-SLOT-value
+          ((mixed_of l c / 256 + get_or tables-SHIFT-value (mixed_of l c / 0x1000000) 0) % 1024) slots_are_pairs in
+    let e = known.if-entry-l.is in
+    let some_ : eqb w 0 ≡ false = grind_qf only (e, known.if-c-lt768.is) in
+    let among : Among (unpack w) pairs =
+      is_among_sound (unpack w) pairs (sym (ap (λ b. b || is_among (unpack w) pairs) some_) ∙ there) in
+    let l_is : w % 0x200000 ≡ l = omega (e, known.requires.0) in
+    let c_is : w / 0x200000 % 0x200000 ≡ c = omega (e, known.requires.0, known.requires.1) in
+    inr (is_composite (w / 0x40000000000) l c
+      (subst (λ x. Among (w / 0x40000000000, l, x) pairs) c_is (subst (λ x. Among (w / 0x40000000000, x, w / 0x200000 % 0x200000) pairs) l_is among)))
+
+pub pair-returns : pair-returns-goal
+unfolding IsHangul
+pair-returns known p (inl (syllable, parts)) =
+    let c = known.args.c in
+    let not_v : (c < 0x1161) ⊎ (0x1176 ≤ c) =
+      elim known.not-then-c-ge4449.branch [ inl way ↦ inl way.if-c-ge4449.is | inr way ↦ inr (omega (way.if-c.is)) ] in
+    let not_t : (c ≤ 0x11A7) ⊎ (0x11C3 ≤ c) =
+      elim known.not-then-c-gt4519.branch [ inl way ↦ inl way.if-c-gt4519.is | inr way ↦ inr (omega (way.if-c-then-c-gt4519.is)) ] in
+    elim (hangul p known.args.l c syllable parts) [ inl x ↦ omega (x, not_v) | inr x ↦ omega (x.2, not_t) ]
+pair-returns known p (inr (canonical, maps, kept, zero_, first_zero)) =
+    let l = known.args.l in
+    let c = known.args.c in
+    let among = is_listed_ p l c canonical maps kept zero_ first_zero in
+    let found = every_at is_found pairs all_found (p, l, c) among in
+    let at_ : (slot_of tables-SHIFT-value tables-SLOT-value l c ≡ word p l c) × (l < 0x200000) × (c < 0x200000) = grind_qf only (found) in
+    known.if-entry-l.is (ap (λ w. w % 0x40000000000) (known.find-entry.ensures.value ∙ at_.0) ∙ omega (at_.1, at_.2))

@@ -1,0 +1,370 @@
+-- The list of pairs has just the primary composites that aren't Hangul.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.composition.crate.proofs.AllPairs use firsts, pairs
+from Rattle.composition.specs use IsComposite, syllable_parts
+from Rattle.decomposition.specs use is_syllable
+from Rattle.unicode.specs.Files use composition_exclusions, unicode_data
+from Rattle.unicode.specs.Properties use
+    assigned, combining_class, data_field, data_field_of, has_compatibility_mapping, is_composition_exclusion, mapping
+from Rattle.unicode.specs.Read use Row, after, at, decimal, has, hexes
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Files.CompositionExclusions0 use lines as composition_exclusions0
+
+abbrev pub Entry : Type 0
+Entry = ℕ × ℕ × ℕ
+
+abbrev pub Among : Entry → List Entry → Type 0
+Among e [] = ⊥
+Among e (x ∷ entries) = (x ≡ e) ⊎ Among e entries
+
+abbrev pub every : (Entry → Bool) → List Entry → Bool
+every test [] = true
+every test (x ∷ entries) = test x && every test entries
+
+pub every_at : (test : Entry → Bool) (entries : List Entry) → every test entries ≡ true → (e : Entry) → Among e entries → test e ≡ true
+every_at test [] all e among = absurd among
+every_at test (x ∷ entries) all e (inl is) = subst (λ y. test y ≡ true) is (grind_qf only (all))
+every_at test (x ∷ entries) all e (inr more) = every_at test entries (grind_qf only (all)) e more
+
+abbrev pub same : Entry → Entry → Bool
+same (a, b, c) (x, y, z) = eqb a x && (eqb b y && eqb c z)
+
+pub same_sound : (e f : Entry) → same e f ≡ true → e ≡ f
+same_sound (a, b, c) (x, y, z) h =
+    let p : (a ≡ x) × (b ≡ y) × (c ≡ z) = grind_qf only (h) in
+    ap (λ v. (v, b, c)) p.0 ∙ ap (λ v. (x, v, c)) p.1 ∙ ap (λ v. (x, y, v)) p.2
+
+-- ---- A row that maps to two characters
+
+abbrev two : List ℕ → Option (ℕ × ℕ)
+two (a ∷ b ∷ []) = some (a, b)
+two _ = none
+
+two_is : (l : List ℕ) (a b : ℕ) → two l ≡ some (a, b) → l ≡ a ∷ b ∷ []
+two_is [] a b e = grind
+two_is (x ∷ []) a b e = grind
+two_is (x ∷ y ∷ []) a b e =
+    let p : (x ≡ a) × (y ≡ b) = grind only (e) in
+    ap (λ v. v ∷ y ∷ []) p.0 ∙ ap (λ v. a ∷ v ∷ []) p.1
+two_is (x ∷ y ∷ z ∷ l) a b e = grind
+
+-- What a line maps to, if that is canonical and has two characters
+abbrev parts_of : String → Option (ℕ × ℕ)
+parts_of line = cond (has "<" (data_field_of 5 (some line))) none (two (hexes (data_field_of 5 (some line))))
+
+-- The two characters that begin a non-starter decomposition
+abbrev is_mark : ℕ → Bool
+is_mark l = eqb l 0x308 || eqb l 0xF71
+
+-- Why such a character isn't in the list
+abbrev is_left_out : ℕ → String → ℕ → Bool
+is_left_out p line l = is_composition_exclusion p || (not (eqb (decimal (data_field_of 3 (some line))) 0) || is_mark l)
+
+abbrev head_is : Entry → List Entry → Bool
+head_is e [] = false
+head_is e (x ∷ entries) = same x e
+
+abbrev rest_of : List Entry → List Entry
+rest_of [] = []
+rest_of (e ∷ entries) = entries
+
+abbrev by_parts : ℕ → ℕ → String → Option (ℕ × ℕ) → List Entry → (List Entry → Bool) → Bool
+by_parts first last line none entries more = more entries
+by_parts first last line (some (l, c)) entries more =
+    eqb first last && cond (is_left_out first line l) (more entries) (head_is (first, l, c) entries && more (rest_of entries))
+
+abbrev matches : List Row → List Entry → Bool
+matches [] [] = true
+matches [] (e ∷ entries) = false
+matches ((first, last, line) ∷ rows) entries = by_parts first last line (parts_of line) entries (matches rows)
+
+abbrev ascends : ℕ → List Row → Bool
+ascends low [] = true
+ascends low ((first, last, line) ∷ more) = leb low first && leb first last && ascends (suc last) more
+
+nothing_before : (low : ℕ) (rows : List Row) → ascends low rows ≡ true → (c : ℕ) → c < low → at rows c ≡ none
+nothing_before low [] up c less = refl
+nothing_before low ((first, last, line) ∷ more) up c less =
+    let parts : (low ≤ first) × (first ≤ last) × (ascends (suc last) more ≡ true) = grind_qf in
+    let rest : at more c ≡ none = nothing_before (suc last) more parts.2 c (omega) in
+    grind_qf
+
+-- What a later row has isn't changed by the rows before.
+later : (low first last p : ℕ) (line line' : String) (rows : List Row) → ascends low ((first, last, line) ∷ rows) ≡ true → at rows p ≡ some line'
+    → at ((first, last, line) ∷ rows) p ≡ some line'
+later low first last p line line' rows up found =
+    let parts : (low ≤ first) × (first ≤ last) × (ascends (suc last) rows ≡ true) = grind_qf only (up) in
+    let way : (p ≤ last) ⊎ (last < p) = omega in
+    elim way [
+      | inl near ↦ absurd (nothing_ (sym (nothing_before (suc last) rows parts.2 p (omega (near))) ∙ found))
+      | inr far ↦ ap (λ b. cond b (some line) (at rows p)) (out far) ∙ found
+    ]
+  where
+    nothing_ : none ≡ some line' → ⊥
+    nothing_ e = grind
+    out : last < p → (leb first p && leb p last) ≡ false
+    out far = grind_qf only (far)
+
+record Found (rows : List Row) (e : Entry) : Type 0 where
+  line : String
+  at_row : at rows e.0 ≡ some line
+  its : parts_of line ≡ some (e.1, e.2)
+  stays : is_left_out e.0 line e.1 ≡ false
+
+here : (low first last : ℕ) (line : String) (rows : List Row) → ascends low ((first, last, line) ∷ rows) ≡ true
+    → at ((first, last, line) ∷ rows) first ≡ some line
+here low first last line rows up =
+    let inside_ : (leb first first && leb first last) ≡ true = grind_qf only (up) in
+    ap (λ b. cond b (some line) (at rows first)) inside_
+
+-- Each entry comes from a row.
+from_rows : (low : ℕ) (rows : List Row) (entries : List Entry) → ascends low rows ≡ true → matches rows entries ≡ true → (e : Entry)
+    → Among e entries → Found rows e
+from_rows low [] [] up all e among = absurd among
+from_rows low [] (x ∷ entries) up all e among = grind
+from_rows low ((first, last, line) ∷ rows) entries up all e among =
+    by_row (parts_of line) refl (λ es h a. further_ (from_rows (suc last) rows es (grind_qf only (up)) h e a)) all among
+  where
+    further_ : Found rows e → Found ((first, last, line) ∷ rows) e
+    further_ f = record { line = f.line; at_row = later low first last e.0 line f.line rows up f.at_row; its = f.its; stays = f.stays }
+    by_list : (l c : ℕ) (es : List Entry) → parts_of line ≡ some (l, c) → is_left_out first line l ≡ false
+        → ((es : List Entry) → matches rows es ≡ true → Among e es → Found ((first, last, line) ∷ rows) e)
+        → (head_is (first, l, c) es && matches rows (rest_of es)) ≡ true → Among e es → Found ((first, last, line) ∷ rows) e
+    by_list l c [] is stays more all among = absurd among
+    by_list l c (x ∷ es) is stays more all (inl same_) =
+      let e_is : (first, l, c) ≡ e = sym (same_sound x (first, l, c) (grind_qf only (all))) ∙ same_ in
+      subst (Found ((first, last, line) ∷ rows)) e_is (record { line = line; at_row = here low first last line rows up; its = is; stays = stays })
+    by_list l c (x ∷ es) is stays more all (inr among) = more es (grind_qf only (all)) among
+    by_out : (l c : ℕ) (b : Bool) → is_left_out first line l ≡ b → parts_of line ≡ some (l, c)
+        → ((es : List Entry) → matches rows es ≡ true → Among e es → Found ((first, last, line) ∷ rows) e)
+        → (eqb first last && cond b (matches rows entries) (head_is (first, l, c) entries && matches rows (rest_of entries))) ≡ true
+        → Among e entries → Found ((first, last, line) ∷ rows) e
+    by_out l c true out is more all among = more entries (grind_qf only (all)) among
+    by_out l c false out is more all among = by_list l c entries is out more (grind_qf only (all)) among
+    by_row : (o : Option (ℕ × ℕ)) → parts_of line ≡ o
+        → ((es : List Entry) → matches rows es ≡ true → Among e es → Found ((first, last, line) ∷ rows) e)
+        → by_parts first last line o entries (matches rows) ≡ true → Among e entries → Found ((first, last, line) ∷ rows) e
+    by_row none is more all among = more entries all among
+    by_row (some (l, c)) is more all among = by_out l c (is_left_out first line l) refl is more all among
+
+-- Each row that belongs in the list is there.
+to_list : (rows : List Row) (entries : List Entry) → matches rows entries ≡ true → (p l c : ℕ) (line : String) → at rows p ≡ some line
+    → parts_of line ≡ some (l, c) → is_left_out p line l ≡ false → Among (p, l, c) entries
+to_list [] entries all p l c line found is stays = grind
+to_list ((first, last, line') ∷ rows) entries all p l c line found is stays =
+    by_place (leb first p && leb p last) refl found (parts_of line') refl all
+      (λ es h f. to_list rows es h p l c line f is stays)
+  where
+    in_rest : (es : List Entry) → Among (p, l, c) (rest_of es) → Among (p, l, c) es
+    in_rest [] a = a
+    in_rest (x ∷ es) a = inr a
+    at_head : (es : List Entry) → head_is (p, l, c) es ≡ true → Among (p, l, c) es
+    at_head [] h = grind
+    at_head (x ∷ es) h = inl (same_sound x (p, l, c) h)
+    not_here : (o : Option (ℕ × ℕ)) → by_parts first last line' o entries (matches rows) ≡ true
+        → ((es : List Entry) → matches rows es ≡ true → Among (p, l, c) es) → Among (p, l, c) entries
+    not_here none all more = more entries all
+    not_here (some (a, b)) all more = by_out (is_left_out first line' a) (grind_qf only (all))
+      where
+        by_out : (t : Bool) → cond t (matches rows entries) (head_is (first, a, b) entries && matches rows (rest_of entries)) ≡ true
+            → Among (p, l, c) entries
+        by_out true h = more entries h
+        by_out false h = in_rest entries (more (rest_of entries) (grind_qf only (h)))
+    by_place : (t : Bool) → (leb first p && leb p last) ≡ t → cond t (some line') (at rows p) ≡ some line → (o : Option (ℕ × ℕ)) → parts_of line' ≡ o
+        → by_parts first last line' o entries (matches rows) ≡ true
+        → ((es : List Entry) → matches rows es ≡ true → at rows p ≡ some line → Among (p, l, c) es) → Among (p, l, c) entries
+    by_place false t f o o_is all more = not_here o all (λ es h. more es h f)
+    by_place true t f none o_is all more =
+      let same_line : line' ≡ line = grind only (f) in
+      grind only (sym o_is ∙ ap parts_of same_line ∙ is)
+    by_place true t f (some (a, b)) o_is all more =
+      let same_line : line' ≡ line = grind only (f) in
+      let ab : some (a, b) ≡ some (l, c) = sym o_is ∙ ap parts_of same_line ∙ is in
+      let a_is : a ≡ l = grind only (ab) in
+      let b_is : b ≡ c = grind only (ab) in
+      let p_is : first ≡ p = grind_qf only (t, all) in
+      let stays_ : is_left_out first line' a ≡ false =
+        ap (λ x. is_left_out x line' a) p_is ∙ ap (λ x. is_left_out p x a) same_line ∙ ap (is_left_out p line) a_is ∙ stays in
+      let kept : (head_is (first, a, b) entries && matches rows (rest_of entries)) ≡ true =
+        ap (λ t. cond t (matches rows entries) (head_is (first, a, b) entries && matches rows (rest_of entries))) (sym stays_)
+        ∙ grind_qf only (all) in
+      at_head entries (ap (λ x. head_is (x, l, c) entries) (sym p_is) ∙ ap (λ x. head_is (first, x, c) entries) (sym a_is)
+        ∙ ap (λ x. head_is (first, a, x) entries) (sym b_is) ∙ grind_qf only (kept))
+
+-- ---- The first characters are starters
+
+abbrev OneOf : ℕ → List ℕ → Type 0
+OneOf a [] = ⊥
+OneOf a (x ∷ l) = (x ≡ a) ⊎ OneOf a l
+
+abbrev is_one_of : ℕ → List ℕ → Bool
+is_one_of a [] = false
+is_one_of a (x ∷ l) = cond (eqb x a) true (is_one_of a l)
+
+one_of_sound : (a : ℕ) (l : List ℕ) → is_one_of a l ≡ true → OneOf a l
+one_of_sound a [] e = grind
+one_of_sound a (x ∷ l) e = by_case (eqb x a) refl e (one_of_sound a l)
+  where
+    by_case : (b : Bool) → eqb x a ≡ b → cond b true (is_one_of a l) ≡ true → (is_one_of a l ≡ true → OneOf a l) → (x ≡ a) ⊎ OneOf a l
+    by_case true h e more = inl (grind_qf only (h))
+    by_case false h e more = inr (more e)
+
+abbrev are_starters : List Row → List ℕ → Bool
+are_starters rows [] = true
+are_starters [] (a ∷ l) = false
+are_starters ((first, last, line) ∷ rows) (a ∷ l) =
+    cond (eqb first a) (eqb (decimal (data_field_of 3 (some line))) 0 && are_starters rows l) (are_starters rows (a ∷ l))
+
+starter_at : (low : ℕ) (rows : List Row) (l : List ℕ) → ascends low rows ≡ true → are_starters rows l ≡ true → (a : ℕ) → OneOf a l
+    → (line : String) × (at rows a ≡ some line) × (decimal (data_field_of 3 (some line)) ≡ 0)
+starter_at low rows [] up all a among = absurd among
+starter_at low [] (b ∷ l) up all a among = grind
+starter_at low ((first, last, line) ∷ rows) (b ∷ l) up all a among =
+    by_case (eqb first b) refl all among (λ l h m. further_ (starter_at (suc last) rows l (grind_qf only (up)) h a m))
+  where
+    further_ : (line' : String) × (at rows a ≡ some line') × (decimal (data_field_of 3 (some line')) ≡ 0)
+        → (line' : String) × (at ((first, last, line) ∷ rows) a ≡ some line') × (decimal (data_field_of 3 (some line')) ≡ 0)
+    further_ (line', found, zero_) = (line', later low first last a line line' rows up found, zero_)
+    by_case : (t : Bool) → eqb first b ≡ t
+        → cond t (eqb (decimal (data_field_of 3 (some line))) 0 && are_starters rows l) (are_starters rows (b ∷ l)) ≡ true → OneOf a (b ∷ l)
+        → ((l : List ℕ) → are_starters rows l ≡ true → OneOf a l
+          → (line' : String) × (at ((first, last, line) ∷ rows) a ≡ some line') × (decimal (data_field_of 3 (some line')) ≡ 0))
+        → (line' : String) × (at ((first, last, line) ∷ rows) a ≡ some line') × (decimal (data_field_of 3 (some line')) ≡ 0)
+    by_case false h all among more = more (b ∷ l) all among
+    by_case true h all (inr among) more = more l (grind_qf only (all)) among
+    by_case true h all (inl same_) more =
+      let first_is : first ≡ a = grind_qf only (h, same_) in
+      (line, ap (at ((first, last, line) ∷ rows)) (sym first_is) ∙ here low first last line rows up, grind_qf only (all))
+
+-- ---- The computations
+
+rows_ascend : ascends 0 assigned ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+rows_ascend = refl
+
+rows_match : matches assigned pairs ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 is_composition_exclusion composition_exclusions composition_exclusions0 pairs
+rows_match = refl
+
+firsts_start : are_starters assigned firsts ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41 firsts
+firsts_start = refl
+
+all_first : every (λ e. is_one_of e.1 firsts) pairs ≡ true
+unfolding pairs firsts
+all_first = refl
+
+mark_308 : combining_class 0x308 ≡ 230
+unfolding combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+mark_308 = refl
+
+mark_F71 : combining_class 0xF71 ≡ 129
+unfolding combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+mark_F71 = refl
+
+-- ---- The list and the composites
+
+not_mark : (l : ℕ) → combining_class l ≡ 0 → is_mark l ≡ false
+not_mark l zero_ =
+    let way : (l ≡ 0x308) ⊎ (l ≡ 0x308 → ⊥) = omega in
+    let other : (l ≡ 0xF71) ⊎ (l ≡ 0xF71 → ⊥) = omega in
+    elim way [
+      | inl is ↦ absurd (omega (sym mark_308 ∙ ap combining_class (sym is) ∙ zero_))
+      | inr no_ ↦ elim other [
+          | inl is ↦ absurd (omega (sym mark_F71 ∙ ap combining_class (sym is) ∙ zero_))
+          | inr no' ↦ grind_qf only (no_, no')
+        ]
+    ]
+
+pub is_listed_ : (p l c : ℕ) → has_compatibility_mapping p ≡ false → mapping p ≡ l ∷ c ∷ [] → is_composition_exclusion p ≡ false
+    → combining_class p ≡ 0 → combining_class l ≡ 0 → Among (p, l, c) pairs
+unfolding has_compatibility_mapping mapping combining_class
+is_listed_ p l c canonical maps kept zero_ first_zero = by_line (at assigned p) refl canonical maps zero_
+  where
+    by_line : (o : Option String) → at assigned p ≡ o → has "<" (data_field_of 5 o) ≡ false
+        → cond (has "<" (data_field_of 5 o)) (hexes (after "> " (data_field_of 5 o))) (hexes (data_field_of 5 o)) ≡ l ∷ c ∷ []
+        → decimal (data_field_of 3 o) ≡ 0 → Among (p, l, c) pairs
+    by_line none found canonical maps zero_ = grind
+    by_line (some line) found canonical maps zero_ =
+      let field = data_field_of 5 (some line) in
+      let plain : hexes field ≡ l ∷ c ∷ [] =
+        sym (ap (λ b. cond b (hexes (after "> " field)) (hexes field)) canonical) ∙ maps in
+      let its : parts_of line ≡ some (l, c) = ap (λ b. cond b none (two (hexes field))) canonical ∙ ap two plain in
+      let stays : is_left_out p line l ≡ false =
+        ap (λ b. b || (not (eqb (decimal (data_field_of 3 (some line))) 0) || is_mark l)) kept
+        ∙ ap (λ n. not (eqb n 0) || is_mark l) zero_ ∙ not_mark l first_zero in
+      to_list assigned pairs rows_match p l c line found its stays
+
+pub is_composite : (p l c : ℕ) → Among (p, l, c) pairs
+    → (has_compatibility_mapping p ≡ false) × (mapping p ≡ l ∷ c ∷ []) × (is_composition_exclusion p ≡ false) × (combining_class p ≡ 0)
+      × (combining_class l ≡ 0)
+unfolding has_compatibility_mapping mapping combining_class
+is_composite p l c among =
+    let f = from_rows 0 assigned pairs rows_ascend rows_match (p, l, c) among in
+    let field = data_field_of 5 (some f.line) in
+    let canonical : has "<" field ≡ false = by_mark (has "<" field) f.its in
+    let plain : two (hexes field) ≡ some (l, c) = sym (ap (λ b. cond b none (two (hexes field))) canonical) ∙ f.its in
+    let maps : hexes field ≡ l ∷ c ∷ [] = two_is (hexes field) l c plain in
+    let parts : (is_composition_exclusion p ≡ false) × (decimal (data_field_of 3 (some f.line)) ≡ 0) = by_flags _ _ (is_mark l) f.stays in
+    let (line, found, zero_) = starter_at 0 assigned firsts rows_ascend firsts_start l
+          (one_of_sound l firsts (every_at (λ e. is_one_of e.1 firsts) pairs all_first (p, l, c) among)) in
+    (ap (λ o. has "<" (data_field_of 5 o)) f.at_row ∙ canonical,
+      ap (λ o. cond (has "<" (data_field_of 5 o)) (hexes (after "> " (data_field_of 5 o))) (hexes (data_field_of 5 o))) f.at_row
+        ∙ ap (λ b. cond b (hexes (after "> " field)) (hexes field)) canonical ∙ maps,
+      parts.0, ap (λ o. decimal (data_field_of 3 o)) f.at_row ∙ parts.1, ap (λ o. decimal (data_field_of 3 o)) found ∙ zero_)
+  where
+    by_mark : (b : Bool) → cond b none (two (hexes (data_field_of 5 (some (from_rows 0 assigned pairs rows_ascend rows_match (p, l, c) among).line)))) ≡ some (l, c)
+        → b ≡ false
+    by_mark true e = grind
+    by_mark false e = refl
+    by_flags : (x : Bool) (n : ℕ) (m : Bool) → (x || (not (eqb n 0) || m)) ≡ false → (x ≡ false) × (n ≡ 0)
+    by_flags true n m e = grind
+    by_flags false n m e = (refl, grind_qf only (e))
