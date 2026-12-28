@@ -1,0 +1,333 @@
+-- The answers to the program's goals.
+from RattleGenerated.Prelude use ThisTarget
+mod Answers {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.decomposition.crate.contracts {𝓁} use tables-INDEX-value, tables-PAGE-value, tables-UNITS-value
+from Rattle.decomposition.crate.needs {𝓁} use
+    decompose-loop-count-init-goal, decompose-loop-count-preserved-goal, decompose-returns-goal,
+    decompose-returns-then-code-lt160-goal, decompose-returns-then-code-lt55204-goal, decompose-returns-then-count-eq0-goal,
+    decompose-returns-then-place-eq0-goal, decompose-unit-first-requires-goal,
+    place_of-in_bounds-value-2-goal, place_of-returns-goal, unit-returns-goal
+from Rattle.decomposition.crate.proofs.Computed {𝓁} use
+    entries, entries_are, index_compared, none_jamo, none_low, rows_ascend, rows_walked, tree, tree_ordered, units_compared
+from Rattle.decomposition.crate.proofs.Entries use Entry, at_code, find, find_at, flatten
+from Rattle.decomposition.crate.proofs.Full use is_none, none_there, right_full, right_syllable
+from Rattle.decomposition.crate.proofs.Places use Follows, in_words, on_page, pages_follow, place_in
+from Rattle.decomposition.crate.proofs.Rows use Matches, full_by, walked
+from Rattle.decomposition.crate.proofs.Units use Holds, codes, entry_holds, unit_at
+from Rattle.decomposition.specs use Decomposes, is_syllable, jamo
+from Rattle.unicode.specs.Properties use assigned
+from Rattle.unicode.specs.Read use at
+from native.Bits use bit_and-le_right, bit_and-two-pow-sub-one
+from native.Bool use eqb, leb, ltb, of_all_below
+from native.List use get_elem?, get_or, length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], append-nil, append_assoc, ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Reading words
+
+got : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → get_or xs i 0 ≡ x
+got [] i x e = grind
+got (y ∷ xs) zero x e = grind
+got (y ∷ xs) (suc i) x e = got xs i x e
+
+abbrev under : ℕ → List ℕ → Bool
+under n [] = true
+under n (x ∷ xs) = ltb x n && under n xs
+
+bounded : (n : ℕ) (xs : List ℕ) (i x : ℕ) → under n xs ≡ true → get_elem? xs i ≡ some x → x < n
+bounded n [] i x all e = grind
+bounded n (y ∷ xs) zero x all e = grind
+bounded n (y ∷ xs) (suc i) x all e = bounded n xs i x (grind) e
+
+pages_under : under 182 tables-PAGE-value ≡ true
+pages_under = refl
+
+pub place_of-in_bounds-value-2 : place_of-in_bounds-value-2-goal
+place_of-in_bounds-value-2 known =
+    let page = bounded 182 tables-PAGE-value (known.args.code / 2 ^ 6) known.element-value.value pages_under known.element-value.is in
+    omega (page, known.page.is, known.low.is, bit_and-le_right known.args.code 63)
+
+one_place : (words : List ℕ) (p low c w : ℕ) → low ≡ c % 64 → get_elem? words (p * 16 + low / 4) ≡ some w
+    → in_words words (p * 64 + c % 64) ≡ w / 2 ^ (low % 4 * 16) % 2 ^ 16
+one_place words p low c w is found =
+    let place : (p * 64 + c % 64) / 4 ≡ p * 16 + low / 4 = omega in
+    let shift : (p * 64 + c % 64) % 4 ≡ low % 4 = omega in
+    ap (λ i. get_or words i 0 / 2 ^ ((p * 64 + c % 64) % 4 * 16) % 2 ^ 16) place
+    ∙ ap (λ n. get_or words (p * 16 + low / 4) 0 / 2 ^ (n * 16) % 2 ^ 16) shift
+    ∙ ap (λ word. word / 2 ^ (low % 4 * 16) % 2 ^ 16) (got words (p * 16 + low / 4) w found)
+
+pub place_of-returns : place_of-returns-goal
+place_of-returns known =
+    let c = known.args.code in
+    let p = known.element-value.value in
+    let w = known.element-value-2.value in
+    let low = known.low.result in
+    let is_low : low ≡ c % 64 = known.low.is ∙ bit_and-two-pow-sub-one 6 c in
+    let found : get_elem? tables-INDEX-value (p * 16 + low / 4) ≡ some w =
+      ap (λ q. get_elem? tables-INDEX-value (q * 16 + low / 4)) (sym known.page.is) ∙ known.element-value-2.is in
+    let inside : leb 0x2FA40 c ≡ false = grind_qf only (known.if-code-ge195136.is) in
+    bit_and-two-pow-sub-one 16 (w / 2 ^ (low % 4 * 16))
+    ∙ sym (one_place tables-INDEX-value p low c w is_low found)
+    ∙ ap (λ q. in_words tables-INDEX-value (q * 64 + c % 64)) (sym (got tables-PAGE-value (c / 64) p known.element-value.is))
+    ∙ sym (ap (λ b. cond b 0 (in_words tables-INDEX-value (on_page tables-PAGE-value c))) inside)
+
+pub unit-returns : unit-returns-goal
+unit-returns known =
+    let i = known.args.at in
+    let w = known.element-value.value in
+    bit_and-two-pow-sub-one 32 (w / 2 ^ (i % 2 * 32))
+    ∙ ap (λ x. x / 2 ^ (i % 2 * 32) % 2 ^ 32) (sym (got tables-UNITS-value (i / 2) w known.element-value.is))
+
+-- ---- The entry of a character
+
+entry_of : (c : ℕ) → find tree c ≡ at_code entries c
+entry_of c = find_at 0x110000 tree tree_ordered c ∙ ap (λ es. at_code es c) (sym entries_are)
+
+agreed : (c : ℕ) → Matches tree c (at assigned c) (find tree c)
+agreed c = subst (Matches tree c (at assigned c)) (sym (entry_of c)) (walked tree 0 assigned entries rows_ascend rows_walked c)
+
+abbrev place_by : ℕ → ℕ
+place_by c = cond (leb 0x2FA40 c) 0 (in_words tables-INDEX-value (on_page tables-PAGE-value c))
+
+followed : Follows 0 0x2FA40 (λ i. in_words tables-INDEX-value (on_page tables-PAGE-value i)) entries []
+followed = pages_follow tables-INDEX-value 0 tables-PAGE-value entries [] index_compared
+
+place_found : (c : ℕ) → place_by c ≡ place_in (find tree c)
+place_found c =
+    let way : (c < 0x2FA40) ⊎ (0x2FA40 ≤ c) = omega in
+    elim way [
+      | inl near ↦
+        let inside : leb 0x2FA40 c ≡ false = grind_qf only (near) in
+        let same : 0 + c ≡ c = omega in
+        ap (λ b. cond b 0 (in_words tables-INDEX-value (on_page tables-PAGE-value c))) inside ∙ sym (followed.0 c near)
+        ∙ ap (λ x. place_in (at_code entries x)) same ∙ ap place_in (sym (entry_of c))
+      | inr far ↦
+        let past : leb 0x2FA40 c ≡ true = grind_qf only (far) in
+        ap (λ b. cond b 0 (in_words tables-INDEX-value (on_page tables-PAGE-value c))) past
+        ∙ sym (ap place_in (entry_of c ∙ followed.1 c (omega)))
+    ]
+
+holds : (c : ℕ) (e : Entry) → find tree c ≡ some e → Holds tables-UNITS-value 6894 e
+holds c e is = entry_holds tables-UNITS-value 6894 entries units_compared c e (sym (entry_of c) ∙ is)
+
+no_entry : (c : ℕ) → place_in (find tree c) ≡ 0 → find tree c ≡ none
+no_entry c zero_ = by_entry (find tree c) refl zero_
+  where
+    by_entry : (o : Option Entry) → find tree c ≡ o → place_in o ≡ 0 → o ≡ none
+    by_entry none is at_0 = refl
+    by_entry (some e) is at_0 = let some_ = (holds c e is).0 in absurd (omega only (some_, at_0))
+
+an_entry : (c : ℕ) → (place_in (find tree c) ≡ 0 → ⊥) → (e : Entry) × (find tree c ≡ some e)
+an_entry c more = by_entry (find tree c) refl more
+  where
+    by_entry : (o : Option Entry) → find tree c ≡ o → (place_in o ≡ 0 → ⊥) → (e : Entry) × (find tree c ≡ some e)
+    by_entry none is not_0 = absurd (not_0 refl)
+    by_entry (some e) is not_0 = (e, is)
+
+-- ---- What the program writes, from the lengths that it reads
+
+-- `at` and `count` are those of the decomposition that is wanted.
+abbrev Wanted : (k : Bool) (e : Entry) (at count : ℕ) → Type 0
+Wanted k e at count =
+    ((k ≡ true) × (length e.4 ≡ 0 → ⊥) × (at ≡ e.2 + length e.3) × (count ≡ length e.4))
+    ⊎ (((k ≡ false) ⊎ (length e.4 ≡ 0)) × (at ≡ e.2) × (count ≡ length e.3))
+
+abbrev Writes : (k : Bool) (c : ℕ) (e : Entry) (at count : ℕ) → Type 0
+Writes k c e at count =
+    (at + count ≤ 6894) × (count ≡ 0 → full_by k c (some e) ≡ c ∷ [])
+    × ((count ≡ 0 → ⊥) → full_by k c (some e) ≡ codes tables-UNITS-value at count)
+
+canonical_written : (k : Bool) (c : ℕ) (e : Entry) → Holds tables-UNITS-value 6894 e → (k ≡ false) ⊎ (length e.4 ≡ 0)
+    → Writes k c e e.2 (length e.3)
+canonical_written false c (code, rank, place, [], more) h way = (omega only (h.2), λ z. refl, λ some_. absurd (some_ refl))
+canonical_written false c (code, rank, place, x ∷ own, more) h way = (omega only (h.2), λ z. absurd (omega only (z)), λ some_. sym h.5)
+canonical_written true c (code, rank, place, [], []) h way = (omega only (h.2), λ z. refl, λ some_. absurd (some_ refl))
+canonical_written true c (code, rank, place, x ∷ own, []) h way = (omega only (h.2), λ z. absurd (omega only (z)), λ some_. sym h.5)
+canonical_written true c (code, rank, place, own, y ∷ more) h way = grind only (way)
+
+compatible_written : (c : ℕ) (e : Entry) → Holds tables-UNITS-value 6894 e → (length e.4 ≡ 0 → ⊥)
+    → Writes true c e (e.2 + length e.3) (length e.4)
+compatible_written c (code, rank, place, own, []) h not_0 = absurd (not_0 refl)
+compatible_written c (code, rank, place, own, y ∷ more) h not_0 = (omega only (h.2), λ z. absurd (omega only (z)), λ some_. sym h.6)
+
+written : (k : Bool) (c : ℕ) (e : Entry) (at count : ℕ) → Holds tables-UNITS-value 6894 e → Wanted k e at count → Writes k c e at count
+written k c e at count h (inl (is, not_0, at_is, count_is)) =
+    subst (λ a. Writes k c e a count) (sym at_is) (subst (λ n. Writes k c e (e.2 + length e.3) n) (sym count_is)
+      (subst (λ b. Writes b c e (e.2 + length e.3) (length e.4)) (sym is) (compatible_written c e h not_0)))
+written k c e at count h (inr (way, at_is, count_is)) =
+    subst (λ a. Writes k c e a count) (sym at_is) (subst (λ n. Writes k c e e.2 n) (sym count_is) (canonical_written k c e h way))
+
+-- ---- The goals of `decompose`
+
+itself : (k : Bool) (c : ℕ) → is_syllable c ≡ false → find tree c ≡ none → Decomposes k (c ∷ []) (c ∷ [])
+itself k c other is = subst (λ o. Decomposes k (c ∷ []) (full_by k c o)) is (right_full tree agreed k c other)
+
+pub decompose-returns-then-code-lt160 : decompose-returns-then-code-lt160-goal
+decompose-returns-then-code-lt160 known =
+    let c = known.args.code in
+    let less : c < 160 = known.if-code-lt160.is in
+    let is : find tree c ≡ none = none_there (find tree c) (of_all_below 160 (λ i. is_none (find tree i)) none_low c less) in
+    (c ∷ [], itself known.args.compatibly c (grind_qf only (less)) is, known.push.ensures.value)
+
+abbrev l_part : ℕ → ℕ
+l_part s = 0x1100 + s / 588
+
+abbrev v_part : ℕ → ℕ
+v_part s = 0x1161 + s % 588 / 28
+
+three_pushes : (s t : ℕ) (old a b new : List ℕ) → t ≡ s % 28 → a ≡ old ++ (l_part s ∷ []) → b ≡ a ++ (v_part s ∷ [])
+    → ((t ≡ 0 → ⊥) × (new ≡ b ++ ((0x11A7 + t) ∷ []))) ⊎ ((t ≡ 0) × (new ≡ b))
+    → new ≡ old ++ cond (eqb (s % 28) 0) (l_part s ∷ v_part s ∷ []) (l_part s ∷ v_part s ∷ (0x11A7 + s % 28) ∷ [])
+three_pushes s t old a b new t_is a_is b_is way =
+    let two : b ≡ old ++ (l_part s ∷ v_part s ∷ []) =
+      b_is ∙ ap (λ x. x ++ (v_part s ∷ [])) a_is ∙ append_assoc old (l_part s ∷ []) (v_part s ∷ []) in
+    let parts : Bool → List ℕ = λ e. cond e (l_part s ∷ v_part s ∷ []) (l_part s ∷ v_part s ∷ (0x11A7 + s % 28) ∷ []) in
+    elim way [
+      | inl (some_, is) ↦
+        let test : eqb (s % 28) 0 ≡ false = grind_qf only (some_, t_is) in
+        is ∙ ap (λ x. x ++ ((0x11A7 + t) ∷ [])) two ∙ append_assoc old (l_part s ∷ v_part s ∷ []) ((0x11A7 + t) ∷ [])
+        ∙ ap (λ x. old ++ (l_part s ∷ v_part s ∷ (0x11A7 + x) ∷ [])) t_is ∙ ap (λ e. old ++ parts e) (sym test)
+      | inr (zero_, is) ↦
+        let test : eqb (s % 28) 0 ≡ true = grind_qf only (zero_, t_is) in
+        is ∙ two ∙ ap (λ e. old ++ parts e) (sym test)
+    ]
+
+pub decompose-returns-then-code-lt55204 : decompose-returns-then-code-lt55204-goal
+decompose-returns-then-code-lt55204 known =
+    let c = known.args.code in
+    let s = known.syllable.result in
+    let way : ((known.last.result ≡ 0 → ⊥)
+              × (known.args.out.new ≡ known.borrow-push-then-code-lt55204-2.new ++ ((0x11A7 + known.last.result) ∷ [])))
+            ⊎ ((known.last.result ≡ 0) × (known.args.out.new ≡ known.borrow-push-then-code-lt55204-2.new)) =
+      elim known.if-last-ne0.branch [
+        | inl way ↦ inl (way.if-last-ne0.is, way.push-then-last-ne0.ensures.value)
+        | inr way ↦ inr (way.if-last-ne0.is, way.end-out)
+      ] in
+    let done = three_pushes s known.last.result known.args.out.old known.borrow-push-then-code-lt55204.new
+          known.borrow-push-then-code-lt55204-2.new known.args.out.new known.last.is known.push-then-code-lt55204.ensures.value
+          known.push-then-code-lt55204-2.ensures.value way in
+    (jamo c, right_syllable tree agreed none_jamo known.args.compatibly c known.if-code-ge44032.is known.if-code-lt55204.is,
+      subst (λ x. known.args.out.new ≡ known.args.out.old
+          ++ cond (eqb (x % 28) 0) (l_part x ∷ v_part x ∷ []) (l_part x ∷ v_part x ∷ (0x11A7 + x % 28) ∷ []))
+        known.syllable.is done)
+
+-- From here on the character isn't a syllable.
+beside : (c : ℕ) → (c < 0xAC00) ⊎ (0xD7A4 ≤ c) → is_syllable c ≡ false
+beside c way = grind_qf only (way)
+
+pub decompose-returns-then-place-eq0 : decompose-returns-then-place-eq0-goal
+decompose-returns-then-place-eq0 known =
+    let c = known.args.code in
+    let way : (c < 0xAC00) ⊎ (0xD7A4 ≤ c) =
+      elim known.not-then-code-ge44032.branch [ inl way ↦ inl way.if-code-ge44032.is | inr way ↦ inr way.if-code-lt55204.is ] in
+    let zero_ : place_in (find tree c) ≡ 0 = sym (place_found c) ∙ sym known.place_of-place.ensures.value ∙ known.if-place-eq0.is in
+    (c ∷ [], itself known.args.compatibly c (beside c way) (no_entry c zero_), known.push-then-place-eq0.ensures.value)
+
+entry_at : (c place : ℕ) → place ≡ place_by c → (place ≡ 0 → ⊥)
+    → (e : Entry) × (find tree c ≡ some e) × (place ≡ e.2) × Holds tables-UNITS-value 6894 e
+entry_at c place is not_0 =
+    let there : place ≡ place_in (find tree c) = is ∙ place_found c in
+    let (e, found) = an_entry c (λ z. not_0 (there ∙ z)) in
+    (e, found, there ∙ ap place_in found, holds c e found)
+
+pub decompose-unit-first-requires : decompose-unit-first-requires-goal
+decompose-unit-first-requires known =
+    let (e, found, place, h) =
+      entry_at known.args.code known.place_of-place.result known.place_of-place.ensures.value known.if-place-eq0.is in
+    subst (λ p. p < 6894) (sym place) h.1
+
+-- What the program has chosen before it writes
+abbrev Chosen : (k : Bool) (place canonical compatible at count : ℕ) → Type 0
+Chosen k place canonical compatible at count =
+    ((k ≡ true) × (compatible ≡ 0 → ⊥) × (at ≡ place + canonical) × (count ≡ compatible))
+    ⊎ (((k ≡ false) ⊎ (compatible ≡ 0)) × (at ≡ place) × (count ≡ canonical))
+
+-- What it then writes is right.
+chosen_right : (k : Bool) (c place first canonical compatible at count : ℕ) → is_syllable c ≡ false → place ≡ place_by c → (place ≡ 0 → ⊥)
+    → first ≡ unit_at tables-UNITS-value place → canonical ≡ bit_and (first / 2 ^ 21) 7 → compatible ≡ first / 2 ^ 24
+    → Chosen k place canonical compatible at count
+    → (at + count ≤ 6894) × (count ≡ 0 → Decomposes k (c ∷ []) (c ∷ []))
+      × ((count ≡ 0 → ⊥) → Decomposes k (c ∷ []) (codes tables-UNITS-value at count))
+chosen_right k c place first canonical compatible at count other place_is not_0 first_is canonical_is compatible_is way =
+    let (e, found, there, h) = entry_at c place place_is not_0 in
+    let read : first ≡ unit_at tables-UNITS-value e.2 = first_is ∙ ap (unit_at tables-UNITS-value) there in
+    let a : canonical ≡ length e.3 =
+      canonical_is ∙ bit_and-two-pow-sub-one 3 (first / 2 ^ 21) ∙ ap (λ u. u / 2 ^ 21 % 8) read ∙ h.3 in
+    let b : compatible ≡ length e.4 = compatible_is ∙ ap (λ u. u / 2 ^ 24) read ∙ h.4 in
+    let wanted : Wanted k e at count = elim way [
+        | inl (is, some_, at_is, count_is) ↦
+          inl (is, λ z. some_ (b ∙ z), at_is ∙ ap (λ p. p + canonical) there ∙ ap (λ n. e.2 + n) a, count_is ∙ b)
+        | inr (inl is, at_is, count_is) ↦ inr (inl is, at_is ∙ there, count_is ∙ a)
+        | inr (inr z, at_is, count_is) ↦ inr (inr (sym b ∙ z), at_is ∙ there, count_is ∙ a)
+      ] in
+    let out = written k c e at count h wanted in
+    let right : Decomposes k (c ∷ []) (full_by k c (some e)) =
+      subst (λ o. Decomposes k (c ∷ []) (full_by k c o)) found (right_full tree agreed k c other) in
+    (out.0, λ z. subst (Decomposes k (c ∷ [])) (out.1 z) right, λ some_. subst (Decomposes k (c ∷ [])) (out.2 some_) right)
+
+pub decompose-returns-then-count-eq0 : decompose-returns-then-count-eq0-goal
+decompose-returns-then-count-eq0 known =
+    let c = known.args.code in
+    let aside : (c < 0xAC00) ⊎ (0xD7A4 ≤ c) =
+      elim known.not-then-code-ge44032.branch [ inl way ↦ inl way.if-code-ge44032.is | inr way ↦ inr way.if-code-lt55204.is ] in
+    let way : Chosen known.args.compatibly known.place_of-place.result known.canonical.result known.compatible.result
+          known.after-if-compatibly.at known.after-if-compatibly.count =
+      elim known.after-if-compatibly.branch [
+        | inl way ↦ inl (way.if-compatibly.is, way.if-compatible-ne0.is, way.at-is ∙ way.at.is, way.count-is)
+        | inr way ↦ inr (elim way.not-then-compatibly.branch [ inl w ↦ inl w.if-compatibly.is | inr w ↦ inr w.if-compatible-ne0.is ],
+            way.at-is, way.count-is)
+      ] in
+    let done = chosen_right known.args.compatibly c known.place_of-place.result known.unit-first.result known.canonical.result
+          known.compatible.result known.after-if-compatibly.at known.after-if-compatibly.count (beside c aside)
+          known.place_of-place.ensures.value known.if-place-eq0.is known.unit-first.ensures.value known.canonical.is known.compatible.is way in
+    (c ∷ [], done.1 known.if-count-eq0.is, known.push-then-count-eq0.ensures.value)
+
+pub decompose-loop-count-init : decompose-loop-count-init-goal
+decompose-loop-count-init known =
+    let c = known.args.code in
+    let aside : (c < 0xAC00) ⊎ (0xD7A4 ≤ c) =
+      elim known.not-then-code-ge44032.branch [ inl way ↦ inl way.if-code-ge44032.is | inr way ↦ inr way.if-code-lt55204.is ] in
+    let way : Chosen known.args.compatibly known.place_of-place.result known.canonical.result known.compatible.result
+          known.after-if-compatibly.at known.after-if-compatibly.count =
+      elim known.after-if-compatibly.branch [
+        | inl way ↦ inl (way.if-compatibly.is, way.if-compatible-ne0.is, way.at-is ∙ way.at.is, way.count-is)
+        | inr way ↦ inr (elim way.not-then-compatibly.branch [ inl w ↦ inl w.if-compatibly.is | inr w ↦ inr w.if-compatible-ne0.is ],
+            way.at-is, way.count-is)
+      ] in
+    let done = chosen_right known.args.compatibly c known.place_of-place.result known.unit-first.result known.canonical.result
+          known.compatible.result known.after-if-compatibly.at known.after-if-compatibly.count (beside c aside)
+          known.place_of-place.ensures.value known.if-place-eq0.is known.unit-first.ensures.value known.canonical.is known.compatible.is way in
+    (done.2 known.if-count-eq0.is, refl, done.0)
+
+one_written : (words out new : List ℕ) (at count at' count' v : ℕ) → 0 < count → at' ≡ at + 1 → count' ≡ count - 1
+    → v ≡ unit_at words at → new ≡ out ++ (bit_and v 2097151 ∷ []) → out ++ codes words at count ≡ new ++ codes words at' count'
+one_written words out new at zero at' count' v some_ a_is c_is v_is is = absurd (omega only (some_))
+one_written words out new at (suc count) at' count' v some_ a_is c_is v_is is =
+    let next : suc at ≡ at' = omega only (a_is) in
+    let left : count ≡ count' = omega only (c_is) in
+    let low : unit_at words at % 2 ^ 21 ≡ bit_and v 2097151 = ap (λ u. u % 2 ^ 21) (sym v_is) ∙ sym (bit_and-two-pow-sub-one 21 v) in
+    ap (λ x. out ++ (x ∷ codes words (suc at) count)) low ∙ ap (λ a. out ++ (bit_and v 2097151 ∷ codes words a count)) next
+    ∙ ap (λ n. out ++ (bit_and v 2097151 ∷ codes words at' n)) left
+    ∙ sym (append_assoc out (bit_and v 2097151 ∷ []) (codes words at' count')) ∙ ap (λ l. l ++ codes words at' count') (sym is)
+
+pub decompose-loop-count-preserved : decompose-loop-count-preserved-goal
+decompose-loop-count-preserved known =
+    let (right, whole, bound) = known.loop-count.invariant in
+    let next = one_written tables-UNITS-value known.loop-count.out known.borrow-push-2.new known.loop-count.at known.loop-count.count
+          known.at.result known.count.result known.unit.result known.loop-count-test.is known.at.is known.count.is known.unit.ensures.value
+          known.push-2.ensures.value in
+    (right, whole ∙ next, omega only (bound, known.at.is, known.count.is, known.loop-count-test.is))
+
+nothing_left : (words : List ℕ) (at count : ℕ) (out : List ℕ) → count ≤ 0 → out ++ codes words at count ≡ out
+nothing_left words at zero out none_ = append-nil out
+nothing_left words at (suc count) out none_ = absurd (omega only (none_))
+
+pub decompose-returns : decompose-returns-goal
+decompose-returns known =
+    let (right, whole, bound) = known.loop-count.invariant in
+    (codes tables-UNITS-value known.after-if-compatibly.at known.after-if-compatibly.count, right,
+      known.end-out ∙ sym (whole ∙ nothing_left tables-UNITS-value known.loop-count.at known.loop-count.count known.loop-count.out known.loop-count-test.is))

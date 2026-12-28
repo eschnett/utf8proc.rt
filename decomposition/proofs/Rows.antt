@@ -1,0 +1,152 @@
+-- A walk along the rows of a file and the entries, both in ascending order. Each row with a mapping has an entry, and the
+-- entry's decompositions are those of the characters that it maps to, one after another.
+from Prim.Native.Nat use ℕ, suc, zero, ◌≤◌, ◌<◌
+from Prim.Native.String use String
+from Rattle.decomposition.crate.proofs.Entries use Entry, Tree, at_code, find
+from Rattle.decomposition.crate.proofs.Steps use Step, step_of
+from Rattle.decomposition.specs use is_syllable
+from Rattle.unicode.specs.Read use Row, at
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Rows in ascending order, as in unicode/proofs/Runs.antt
+
+-- Rows that ascend and don't overlap, from `low` on.
+abbrev pub ascends : ℕ → List Row → Bool
+ascends low [] = true
+ascends low ((first, last, line) ∷ more) = leb low first && leb first last && ascends (suc last) more
+
+pub nothing_before : (low : ℕ) (rows : List Row) → ascends low rows ≡ true → (c : ℕ) → c < low → at rows c ≡ none
+nothing_before low [] up c less = refl
+nothing_before low ((first, last, line) ∷ more) up c less =
+    let parts : (low ≤ first) × (first ≤ last) × (ascends (suc last) more ≡ true) = grind_qf in
+    let rest : at more c ≡ none = nothing_before (suc last) more parts.2 c (omega) in
+    grind_qf
+
+-- ---- What an entry says
+
+abbrev or_else : List ℕ → List ℕ → List ℕ
+or_else [] other = other
+or_else (x ∷ xs) other = x ∷ xs
+
+-- The full decomposition of `c`, which isn't a Hangul syllable
+abbrev pub full_by : (k : Bool) → ℕ → Option Entry → List ℕ
+full_by k c none = c ∷ []
+full_by true c (some e) = or_else e.4 (or_else e.3 (c ∷ []))
+full_by false c (some e) = or_else e.3 (c ∷ [])
+
+abbrev pub rank_by : Option Entry → ℕ
+rank_by none = 0
+rank_by (some e) = e.1
+
+abbrev pub is_empty : List ℕ → Bool
+is_empty [] = true
+is_empty (x ∷ xs) = false
+
+abbrev pub same_list : List ℕ → List ℕ → Bool
+same_list [] [] = true
+same_list [] (y ∷ ys) = false
+same_list (x ∷ xs) [] = false
+same_list (x ∷ xs) (y ∷ ys) = eqb x y && same_list xs ys
+
+pub same_list_sound : (xs ys : List ℕ) → same_list xs ys ≡ true → xs ≡ ys
+same_list_sound [] [] e = refl
+same_list_sound [] (y ∷ ys) e = grind
+same_list_sound (x ∷ xs) [] e = grind
+same_list_sound (x ∷ xs) (y ∷ ys) e =
+    let facts : (x ≡ y) × (same_list xs ys ≡ true) = grind_qf in
+    ap (λ h. h ∷ xs) facts.0 ∙ ap (λ l. y ∷ l) (same_list_sound xs ys facts.1)
+
+mod _ (tree : Tree) where
+  -- The full decompositions of some characters, one after another
+  abbrev pub all_full : (k : Bool) → List ℕ → List ℕ
+  all_full k [] = []
+  all_full k (c ∷ codes) = full_by k c (find tree c) ++ all_full k codes
+
+  -- They nest less deep than `rank`, and none is a syllable.
+  abbrev pub simpler : (rank : ℕ) → List ℕ → Bool
+  simpler rank [] = true
+  simpler rank (c ∷ codes) = ltb (rank_by (find tree c)) rank && not (is_syllable c) && simpler rank codes
+
+  -- If the mapping is only a compatibility mapping, then the canonical decomposition is the character itself.
+  abbrev pub good : ℕ → Entry → Step → Bool
+  good c e (only, to) =
+      not (is_empty to) && simpler e.1 to && same_list (full_by true c (some e)) (all_full true to)
+      && cond only (is_empty e.3) (same_list (full_by false c (some e)) (all_full false to))
+
+  abbrev pub walk : List Row → List Entry → Bool
+  walk [] [] = true
+  walk [] (e ∷ es) = false
+  walk ((first, last, line) ∷ rows) [] = is_empty (step_of (some line)).1 && walk rows []
+  walk ((first, last, line) ∷ rows) (e ∷ es) =
+      cond (eqb first e.0) (eqb first last && good first e (step_of (some line)) && walk rows es)
+        (ltb last e.0 && is_empty (step_of (some line)).1 && walk rows (e ∷ es))
+
+  abbrev pub Matches : ℕ → Option String → Option Entry → Type 0
+  Matches c line none = is_empty (step_of line).1 ≡ true
+  Matches c line (some e) = good c e (step_of line) ≡ true
+
+  pub walked : (low : ℕ) (rows : List Row) (es : List Entry) → ascends low rows ≡ true → walk rows es ≡ true
+      → (c : ℕ) → Matches c (at rows c) (at_code es c)
+  walked low [] [] up all c = refl
+  walked low [] (e ∷ es) up all c = grind_qf
+  walked low ((first, last, line) ∷ rows) [] up all c =
+      let facts : (is_empty (step_of (some line)).1 ≡ true) × (walk rows [] ≡ true) = grind_qf only (all) in
+      let rest : ascends (suc last) rows ≡ true = grind_qf only (up) in
+      by_row (leb first c && leb c last) facts.0 (walked (suc last) rows [] rest facts.1 c)
+    where
+      by_row : (b : Bool) → is_empty (step_of (some line)).1 ≡ true → is_empty (step_of (at rows c)).1 ≡ true
+          → is_empty (step_of (cond b (some line) (at rows c))).1 ≡ true
+      by_row true x y = x
+      by_row false x y = y
+  walked low ((first, last, line) ∷ rows) (e ∷ es) up all c =
+      let order : (first ≤ last) × (ascends (suc last) rows ≡ true) = grind_qf only (up) in
+      let way : (first ≡ e.0) ⊎ (eqb first e.0 ≡ false) = by_test (eqb first e.0) refl in
+      elim way [
+        | inl same ↦
+          let facts : (first ≡ last) × (good first e (step_of (some line)) ≡ true) × (walk rows es ≡ true) = grind_qf only (all, same) in
+          let side : (c < first) ⊎ (c ≡ first) ⊎ (first < c) = omega in
+          elim side [
+            | inl less ↦
+              let none_here : at ((first, last, line) ∷ rows) c ≡ none =
+                nothing_before first ((first, last, line) ∷ rows) (grind_qf only (order.0, order.1)) c less in
+              let no_entry : at_code (e ∷ es) c ≡ none = grind_qf only (less, same) in
+              subst (λ o. Matches c o (at_code (e ∷ es) c)) (sym none_here) (subst (Matches c none) (sym no_entry) refl)
+            | inr (inl here) ↦
+              let its_line : at ((first, last, line) ∷ rows) c ≡ some line = grind_qf only (here, facts.0) in
+              let its_entry : at_code (e ∷ es) c ≡ some e = grind_qf only (here, same) in
+              subst (λ o. Matches c o (at_code (e ∷ es) c)) (sym its_line)
+                (subst (Matches c (some line)) (sym its_entry)
+                  (subst (λ x. good x e (step_of (some line)) ≡ true) (sym here) facts.1))
+            | inr (inr more) ↦
+              let later : at ((first, last, line) ∷ rows) c ≡ at rows c = grind_qf only (more, facts.0) in
+              let next : at_code (e ∷ es) c ≡ at_code es c = grind_qf only (more, same) in
+              subst (λ o. Matches c o (at_code (e ∷ es) c)) (sym later)
+                (subst (Matches c (at rows c)) (sym next) (walked (suc last) rows es order.1 facts.2 c))
+          ]
+        | inr other ↦
+          let facts : (last < e.0) × (is_empty (step_of (some line)).1 ≡ true) × (walk rows (e ∷ es) ≡ true) = grind_qf only (all, other) in
+          let rest = walked (suc last) rows (e ∷ es) order.1 facts.2 c in
+          let side : (c ≤ last) ⊎ (last < c) = omega in
+          elim side [
+            | inl near ↦
+              let no_entry : at_code (e ∷ es) c ≡ none = grind_qf only (near, facts.0) in
+              subst (Matches c (at ((first, last, line) ∷ rows) c)) (sym no_entry)
+                (by_row (leb first c && leb c last) facts.1 (subst (Matches c (at rows c)) no_entry rest))
+            | inr far ↦
+              let later : at ((first, last, line) ∷ rows) c ≡ at rows c = grind_qf only (far) in
+              subst (λ o. Matches c o (at_code (e ∷ es) c)) (sym later) rest
+          ]
+      ]
+    where
+      by_test : (b : Bool) → eqb first e.0 ≡ b → (first ≡ e.0) ⊎ (eqb first e.0 ≡ false)
+      by_test true is = inl (grind_qf only (is))
+      by_test false is = inr is
+      by_row : (b : Bool) → is_empty (step_of (some line)).1 ≡ true → is_empty (step_of (at rows c)).1 ≡ true
+          → is_empty (step_of (cond b (some line) (at rows c))).1 ≡ true
+      by_row true x y = x
+      by_row false x y = y

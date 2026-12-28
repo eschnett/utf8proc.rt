@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "decompose_speed",
+    o3 = True,
+    proved = False,  # It only measures.
+    whole_program = True,
+    deps = [
+        "//decomposition",
+        "@rattle//library/std",
+    ],
+)

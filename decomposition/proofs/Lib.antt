@@ -1,1 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub mod Entries
+pub mod Steps
+pub mod Rows
+pub mod AllEntries
+pub mod Full
+pub mod Places
+pub mod Units
+pub mod Computed
+pub mod Answers
+pub from Rattle.decomposition.crate.proofs.Answers {𝓁} use
+    decompose-loop-count-init, decompose-loop-count-preserved, decompose-returns, decompose-returns-then-code-lt160,
+    decompose-returns-then-code-lt55204, decompose-returns-then-count-eq0, decompose-returns-then-place-eq0,
+    decompose-unit-first-requires, place_of-in_bounds-value-2, place_of-returns, unit-returns
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

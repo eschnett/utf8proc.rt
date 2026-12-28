@@ -1,0 +1,55 @@
+//! Times the full decomposition of a million code points of each kind. `c.c` beside it does the same with the C library.
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+const LATIN: [u32; 16] = [0xe9, 0xe8, 0xe0, 0xfc, 0xf6, 0xe4, 0xe7, 0xf1, 0x159, 0x161, 0x10d, 0x17e, 0xe5, 0x1ec7, 0x1ed9, 0xea];
+
+fn codes(kind: usize) -> Vec<u32> {
+    let mut out = Vec::new();
+    let mut random = 1u32;
+    for _ in 0..1u32 << 20 {
+        random = random.wrapping_mul(1103515245).wrapping_add(12345);
+        let x = random >> 8;
+        out.push(match kind {
+            0 => x % 128,
+            1 => 0xc0 + x % 0x1c0,
+            2 => LATIN[(x % 16) as usize],
+            3 => if x % 8 == 0 { LATIN[(x / 8 % 16) as usize] } else { 0x61 + x / 8 % 26 },
+            4 => 0x4e00 + x % 20000,
+            5 => 0xac00 + x % 11172,
+            6 => 0xf900 + x % 0x700,
+            _ => x % 0x110000,
+        });
+    }
+    out
+}
+
+/// Each decomposition goes to the start of the same buffer, as in `c.c`.
+fn work(codes: &[u32], compatibly: bool) -> u32 {
+    let mut sum = 0u32;
+    let mut out: Vec<u32> = Vec::with_capacity(32);
+    for code in codes {
+        out.clear();
+        decomposition::decompose(&mut out, *code, compatibly);
+        sum = sum.wrapping_mul(3).wrapping_add(out.len() as u32 + out[0]);
+    }
+    sum
+}
+
+fn main() {
+    for kind in 0..8usize {
+        let list = codes(kind);
+        for compatibly in [false, true] {
+            let mut least = u64::MAX;
+            let mut sum = 0;
+            for _ in 0..50 {
+                let start = Instant::now();
+                sum = work(black_box(&list), compatibly);
+                least = least.min(start.elapsed().as_nanos() as u64);
+            }
+            println!("{kind} {compatibly} {} {sum}", least / 10486);
+        }
+    }
+}

@@ -1,0 +1,111 @@
+-- The characters with a mapping, as a sorted list and as a search tree.
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌, ◌≤◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- The code point, how deep its mappings nest, the place of its decompositions in the program's table, the canonical one, or
+-- nothing if it is the character itself, and the compatibility one, or nothing if it is the same.
+abbrev pub Entry : Type 0
+Entry = ℕ × ℕ × ℕ × List ℕ × List ℕ
+
+abbrev pub at_code : List Entry → ℕ → Option Entry
+at_code [] c = none
+at_code (e ∷ more) c = cond (ltb c e.0) none (cond (eqb c e.0) (some e) (at_code more c))
+
+pub data Tree : Type 0 where
+  leaf : Tree
+  node : Tree → Entry → Tree → Tree
+
+abbrev pub find : Tree → ℕ → Option Entry
+find leaf c = none
+find (node left e right) c = cond (ltb c e.0) (find left c) (cond (eqb c e.0) (some e) (find right c))
+
+abbrev pub flatten : Tree → List Entry
+flatten leaf = []
+flatten (node left e right) = flatten left ++ (e ∷ flatten right)
+
+-- ---- Building a tree of depth `n` from the start of a list. What this does needs no proof.
+
+abbrev close : Tree → Entry → Tree × List Entry → Tree × List Entry
+close left e (right, rest) = (node left e right, rest)
+
+abbrev grow : (List Entry → Tree × List Entry) → Tree × List Entry → Tree × List Entry
+grow build (left, []) = (left, [])
+grow build (left, e ∷ rest) = close left e (build rest)
+
+abbrev pub build : ℕ → List Entry → Tree × List Entry
+build zero es = (leaf, es)
+build (suc n) es = grow (build n) (build n es)
+
+-- ---- Finding in the tree is finding in the list
+
+-- All code points are below `high`, and those on the left are below the one in the middle.
+abbrev pub ordered : ℕ → Tree → Bool
+ordered high leaf = true
+ordered high (node left e right) = ltb e.0 high && ordered e.0 left && ordered high right
+
+abbrev all_under : ℕ → List Entry → Bool
+all_under high [] = true
+all_under high (e ∷ es) = ltb e.0 high && all_under high es
+
+under_append : (high : ℕ) (a b : List Entry) → all_under high a ≡ true → all_under high b ≡ true → all_under high (a ++ b) ≡ true
+under_append high [] b x y = y
+under_append high (e ∷ a) b x y =
+    let facts : (ltb e.0 high ≡ true) × (all_under high a ≡ true) = grind_qf in
+    let rest = under_append high a b facts.1 y in
+    grind_qf
+
+under_more : (low high : ℕ) (a : List Entry) → low ≤ high → all_under low a ≡ true → all_under high a ≡ true
+under_more low high [] le x = refl
+under_more low high (e ∷ a) le x =
+    let facts : (e.0 < low) × (all_under low a ≡ true) = grind_qf in
+    let rest = under_more low high a le facts.1 in
+    grind_qf
+
+flatten_under : (high : ℕ) (t : Tree) → ordered high t ≡ true → all_under high (flatten t) ≡ true
+flatten_under high leaf x = refl
+flatten_under high (node left e right) x =
+    let facts : (e.0 < high) × (ordered e.0 left ≡ true) × (ordered high right ≡ true) = grind_qf in
+    let one = under_more e.0 high (flatten left) (omega) (flatten_under e.0 left facts.1) in
+    let two = flatten_under high right facts.2 in
+    under_append high (flatten left) (e ∷ flatten right) one (grind_qf)
+
+-- What is before the middle
+at_left : (a : List Entry) (e : Entry) (b : List Entry) (c : ℕ) → c < e.0 → at_code (a ++ (e ∷ b)) c ≡ at_code a c
+at_left [] e b c less = grind_qf
+at_left (x ∷ a) e b c less = ap (λ o. cond (ltb c x.0) none (cond (eqb c x.0) (some x) o)) (at_left a e b c less)
+
+-- What is after it
+at_right : (a : List Entry) (e : Entry) (b : List Entry) (c : ℕ) → all_under e.0 a ≡ true → e.0 ≤ c
+    → at_code (a ++ (e ∷ b)) c ≡ at_code (e ∷ b) c
+at_right [] e b c small more = refl
+at_right (x ∷ a) e b c small more =
+    let facts : (x.0 < e.0) × (all_under e.0 a ≡ true) = grind_qf in
+    let no_less : ltb c x.0 ≡ false = grind_qf in
+    let no_same : eqb c x.0 ≡ false = grind_qf in
+    ap (λ t. cond t none (cond (eqb c x.0) (some x) (at_code (a ++ (e ∷ b)) c))) no_less
+    ∙ ap (λ t. cond t (some x) (at_code (a ++ (e ∷ b)) c)) no_same ∙ at_right a e b c facts.1 more
+
+pub find_at : (high : ℕ) (t : Tree) → ordered high t ≡ true → (c : ℕ) → find t c ≡ at_code (flatten t) c
+find_at high leaf x c = refl
+find_at high (node left e right) x c =
+    let facts : (e.0 < high) × (ordered e.0 left ≡ true) × (ordered high right ≡ true) = grind_qf in
+    let one = find_at e.0 left facts.1 c in
+    let two = find_at high right facts.2 c in
+    let way : (c < e.0) ⊎ (e.0 ≤ c) = omega in
+    elim way [
+      | inl less ↦
+        let yes : ltb c e.0 ≡ true = grind_qf only (less) in
+        ap (λ t. cond t (find left c) (cond (eqb c e.0) (some e) (find right c))) yes ∙ one
+        ∙ sym (at_left (flatten left) e (flatten right) c less)
+      | inr more ↦
+        let no : ltb c e.0 ≡ false = grind_qf only (more) in
+        ap (λ t. cond t (find left c) (cond (eqb c e.0) (some e) (find right c))) no
+        ∙ ap (λ o. cond (eqb c e.0) (some e) o) two
+        ∙ sym (ap (λ t. cond t none (cond (eqb c e.0) (some e) (at_code (flatten right) c))) no)
+        ∙ sym (at_right (flatten left) e (flatten right) c (flatten_under e.0 left facts.1) more)
+    ]

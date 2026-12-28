@@ -1,0 +1,101 @@
+-- What the table of decompositions has at the place of each entry.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.decomposition.crate.proofs.Entries use Entry, at_code
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, get_or-drop, length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- A word has two units, the lowest bits first.
+abbrev pub unit_at : (words : List ℕ) → ℕ → ℕ
+unit_at words i = get_or words (i / 2) 0 / 2 ^ (i % 2 * 32) % 2 ^ 32
+
+-- The code points of `count` units from `start` on
+abbrev pub codes : (words : List ℕ) (start count : ℕ) → List ℕ
+codes words start zero = []
+codes words start (suc count) = unit_at words start % 2 ^ 21 ∷ codes words (suc start) count
+
+-- ---- The check of one entry. To look only once for its place, it drops the words before that.
+
+abbrev are : (words : List ℕ) (start : ℕ) → List ℕ → Bool
+are words start [] = true
+are words start (x ∷ xs) = eqb (unit_at words start % 2 ^ 21) x && are words (suc start) xs
+
+abbrev held_in : (words : List ℕ) (start : ℕ) (own more : List ℕ) → Bool
+held_in words start own more =
+    eqb (unit_at words start / 2 ^ 21 % 8) (length own) && eqb (unit_at words start / 2 ^ 24) (length more)
+    && are words start own && are words (start + length own) more
+
+abbrev held : (words : List ℕ) (limit : ℕ) → Entry → Bool
+held words limit (code, rank, place, own, more) =
+    ltb 0 place && ltb place limit && leb (place + length own + length more) limit && held_in (drop (place / 2) words) (place % 2) own more
+
+abbrev pub all_held : (words : List ℕ) (limit : ℕ) → List Entry → Bool
+all_held words limit [] = true
+all_held words limit (e ∷ es) = held words limit e && all_held words limit es
+
+-- ---- What it says
+
+abbrev pub Holds : (words : List ℕ) (limit : ℕ) → Entry → Type 0
+Holds words limit e =
+    (0 < e.2) × (e.2 < limit) × (e.2 + length e.3 + length e.4 ≤ limit) × (unit_at words e.2 / 2 ^ 21 % 8 ≡ length e.3)
+    × (unit_at words e.2 / 2 ^ 24 ≡ length e.4) × (codes words e.2 (length e.3) ≡ e.3)
+    × (codes words (e.2 + length e.3) (length e.4) ≡ e.4)
+
+are_codes : (words : List ℕ) (start : ℕ) (xs : List ℕ) → are words start xs ≡ true → codes words start (length xs) ≡ xs
+are_codes words start [] e = refl
+are_codes words start (x ∷ xs) e =
+    let facts : (unit_at words start % 2 ^ 21 ≡ x) × (are words (suc start) xs ≡ true) = grind_qf only (e) in
+    ap (λ h. h ∷ codes words (suc start) (length xs)) facts.0 ∙ ap (λ l. x ∷ l) (are_codes words (suc start) xs facts.1)
+
+unit_dropped : (q : ℕ) (words : List ℕ) (i : ℕ) → unit_at (drop q words) i ≡ unit_at words (q * 2 + i)
+unit_dropped q words i =
+    let place : q + i / 2 ≡ (q * 2 + i) / 2 = omega in
+    let shift : i % 2 ≡ (q * 2 + i) % 2 = omega in
+    ap (λ w. w / 2 ^ (i % 2 * 32) % 2 ^ 32) (get_or-drop q words (i / 2) 0)
+    ∙ ap (λ n. get_or words n 0 / 2 ^ (i % 2 * 32) % 2 ^ 32) place
+    ∙ ap (λ r. get_or words ((q * 2 + i) / 2) 0 / 2 ^ (r * 32) % 2 ^ 32) shift
+
+codes_dropped : (q : ℕ) (words : List ℕ) (i count : ℕ) → codes (drop q words) i count ≡ codes words (q * 2 + i) count
+codes_dropped q words i zero = refl
+codes_dropped q words i (suc count) =
+    ap (λ u. u % 2 ^ 21 ∷ codes (drop q words) (suc i) count) (unit_dropped q words i)
+    ∙ ap (λ l. unit_at words (q * 2 + i) % 2 ^ 21 ∷ l)
+      (codes_dropped q words (suc i) count ∙ ap (λ s. codes words s count) {x = q * 2 + suc i} (omega))
+
+held_holds : (words : List ℕ) (limit : ℕ) (e : Entry) → held words limit e ≡ true → Holds words limit e
+held_holds words limit (code, rank, place, own, more) ok =
+    let q : ℕ = place / 2 in
+    let r : ℕ = place % 2 in
+    let ws : List ℕ = drop (place / 2) words in
+    let facts : (0 < place) × (place < limit) × (place + length own + length more ≤ limit) × (unit_at ws r / 2 ^ 21 % 8 ≡ length own)
+          × (unit_at ws r / 2 ^ 24 ≡ length more) × (are ws r own ≡ true) × (are ws (r + length own) more ≡ true) = grind_qf only (ok) in
+    let there : place / 2 * 2 + place % 2 ≡ place = omega in
+    let further : place / 2 * 2 + (place % 2 + length own) ≡ place + length own = omega in
+    let first : unit_at words place ≡ unit_at ws r = sym (unit_dropped q words r ∙ ap (unit_at words) there) in
+    (facts.0, facts.1, facts.2, ap (λ u. u / 2 ^ 21 % 8) first ∙ facts.3, ap (λ u. u / 2 ^ 24) first ∙ facts.4,
+      ap (λ s. codes words s (length own)) (sym there) ∙ sym (codes_dropped q words r (length own)) ∙ are_codes ws r own facts.5,
+      ap (λ s. codes words s (length more)) (sym further) ∙ sym (codes_dropped q words (r + length own) (length more))
+        ∙ are_codes ws (r + length own) more facts.6)
+
+some_inj : (a b : Entry) → some a ≡ some b → a ≡ b
+some_inj a b e = ap (from_some a) e
+  where
+    from_some : Entry → Option Entry → Entry
+    from_some d none = d
+    from_some d (some x) = x
+
+pub entry_holds : (words : List ℕ) (limit : ℕ) (es : List Entry) → all_held words limit es ≡ true → (c : ℕ) (e : Entry)
+    → at_code es c ≡ some e → Holds words limit e
+entry_holds words limit [] ok c e found = grind only (found)
+entry_holds words limit (x ∷ es) ok c e found =
+    let facts : (held words limit x ≡ true) × (all_held words limit es ≡ true) = grind_qf only (ok) in
+    by_test (ltb c x.0) (eqb c x.0) (held_holds words limit x facts.0) (entry_holds words limit es facts.1 c e) found
+  where
+    by_test : (a b : Bool) → Holds words limit x → (at_code es c ≡ some e → Holds words limit e)
+        → cond a none (cond b (some x) (at_code es c)) ≡ some e → Holds words limit e
+    by_test true b one rest is = grind only (is)
+    by_test false true one rest is = subst (Holds words limit) (some_inj x e is) one
+    by_test false false one rest is = rest is

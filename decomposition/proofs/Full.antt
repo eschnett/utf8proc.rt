@@ -1,0 +1,109 @@
+-- The entries' decompositions are full decompositions, by induction on how deep the mappings nest.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.decomposition.crate.proofs.Entries use Entry, Tree, find
+from Rattle.decomposition.crate.proofs.Rows use Matches, all_full, full_by, good, is_empty, rank_by, same_list, same_list_sound, simpler
+from Rattle.decomposition.crate.proofs.Steps use
+    Step, joined, mapped_by, mapped_syllable, one_maps, one_stays, step_of, taken
+from Rattle.decomposition.specs use Decomposes, finished, is_syllable, jamo, mapped
+from Rattle.unicode.specs.Properties use assigned
+from Rattle.unicode.specs.Read use at
+from native.Bool use all_below, eqb, of_all_below
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+nothing_taken : (k : Bool) (step : Step) → is_empty step.1 ≡ true → taken k step ≡ none
+nothing_taken true (true, []) e = refl
+nothing_taken true (false, []) e = refl
+nothing_taken false (true, []) e = refl
+nothing_taken false (false, []) e = refl
+nothing_taken k (only, x ∷ to) e = grind
+
+abbrev pub is_none : Option Entry → Bool
+is_none none = true
+is_none (some e) = false
+
+pub none_there : (o : Option Entry) → is_none o ≡ true → o ≡ none
+none_there none e = refl
+none_there (some x) e = grind
+
+mod _ (tree : Tree) (agreed : (c : ℕ) → Matches tree c (at assigned c) (find tree c)) where
+  -- All characters that nest less deep than `rank`
+  abbrev Below : Bool → ℕ → Type 0
+  Below k rank = (p : ℕ) → is_syllable p ≡ false → rank_by (find tree p) < rank → Decomposes k (p ∷ []) (full_by k p (find tree p))
+
+  all_right : (k : Bool) (rank : ℕ) (to : List ℕ) → simpler tree rank to ≡ true → Below k rank → Decomposes k to (all_full tree k to)
+  all_right k rank [] ok below = finished
+  all_right k rank (c ∷ codes) ok below =
+      let facts : (rank_by (find tree c) < rank) × (is_syllable c ≡ false) × (simpler tree rank codes ≡ true) = grind_qf only (ok) in
+      joined k (c ∷ []) (full_by k c (find tree c)) codes (all_full tree k codes) (below c facts.1 facts.0)
+        (all_right k rank codes facts.2 below)
+
+  by_good_true : (c : ℕ) (e : Entry) (to : List ℕ) → mapped true c ≡ some to → simpler tree e.1 to ≡ true
+      → same_list (full_by true c (some e)) (all_full tree true to) ≡ true → Below true e.1
+      → Decomposes true (c ∷ []) (full_by true c (some e))
+  by_good_true c e to is easy same below =
+      subst (Decomposes true (c ∷ [])) (sym (same_list_sound (full_by true c (some e)) (all_full tree true to) same))
+        (one_maps true c to (all_full tree true to) is (all_right true e.1 to easy below))
+
+  by_good : (k : Bool) (c : ℕ) (e : Entry) (step : Step) → mapped k c ≡ taken k step → good tree c e step ≡ true → Below k e.1
+      → Decomposes k (c ∷ []) (full_by k c (some e))
+  by_good k c e (only, []) is ok below = grind only (ok)
+  by_good true c e (true, x ∷ to) is ok below = by_good_true c e (x ∷ to) is (grind_qf only (ok)) (grind_qf only (ok)) below
+  by_good true c e (false, x ∷ to) is ok below = by_good_true c e (x ∷ to) is (grind_qf only (ok)) (grind_qf only (ok)) below
+  by_good false c (code, rank, place, [], more) (true, x ∷ to) is ok below = one_stays false c is
+  by_good false c (code, rank, place, y ∷ own, more) (true, x ∷ to) is ok below = grind only (ok)
+  by_good false c e (false, x ∷ to) is ok below =
+      let facts : (simpler tree e.1 (x ∷ to) ≡ true) × (same_list (full_by false c (some e)) (all_full tree false (x ∷ to)) ≡ true) =
+        grind_qf only (ok) in
+      let same = same_list_sound (full_by false c (some e)) (all_full tree false (x ∷ to)) facts.1 in
+      subst (Decomposes false (c ∷ [])) (sym same)
+        (one_maps false c (x ∷ to) (all_full tree false (x ∷ to)) is (all_right false e.1 (x ∷ to) facts.0 below))
+
+  by_entry : (k : Bool) (c n : ℕ) → is_syllable c ≡ false → Below k n → (o : Option Entry) → find tree c ≡ o → rank_by o < suc n
+      → Decomposes k (c ∷ []) (full_by k c o)
+  by_entry k c n other below none is less =
+      let empty : is_empty (step_of (at assigned c)).1 ≡ true = subst (Matches tree c (at assigned c)) is (agreed c) in
+      one_stays k c (mapped_by k c other ∙ nothing_taken k (step_of (at assigned c)) empty)
+  by_entry k c n other below (some e) is less =
+      by_good k c e (step_of (at assigned c)) (mapped_by k c other) (subst (Matches tree c (at assigned c)) is (agreed c))
+        (λ p simple lower. below p simple (omega))
+
+  right : (n : ℕ) (k : Bool) (c : ℕ) → is_syllable c ≡ false → rank_by (find tree c) < n
+      → Decomposes k (c ∷ []) (full_by k c (find tree c))
+  right zero k c other less = absurd (omega)
+  right (suc n) k c other less = by_entry k c n other (right n k) (find tree c) refl less
+
+  pub right_full : (k : Bool) (c : ℕ) → is_syllable c ≡ false → Decomposes k (c ∷ []) (full_by k c (find tree c))
+  right_full k c other = right (suc (rank_by (find tree c))) k c other (omega)
+
+  -- ---- Hangul
+
+  -- The characters that syllables consist of have no mapping.
+  mod _ (free : all_below 195 (λ i. is_none (find tree (0x1100 + i))) ≡ true) where
+    part_stays : (k : Bool) (p : ℕ) → 0x1100 ≤ p → p < 0x11C3 → Decomposes k (p ∷ []) (p ∷ [])
+    part_stays k p more less =
+        let i : ℕ = p - 0x1100 in
+        let there : 0x1100 + i ≡ p = omega in
+        let gone : is_none (find tree (0x1100 + i)) ≡ true = of_all_below 195 (λ j. is_none (find tree (0x1100 + j))) free i (omega) in
+        let is : find tree p ≡ none = none_there (find tree p) (subst (λ q. is_none (find tree q) ≡ true) there gone) in
+        let other : is_syllable p ≡ false = grind_qf only (more, less) in
+        subst (λ o. Decomposes k (p ∷ []) (full_by k p o)) is (right_full k p other)
+
+    pub right_syllable : (k : Bool) (c : ℕ) → 0xAC00 ≤ c → c < 0xD7A4 → Decomposes k (c ∷ []) (jamo c)
+    right_syllable k c more less =
+        let s : ℕ = c - 0xAC00 in
+        let is : is_syllable c ≡ true = grind_qf only (more, less) in
+        one_maps k c (jamo c) (jamo c) (mapped_syllable k c is) (parts (eqb (s % 28) 0))
+      where
+        parts : (b : Bool) → Decomposes k
+            (cond b ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ [])
+              ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ (0x11A7 + (c - 0xAC00) % 28) ∷ []))
+            (cond b ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ [])
+              ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ (0x11A7 + (c - 0xAC00) % 28) ∷ []))
+        parts true = joined k _ _ _ _ (part_stays k _ (omega) (omega)) (part_stays k _ (omega) (omega))
+        parts false =
+            joined k _ _ _ _ (part_stays k _ (omega) (omega))
+              (joined k _ _ _ _ (part_stays k _ (omega) (omega)) (part_stays k _ (omega) (omega)))

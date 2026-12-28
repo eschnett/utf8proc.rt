@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "decompose_dump",
+    proved = False,  # It only prints. The crate that it tests has a proved build of its own.
+    deps = [
+        "//decomposition",
+        "@rattle//library/std",
+    ],
+)
