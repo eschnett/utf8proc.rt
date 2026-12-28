@@ -1,0 +1,192 @@
+-- The state machine follows the rules.
+from RattleGenerated.Prelude use ThisTarget
+mod Machine {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, ℕ, suc, zero, ◌*◌, ◌+◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.graphemes.crate.contracts {𝓁} use tables-NEXT-value
+from Rattle.graphemes.crate.needs {𝓁} use impl-Breaker-next-returns-clause-bound-goal, impl-Breaker-next-returns-goal
+from Rattle.graphemes.specs use
+    by_conjunct, facts, gb6, gb7, gb8, gb9_9a, gb9b, is_CR, is_LF, is_break, is_consonant, is_control, is_extend, is_flag, is_joiner
+from Rattle.graphemes.specs.States use Facts, states
+from Rattle.unicode.specs.Kinds use break_kinds
+from Rattle.unicode.specs.Properties use conjunct, grapheme_break, is_pictographic
+from Rattle.unicode.types use types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
+from native.Bool use all_below, eqb, leb, ltb, of_all_below
+from native.List use get_elem?, get_or
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- The rules on facts
+
+abbrev Kind : Type 0
+Kind = GraphemeBreak × Conjunct × Bool
+
+abbrev kind_of : ℕ → Kind
+kind_of c = (grapheme_break c, conjunct c, is_pictographic c)
+
+abbrev after : Facts → Kind → Facts
+after (last, linker, emoji, joined, odd) (class, conj, pictographic) =
+    (some class, by_conjunct conj linker, pictographic || (is_extend class && emoji), is_joiner class && emoji, is_flag class && not odd)
+
+abbrev rule : Facts → Kind → Bool
+rule (none, linker, emoji, joined, odd) kind = true
+rule (some before, linker, emoji, joined, odd) (class, conj, pictographic) =
+    cond (is_CR before && is_LF class) false
+      (cond (is_control before) true
+        (cond (is_control class) true
+          (cond (gb6 before class || gb7 before class || gb8 before class) false
+            (cond (gb9_9a class || gb9b before) false
+              (cond (linker && is_consonant conj) false (cond (joined && pictographic) false (cond (odd && is_flag class) false true)))))))
+
+facts_after : (back : List ℕ) (c : ℕ) → facts (c ∷ back) ≡ after (facts back) (kind_of c)
+facts_after [] c = refl
+facts_after (b ∷ back) c = refl
+
+rule_is : (back : List ℕ) (c : ℕ) → is_break back c ≡ rule (facts back) (kind_of c)
+rule_is [] c = refl
+rule_is (b ∷ back) c = refl
+
+-- ---- Comparing
+
+abbrev same_bool : Bool → Bool → Bool
+same_bool true y = y
+same_bool false true = false
+same_bool false false = true
+
+same_bool_sound : (x y : Bool) → same_bool x y ≡ true → x ≡ y
+same_bool_sound true true e = refl
+same_bool_sound true false e = sym e
+same_bool_sound false true e = e
+same_bool_sound false false e = refl
+
+abbrev number : GraphemeBreak → ℕ
+number GraphemeBreak.Other = 0
+number GraphemeBreak.CR = 1
+number GraphemeBreak.LF = 2
+number GraphemeBreak.Control = 3
+number GraphemeBreak.Extend = 4
+number GraphemeBreak.RegionalIndicator = 5
+number GraphemeBreak.Prepend = 6
+number GraphemeBreak.SpacingMark = 7
+number GraphemeBreak.HangulL = 8
+number GraphemeBreak.HangulV = 9
+number GraphemeBreak.HangulT = 10
+number GraphemeBreak.HangulLV = 11
+number GraphemeBreak.HangulLVT = 12
+number GraphemeBreak.ZWJ = 13
+
+abbrev all : List GraphemeBreak
+all = GraphemeBreak.Other ∷ GraphemeBreak.CR ∷ GraphemeBreak.LF ∷ GraphemeBreak.Control ∷ GraphemeBreak.Extend ∷ GraphemeBreak.RegionalIndicator ∷ GraphemeBreak.Prepend ∷ GraphemeBreak.SpacingMark ∷ GraphemeBreak.HangulL ∷ GraphemeBreak.HangulV ∷ GraphemeBreak.HangulT ∷ GraphemeBreak.HangulLV ∷ GraphemeBreak.HangulLVT ∷ GraphemeBreak.ZWJ ∷ []
+
+back_ : (x : GraphemeBreak) → get_or all (number x) GraphemeBreak.Other ≡ x
+back_ GraphemeBreak.Other = refl
+back_ GraphemeBreak.CR = refl
+back_ GraphemeBreak.LF = refl
+back_ GraphemeBreak.Control = refl
+back_ GraphemeBreak.Extend = refl
+back_ GraphemeBreak.RegionalIndicator = refl
+back_ GraphemeBreak.Prepend = refl
+back_ GraphemeBreak.SpacingMark = refl
+back_ GraphemeBreak.HangulL = refl
+back_ GraphemeBreak.HangulV = refl
+back_ GraphemeBreak.HangulT = refl
+back_ GraphemeBreak.HangulLV = refl
+back_ GraphemeBreak.HangulLVT = refl
+back_ GraphemeBreak.ZWJ = refl
+
+abbrev same_last : Option GraphemeBreak → Option GraphemeBreak → Bool
+same_last none none = true
+same_last (some x) (some y) = eqb (number x) (number y)
+same_last none (some y) = false
+same_last (some x) none = false
+
+same_last_sound : (x y : Option GraphemeBreak) → same_last x y ≡ true → x ≡ y
+same_last_sound none none e = refl
+same_last_sound none (some y) e = grind
+same_last_sound (some x) none e = grind
+same_last_sound (some x) (some y) e =
+    let numbers : number x ≡ number y = grind_qf only (e) in
+    ap some (sym (back_ x) ∙ ap (λ i. get_or all i GraphemeBreak.Other) numbers ∙ back_ y)
+
+abbrev is_state : Option Facts → Facts → Bool
+is_state none f = false
+is_state (some (a, b, c, d, e)) (a', b', c', d', e') =
+    same_last a a' && (same_bool b b' && (same_bool c c' && (same_bool d d' && same_bool e e')))
+
+is_state_sound : (o : Option Facts) (f : Facts) → is_state o f ≡ true → o ≡ some f
+is_state_sound none f e = grind
+is_state_sound (some (a, b, c, d, e)) (a', b', c', d', e') h =
+    let p : (same_last a a' ≡ true) × (same_bool b b' ≡ true) × (same_bool c c' ≡ true) × (same_bool d d' ≡ true) × (same_bool e e' ≡ true) =
+      grind_qf only (h) in
+    ap (λ v. some (v, b, c, d, e)) (same_last_sound a a' p.0) ∙ ap (λ v. some (a', v, c, d, e)) (same_bool_sound b b' p.1)
+    ∙ ap (λ v. some (a', b', v, d, e)) (same_bool_sound c c' p.2) ∙ ap (λ v. some (a', b', c', v, e)) (same_bool_sound d d' p.3)
+    ∙ ap (λ v. some (a', b', c', d', v)) (same_bool_sound e e' p.4)
+
+-- ---- The whole table, by computation
+
+abbrev start : Facts
+start = (none, false, false, false, false)
+
+abbrev plain : Kind
+plain = (GraphemeBreak.Other, Conjunct.NoConjunct, false)
+
+abbrev entry : ℕ → ℕ → ℕ
+entry s k = get_or tables-NEXT-value (s * 32 + k) 0
+
+abbrev fact_at : ℕ → Facts
+fact_at s = get_or states s start
+
+abbrev kind_at : ℕ → Kind
+kind_at k = get_or break_kinds k plain
+
+abbrev is_right : ℕ → ℕ → Bool
+is_right s k =
+    ltb (bit_and (entry s k) 127) 24
+    && (is_state (get_elem? states (bit_and (entry s k) 127)) (after (fact_at s) (kind_at k))
+      && same_bool (leb 128 (entry s k)) (rule (fact_at s) (kind_at k)))
+
+all_right : (s : ℕ) → s < 24 → all_below 19 (is_right s) ≡ true
+all_right = of_all_below 24 (λ s. all_below 19 (is_right s)) refl
+
+right_at : (s k : ℕ) → s < 24 → k < 19
+    → (bit_and (entry s k) 127 < 24) × (get_elem? states (bit_and (entry s k) 127) ≡ some (after (fact_at s) (kind_at k)))
+      × (leb 128 (entry s k) ≡ rule (fact_at s) (kind_at k))
+right_at s k s_less k_less =
+    let e = of_all_below 19 (is_right s) (all_right s s_less) k k_less in
+    let p : (ltb (bit_and (entry s k) 127) 24 ≡ true)
+          × (is_state (get_elem? states (bit_and (entry s k) 127)) (after (fact_at s) (kind_at k)) ≡ true)
+          × (same_bool (leb 128 (entry s k)) (rule (fact_at s) (kind_at k)) ≡ true) =
+      grind_qf only (e) in
+    (grind_qf only (p.0), is_state_sound _ _ p.1, same_bool_sound _ _ p.2)
+
+-- ---- The answers
+
+got : {A : Type 0} (xs : List A) (i : ℕ) (x d : A) → get_elem? xs i ≡ some x → get_or xs i d ≡ x
+got [] i x d e = grind
+got (y ∷ xs) zero x d e = grind
+got (y ∷ xs) (suc i) x d e = got xs i x d e
+
+pub impl-Breaker-next-returns : impl-Breaker-next-returns-goal
+impl-Breaker-next-returns known back read =
+    let s = known.args.self.old.state in
+    let k = known.break_kind.result in
+    let c = known.args.code in
+    let value = known.element-value.value in
+    let is_entry : entry s k ≡ value = got tables-NEXT-value (s * 32 + k) value 0 known.element-value.is in
+    let state_is : fact_at s ≡ facts back = got states s (facts back) start read in
+    let kind_is : kind_at k ≡ kind_of c =
+      got break_kinds k (kind_of c) plain (known.break_kind.ensures.value c known.ranges.code known.class.ensures.value) in
+    let right = right_at s k known.requires known.break_kind.ensures.bound in
+    (ap (leb 128) (sym is_entry) ∙ right.2 ∙ ap (λ f. rule f (kind_at k)) state_is ∙ ap (rule (facts back)) kind_is ∙ sym (rule_is back c),
+      ap (λ b. get_elem? states b.state) known.end-self ∙ ap (λ v. get_elem? states (bit_and v 127)) (sym is_entry) ∙ right.1
+        ∙ ap (λ f. some (after f (kind_at k))) state_is ∙ ap (λ q. some (after (facts back) q)) kind_is
+        ∙ ap some (sym (facts_after back c)))
+
+pub impl-Breaker-next-returns-clause-bound : impl-Breaker-next-returns-clause-bound-goal
+impl-Breaker-next-returns-clause-bound known =
+    let s = known.args.self.old.state in
+    let k = known.break_kind.result in
+    let is_entry : entry s k ≡ known.element-value.value = got tables-NEXT-value (s * 32 + k) known.element-value.value 0 known.element-value.is in
+    subst (λ v. v < 24) (ap (λ v. bit_and v 127) is_entry ∙ sym (ap (λ b. b.state) known.end-self))
+      (right_at s k known.requires known.break_kind.ensures.bound).0

@@ -1,0 +1,36 @@
+-- Whole texts
+from RattleGenerated.Prelude use ThisTarget
+mod Texts {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌<◌
+from Rattle.graphemes.crate.needs {𝓁} use breaks-loop-code-preserved-goal, breaks-returns-goal
+from Rattle.graphemes.specs use HasRead, breaks_from, is_break
+from Rattle.graphemes.specs use breaks as breaks_of
+from std.Bool use Bool
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+joined : (a : List Bool) (x : Bool) (b : List Bool) → (a ++ (x ∷ [])) ++ b ≡ a ++ (x ∷ b)
+joined [] x b = refl
+joined (y ∷ a) x b = ap (λ l. y ∷ l) (joined a x b)
+
+no_more : (a : List Bool) → a ++ [] ≡ a
+no_more [] = refl
+no_more (y ∷ a) = ap (λ l. y ∷ l) (no_more a)
+
+pub breaks-loop-code-preserved : breaks-loop-code-preserved-goal
+breaks-loop-code-preserved known =
+    let c = known.in-Some.field-0.now in
+    let is : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let (back, read, whole) = known.loop-code.invariant.1 in
+    let one = known.next-2.ensures.value back read in
+    let out = known.loop-code.out in
+    let rest = breaks_from (c ∷ back) known.borrow-next.new in
+    (known.next-2.ensures.bound, (c ∷ back, one.1,
+      whole ∙ ap (λ l. out ++ breaks_from back l) is ∙ ap (λ b. out ++ (b ∷ rest)) (sym one.0) ∙ sym (joined out known.next-2.result rest)
+        ∙ ap (λ l. l ++ rest) (sym known.push.ensures.value)))
+
+pub breaks-returns : breaks-returns-goal
+breaks-returns known =
+    let is : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    let (back, read, whole) = known.loop-code.invariant.1 in
+    sym (whole ∙ ap (λ l. known.loop-code.out ++ breaks_from back l) is ∙ no_more known.loop-code.out)

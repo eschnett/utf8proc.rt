@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌
+from Rattle.graphemes.crate.given use breaks-given
+from Rattle.graphemes.specs use HasRead, breaks_from
+from Rattle.graphemes.specs use breaks as breaks_of
+from std.List use List, ◌++◌
+from std.Path use ◌≡◌
+
+-- What is written, and what the rules say of the rest after what was read, make up the whole.
+abbrev pub breaks {𝓁} : breaks-given {𝓁, _}
+breaks = record {
+  loop-code = λ now.
+      (now.breaker.state < 24)
+      × ((back : List ℕ) × HasRead now.breaker back
+        × (breaks_of now.args.codes.now ≡ now.out ++ breaks_from back now.code-iterator));
+}
