@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "rattle_driver",
+    o3 = True,
+    proved = False,  # It only tests. The crates that it calls have proved builds of their own.
+    deps = [
+        "//graphemes",
+        "//unicode",
+        "//utf8",
+        "@rattle//library/std",
+    ],
+)

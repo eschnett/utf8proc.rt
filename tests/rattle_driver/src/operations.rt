@@ -1,0 +1,194 @@
+//! The operations of the protocol.
+
+use graphemes::Breaker;
+use unicode::types::GraphemeBreak;
+
+use crate::streams::push_number;
+
+const INVALID_UTF8: i32 = -3;
+
+/// Why the driver has to stop.
+pub struct Failure {
+    pub message: String,
+}
+
+impl Failure {
+    pub fn new(message: &str) -> Failure {
+        Failure { message: message.to_string() }
+    }
+}
+
+/// utf8proc's number for a grapheme class.
+fn boundclass(class: GraphemeBreak) -> u8 {
+    match class {
+        GraphemeBreak::Other => 1,
+        GraphemeBreak::CR => 2,
+        GraphemeBreak::LF => 3,
+        GraphemeBreak::Control => 4,
+        GraphemeBreak::Extend => 5,
+        GraphemeBreak::HangulL => 6,
+        GraphemeBreak::HangulV => 7,
+        GraphemeBreak::HangulT => 8,
+        GraphemeBreak::HangulLV => 9,
+        GraphemeBreak::HangulLVT => 10,
+        GraphemeBreak::RegionalIndicator => 11,
+        GraphemeBreak::SpacingMark => 12,
+        GraphemeBreak::Prepend => 13,
+        GraphemeBreak::ZWJ => 14,
+    }
+}
+
+const PICTOGRAPHIC: u8 = 19;
+
+/// Whether the functions that take a code point agree with the methods of its class.
+fn agrees(code: u32, class: unicode::Class) -> bool {
+    unicode::category(code) == class.category()
+        && unicode::combining_class(code) == class.combining_class()
+        && unicode::bidi_class(code) == class.bidi_class()
+        && unicode::is_mirrored(code) == class.is_mirrored()
+        && unicode::grapheme_break(code) == class.grapheme_break()
+        && unicode::conjunct(code) == class.conjunct()
+        && unicode::is_default_ignorable(code) == class.is_default_ignorable()
+        && unicode::is_pictographic(code) == class.is_pictographic()
+        && unicode::width(code) == class.width()
+        && unicode::is_ambiguous(code) == class.is_ambiguous()
+}
+
+/// The library has no decomposition type, `islower` and `isupper` yet. These are 0, and the tests know that.
+pub fn properties(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
+    for &code in codes {
+        let class = unicode::class(code);
+        if !agrees(code, class) {
+            return Err(Failure { message: format!("a function and a method differ at {code:#x}") });
+        }
+        // The enums of categories, bidi classes and conjunct classes have utf8proc's order.
+        out.push(class.category() as u8);
+        out.push(class.combining_class());
+        out.push(match class.bidi_class() {
+            Some(bidi) => bidi as u8 + 1,
+            None => 0,
+        });
+        out.push(0);
+        out.push(class.width());
+        out.push(if class.is_pictographic() { PICTOGRAPHIC } else { boundclass(class.grapheme_break()) });
+        out.push(class.conjunct() as u8);
+        out.push(class.is_mirrored() as u8 + class.is_default_ignorable() as u8 * 2 + class.is_ambiguous() as u8 * 4);
+        push_number(out, unicode::uppercase(code));
+        push_number(out, unicode::lowercase(code));
+        push_number(out, unicode::titlecase(code));
+    }
+    Ok(0)
+}
+
+/// Bytes that aren't part of the text, before and after it. The library must not look at them. If it reads too far, it finds
+/// the rest of a sequence that is cut off.
+const BEFORE: [u8; 3] = [0xff, 0xff, 0xff];
+const AFTER: [u8; 3] = [0x80, 0x80, 0x80];
+
+pub fn decode(text: &[u8], out: &mut Vec<u8>) -> Result<i32, Failure> {
+    if text.len() == 0 {
+        return Err(Failure::new("nothing to decode"));
+    }
+    let mut buffer: Vec<u8> = Vec::new();
+    buffer.extend_from_slice(&BEFORE);
+    buffer.extend_from_slice(text);
+    buffer.extend_from_slice(&AFTER);
+    let end = BEFORE.len() + text.len();
+    let inside = &buffer[..end];
+
+    let found = utf8::first(inside, BEFORE.len());
+    if found != utf8::first(&inside[BEFORE.len()..], 0) {
+        return Err(Failure::new("`first` depends on what is before the character"));
+    }
+
+    // The rest of the text, which the protocol doesn't ask for.
+    let mut codes: Vec<u32> = Vec::new();
+    let mut at = BEFORE.len();
+    while at < end {
+        let Some((code, length)) = utf8::first(inside, at) else { break };
+        if length == 0 {
+            return Err(Failure::new("`first` found a character without bytes"));
+        }
+        codes.push(code);
+        at += length;
+    }
+    let agree = match utf8::decode_all(&inside[BEFORE.len()..]) {
+        Some(all) => at == end && all[..] == codes[..],
+        None => at < end,
+    };
+    if !agree {
+        return Err(Failure::new("`decode_all` and `first` differ"));
+    }
+
+    match found {
+        Some((code, length)) => {
+            push_number(out, length as u32);
+            push_number(out, code);
+            Ok(0)
+        }
+        None => Ok(INVALID_UTF8),
+    }
+}
+
+/// No byte of UTF-8. The library must leave it where it writes nothing.
+const EMPTY: u8 = 0xfe;
+
+pub fn encode(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
+    let mut written: Vec<u8> = Vec::new();
+    written.resize(4 * codes.len(), EMPTY);
+    let mut at = 0;
+    let mut complete = true;
+    for &code in codes {
+        let length = utf8::write(&mut written, at, code);
+        let mut clean = length <= 4;
+        for i in length..4 {
+            clean = clean && written[at + i] == EMPTY;
+        }
+        if !clean {
+            return Err(Failure { message: format!("`write` changed too many bytes at {code:#x}") });
+        }
+        if utf8::size(code) != length || utf8::push(out, code) != (length > 0) {
+            return Err(Failure { message: format!("`write`, `size` and `push` differ at {code:#x}") });
+        }
+        complete = complete && length > 0;
+        at += length;
+    }
+    if out[..] != written[..at] {
+        return Err(Failure::new("`write` and `push` differ"));
+    }
+    let agree = match utf8::encode_all(codes) {
+        Some(all) => complete && all[..] == out[..],
+        None => !complete,
+    };
+    if !agree {
+        return Err(Failure::new("`encode_all` and `push` differ"));
+    }
+    Ok(0)
+}
+
+pub fn breaks(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
+    let mut breaker = Breaker::new();
+    let mut found: Vec<bool> = Vec::new();
+    for &code in codes {
+        found.push(breaker.next(code));
+    }
+    if graphemes::breaks(codes)[..] != found[..] {
+        return Err(Failure::new("`breaks` and `Breaker` differ"));
+    }
+    // The protocol asks only for the places between two characters.
+    if codes.len() > 0 && !found[0] {
+        return Err(Failure::new("no break before the first character"));
+    }
+    for i in 1..found.len() {
+        out.push(found[i] as u8);
+    }
+    Ok(0)
+}
+
+/// Each pair as if nothing were before it. So it has all rules, but GB11 needs three characters.
+pub fn breaks_without_state(codes: &[u32], out: &mut Vec<u8>) -> i32 {
+    for i in 1..codes.len() {
+        out.push(graphemes::is_break_between(codes[i - 1], codes[i]) as u8);
+    }
+    0
+}
