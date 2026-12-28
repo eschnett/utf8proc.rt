@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved on 2026-12-28. Milestones 0, 1 and 2 are done.
+Status: approved on 2026-12-28. Milestones 0 to 5 are done.
 
 ## Goal
 
@@ -50,7 +50,10 @@ Each ends with a proved build, tests against the C library, a comparison of time
 |---|---|
 | Category, combining class, bidi class, mirroring, grapheme and conjunct class, ignorable, pictographic, width | 53.0 KiB |
 | Simple upper, lower and title case | 9.9 KiB |
-| Decomposition, composition, case folding | up to 272 KiB left |
+| Kinds of characters and states for grapheme breaks | 1.0 KiB |
+| Decomposition | 52.7 KiB |
+| Composition | 8.5 KiB |
+| Case folding | up to 210 KiB left |
 
 ### 2. UTF-8
 - Decoding and encoding one character, and whole strings
@@ -65,15 +68,23 @@ Each ends with a proved build, tests against the C library, a comparison of time
 
 *Done when* it is proved that the state machine finds a break exactly where the rules have one, in any string.
 
+**Result on 2026-12-28:** proved, in `graphemes/`. The machine has 24 states and 19 kinds of characters, in a table of 768 bytes. It is about three to four times as fast as the C library. `tests/rattle_driver` connects our library to the tests.
+
 ### 4. Decomposition (NFD, NFKD)
 - Full decomposition, Hangul, and the canonical ordering of marks
 
 *Done when* it is proved that the result is what the standard defines (D65, D68, D109), that it always ends, and that it can't overrun a buffer. The C code sorts by swapping neighbours, which takes quadratic time on long runs of marks. We aim for better.
 
+**Result on 2026-12-28:** proved, in `decomposition/` (one character) and `normalization/` (order and whole texts). A long run of marks takes linear time. The tables take 52.7 KiB. The result is a `Vec`, so there is no buffer to overrun.
+
 ### 5. Composition (NFC, NFKC)
 - The composition table and the algorithm, with Hangul
 
 *Done when* it is proved that the result is what the standard defines (D117), and that normalizing twice changes nothing. This is the hardest milestone. The second theorem may need facts about the data that proofs have to compute over all pairs that compose.
+
+**Result on 2026-12-28:** proved, in `composition/` (the pairs) and `normalization/`. `normalization/lemmas/Twice.antt` has the theorems that normalizing twice changes nothing, and that a text has only one form of each kind. All of NormalizationTest.txt passes, and 200,000 random texts agree with the C library. It is 1.5 to 6 times as fast.
+
+One point is an interpretation. D117 composes `<L, C>` to a primary composite that is *canonically equivalent* to it. The spec asks for one that has the *canonical mapping* `<L, C>`. In a text that is decomposed and ordered, that should be the same, but it isn't proved.
 
 ### 6. Case, width and `map`
 - Upper, lower and title case, case folding, width, categories

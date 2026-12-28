@@ -37,3 +37,16 @@ With `--against`, a case that one driver skips is skipped for both. The output e
 **bench.py** makes its texts from a fixed seed. It takes the best of several runs, does all that twice, and prints how far the two are apart. To measure another library, implement `c_driver/bench.h` and link it with `c_driver/bench.c`. A Rattle crate can't easily offer C functions, so `rattle_bench/` has its own measuring loop. It works on the same texts and prints the same lines, but has no normalization yet. bench.py also compares the results, and ends with status 1 if they differ. For `graphemes` on `random` they do: that text has an unassigned character that is ignorable, where the C library misses a break (`unassigned-ignorable`).
 
 Not covered in the C library: `utf8proc_map_custom`, the functions with a buffer that is too small, `utf8proc_normalize_utf32` and `utf8proc_reencode` on their own, texts of 2 GB and more, running out of memory, and the fields `comp_exclusion` and `control_boundary`, which the library stores but doesn't use.
+
+## Smaller tests
+
+Each of these folders has a program in Rattle, and most have the same in C beside it. They need less than a minute.
+
+| Folder | What it does |
+|---|---|
+| `dump/`, `lookup_speed/` | Compares the properties of all code points with the C library, and times lookups |
+| `utf8_speed/` | Compares decoding and encoding by checksums, and times them |
+| `breaks_speed/` | Times grapheme breaks |
+| `decompose_dump/`, `decompose_speed/` | Compares the decomposition of all code points with a model, and times it |
+| `order_test/` | Compares the canonical ordering with its definition, and times long runs of marks |
+| `normalize_test/` | Runs NormalizationTest.txt, compares random texts with the C library, and times all four forms |
