@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compares a driver with the reference model, and optionally with another driver.
 
-    compare.py DRIVER [--against DRIVER2] [--seed N] [--seconds S] [--only NAME]
+    compare.py DRIVER [--library NAME] [--against DRIVER2] [--seed N] [--seconds S] [--only NAME]
 """
 
 import argparse
@@ -53,8 +53,9 @@ class Tester:
             self.drivers.append(Driver(os.path.abspath(args.against)))
         self.ucd = Ucd()
         self.normalizer = Normalizer(self.ucd)
-        self.judges = [expected_differences.Judge(self.ucd, self.normalizer, not args.no_known_bugs),
-                       expected_differences.Judge(self.ucd, self.normalizer)]
+        self.profiles = [expected_differences.LIBRARIES[name] for name in (args.library, args.against_library)]
+        self.judges = [expected_differences.Judge(self.ucd, self.normalizer, self.profiles[0], not args.no_known_bugs),
+                       expected_differences.Judge(self.ucd, self.normalizer, self.profiles[1])]
         self.context = suites.Context(self.ucd, self.normalizer)
 
     def rng(self, name, index=0):
@@ -89,6 +90,10 @@ class Tester:
                 self.judge_case(request, answers, known[i], result)
 
     def judge_case(self, request, answers, known, result):
+        op = request[0]
+        if any(self.profiles[k].skips(op, answer) for k, answer in enumerate(answers)):
+            result.skipped[op] += 1
+            return
         result.cases += 1
         explained = []
         for k, answer in enumerate(answers):
@@ -100,11 +105,18 @@ class Tester:
                 for name in names:
                     result.differences[name] += 1
         if len(answers) == 2:
-            a, b = answers
-            if isinstance(a, Crash) or isinstance(b, Crash) or a != b:
+            if any(isinstance(a, Crash) for a in answers) or self.comparable(op, answers[0]) != self.comparable(op, answers[1]):
                 result.unequal += 1
                 if not all(explained):
                     result.unequal_unexpected += 1
+
+    def comparable(self, op, answer):
+        """An answer without the fields that one of the libraries doesn't have."""
+        status, data = answer
+        if op == library.PROPERTIES:
+            for profile in self.profiles:
+                data = profile.clear_missing_fields(data)
+        return status, data
 
     def is_failure(self, request, k):
         """The failure that this request gives, or None."""
@@ -157,6 +169,7 @@ class Result:
     def __init__(self):
         self.cases = self.unexpected = self.unequal = self.unequal_unexpected = 0
         self.differences = collections.Counter()
+        self.skipped = collections.Counter()    # by op
         self.failures = []
 
     def fail(self, failure):
@@ -169,6 +182,7 @@ class Result:
         self.unequal += other.unequal
         self.unequal_unexpected += other.unequal_unexpected
         self.differences += other.differences
+        self.skipped += other.skipped
         self.failures = sorted(self.failures + other.failures, key=Failure.size)[:3]
 
 
@@ -224,11 +238,26 @@ def show_failure(failure, names):
             f"        expected  {show_answer(op, failure.expected)}")
 
 
+def show_skipped(skipped):
+    return ", ".join(f"{n} {OP_NAMES[op]}" for op, n in sorted(skipped.items()))
+
+
+def show_missing(profile, skipped):
+    """What the library doesn't have yet, so that nobody takes it for tested."""
+    lines = [f"  {OP_NAMES[op]}: {why}. {skipped[op]} cases skipped, in which a driver answered -100."
+             for op, why in profile.missing_operations.items()]
+    if profile.missing_fields:
+        lines.append(f"  In properties: {', '.join(profile.missing_fields)}. They are left out of the comparison.")
+    return f"\nNOT TESTED, since the library {profile.name} doesn't have it yet:\n" + "\n".join(lines) if lines else ""
+
+
 def show_suite(name, result, args):
     line = f"{name:21} {result.cases:9} cases, {result.unexpected} unexpected, " \
            f"{sum(result.differences.values())} known"
     if result.differences:
         line += " (" + ", ".join(f"{k} {v}" for k, v in sorted(result.differences.items())) + ")"
+    if result.skipped:
+        line += f"; skipped {show_skipped(result.skipped)}"
     if args.against:
         line += f"; the drivers differ in {result.unequal}, {result.unequal_unexpected} unexpected"
     return line + f"; seed {args.seed}"
@@ -251,13 +280,17 @@ def main():
     global tester
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("driver")
+    libraries = sorted(expected_differences.LIBRARIES)
+    parser.add_argument("--library", choices=libraries, default="utf8proc",
+                        help="whose driver DRIVER is, which decides what is expected of it (default utf8proc)")
     parser.add_argument("--against", metavar="DRIVER2", help="another driver, which gets the same requests")
+    parser.add_argument("--against-library", choices=libraries, default="utf8proc", help="the same for DRIVER2")
     parser.add_argument("--seed", type=int, help="default: a new one each time")
     parser.add_argument("--seconds", type=float, default=25, help="time for the random suites together (default 25)")
     parser.add_argument("--only", metavar="NAME", action="append",
                         help="run only suites whose name contains NAME (repeat it for more)")
     parser.add_argument("--no-known-bugs", action="store_true",
-                        help="the known bugs of the C library count as unexpected in DRIVER")
+                        help="the known bugs of its library count as unexpected in DRIVER")
     parser.add_argument("--jobs", type=int, default=8, help="worker processes, at most 8")
     args = parser.parse_args()
     if args.seed is None:
@@ -310,16 +343,23 @@ def main():
         total.add(results[name])
 
     print("\nKnown differences of", args.driver)
-    for d in expected_differences.DIFFERENCES:
+    for d in tester.profiles[0].differences:
         everywhere = total.differences[d.name]
         line = f"  {d.kind:6} {d.name:23} {everywhere:8} cases"
         in_properties = results["properties"].differences[d.name] if "properties" in results else 0
         if in_properties:
             line += f", {in_properties} of them code points in the suite properties"
         print(line + ("" if everywhere else " (not seen)") + "\n         " + d.reason)
-    print(f"\n{total.cases} cases, {total.unexpected} unexpected. Seed {args.seed}, "
+    for profile in dict.fromkeys(tester.profiles[:len(tester.drivers)]):
+        missing = show_missing(profile, total.skipped)
+        if missing:
+            print(missing)
+    skipped = f", {sum(total.skipped.values())} skipped" if total.skipped else ""
+    print(f"\n{total.cases} cases, {total.unexpected} unexpected{skipped}. Seed {args.seed}, "
           f"{time.monotonic() - start:.0f} s.")
-    return 1 if total.unexpected else 0
+    if not total.cases:
+        print("Nothing was tested.")
+    return 1 if total.unexpected or not total.cases else 0
 
 
 if __name__ == "__main__":
