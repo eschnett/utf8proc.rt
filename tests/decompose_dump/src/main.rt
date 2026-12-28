@@ -1,0 +1,34 @@
+//! Prints each code point whose decomposition isn't itself, for `compare.py`: a `c` or a `k`, the code point and what it becomes.
+#![dialect(Rust)]
+
+fn print(name: &str, compatibly: bool) {
+    let mut count = 0u32;
+    for code in 0..0x110100u32 {
+        // Something is there before, which has to stay.
+        let mut out: Vec<u32> = vec![7];
+        decomposition::decompose(&mut out, code, compatibly);
+        assert!(out[0] == 7);
+        if out.len() != 2 || out[1] != code {
+            print!("{name} {code}");
+            for i in 1..out.len() {
+                print!(" {}", out[i]);
+            }
+            println!("");
+        }
+        count += 1;
+    }
+    println!("{name} end {count}");
+}
+
+fn main() {
+    print("c", false);
+    print("k", true);
+    // Numbers that aren't code points
+    for code in [0x110100u32, 0x7fffffff, 0x80000000, 0xffffffff] {
+        for compatibly in [false, true] {
+            let mut out: Vec<u32> = Vec::new();
+            decomposition::decompose(&mut out, code, compatibly);
+            assert!(out.len() == 1 && out[0] == code);
+        }
+    }
+}
