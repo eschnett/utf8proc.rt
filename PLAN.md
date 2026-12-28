@@ -1,6 +1,6 @@
 # Plan
 
-Status: proposed on 2026-12-28, waiting for approval.
+Status: approved on 2026-12-28. Milestone 0 is in progress.
 
 ## Goal
 

@@ -1,0 +1,9 @@
+"""utf8proc in Rattle, proved to do what the Unicode Standard says."""
+
+module(name = "utf8proc")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "/home/eschnetter/src/rattle/rattle",
+)

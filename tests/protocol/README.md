@@ -1,0 +1,20 @@
+# The test protocol
+
+A *driver* is a program that makes one library's functions available to the tests. There is one for the C library and one for ours. It reads requests from standard input until it ends, and writes one answer for each. All numbers are little-endian.
+
+    request:  op: u8, options: u32, length: u32, then `length` bytes
+    answer:   status: i32, length: u32, then `length` bytes
+
+`status` is 0, or utf8proc's negative error code, and then the length is 0. An `op` that the driver doesn't have gives the status -100. `options` has utf8proc's bits. Text that is passed as code points is an array of `i32`.
+
+| op | Function | Payload | Answer |
+|---|---|---|---|
+| 1 | Properties | code points | 20 bytes for each: category, combining class, bidi class, decomposition type, width, boundclass, indic conjunct break (`u8` each, with utf8proc's numbers), flags (`u8`: 1 mirrored, 2 ignorable, 4 ambiguous width, 8 `islower`, 16 `isupper`), then the simple upper, lower and title case (`i32` each) |
+| 2 | Decode the first character | bytes, at least one | its length in bytes (`i32`) and the code point (`i32`) |
+| 3 | Encode | code points | the bytes of all of them, one after another |
+| 4 | Grapheme breaks with state | code points | one byte, 0 or 1, for each place between two neighbours |
+| 5 | Grapheme breaks without state | code points | the same |
+| 6 | Map | bytes | the resulting bytes |
+| 7 | Decompose | bytes | the resulting code points |
+
+Properties of a number that isn't a code point are those of an unassigned one.
