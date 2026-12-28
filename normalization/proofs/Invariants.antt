@@ -2,11 +2,11 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
-from Rattle.normalization.crate.given use by_class-given, next_class-given, order-given, sink-given
-from Rattle.normalization.specs use AllTo, AreNone, IsPartly, IsSinking, buckets, of_class
+from Rattle.normalization.crate.given use by_class-given, marks_end-given, next_class-given, settle-given, order-given, sink-given
+from Rattle.normalization.specs use AllTo, AreMarks, AreNone, HasRun, IsPartly, IsSinking, buckets, of_class
 from std.List use List, ◌++◌
 from std.Path use ◌≡◌
-from native.List use length
+from native.List use drop, length, take
 
 abbrev pub sink {𝓁} : sink-given {𝓁, _}
 sink = record {
@@ -16,7 +16,7 @@ sink = record {
 
 abbrev pub order {𝓁} : order-given {𝓁, _}
 order = record {
-  loop-next = λ now. IsPartly now.args.codes.old now.codes.old now.next now.last × (now.next ≤ length now.codes.old);
+  loop-next = λ now. IsPartly now.args.codes.old now.codes.old now.next now.last × HasRun now.codes.old now.start now.next;
   loop-next-measure = λ now. length now.codes - now.next;
 }
 
@@ -33,4 +33,18 @@ by_class = record {
   loop-class = λ now. (now.out ≡ buckets now.class now.args.marks.now) × (now.class ≤ 255) × (0 < now.class → AllTo 255 now.args.marks.now);
   loop-class-measure = λ now. 255 - now.class;
   loop-code = λ now. (now.out ++ of_class now.class now.code-iterator ≡ buckets now.class now.args.marks.now) × (now.class ≤ 255);
+}
+
+abbrev pub settle {𝓁} : settle-given {𝓁, _}
+settle = record {
+  loop-index = λ now.
+      (now.run.old ≡ take now.index now.sorted ++ drop now.index now.args.run.old) × (now.index ≤ length now.args.run.old)
+      × (length now.sorted ≡ length now.args.run.old);
+  loop-index-measure = λ now. length now.run - now.index;
+}
+
+abbrev pub marks_end {𝓁} : marks_end-given {𝓁, _}
+marks_end = record {
+  loop-end = λ now. AreMarks now.args.codes.now now.args.from now.end × (now.end ≤ length now.args.codes.now);
+  loop-end-measure = λ now. length now.args.codes - now.end;
 }

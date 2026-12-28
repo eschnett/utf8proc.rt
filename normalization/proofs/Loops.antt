@@ -1,0 +1,153 @@
+-- The answers for runs and for the main loop
+from RattleGenerated.Prelude use ThisTarget
+mod Loops {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.needs {𝓁} use
+    settle-loop-index-init-goal, settle-loop-index-preserved-goal, settle-returns-goal,
+    marks_end-loop-end-init-goal, marks_end-loop-end-preserved-goal, settle_all-settle-requires-goal,
+    settle_all-returns-goal, order-loop-next-init-goal, order-loop-next-preserved-goal,
+    order-loop-next-preserved-2-goal, order-loop-next-preserved-3-goal, order-settle_all-next-requires-clause-unnamed-1-goal,
+    order-loop-next-preserved-4-goal, order-returns-goal
+from Rattle.normalization.crate.proofs.Order use all_done, begins, keeps, puts
+from Rattle.normalization.crate.proofs.Runs use
+    all_copied, all_marks, copied, length_reorders, longer_run, new_run, no_marks, no_run, one_more_mark, one_run, settled, sunk_run
+from Rattle.normalization.specs use AllFrom, AreMarks, HasOrder, HasRun, IsPartly, IsSettled
+from Rattle.unicode.specs.Properties use combining_class
+from native.List use drop, get_elem?, length, take
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub settle-loop-index-init : settle-loop-index-init-goal
+settle-loop-index-init known = (refl, omega, sym (length_reorders _ _ known.by_class-sorted.ensures.value.0))
+
+pub settle-loop-index-preserved : settle-loop-index-preserved-goal
+settle-loop-index-preserved known =
+    let old = known.args.run.old in
+    let sorted = known.by_class-sorted.result in
+    let i = known.loop-index.index in
+    let is : known.deref-run.result.now ≡ sorted = grind only (known.deref-run.ensures.value) in
+    let less : i < length old = omega (known.loop-index-test.is, known.len.ensures.value, known.loop-index.run-keeps_length) in
+    let (y, at_y) = found old i less in
+    (ap (λ l. l) (copied known.loop-index.run old sorted i known.element-value.value y known.loop-index.invariant.0
+        (subst (λ l. get_elem? l i ≡ some known.element-value.value) is known.element-value.is) at_y (omega (less, known.loop-index.invariant.2)))
+      ∙ ap (λ n. take n sorted ++ drop n old) (sym known.index.is),
+      omega (known.index.is, less), known.loop-index.invariant.2)
+  where
+    found : (l : List ℕ) (i : ℕ) → i < length l → (y : ℕ) × (get_elem? l i ≡ some y)
+    found [] i h = absurd (omega h)
+    found (y ∷ l) zero h = (y, refl)
+    found (y ∷ l) (suc i) h = found l i (omega h)
+
+pub settle-returns : settle-returns-goal
+settle-returns known =
+    let old = known.args.run.old in
+    subst (HasOrder old)
+      (sym (known.end-run ∙ all_copied known.loop-index.run old known.by_class-sorted.result known.loop-index.index known.loop-index.invariant.0
+        (omega (known.loop-index-test.is, known.len.ensures.value, known.loop-index.run-keeps_length)) known.loop-index.invariant.2))
+      known.by_class-sorted.ensures.value
+
+pub marks_end-loop-end-init : marks_end-loop-end-init-goal
+marks_end-loop-end-init known = (no_marks known.args.codes.now known.args.from known.requires, known.requires)
+
+pub marks_end-loop-end-preserved : marks_end-loop-end-preserved-goal
+marks_end-loop-end-preserved known =
+    let c = known.element-codes.value in
+    let some_ : 0 < combining_class c =
+      subst (λ n. 0 < n) known.combining_class.ensures.value (grind_qf only (known.if-combining_class-eq0.is)) in
+    (subst (AreMarks known.args.codes.now known.args.from) (sym known.end.is)
+        (one_more_mark known.args.codes.now known.args.from known.loop-end.end c known.loop-end.invariant.0 known.element-codes.is some_),
+      omega (known.end.is, known.loop-end-test.is, known.len.ensures.value))
+
+pub settle_all-settle-requires : settle_all-settle-requires-goal
+settle_all-settle-requires known =
+    let end = known.marks_end-end.result in
+    let is : known.split_at_mut-run.result.0.old ≡ take (end - known.args.start) (drop known.args.start known.args.codes.old) =
+      known.split_at_mut-run.ensures.front ∙ ap (take (end - known.args.start)) known.split_at_mut-rest.ensures.rest in
+    subst (AllFrom 1) (sym is)
+      (all_marks known.args.codes.old known.args.start known.args.next end known.requires.unnamed-1 known.marks_end-end.ensures.value)
+
+pub settle_all-returns : settle_all-returns-goal
+settle_all-returns known =
+    let old = known.args.codes.old in
+    let new = known.args.codes.new in
+    let start = known.args.start in
+    let end = known.marks_end-end.result in
+    let run = known.split_at_mut-run.result.0.old in
+    let sorted = known.borrow-settle.new in
+    let run_is : run ≡ take (end - start) (drop start old) =
+      known.split_at_mut-run.ensures.front ∙ ap (take (end - start)) known.split_at_mut-rest.ensures.rest in
+    let new_is : new ≡ take start old ++ (sorted ++ drop (end - start) (drop start old)) =
+      known.end-codes ∙ known.split_at_mut-rest.ensures.writes_back
+      ∙ ap (λ l. l ++ known.split_at_mut-rest.result.1.new) (known.end-value-field-0 ∙ known.split_at_mut-rest.ensures.front)
+      ∙ ap (λ l. take start old ++ l) (known.end-rest ∙ known.split_at_mut-run.ensures.writes_back
+        ∙ ap (λ l. l ++ known.split_at_mut-run.result.1.new) known.end-run
+        ∙ ap (λ l. sorted ++ l) (known.end-value-field-1 ∙ known.split_at_mut-run.ensures.rest
+          ∙ ap (drop (end - start)) known.split_at_mut-rest.ensures.rest)) in
+    let there : get_elem? new (end - 1) ≡ some known.element-codes.value =
+      ap (λ l. get_elem? l (end - 1)) known.end-codes ∙ known.element-codes.is in
+    one_run old new start known.args.next end known.combining_class.result known.requires.unnamed-1 known.marks_end-end.ensures.value
+      known.requires.some run sorted run_is known.settle.ensures.value new_is
+      (subst (AllFrom 1) (sym run_is)
+        (all_marks old start known.args.next end known.requires.unnamed-1 known.marks_end-end.ensures.value))
+      (λ c at_end. ap combining_class (same_value c known.element-codes.value (sym at_end ∙ there)) ∙ sym known.combining_class.ensures.value)
+      (known.element-codes.value, there)
+  where
+    same_value : (a b : ℕ) → some a ≡ some b → a ≡ b
+    same_value a b e = grind
+
+pub order-loop-next-init : order-loop-next-init-goal
+order-loop-next-init known = (begins known.args.codes.old, no_run known.args.codes.old)
+
+pub order-loop-next-preserved : order-loop-next-preserved-goal
+order-loop-next-preserved known =
+    let c = known.element-codes.value in
+    let zero_ : combining_class c ≡ 0 = sym known.combining_class-class.ensures.value ∙ known.if-class-eq0.is in
+    let now = known.loop-next.codes in
+    (subst (λ n. IsPartly known.args.codes.old now n 0) (sym known.next.is)
+        (subst (IsPartly known.args.codes.old now (known.loop-next.next + 1)) zero_
+          (keeps known.args.codes.old now known.loop-next.next known.loop-next.last c known.loop-next.invariant.0 known.element-codes.is (inr zero_))),
+      subst (λ n. HasRun now n n) (sym known.next.is) (new_run now known.loop-next.next c known.element-codes.is zero_))
+
+pub order-loop-next-preserved-2 : order-loop-next-preserved-2-goal
+order-loop-next-preserved-2 known =
+    let c = known.element-codes.value in
+    let its = known.combining_class-class.ensures.value in
+    let now = known.loop-next.codes in
+    (subst (λ n. IsPartly known.args.codes.old now n known.combining_class-class.result) (sym known.next.is)
+        (subst (IsPartly known.args.codes.old now (known.loop-next.next + 1)) (sym its)
+          (keeps known.args.codes.old now known.loop-next.next known.loop-next.last c known.loop-next.invariant.0 known.element-codes.is
+            (inl (subst (λ n. known.loop-next.last ≤ n) its known.if-class-last.is)))),
+      subst (HasRun now known.loop-next.start) (sym known.next.is)
+        (longer_run now known.loop-next.start known.loop-next.next c known.loop-next.invariant.1 known.element-codes.is
+          (subst (λ n. 0 < n) its (grind_qf only (known.if-class-eq0.is)))))
+
+pub order-loop-next-preserved-3 : order-loop-next-preserved-3-goal
+order-loop-next-preserved-3 known =
+    let now = known.loop-next.codes in
+    let new = known.borrow-sink.new in
+    let class = known.combining_class-class.result in
+    let some_ : 0 < class = grind_qf only (known.if-class-eq0.is) in
+    (subst (λ n. IsPartly known.args.codes.old new n known.loop-next.last) (sym known.next.is)
+        (puts known.args.codes.old now new known.loop-next.next known.loop-next.last class known.loop-next.invariant.0 known.sink.ensures.value some_
+          known.if-class-last.is),
+      subst (HasRun new known.loop-next.start) (sym known.next.is)
+        (sunk_run now new known.loop-next.start known.loop-next.next class known.loop-next.invariant.1 known.sink.ensures.value some_))
+
+pub order-settle_all-next-requires-clause-unnamed-1 : order-settle_all-next-requires-clause-unnamed-1-goal
+order-settle_all-next-requires-clause-unnamed-1 known =
+    longer_run known.loop-next.codes known.loop-next.start known.loop-next.next known.element-codes.value known.loop-next.invariant.1
+      known.element-codes.is
+      (subst (λ n. 0 < n) known.combining_class-class.ensures.value (grind_qf only (known.if-class-eq0.is)))
+
+pub order-loop-next-preserved-4 : order-loop-next-preserved-4-goal
+order-loop-next-preserved-4 known =
+    settled known.args.codes.old known.loop-next.codes known.borrow-settle_all.new known.loop-next.start known.loop-next.next
+      (known.loop-next.next + 1) known.loop-next.last known.settle_all-next.result.0 known.settle_all-next.result.1 known.loop-next.invariant.0 known.settle_all-next.ensures.value
+      (omega (known.if-next-lt64.is)) (omega (known.if-next-lt64.is))
+
+pub order-returns : order-returns-goal
+order-returns known =
+    all_done known.args.codes.old known.loop-next.codes known.args.codes.new known.loop-next.next known.loop-next.last known.loop-next.invariant.0
+      (omega (known.loop-next-test.is, known.len.ensures.value)) known.end-codes

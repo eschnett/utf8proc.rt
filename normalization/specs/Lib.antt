@@ -98,3 +98,40 @@ of_class class (c ∷ codes) = cond (eqb (combining_class c) class) (c ∷ of_cl
 abbrev pub buckets : ℕ → List ℕ → List ℕ
 buckets zero codes = []
 buckets (suc n) codes = buckets n codes ++ of_class (suc n) codes
+
+-- The characters from `from` up to `to` are marks.
+pub record AreMarks (codes : List ℕ) (from to : ℕ) : Type 0 where
+  pub before : List ℕ
+  pub marks : List ℕ
+  pub after : List ℕ
+  pub is : codes ≡ before ++ (marks ++ after)
+  pub starts_at : length before ≡ from
+  pub ends_at : from + length marks ≡ to
+  pub all : AllFrom 1 marks
+
+-- The run of marks before `next` begins at `start`.
+pub record HasRun (now : List ℕ) (start next : ℕ) : Type 0 where
+  pub front : List ℕ
+  pub run : List ℕ
+  pub rest : List ℕ
+  pub is : now ≡ front ++ (run ++ rest)
+  pub starts_at : length front ≡ start
+  pub ends_at : start + length run ≡ next
+  pub all : AllFrom 1 run
+  pub fresh : last_class front ≡ 0
+
+-- The whole run, which goes on up to `end`, is in order now, and its last mark has the class `last`.
+pub record IsSettled (old new : List ℕ) (start next end last : ℕ) : Type 0 where
+  pub front : List ℕ
+  pub run : List ℕ
+  pub sorted : List ℕ
+  pub rest : List ℕ
+  pub was : old ≡ front ++ (run ++ rest)
+  pub is : new ≡ front ++ (sorted ++ rest)
+  pub starts_at : length front ≡ start
+  pub ends_at : start + length run ≡ end
+  pub goes_on : next ≤ end
+  pub order : HasOrder run sorted
+  pub all : AllFrom 1 run
+  pub its_last : last_class sorted ≡ last
+  pub fresh : last_class front ≡ 0

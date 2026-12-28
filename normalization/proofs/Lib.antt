@@ -3,12 +3,18 @@ mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 pub mod Lists
 pub mod Order
 pub mod Buckets
+pub mod Runs
 pub mod Answers
 pub mod Classes
+pub mod Loops
+pub from Rattle.normalization.crate.proofs.Loops {𝓁} use
+    settle-loop-index-init, settle-loop-index-preserved, settle-returns,
+    marks_end-loop-end-init, marks_end-loop-end-preserved, settle_all-settle-requires,
+    settle_all-returns, order-loop-next-init, order-loop-next-preserved,
+    order-loop-next-preserved-2, order-loop-next-preserved-3, order-settle_all-next-requires-clause-unnamed-1,
+    order-loop-next-preserved-4, order-returns
 pub from Rattle.normalization.crate.proofs.Classes {𝓁} use
     by_class-loop-class-preserved, by_class-loop-code-init, by_class-loop-code-preserved, by_class-returns
 pub from Rattle.normalization.crate.proofs.Answers {𝓁} use
-    sink-loop-place-init, sink-returns-then-combining_class-class, sink-loop-place-preserved,
-    sink-returns, order-loop-next-init, order-loop-next-preserved,
-    order-returns
+    sink-loop-place-init, sink-loop-place-preserved, sink-returns, sink-returns-then-combining_class-class
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

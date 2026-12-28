@@ -1,0 +1,267 @@
+-- Runs of marks, with no reference to the program
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.normalization.crate.proofs.Lists use at_split, joined, last_of, length_joined, no_more, same_parts, split_at
+from Rattle.normalization.crate.proofs.Order use goes_back, last_with, ordered_joined, puts, then
+from Rattle.normalization.crate.proofs.Buckets use in_front, inside
+from Rattle.normalization.specs use
+    AllAbove, AllFrom, AreMarks, HasOrder, HasRun, HasSunk, IsOrdered, IsPartly, IsReorderable, IsSettled, IsSinking, Reorders, last_class
+from Rattle.unicode.specs.Properties use combining_class
+from native.List use drop, get_elem?, length, set, take
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Lists
+
+pub taken : (a b : List ℕ) (n : ℕ) → length a ≡ n → (take n (a ++ b) ≡ a) × (drop n (a ++ b) ≡ b)
+taken [] b zero e = (refl, refl)
+taken [] b (suc n) e = absurd (omega e)
+taken (x ∷ a) b zero e = absurd (omega e)
+taken (x ∷ a) b (suc n) e = let r = taken a b n (omega e) in (ap (λ l. x ∷ l) r.0, r.1)
+
+pub take_next : (l : List ℕ) (i x : ℕ) → get_elem? l i ≡ some x → take (i + 1) l ≡ take i l ++ (x ∷ [])
+take_next l i x found =
+    let r = split_at l i x found in
+    let whole : l ≡ (r.before ++ (x ∷ [])) ++ r.after = r.is ∙ sym (joined r.before (x ∷ []) r.after) in
+    ap (take (i + 1)) whole ∙ (taken (r.before ++ (x ∷ [])) r.after (i + 1) (length_joined r.before (x ∷ []) ∙ omega (r.size))).0
+    ∙ ap (λ l. l ++ (x ∷ [])) (sym (ap (take i) r.is ∙ (taken r.before (x ∷ r.after) i r.size).0))
+
+pub drop_here : (l : List ℕ) (i x : ℕ) → get_elem? l i ≡ some x → drop i l ≡ x ∷ drop (i + 1) l
+drop_here l i x found =
+    let r = split_at l i x found in
+    let whole : l ≡ (r.before ++ (x ∷ [])) ++ r.after = r.is ∙ sym (joined r.before (x ∷ []) r.after) in
+    ap (drop i) r.is ∙ (taken r.before (x ∷ r.after) i r.size).1
+    ∙ ap (λ l. x ∷ l) (sym (ap (drop (i + 1)) whole ∙ (taken (r.before ++ (x ∷ [])) r.after (i + 1) (length_joined r.before (x ∷ []) ∙ omega (r.size))).1))
+
+pub length_reorders : (a b : List ℕ) → Reorders a b → length a ≡ length b
+length_reorders a b (Reorders.same codes) = refl
+length_reorders a b (Reorders.exchange before x y after result pair more) =
+    length_joined before (x ∷ y ∷ after) ∙ sym (length_joined before (y ∷ x ∷ after)) ∙ length_reorders _ b more
+
+pub from_joined : (low : ℕ) (a b : List ℕ) → AllFrom low a → AllFrom low b → AllFrom low (a ++ b)
+from_joined low [] b one two = two
+from_joined low (x ∷ a) b one two = (one.0, from_joined low a b one.1 two)
+
+from_exchanged : (low : ℕ) (before after : List ℕ) (x y : ℕ) → AllFrom low (before ++ (x ∷ y ∷ after)) → AllFrom low (before ++ (y ∷ x ∷ after))
+from_exchanged low [] after x y all = (all.1.0, (all.0, all.1.1))
+from_exchanged low (z ∷ before) after x y all = (all.0, from_exchanged low before after x y all.1)
+
+pub from_reorders : (low : ℕ) (a b : List ℕ) → Reorders a b → AllFrom low a → AllFrom low b
+from_reorders low a b (Reorders.same codes) all = all
+from_reorders low a b (Reorders.exchange before x y after result pair more) all =
+    from_reorders low _ b more (from_exchanged low before after x y all)
+
+-- ---- Runs
+
+pub no_run : (old : List ℕ) → HasRun old 0 0
+no_run old = record { front = []; run = []; rest = old; is = refl; starts_at = refl; ends_at = refl; all = tt; fresh = refl }
+
+-- After a character of class 0 a new run begins.
+pub new_run : (now : List ℕ) (next c : ℕ) → get_elem? now next ≡ some c → combining_class c ≡ 0 → HasRun now (next + 1) (next + 1)
+new_run now next c found zero_ =
+    let r = split_at now next c found in
+    record { front = r.before ++ (c ∷ []); run = []; rest = r.after; is = r.is ∙ sym (joined r.before (c ∷ []) r.after);
+      starts_at = length_joined r.before (c ∷ []) ∙ omega (r.size); ends_at = omega; all = tt; fresh = last_with r.before c ∙ zero_ }
+
+pub longer_run : (now : List ℕ) (start next c : ℕ) → HasRun now start next → get_elem? now next ≡ some c → 0 < combining_class c
+    → HasRun now start (next + 1)
+longer_run now start next c h found some_ =
+    let r = split_at now next c found in
+    let same_ = same_parts r.before (c ∷ r.after) (h.front ++ h.run) h.rest (sym r.is ∙ h.is ∙ sym (joined h.front h.run h.rest))
+          (r.size ∙ omega (h.starts_at, h.ends_at, length_joined h.front h.run)) in
+    record { front = h.front; run = h.run ++ (c ∷ []); rest = r.after;
+      is = h.is ∙ ap (λ l. h.front ++ (h.run ++ l)) (sym same_.1) ∙ ap (λ l. h.front ++ l) (sym (joined h.run (c ∷ []) r.after));
+      starts_at = h.starts_at; ends_at = omega (h.ends_at, length_joined h.run (c ∷ []));
+      all = from_joined 1 h.run (c ∷ []) h.all (some_, tt); fresh = h.fresh }
+
+-- ---- Where the marks end
+
+pub no_marks : (codes : List ℕ) (from : ℕ) → from ≤ length codes → AreMarks codes from from
+no_marks codes from inside_ =
+    record { before = take from codes; marks = []; after = drop from codes; is = sym (whole from codes); starts_at = size from codes inside_;
+      ends_at = omega; all = tt }
+  where
+    whole : (n : ℕ) (l : List ℕ) → take n l ++ drop n l ≡ l
+    whole zero l = refl
+    whole (suc n) [] = refl
+    whole (suc n) (x ∷ l) = ap (λ r. x ∷ r) (whole n l)
+    size : (n : ℕ) (l : List ℕ) → n ≤ length l → length (take n l) ≡ n
+    size zero l h = refl
+    size (suc n) [] h = absurd (omega h)
+    size (suc n) (x ∷ l) h = ap suc (size n l (omega h))
+
+pub one_more_mark : (codes : List ℕ) (from end c : ℕ) → AreMarks codes from end → get_elem? codes end ≡ some c → 0 < combining_class c
+    → AreMarks codes from (end + 1)
+one_more_mark codes from end c m found some_ =
+    let r = split_at codes end c found in
+    let same_ = same_parts r.before (c ∷ r.after) (m.before ++ m.marks) m.after (sym r.is ∙ m.is ∙ sym (joined m.before m.marks m.after))
+          (r.size ∙ omega (m.starts_at, m.ends_at, length_joined m.before m.marks)) in
+    record { before = m.before; marks = m.marks ++ (c ∷ []); after = r.after;
+      is = m.is ∙ ap (λ l. m.before ++ (m.marks ++ l)) (sym same_.1) ∙ ap (λ l. m.before ++ l) (sym (joined m.marks (c ∷ []) r.after));
+      starts_at = m.starts_at; ends_at = omega (m.ends_at, length_joined m.marks (c ∷ []));
+      all = from_joined 1 m.marks (c ∷ []) m.all (some_, tt) }
+
+-- ---- Copying
+
+pub copied : (now old sorted : List ℕ) (i x y : ℕ) → now ≡ take i sorted ++ drop i old → get_elem? sorted i ≡ some x → get_elem? old i ≡ some y
+    → i ≤ length sorted → set now i x ≡ take (i + 1) sorted ++ drop (i + 1) old
+copied now old sorted i x y is at_x at_y inside_ =
+    let r = split_at sorted i x at_x in
+    let size : length (take i sorted) ≡ i = ap length (ap (take i) r.is ∙ (taken r.before (x ∷ r.after) i r.size).0) ∙ r.size in
+    ap (λ l. set l i x) (is ∙ ap (λ l. take i sorted ++ l) (drop_here old i y at_y))
+    ∙ ap (λ n. set (take i sorted ++ (y ∷ drop (i + 1) old)) n x) (sym size) ∙ replaced (take i sorted) (drop (i + 1) old) y x
+    ∙ sym (joined (take i sorted) (x ∷ []) (drop (i + 1) old)) ∙ ap (λ l. l ++ drop (i + 1) old) (sym (take_next sorted i x at_x))
+  where
+    replaced : (a b : List ℕ) (y x : ℕ) → set (a ++ (y ∷ b)) (length a) x ≡ a ++ (x ∷ b)
+    replaced [] b y x = refl
+    replaced (z ∷ a) b y x = ap (λ l. z ∷ l) (replaced a b y x)
+
+pub all_copied : (now old sorted : List ℕ) (i : ℕ) → now ≡ take i sorted ++ drop i old → length old ≤ i → length sorted ≡ length old → now ≡ sorted
+all_copied now old sorted i is past same_ = is ∙ (ap (λ l. l ++ drop i old) (full sorted i (omega (past, same_))) ∙ ap (λ l. sorted ++ l) (none_ old i past)
+    ∙ no_more sorted)
+  where
+    full : (l : List ℕ) (n : ℕ) → length l ≤ n → take n l ≡ l
+    full [] zero h = refl
+    full [] (suc n) h = refl
+    full (x ∷ l) zero h = absurd (omega h)
+    full (x ∷ l) (suc n) h = ap (λ r. x ∷ r) (full l n (omega h))
+    none_ : (l : List ℕ) (n : ℕ) → length l ≤ n → drop n l ≡ []
+    none_ [] zero h = refl
+    none_ [] (suc n) h = refl
+    none_ (x ∷ l) zero h = absurd (omega h)
+    none_ (x ∷ l) (suc n) h = none_ l n (omega h)
+
+-- ---- Putting a settled run into the whole
+
+pub settled : (old now new : List ℕ) (start next seen last end last' : ℕ) → IsPartly old now next last → IsSettled now new start seen end last'
+    → start < seen → start ≤ next → IsPartly old new end last' × HasRun new start end
+settled old now new start next seen last end last' p s some_ inside_ =
+    let whole_size : length s.run ≡ length s.sorted = length_reorders s.run s.sorted s.order.0 in
+    -- what was before the run is in order
+    let front_first = same_parts s.front (s.run ++ s.rest) (take start p.done) (drop start p.done ++ p.rest)
+          (sym s.was ∙ p.is ∙ ap (λ l. l ++ p.rest) (sym (whole start p.done)) ∙ joined (take start p.done) (drop start p.done) p.rest)
+          (s.starts_at ∙ sym (size start p.done (omega (p.size, some_)))) in
+    let front_ordered : IsOrdered s.front =
+      subst IsOrdered (sym front_first.0) (started (take start p.done) (drop start p.done) (subst IsOrdered (sym (whole start p.done)) p.ordered)) in
+    let marks : AllFrom 1 s.sorted = from_reorders 1 s.run s.sorted s.order.0 s.all in
+    (record { done = s.front ++ s.sorted; rest = s.rest; is = s.is ∙ sym (joined s.front s.sorted s.rest);
+        size = length_joined s.front s.sorted ∙ omega (s.starts_at, s.ends_at, whole_size);
+        reorders = then old now new p.reorders
+          (subst (λ l. Reorders l new) (sym s.was)
+            (subst (Reorders (s.front ++ (s.run ++ s.rest))) (sym s.is) (inside s.front _ _ (in_front s.run s.sorted s.rest s.order.0))));
+        ordered = by_list s.sorted s.order.1 front_ordered;
+        its_last = ends_with s.sorted (omega (whole_size, s.ends_at, s.goes_on, some_)) ∙ s.its_last },
+      record { front = s.front; run = s.sorted; rest = s.rest; is = s.is; starts_at = s.starts_at; ends_at = omega (s.ends_at, whole_size);
+        all = marks; fresh = s.fresh })
+  where
+    whole : (n : ℕ) (l : List ℕ) → take n l ++ drop n l ≡ l
+    whole zero l = refl
+    whole (suc n) [] = refl
+    whole (suc n) (x ∷ l) = ap (λ r. x ∷ r) (whole n l)
+    size : (n : ℕ) (l : List ℕ) → n ≤ length l → length (take n l) ≡ n
+    size zero l h = refl
+    size (suc n) [] h = absurd (omega h)
+    size (suc n) (x ∷ l) h = ap suc (size n l (omega h))
+    started : (a b : List ℕ) → IsOrdered (a ++ b) → IsOrdered a
+    started [] b h = tt
+    started (x ∷ []) b h = tt
+    started (x ∷ y ∷ a) b h = (h.0, started (y ∷ a) b h.1)
+    by_list : (l : List ℕ) → IsOrdered l → IsOrdered s.front → IsOrdered (s.front ++ l)
+    by_list [] h f = subst IsOrdered (sym (no_more s.front)) f
+    by_list (c ∷ l) h f = ordered_joined s.front l c f h (inl (omega (s.fresh)))
+    ends : (a b : List ℕ) (c : ℕ) → last_class (a ++ (c ∷ b)) ≡ last_class (c ∷ b)
+    ends [] b c = refl
+    ends (x ∷ []) b c = refl
+    ends (x ∷ y ∷ a) b c = ends (y ∷ a) b c
+    ends_with : (l : List ℕ) → 0 < length l → last_class (s.front ++ l) ≡ last_class l
+    ends_with [] h = absurd (omega h)
+    ends_with (c ∷ l) h = ends s.front l c
+
+-- ---- A mark stays in its run
+
+not_over : (class x : ℕ) (f run : List ℕ) → AllAbove class ((x ∷ f) ++ run) → last_class (x ∷ f) ≡ 0 → ⊥
+not_over class x [] run above zero_ = omega (above.0, zero_)
+not_over class x (y ∷ f) run above zero_ = not_over class y f run above.1 zero_
+
+record Cut (front run before over : List ℕ) : Type 0 where
+  mid : List ℕ
+  before_is : before ≡ front ++ mid
+  run_is : run ≡ mid ++ over
+
+cut : (class : ℕ) (front run before over : List ℕ) → front ++ run ≡ before ++ over → AllAbove class over → last_class front ≡ 0
+    → Cut front run before over
+cut class [] run before over e above zero_ = record { mid = before; before_is = refl; run_is = e }
+cut class (x ∷ f) run [] over e above zero_ = absurd (not_over class x f run (subst (AllAbove class) (sym e) above) zero_)
+cut class (x ∷ f) run (y ∷ before) over e above zero_ =
+    let both : (x ≡ y) × (f ++ run ≡ before ++ over) = grind only (e) in
+    let r = cut class f run before over both.1 above (rest_zero f zero_) in
+    record { mid = r.mid; before_is = ap (λ l. y ∷ l) r.before_is ∙ ap (λ v. v ∷ (f ++ r.mid)) (sym both.0); run_is = r.run_is }
+  where
+    rest_zero : (f : List ℕ) → last_class (x ∷ f) ≡ 0 → last_class f ≡ 0
+    rest_zero [] z = refl
+    rest_zero (z' ∷ f) z = z
+
+from_parts : (low : ℕ) (a b : List ℕ) → AllFrom low (a ++ b) → AllFrom low a × AllFrom low b
+from_parts low [] b all = (tt, all)
+from_parts low (x ∷ a) b all = let r = from_parts low a b all.1 in ((all.0, r.0), r.1)
+
+pub sunk_run : (now new : List ℕ) (start next class : ℕ) → HasRun now start next → HasSunk now new next class → 0 < class
+    → HasRun new start (next + 1)
+sunk_run now new start next class h (c, place, s, low) mark =
+    let same_ = same_parts (h.front ++ h.run) h.rest (s.before ++ s.over) (c ∷ s.after)
+          (joined h.front h.run h.rest ∙ sym h.is ∙ s.was ∙ sym (joined s.before s.over (c ∷ s.after)))
+          (length_joined h.front h.run ∙ omega (h.starts_at, h.ends_at, s.at_from, length_joined s.before s.over)) in
+    let r = cut class h.front h.run s.before s.over same_.0 s.above h.fresh in
+    let all = from_parts 1 r.mid s.over (subst (AllFrom 1) r.run_is h.all) in
+    record { front = h.front; run = r.mid ++ (c ∷ s.over); rest = s.after;
+      is = s.is ∙ ap (λ l. l ++ (c ∷ (s.over ++ s.after))) r.before_is ∙ joined h.front r.mid (c ∷ (s.over ++ s.after))
+        ∙ ap (λ l. h.front ++ l) (sym (joined r.mid (c ∷ s.over) s.after));
+      starts_at = h.starts_at;
+      ends_at = omega (h.ends_at, ap length r.run_is, length_joined r.mid s.over, length_joined r.mid (c ∷ s.over));
+      all = from_joined 1 r.mid (c ∷ s.over) all.0 (omega (s.its_class, mark), all.1); fresh = h.fresh }
+
+-- ---- The whole run in order
+
+pub one_run : (old now : List ℕ) (start next end last : ℕ) → HasRun old start next → AreMarks old next end → start < next
+    → (run : List ℕ) (sorted : List ℕ) → run ≡ take (end - start) (drop start old) → HasOrder run sorted
+    → now ≡ take start old ++ (sorted ++ drop (end - start) (drop start old)) → AllFrom 1 run
+    → ((c : ℕ) → get_elem? now (end - 1) ≡ some c → combining_class c ≡ last) → ((c : ℕ) × (get_elem? now (end - 1) ≡ some c))
+    → IsSettled old now start next end last
+one_run old now start next end last h m some_ run sorted run_is order now_is all its (c, at_end) =
+    let long_run : List ℕ = h.run ++ m.marks in
+    -- the marks after `next` go on where the run stopped
+    let same_ = same_parts m.before (m.marks ++ m.after) (h.front ++ h.run) h.rest (sym m.is ∙ h.is ∙ sym (joined h.front h.run h.rest))
+          (m.starts_at ∙ omega (h.starts_at, h.ends_at, length_joined h.front h.run)) in
+    let was : old ≡ h.front ++ (long_run ++ m.after) =
+      h.is ∙ ap (λ l. h.front ++ (h.run ++ l)) (sym same_.1) ∙ ap (λ l. h.front ++ l) (sym (joined h.run m.marks m.after)) in
+    let size : length long_run ≡ end - start = length_joined h.run m.marks ∙ omega (h.ends_at, m.ends_at, some_) in
+    let one = taken h.front (long_run ++ m.after) start h.starts_at in
+    let two = taken long_run m.after (end - start) size in
+    let dropped : drop start old ≡ long_run ++ m.after = ap (drop start) was ∙ one.1 in
+    let run_long : run ≡ long_run = run_is ∙ ap (take (end - start)) dropped ∙ two.0 in
+    let new_is : now ≡ h.front ++ (sorted ++ m.after) =
+      now_is ∙ ap (λ l. l ++ (sorted ++ drop (end - start) (drop start old))) (ap (take start) was ∙ one.0)
+      ∙ ap (λ l. h.front ++ (sorted ++ l)) (ap (drop (end - start)) dropped ∙ two.1) in
+    let sorted_size : length sorted ≡ end - start = sym (length_reorders run sorted order.0) ∙ ap length run_long ∙ size in
+    let r = last_of sorted (omega (sorted_size, some_, m.ends_at)) in
+    let there : get_elem? now (end - 1) ≡ some r.x =
+      ap (λ l. get_elem? l (end - 1)) (new_is ∙ ap (λ l. h.front ++ (l ++ m.after)) r.is ∙ ap (λ l. h.front ++ l) (joined r.front (r.x ∷ []) m.after)
+        ∙ sym (joined h.front r.front (r.x ∷ m.after)))
+      ∙ ap (get_elem? ((h.front ++ r.front) ++ (r.x ∷ m.after)))
+        (omega (sorted_size, ap length r.is, length_joined r.front (r.x ∷ []), length_joined h.front r.front, h.starts_at, some_, m.ends_at))
+      ∙ at_split (h.front ++ r.front) m.after r.x in
+    record { front = h.front; run = run; sorted = sorted; rest = m.after; was = was ∙ ap (λ l. h.front ++ (l ++ m.after)) (sym run_long); is = new_is;
+      starts_at = h.starts_at; ends_at = omega (ap length run_long, size, some_, m.ends_at); goes_on = omega (m.ends_at); order = order;
+      all = all; its_last = ap last_class r.is ∙ last_with r.front r.x ∙ its r.x there; fresh = h.fresh }
+
+pub all_marks : (old : List ℕ) (start next end : ℕ) → HasRun old start next → AreMarks old next end → AllFrom 1 (take (end - start) (drop start old))
+all_marks old start next end h m =
+    let same_ = same_parts m.before (m.marks ++ m.after) (h.front ++ h.run) h.rest (sym m.is ∙ h.is ∙ sym (joined h.front h.run h.rest))
+          (m.starts_at ∙ omega (h.starts_at, h.ends_at, length_joined h.front h.run)) in
+    let was : old ≡ h.front ++ ((h.run ++ m.marks) ++ m.after) =
+      h.is ∙ ap (λ l. h.front ++ (h.run ++ l)) (sym same_.1) ∙ ap (λ l. h.front ++ l) (sym (joined h.run m.marks m.after)) in
+    let dropped : drop start old ≡ (h.run ++ m.marks) ++ m.after = ap (drop start) was ∙ (taken h.front _ start h.starts_at).1 in
+    subst (AllFrom 1) (sym (ap (take (end - start)) dropped
+      ∙ (taken (h.run ++ m.marks) m.after (end - start) (length_joined h.run m.marks ∙ omega (h.ends_at, m.ends_at))).0))
+      (from_joined 1 h.run m.marks h.all m.all)

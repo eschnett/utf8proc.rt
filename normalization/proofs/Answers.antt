@@ -3,7 +3,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod Answers {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.normalization.crate.needs {𝓁} use
-    order-loop-next-init-goal, order-loop-next-preserved-goal, order-returns-goal, sink-loop-place-init-goal,
+    sink-loop-place-init-goal,
     sink-loop-place-preserved-goal, sink-returns-goal, sink-returns-then-combining_class-class-goal
 from Rattle.normalization.crate.proofs.Order use all_done, at_start, begins, keeps, puts, sinks, starts, stops, sunk
 from Rattle.normalization.specs use HasSunk, IsPartly, IsSinking
@@ -58,41 +58,3 @@ sink-returns known =
       known.element-codes.value known.end-codes s
       (at_start known.args.codes.old known.loop-place.codes known.args.from known.args.class known.element-codes.value known.loop-place.place s
         known.loop-place-test.is)
-
-pub order-loop-next-init : order-loop-next-init-goal
-order-loop-next-init known = (begins known.args.codes.old, omega)
-
-pub order-loop-next-preserved : order-loop-next-preserved-goal
-order-loop-next-preserved known =
-    let old = known.args.codes.old in
-    let now = known.loop-next.codes in
-    let next = known.loop-next.next in
-    let last = known.loop-next.last in
-    let c = known.element-codes.value in
-    let class = known.combining_class-class.result in
-    let its : class ≡ combining_class c = known.combining_class-class.ensures.value in
-    let inside : known.next.result ≤ length known.after-if-class-eq0.codes =
-      omega (known.next.is, known.loop-next-test.is, known.len.ensures.value, known.after-if-class-eq0.codes-keeps_length) in
-    let part : IsPartly old known.after-if-class-eq0.codes (next + 1) known.after-if-class-eq0.last =
-      elim known.after-if-class-eq0.branch [
-        | inl way ↦
-          let fits : (last ≤ combining_class c) ⊎ (combining_class c ≡ 0) =
-            elim way.after-if-class-eq0-2.branch [
-              | inl zero_ ↦ inr (sym its ∙ zero_.if-class-eq0.is)
-              | inr more ↦ inl (subst (λ n. last ≤ n) its more.if-class-last.is)
-            ] in
-          subst (λ l. IsPartly old known.after-if-class-eq0.codes (next + 1) l) (sym its ∙ sym way.last-is)
-            (subst (λ l. IsPartly old l (next + 1) (combining_class c)) (sym way.codes-is)
-              (keeps old now next last c known.loop-next.invariant.0 known.element-codes.is fits))
-        | inr way ↦
-          subst (λ l. IsPartly old known.after-if-class-eq0.codes (next + 1) l) (sym way.last-is)
-            (subst (λ l. IsPartly old l (next + 1) last) (sym way.codes-is)
-              (puts old now way.borrow-sink.new next last class known.loop-next.invariant.0 way.sink.ensures.value
-                (grind_qf only (way.if-class-eq0.is)) way.if-class-last.is))
-      ] in
-    (subst (λ n. IsPartly old known.after-if-class-eq0.codes n known.after-if-class-eq0.last) (sym known.next.is) part, inside)
-
-pub order-returns : order-returns-goal
-order-returns known =
-    all_done known.args.codes.old known.loop-next.codes known.args.codes.new known.loop-next.next known.loop-next.last known.loop-next.invariant.0
-      (omega (known.loop-next-test.is, known.len.ensures.value)) known.end-codes

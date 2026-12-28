@@ -56,19 +56,77 @@ fn by_class(marks: &[u32]) -> Vec<u32>
     out
 }
 
+/// Sorts a run of marks by class.
+fn settle(run: &mut [u32])
+    requires { specs.AllFrom 1 run.old }
+    ensures { specs.HasOrder run.old run.new }
+{
+    let sorted = by_class(run);
+    let mut index = 0;
+    while index < run.len() {
+        run[index] = sorted[index];
+        index += 1;
+    }
+}
+
+/// Where the marks end that start at `from`.
+fn marks_end(codes: &[u32], from: usize) -> usize
+    requires { from ≤ length codes.now }
+    ensures { specs.AreMarks codes.now from result }
+{
+    let mut end = from;
+    while end < codes.len() {
+        if unicode::combining_class(codes[end]) == 0 {
+            return end;
+        }
+        end += 1;
+    }
+    end
+}
+
+/// Sorts the run of marks that begins at `start`, of which those before `next` were seen. It gives where the run ends, and the class of
+/// its last mark.
+fn settle_all(codes: &mut [u32], start: usize, next: usize) -> (usize, u8)
+    requires { specs.HasRun codes.old start next }
+    requires some { start < next }
+    ensures { specs.IsSettled codes.old codes.new start next result.0 result.1 }
+{
+    let end = marks_end(codes, next);
+    let (_, rest) = codes.split_at_mut(start);
+    let (run, _) = rest.split_at_mut(end - start);
+    settle(run);
+    (end, unicode::combining_class(codes[end - 1]))
+}
+
+/// A run up to this length is ordered by moving marks one by one.
+const SHORT: usize = 64;
+
 /// Puts combining marks into the canonical order.
 pub fn order(codes: &mut [u32])
     ensures { specs.HasOrder codes.old codes.new }
 {
+    // The run of marks begins at `start`, and the last one before `next` has the class `last`.
     let mut last = 0;
+    let mut start = 0;
     let mut next = 0;
     while next < codes.len() {
         let class = unicode::combining_class(codes[next]);
-        if class == 0 || class >= last {
-            last = class;
-        } else {
-            sink(codes, next, class);
+        if class == 0 {
+            next += 1;
+            start = next;
+            last = 0;
+            continue;
         }
-        next += 1;
+        if class >= last {
+            next += 1;
+            last = class;
+            continue;
+        }
+        if next - start < SHORT {
+            sink(codes, next, class);
+            next += 1;
+            continue;
+        }
+        (next, last) = settle_all(codes, start, next + 1);
     }
 }
