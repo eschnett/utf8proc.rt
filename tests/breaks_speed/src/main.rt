@@ -1,0 +1,41 @@
+//! Times finding grapheme breaks in the text on standard input, with decoding. `c.c` beside it does the same with the C library.
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::io;
+use std::time::Instant;
+
+#[inline(never)]
+fn count(text: &[u8]) -> u32 {
+    let mut breaker = graphemes::Breaker::new();
+    let mut at = 0;
+    let mut sum = 0u32;
+    while at < text.len() {
+        let Some((code, length)) = utf8::first(text, at) else { return 0 };
+        if breaker.next(code) {
+            sum = sum.wrapping_mul(31).wrapping_add(at as u32);
+        }
+        at += length;
+    }
+    sum
+}
+
+fn main() {
+    let mut text: Vec<u8> = Vec::new();
+    let mut buffer = [0; 4096];
+    loop {
+        let Ok(count) = io::read(0, &mut buffer) else { return };
+        if count == 0 {
+            break;
+        }
+        text.extend_from_slice(&buffer[..count]);
+    }
+    let mut least = u64::MAX;
+    let mut sum = 0;
+    for _ in 0..40 {
+        let start = Instant::now();
+        sum = count(black_box(&text));
+        least = least.min(start.elapsed().as_nanos() as u64);
+    }
+    println!("{least} {sum}");
+}
