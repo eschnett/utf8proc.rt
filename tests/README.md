@@ -1,23 +1,39 @@
 # Tests
 
-These tests compare a library with a model of the Unicode Standard, and with another library if there is one. A library is tested through a *driver*, a program that speaks the protocol in [protocol/README.md](protocol/README.md). Everything needs only Python 3.8 or later, gcc and git.
+These tests compare a library with a model of the Unicode Standard, and with another library if there is one. A library is tested through a *driver*, a program that speaks the protocol in [protocol/README.md](protocol/README.md). Everything needs only Python 3.8 or later, gcc and git, and for our library Bazel.
 
     tests/c_driver/build.sh OUT                  # OUT/driver and OUT/bench for the C library, commit f72a402
     tests/c_driver/build.sh --sanitize OUT2      # the same with the address and undefined-behaviour sanitizers
     tests/compare.py OUT/driver                  # the C library against the model, about a minute
-    tests/compare.py OURS --against OUT/driver --no-known-bugs       # our library against the model and C
+    bazel build //tests/rattle_driver //tests/rattle_bench           # the same two programs for our library
+    OURS=bazel-bin/tests/rattle_driver/rattle_driver
+    tests/compare.py $OURS --library rattle                          # our library against the model
+    tests/compare.py $OURS --library rattle --against OUT/driver     # and against the C library
     tests/reference/selftest.py                  # the model against Unicode's test files, about a minute
     tests/check_tests.py OUT [NAME ...]          # plants bugs in the C library and looks if they are found
-    tests/bench.py OUT/bench [OTHER/bench]       # speed, half a minute for each program
+    tests/bench.py OUT/bench [OTHER]             # speed, half a minute for each program
+    tests/bench.py OUT/bench bazel-bin/tests/rattle_bench/rattle_bench       # C and ours
 
 **compare.py** prints one line for each suite: the cases, the unexpected and the known differences, and the seed. For a suite with unexpected ones it adds the shortest failing example, after shrinking it. In texts, `|` is a marker of `CHARBOUND`. The exit status is 1 if anything is unexpected. `--seed N` repeats a run (the number of random batches depends on the time), `--seconds S` sets the time for the random suites, and `--only NAME` picks the suites whose name contains NAME. Use the sanitizer's driver too: only that one notices all accesses outside of a buffer.
 
 **The model** is in `reference/`. It follows the standard's rules one by one, and is slow. For the options of `map` that no standard defines (`LUMP`, `STRIPCC`, `STRIPMARK`, the newline options and so on) it follows utf8proc's documentation. The order in which options apply isn't documented. The model has the order that the C library uses, and says so with the word "observed".
 
-**expected_differences.py** lists where the C library differs from the standard or its own documentation. Each entry changes the model, and an answer is accepted only if it is exactly that of the changed model. A `BUG` is accepted, but a library doesn't need to have it. `--no-known-bugs` rejects it. A `CHOICE` is required.
+**expected_differences.py** lists where a library differs from the standard or from utf8proc's documentation. Each entry changes the model, and an answer is accepted only if it is exactly that of the changed model. A `BUG` is accepted, but a library doesn't need to have it. `--no-known-bugs` rejects it. A `CHOICE` is required.
+
+**Each library has a profile** at the end of that file. `--library` names the one for the driver, and `--against-library` the one for the second driver. The default is `utf8proc` for both. The profile `rattle` says this of our library:
+
+- It has none of the C library's bugs, so they are failures.
+- It shares two choices of utf8proc: the width of unassigned code points, and that they have no bidi class. It doesn't encode surrogates, and U+00DF is its own upper and title case.
+- Breaks without state follow all rules for the two characters, also GB9c.
+- `map` and `decompose` don't exist yet. The driver answers -100, and these cases are skipped and counted. For any other operation, -100 is a failure.
+- The decomposition type, `islower` and `isupper` don't exist yet. They aren't compared with the standard, but the driver has to send 0.
+
+With `--against`, a case that one driver skips is skipped for both. The output ends with what wasn't tested. When the library gets one of these, take it out of the profile.
+
+**rattle_driver/** calls every public function of `unicode`, `utf8` and `graphemes`. Where two of them should agree, such as `write` and `push`, it compares them. If they differ, it says so and ends with status 2, which the tests count as a failure. It also puts other bytes around a text, to see if the library reads or writes too far.
 
 **suites.py** has the test cases. Its comments say what each suite covers.
 
-**bench.py** makes its texts from a fixed seed. It takes the best of several runs, does all that twice, and prints how far the two are apart. To measure another library, implement `c_driver/bench.h` and link it with `c_driver/bench.c`.
+**bench.py** makes its texts from a fixed seed. It takes the best of several runs, does all that twice, and prints how far the two are apart. To measure another library, implement `c_driver/bench.h` and link it with `c_driver/bench.c`. A Rattle crate can't easily offer C functions, so `rattle_bench/` has its own measuring loop. It works on the same texts and prints the same lines, but has no normalization yet. bench.py also compares the results, and ends with status 1 if they differ. For `graphemes` on `random` they do: that text has an unassigned character that is ignorable, where the C library misses a break (`unassigned-ignorable`).
 
-Not covered: `utf8proc_map_custom`, the functions with a buffer that is too small, `utf8proc_normalize_utf32` and `utf8proc_reencode` on their own, texts of 2 GB and more, running out of memory, and the fields `comp_exclusion` and `control_boundary`, which the library stores but doesn't use.
+Not covered in the C library: `utf8proc_map_custom`, the functions with a buffer that is too small, `utf8proc_normalize_utf32` and `utf8proc_reencode` on their own, texts of 2 GB and more, running out of memory, and the fields `comp_exclusion` and `control_boundary`, which the library stores but doesn't use.
