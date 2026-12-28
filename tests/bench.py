@@ -3,8 +3,10 @@
 
     bench.py BENCH [BENCH2] [--repeats N] [--megabytes X] [--keep FOLDER]
 
-BENCH is the program that c_driver/build.sh makes.  Another library can link
-its own version of the functions in c_driver/bench.h with c_driver/bench.c.
+BENCH is the program that c_driver/build.sh makes, or rattle_bench for our
+library.  Another library can link its own version of the functions in
+c_driver/bench.h with c_driver/bench.c.  A program may leave out functions that
+its library doesn't have.  They are shown as "-".
 Everything is measured in two whole runs, to know the noise.  The table shows
 the better time of the two, in nanoseconds per byte of UTF-8, and for `lookup`
 per code point.
@@ -119,6 +121,11 @@ def make_texts(size):
     return {name: utf8.encode(text) for name, text in result.items()}
 
 
+def row(name, values):
+    """A line of a table.  A value is None if there is none."""
+    return f"{name:16}" + "".join(f"{'-':>15}" if v is None else f"{v:15.2f}" for v in values)
+
+
 def measure(program, files, repeats):
     """{(text, function): (time per unit, result)}"""
     result = {}
@@ -161,7 +168,7 @@ def main():
         print(f"{program}: ns per byte, lookup: ns per code point")
         print(f"{'':16}" + "".join(f"{f:>15}" for f in FUNCTIONS))
         for name in files:
-            print(f"{name:16}" + "".join(f"{best[k][name, f]:15.2f}" for f in FUNCTIONS))
+            print(row(name, [best[k].get((name, f)) for f in FUNCTIONS]))
         spread = {key: abs(first[key][0] - second[key][0]) / best[k][key] for key in first}
         ordered = sorted(spread.values())
         worst = max(spread, key=spread.get)
@@ -171,11 +178,12 @@ def main():
 
     status = 0
     if len(programs) == 2:
+        shared = [key for key in runs[0][0] if key in runs[0][1]]
         print("Time of the second divided by the first")
         print(f"{'':16}" + "".join(f"{f:>15}" for f in FUNCTIONS))
         for name in files:
-            print(f"{name:16}" + "".join(f"{best[1][name, f] / best[0][name, f]:15.2f}" for f in FUNCTIONS))
-        for key in runs[0][0]:
+            print(row(name, [best[1][name, f] / best[0][name, f] if (name, f) in shared else None for f in FUNCTIONS]))
+        for key in shared:
             values = [runs[0][k][key][1] for k in range(2)]
             if values[0] != values[1]:
                 print(f"The results differ: {key[1]} on {key[0]}: {values[0]} and {values[1]}")
