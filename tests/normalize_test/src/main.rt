@@ -1,0 +1,44 @@
+//! Normalizes the text on standard input. The first line has one letter: `d`, `c`, `D` or `C`, where capitals mean a compatibility
+//! form, or `t` to time all four. The rest is the text.
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::io;
+use std::time::Instant;
+
+fn form(text: &[u8], letter: u8) -> Vec<u8> {
+    let codes = utf8::decode_all(text).unwrap();
+    let compatibly = letter < b'a';
+    let out = if letter == b'd' || letter == b'D' {
+        normalization::decompose(&codes, compatibly)
+    } else {
+        normalization::normalize(&codes, compatibly)
+    };
+    utf8::encode_all(&out).unwrap()
+}
+
+fn main() {
+    let mut text: Vec<u8> = Vec::new();
+    let mut buffer = [0; 4096];
+    loop {
+        let Ok(count) = io::read(0, &mut buffer) else { return };
+        if count == 0 {
+            break;
+        }
+        text.extend_from_slice(&buffer[..count]);
+    }
+    if text[0] != b't' {
+        let out = form(&text[2..], text[0]);
+        io::write_all(1, &out).unwrap();
+        return;
+    }
+    for letter in *b"dcDC" {
+        let mut least = u64::MAX;
+        for _ in 0..10 {
+            let start = Instant::now();
+            black_box(form(black_box(&text[2..]), letter));
+            least = least.min(start.elapsed().as_nanos() as u64);
+        }
+        println!("{least}");
+    }
+}
