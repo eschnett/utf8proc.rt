@@ -1,0 +1,95 @@
+-- Writing bytes into a list, with no reference to the program.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.utf8.crate.proofs.Whole use further, split
+from native.List use drop, length, set, take
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+length_take : (i : ℕ) (l : List ℕ) → i ≤ length l → length (take i l) ≡ i
+length_take zero l h = refl
+length_take (suc i) [] h = absurd (omega h)
+length_take (suc i) (x ∷ l) h = omega (length_take i l (omega h))
+
+set_after : (p q : List ℕ) (i j v : ℕ) → length p ≡ i → set (p ++ q) (i + j) v ≡ p ++ set q j v
+set_after [] q i j v e = ap (λ k. set q k v) {x = i + j} (omega e)
+set_after (x ∷ p) q zero j v e = absurd (omega e)
+set_after (x ∷ p) q (suc i) j v e =
+    ap (λ k. set (x ∷ (p ++ q)) k v) {x = suc i + j} {y = suc (i + j)} (omega) ∙ ap (λ l. x ∷ l) (set_after p q i j v (omega e))
+
+record Room (l : List ℕ) (i : ℕ) : Type 0 where
+  a : ℕ
+  b : ℕ
+  c : ℕ
+  d : ℕ
+  is : drop i l ≡ a ∷ b ∷ c ∷ d ∷ drop (i + 4) l
+
+room : (l : List ℕ) (i : ℕ) → i + 4 ≤ length l → Room l i
+room [] i h = absurd (omega h)
+room (a ∷ []) zero h = absurd (omega h)
+room (a ∷ b ∷ []) zero h = absurd (omega h)
+room (a ∷ b ∷ c ∷ []) zero h = absurd (omega h)
+room (a ∷ b ∷ c ∷ d ∷ l) zero h = record { a = a; b = b; c = c; d = d; is = refl }
+room (x ∷ l) (suc i) h =
+    let r = room l i (omega h) in
+    record { a = r.a; b = r.b; c = r.c; d = r.d;
+      is = r.is ∙ ap (λ k. r.a ∷ r.b ∷ r.c ∷ r.d ∷ drop k (x ∷ l)) {x = suc (i + 4)} {y = suc i + 4} (omega) }
+
+mod _ (l : List ℕ) (i : ℕ) (h : i + 4 ≤ length l) where
+  size_ : length (take i l) ≡ i
+  size_ = length_take i l (omega h)
+
+  -- the list with these bytes instead of its own from `i` on
+  with_ : List ℕ → List ℕ
+  with_ q = take i l ++ q
+
+  at_start : (q : List ℕ) (v : ℕ) → set (with_ q) i v ≡ with_ (set q 0 v)
+  unfolding with_
+  at_start q v = ap (λ k. set (take i l ++ q) k v) {x = i} {y = i + 0} (omega) ∙ set_after (take i l) q i 0 v size_
+
+  whole : with_ (drop i l) ≡ l
+  unfolding with_
+  whole = split i l
+
+  later : (n : ℕ) (a b c d : ℕ) → drop i l ≡ a ∷ b ∷ c ∷ d ∷ drop (i + 4) l → drop n (a ∷ b ∷ c ∷ d ∷ drop (i + 4) l) ≡ drop (i + n) l
+  later n a b c d is = ap (drop n) (sym is) ∙ further i n l
+
+  pub write_1 : (new : List ℕ) (v : ℕ) → new ≡ set l i v → new ≡ take i l ++ ((v ∷ []) ++ drop (i + 1) l)
+  unfolding with_
+  write_1 new v e =
+      let r = room l i h in
+      e ∙ ap (λ x. set x i v) (sym whole ∙ ap with_ r.is) ∙ at_start (r.a ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) v
+      ∙ ap (λ x. take i l ++ (v ∷ x)) (later 1 r.a r.b r.c r.d r.is)
+
+  pub write_2 : (new : List ℕ) (v w : ℕ) → new ≡ set (set l i v) (i + 1) w → new ≡ take i l ++ ((v ∷ w ∷ []) ++ drop (i + 2) l)
+  unfolding with_
+  write_2 new v w e =
+      let r = room l i h in
+      let one : set l i v ≡ take i l ++ (v ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) =
+        ap (λ x. set x i v) (sym whole ∙ ap with_ r.is) ∙ at_start (r.a ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) v in
+      e ∙ ap (λ x. set x (i + 1) w) one ∙ set_after (take i l) (v ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) i 1 w size_
+      ∙ ap (λ x. take i l ++ (v ∷ w ∷ x)) (later 2 r.a r.b r.c r.d r.is)
+
+  pub write_3 : (new : List ℕ) (v w x : ℕ) → new ≡ set (set (set l i v) (i + 1) w) (i + 2) x
+      → new ≡ take i l ++ ((v ∷ w ∷ x ∷ []) ++ drop (i + 3) l)
+  unfolding with_
+  write_3 new v w x e =
+      let r = room l i h in
+      let one : set l i v ≡ take i l ++ (v ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) =
+        ap (λ y. set y i v) (sym whole ∙ ap with_ r.is) ∙ at_start (r.a ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) v in
+      let two : set (set l i v) (i + 1) w ≡ take i l ++ (v ∷ w ∷ r.c ∷ r.d ∷ drop (i + 4) l) =
+        ap (λ y. set y (i + 1) w) one ∙ set_after (take i l) (v ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) i 1 w size_ in
+      e ∙ ap (λ y. set y (i + 2) x) two ∙ set_after (take i l) (v ∷ w ∷ r.c ∷ r.d ∷ drop (i + 4) l) i 2 x size_
+      ∙ ap (λ y. take i l ++ (v ∷ w ∷ x ∷ y)) (later 3 r.a r.b r.c r.d r.is)
+
+  pub write_4 : (new : List ℕ) (v w x z : ℕ) → new ≡ set (set (set (set l i v) (i + 1) w) (i + 2) x) (i + 3) z
+      → new ≡ take i l ++ ((v ∷ w ∷ x ∷ z ∷ []) ++ drop (i + 4) l)
+  unfolding with_
+  write_4 new v w x z e =
+      let r = room l i h in
+      let one : set l i v ≡ take i l ++ (v ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) =
+        ap (λ y. set y i v) (sym whole ∙ ap with_ r.is) ∙ at_start (r.a ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) v in
+      let two : set (set l i v) (i + 1) w ≡ take i l ++ (v ∷ w ∷ r.c ∷ r.d ∷ drop (i + 4) l) =
+        ap (λ y. set y (i + 1) w) one ∙ set_after (take i l) (v ∷ r.b ∷ r.c ∷ r.d ∷ drop (i + 4) l) i 1 w size_ in
+      let three : set (set (set l i v) (i + 1) w) (i + 2) x ≡ take i l ++ (v ∷ w ∷ x ∷ r.d ∷ drop (i + 4) l) =
+        ap (λ y. set y (i + 2) x) two ∙ set_after (take i l) (v ∷ w ∷ r.c ∷ r.d ∷ drop (i + 4) l) i 2 x size_ in
+      e ∙ ap (λ y. set y (i + 3) z) three ∙ set_after (take i l) (v ∷ w ∷ x ∷ r.d ∷ drop (i + 4) l) i 3 z size_

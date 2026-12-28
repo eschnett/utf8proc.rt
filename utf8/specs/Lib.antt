@@ -1,7 +1,7 @@
 -- UTF-8, from chapter 3 of the Unicode Standard.
 from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
 from native.Bool use leb, ltb
-from native.List use get_or, length, take
+from native.List use drop, get_or, length, take
 from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Logic use ◌⊎◌
@@ -67,3 +67,7 @@ IsText bytes (some codes) = AllScalar codes × (encode_all codes ≡ bytes)
 
 abbrev pub byte_at : ℕ → List ℕ → ℕ
 byte_at at bytes = get_or bytes at 0
+
+-- `new` is `old` with `bytes` at `at`.
+abbrev pub IsWritten : (old new : List ℕ) (at : ℕ) (bytes : List ℕ) → Type 0
+IsWritten old new at bytes = new ≡ take at old ++ (bytes ++ drop (at + length bytes) old)

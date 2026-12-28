@@ -5,10 +5,13 @@ from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
 from Rattle.utf8.crate.needs {𝓁} use
     decode_all-loop-at-preserved-goal, decode_all-returns-else-first-goal, decode_all-returns-goal,
     encode_all-loop-code-preserved-goal, encode_all-returns-goal,
-    push-returns-clause-right-goal, push-returns-then-code-lt2048-clause-right-goal, push-returns-then-code-lt65536-clause-right-goal
-from Rattle.utf8.crate.proofs.Bytes use encode_2, encode_3, encode_4
+    push-returns-clause-right-goal, push-returns-then-code-lt2048-clause-right-goal, push-returns-then-code-lt65536-clause-right-goal,
+    write-returns-clause-scalar-goal, write-returns-then-code-lt128-clause-scalar-goal,
+    write-returns-then-code-lt2048-clause-scalar-goal, write-returns-then-code-lt65536-clause-scalar-goal
+from Rattle.utf8.crate.proofs.Bytes use encode_1, encode_2, encode_3, encode_4
 from Rattle.utf8.crate.proofs.Whole use after_four, after_three, after_two, at_end, joined, no_more, one_more, refused
-from Rattle.utf8.specs use AllScalar, IsFirst, IsScalar, encode, fits_one, well_formed
+from Rattle.utf8.crate.proofs.Writing use write_1, write_2, write_3, write_4
+from Rattle.utf8.specs use AllScalar, IsWritten, IsFirst, IsScalar, encode, fits_one, well_formed
 from Rattle.utf8.specs use encode_all as encoded
 from native.List use drop, length
 from std.Bool use false
@@ -95,3 +98,32 @@ encode_all-returns known =
     let is : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
     (known.loop-code.invariant.1 (subst AllScalar (sym is) tt),
       sym (known.loop-code.invariant.0 ∙ ap (λ l. known.loop-code.out ++ encoded l) is ∙ no_more known.loop-code.out))
+
+-- From the bytes of an encoding to the encoding
+written : (old new : List ℕ) (i c : ℕ) (bytes : List ℕ) → encode c ≡ bytes → IsWritten old new i bytes
+    → (length bytes ≡ length (encode c)) × IsWritten old new i (encode c)
+written old new i c bytes is w = (ap length (sym is), subst (IsWritten old new i) (sym is) w)
+
+pub write-returns-then-code-lt128-clause-scalar : write-returns-then-code-lt128-clause-scalar-goal
+write-returns-then-code-lt128-clause-scalar known scalar =
+    let c = known.args.code in
+    written known.args.out.old known.args.out.new known.args.at c (c ∷ []) (encode_1 c known.if-code-lt128.is)
+      (write_1 known.args.out.old known.args.at known.requires known.args.out.new c known.end-out)
+
+pub write-returns-then-code-lt2048-clause-scalar : write-returns-then-code-lt2048-clause-scalar-goal
+write-returns-then-code-lt2048-clause-scalar known scalar =
+    let c = known.args.code in
+    written known.args.out.old known.args.out.new known.args.at c ((0xC0 + c / 0x40) ∷ (0x80 + c % 0x40) ∷ []) (encode_2 c known.if-code-lt128.is known.if-code-lt2048.is)
+      (write_2 known.args.out.old known.args.at known.requires known.args.out.new (0xC0 + c / 0x40) (0x80 + c % 0x40) known.end-out)
+
+pub write-returns-then-code-lt65536-clause-scalar : write-returns-then-code-lt65536-clause-scalar-goal
+write-returns-then-code-lt65536-clause-scalar known scalar =
+    let c = known.args.code in
+    written known.args.out.old known.args.out.new known.args.at c ((0xE0 + c / 0x1000) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ []) (encode_3 c known.if-code-lt2048.is known.if-code-lt65536.is)
+      (write_3 known.args.out.old known.args.at known.requires known.args.out.new (0xE0 + c / 0x1000) (0x80 + c / 0x40 % 0x40) (0x80 + c % 0x40) known.end-out)
+
+pub write-returns-clause-scalar : write-returns-clause-scalar-goal
+write-returns-clause-scalar known scalar =
+    let c = known.args.code in
+    written known.args.out.old known.args.out.new known.args.at c ((0xF0 + c / 0x40000) ∷ (0x80 + c / 0x1000 % 0x40) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ []) (encode_4 c known.if-code-lt65536.is)
+      (write_4 known.args.out.old known.args.at known.requires known.args.out.new (0xF0 + c / 0x40000) (0x80 + c / 0x1000 % 0x40) (0x80 + c / 0x40 % 0x40) (0x80 + c % 0x40) known.end-out)

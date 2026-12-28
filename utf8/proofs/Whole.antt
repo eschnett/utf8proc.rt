@@ -20,7 +20,7 @@ pub no_more : (a : List ℕ) → a ++ [] ≡ a
 no_more [] = refl
 no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
 
-split : (n : ℕ) (l : List ℕ) → take n l ++ drop n l ≡ l
+pub split : (n : ℕ) (l : List ℕ) → take n l ++ drop n l ≡ l
 split zero l = refl
 split (suc n) [] = refl
 split (suc n) (x ∷ l) = ap (λ r. x ∷ r) (split n l)
@@ -29,7 +29,7 @@ drop_none : (k : ℕ) → drop {A = ℕ} k [] ≡ []
 drop_none zero = refl
 drop_none (suc k) = refl
 
-further : (i n : ℕ) (l : List ℕ) → drop n (drop i l) ≡ drop (i + n) l
+pub further : (i n : ℕ) (l : List ℕ) → drop n (drop i l) ≡ drop (i + n) l
 further zero n l = ap (λ k. drop k l) (omega)
 further (suc i) n [] = drop_none n ∙ sym (drop_none (suc i + n))
 further (suc i) n (x ∷ l) = further i n l ∙ ap (λ k. drop k (x ∷ l)) {x = suc (i + n)} (omega)
