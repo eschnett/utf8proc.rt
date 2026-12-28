@@ -1,5 +1,6 @@
 -- The canonical ordering and the normalization forms NFD and NFKD, from section 3.11 of the Unicode Standard.
-from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use ℕ, max, suc, zero, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite
 from Rattle.decomposition.specs use Decomposes
 from Rattle.unicode.specs.Properties use combining_class
 from native.Bool use eqb
@@ -135,3 +136,49 @@ pub record IsSettled (old new : List ℕ) (start next end last : ℕ) : Type 0 w
   pub all : AllFrom 1 run
   pub its_last : last_class sorted ≡ last
   pub fresh : last_class front ≡ 0
+
+-- ---- Composition
+
+-- D115: `c` isn't blocked from the last starter before it. Only marks are between them, and all have a lower class than `c`.
+abbrev pub IsOpen : (c : ℕ) (between : List ℕ) → Type 0
+IsOpen c [] = Unit {0}
+IsOpen c (b ∷ between) = ((0 < combining_class b) × (combining_class b < combining_class c)) × IsOpen c between
+
+-- No starter before `c` composes with it: none is there, `c` is blocked from the last one, or there is no such composite.
+abbrev pub CannotJoin : (done : List ℕ) (c : ℕ) → Type 0
+CannotJoin done c =
+    (before between : List ℕ) (l p : ℕ) → done ≡ before ++ (l ∷ between) → combining_class l ≡ 0 → IsOpen c between → IsComposite p l c → ⊥
+
+-- D117: `rest` is read character by character, and `done` is the text before it. R1 finds the last starter `l`. R2 replaces it by the
+-- composite and deletes `c`, if there is one and `c` isn't blocked.
+pub data Composes : (done rest result : List ℕ) → Type 0 where
+  finished : (done : List ℕ) → Composes done [] done
+  joins : (before between rest result : List ℕ) (l c p : ℕ) → combining_class l ≡ 0 → IsOpen c between → IsComposite p l c
+      → Composes (before ++ (p ∷ between)) rest result → Composes (before ++ (l ∷ between)) (c ∷ rest) result
+  stays : (done rest result : List ℕ) (c : ℕ) → CannotJoin done c → Composes (done ++ (c ∷ [])) rest result
+      → Composes done (c ∷ rest) result
+
+-- D120 and D121: the canonical composition of the decomposition. That is NFC, or NFKC if it is `compatibly`.
+abbrev pub IsComposed : (compatibly : Bool) (codes result : List ℕ) → Type 0
+IsComposed compatibly codes result = (decomposed : List ℕ) × IsDecomposed compatibly codes decomposed × Composes [] decomposed result
+
+-- ---- For the loop
+
+-- The highest class in a list
+abbrev pub highest : List ℕ → ℕ
+highest [] = 0
+highest (b ∷ codes) = max (combining_class b) (highest codes)
+
+-- What is before `write` is `done`. If `has`, its last starter is at `starter`, and the marks after that go up to the class `last`.
+pub record IsHalf (old now : List ℕ) (read write starter last : ℕ) (has : Bool) : Type 0 where
+  pub done : List ℕ
+  pub gap : List ℕ
+  pub rest : List ℕ
+  pub is : now ≡ done ++ (gap ++ rest)
+  pub writes_at : length done ≡ write
+  pub reads_at : length done + length gap ≡ read
+  pub goes_on : (result : List ℕ) → Composes done rest result → Composes [] old result
+  pub marks : List ℕ
+  pub all : AllFrom 1 marks
+  pub up_to : highest marks ≡ last
+  pub with_starter : cond has ((before : List ℕ) × (s : ℕ) × (done ≡ before ++ (s ∷ marks)) × (length before ≡ starter) × (combining_class s ≡ 0)) (done ≡ marks)

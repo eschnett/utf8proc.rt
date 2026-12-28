@@ -130,3 +130,67 @@ pub fn order(codes: &mut [u32])
         (next, last) = settle_all(codes, start, next + 1);
     }
 }
+
+/// Composes in place, and gives the length of the result, which is at the start.
+fn compose_slice(codes: &mut [u32]) -> usize
+    ensures { specs.Composes [] codes.old (take result codes.new) }
+{
+    // What is before `write` is done. If `has`, its last starter is at `starter`. The marks after that have classes up to `last`.
+    let len = codes.len();
+    let mut read = 0;
+    let mut write = 0;
+    let mut has = false;
+    let mut starter = 0;
+    let mut last = 0;
+    while read < len {
+        let c = codes[read];
+        let class = unicode::combining_class(c);
+        read += 1;
+        if has && (last < class || last == 0) {
+            if let Some(composite) = composition::pair(codes[starter], c) {
+                codes[starter] = composite;
+                continue;
+            }
+        }
+        codes[write] = c;
+        if class == 0 {
+            has = true;
+            starter = write;
+            last = 0;
+        } else if class > last {
+            last = class;
+        }
+        write += 1;
+    }
+    write
+}
+
+/// Replaces each starter and a character after it by their composite, if there is one. This gives a normalization form if the text
+/// is decomposed and ordered.
+pub fn compose(codes: &mut Vec<u32>)
+    ensures { specs.Composes [] codes.old codes.new }
+{
+    let len = compose_slice(codes);
+    codes.truncate(len);
+}
+
+/// The full decomposition of a text in the canonical order: NFD, or NFKD if it is `compatibly`.
+pub fn decompose(codes: &[u32], compatibly: bool) -> Vec<u32>
+    ensures { specs.IsDecomposed compatibly codes.now result }
+{
+    let mut out: Vec<u32> = Vec::new();
+    for code in codes {
+        decomposition::decompose(&mut out, *code, compatibly);
+    }
+    order(&mut out);
+    out
+}
+
+/// The canonical composition of a text's decomposition: NFC, or NFKC if it is `compatibly`.
+pub fn normalize(codes: &[u32], compatibly: bool) -> Vec<u32>
+    ensures { specs.IsComposed compatibly codes.now result }
+{
+    let mut out = decompose(codes, compatibly);
+    compose(&mut out);
+    out
+}

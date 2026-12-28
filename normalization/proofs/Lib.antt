@@ -4,9 +4,14 @@ pub mod Lists
 pub mod Order
 pub mod Buckets
 pub mod Runs
+pub mod Half
 pub mod Answers
 pub mod Classes
 pub mod Loops
+pub mod Forms
+pub from Rattle.normalization.crate.proofs.Forms {𝓁} use
+    compose_slice-loop-read-preserved, compose_slice-loop-read-preserved-2, compose_slice-returns,
+    decompose-loop-code-preserved, decompose-returns
 pub from Rattle.normalization.crate.proofs.Loops {𝓁} use
     settle-loop-index-init, settle-loop-index-preserved, settle-returns,
     marks_end-loop-end-init, marks_end-loop-end-preserved, settle_all-settle-requires,

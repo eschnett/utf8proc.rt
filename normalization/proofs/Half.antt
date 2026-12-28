@@ -1,0 +1,211 @@
+-- One step of the composition, with no reference to the program
+from Prim.Native.Nat use ℕ, max, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite
+from Rattle.normalization.crate.proofs.Lists use joined, length_joined, no_more, same_parts, set_split, split_at
+from Rattle.normalization.crate.proofs.Runs use from_joined, taken
+from Rattle.normalization.specs use AllFrom, CannotJoin, Composes, IsHalf, IsOpen, highest
+from Rattle.unicode.specs.Properties use combining_class
+from native.List use get_elem?, length, set, take
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Marks
+
+highest_with : (marks : List ℕ) (c : ℕ) → highest (marks ++ (c ∷ [])) ≡ max (highest marks) (combining_class c)
+highest_with [] c = omega
+highest_with (b ∷ marks) c = omega (highest_with marks c)
+
+-- If all marks are lower than `c`, or there are none, `c` isn't blocked.
+opens : (marks : List ℕ) (c : ℕ) → AllFrom 1 marks → (highest marks < combining_class c) ⊎ (highest marks ≡ 0) → IsOpen c marks
+opens [] c all low = tt
+opens (b ∷ marks) c all low =
+    elim low [
+      | inl less ↦ ((omega (all.0), omega (less)), opens marks c all.1 (inl (omega (less))))
+      | inr none_ ↦ absurd (omega (all.0, none_))
+    ]
+
+-- The other way round
+opened : (marks : List ℕ) (c : ℕ) → IsOpen c marks → (highest marks < combining_class c) ⊎ (highest marks ≡ 0)
+opened [] c open_ = inr refl
+opened (b ∷ marks) c open_ =
+    elim (opened marks c open_.1) [ inl less ↦ inl (omega (less, open_.0.1)) | inr none_ ↦ inl (omega (none_, open_.0.1, open_.0.0)) ]
+
+open_marks : (c : ℕ) (marks : List ℕ) → IsOpen c marks → AllFrom 1 marks
+open_marks c [] open_ = tt
+open_marks c (b ∷ marks) open_ = (omega (open_.0.0), open_marks c marks open_.1)
+
+-- ---- The last starter
+
+no_starter : (marks before between : List ℕ) (l : ℕ) → AllFrom 1 marks → combining_class l ≡ 0 → marks ≡ before ++ (l ∷ between) → ⊥
+no_starter [] [] between l all zero_ e = grind
+no_starter [] (x ∷ before) between l all zero_ e = grind
+no_starter (m ∷ marks) [] between l all zero_ e =
+    let is : m ≡ l = grind only (e) in
+    omega (all.0, ap combining_class is, zero_)
+no_starter (m ∷ marks) (x ∷ before) between l all zero_ e = no_starter marks before between l all.1 zero_ (grind only (e))
+
+record Same (before marks before' between : List ℕ) (s l : ℕ) : Type 0 where
+  start : before ≡ before'
+  starter : s ≡ l
+  rest : marks ≡ between
+
+same_starter : (before marks before' between : List ℕ) (s l : ℕ) → AllFrom 1 marks → AllFrom 1 between → combining_class s ≡ 0 → combining_class l ≡ 0
+    → before ++ (s ∷ marks) ≡ before' ++ (l ∷ between) → Same before marks before' between s l
+same_starter [] marks [] between s l m b zs zl e =
+    let both : (s ≡ l) × (marks ≡ between) = grind only (e) in record { start = refl; starter = both.0; rest = both.1 }
+same_starter [] marks (x ∷ before') between s l m b zs zl e =
+    absurd (no_starter marks before' between l m zl (grind only (e)))
+same_starter (x ∷ before) marks [] between s l m b zs zl e =
+    absurd (no_starter between before marks s b zs (grind only (e)))
+same_starter (x ∷ before) marks (y ∷ before') between s l m b zs zl e =
+    let both : (x ≡ y) × (before ++ (s ∷ marks) ≡ before' ++ (l ∷ between)) = grind only (e) in
+    let r = same_starter before marks before' between s l m b zs zl both.1 in
+    record { start = ap (λ v. v ∷ before) both.0 ∙ ap (λ v. y ∷ v) r.start; starter = r.starter; rest = r.rest }
+
+-- ---- Steps
+
+pub begins : (old : List ℕ) → IsHalf old old 0 0 0 0 false
+begins old =
+    record { done = []; gap = []; rest = old; is = refl; writes_at = refl; reads_at = refl; goes_on = λ result h. h; marks = []; all = tt; up_to = refl;
+      with_starter = refl }
+
+-- What is read next
+record Next (old now : List ℕ) (read write starter last c : ℕ) (has : Bool) (h : IsHalf old now read write starter last has) : Type 0 where
+  after : List ℕ
+  its : h.rest ≡ c ∷ after
+
+next_is : (old now : List ℕ) (read write starter last c : ℕ) (has : Bool) (h : IsHalf old now read write starter last has) → get_elem? now read ≡ some c
+    → Next old now read write starter last c has h
+next_is old now read write starter last c has h found =
+    let r = split_at now read c found in
+    let same_ = same_parts r.before (c ∷ r.after) (h.done ++ h.gap) h.rest (sym r.is ∙ h.is ∙ sym (joined h.done h.gap h.rest))
+          (r.size ∙ sym (length_joined h.done h.gap ∙ h.reads_at)) in
+    record { after = r.after; its = sym same_.1 }
+
+-- The starter gets `c`.
+pub joins_ : (old now : List ℕ) (read write starter last c l p : ℕ) → IsHalf old now read write starter last true → get_elem? now read ≡ some c
+    → get_elem? now starter ≡ some l → (last < combining_class c) ⊎ (last ≡ 0) → IsComposite p l c → combining_class p ≡ 0
+    → IsHalf old (set now starter p) (read + 1) write starter last true
+joins_ old now read write starter last c l p h found at_l low is_pair zero_ =
+    let n = next_is old now read write starter last c true h found in
+    let (before, s, done_is, starts, s_zero) = h.with_starter in
+    let tail : List ℕ = h.marks ++ (h.gap ++ h.rest) in
+    let now_is : now ≡ before ++ (s ∷ tail) =
+      h.is ∙ ap (λ d. d ++ (h.gap ++ h.rest)) done_is ∙ joined before (s ∷ h.marks) (h.gap ++ h.rest) in
+    let r = split_at now starter l at_l in
+    let same_ = same_parts r.before (l ∷ r.after) before (s ∷ tail) (sym r.is ∙ now_is) (r.size ∙ sym starts) in
+    let l_is : l ≡ s = grind only (same_.1) in
+    let open_ : IsOpen c h.marks =
+      opens h.marks c h.all (elim low [ inl x ↦ inl (omega (x, h.up_to)) | inr x ↦ inr (h.up_to ∙ x) ]) in
+    let new_done : List ℕ = before ++ (p ∷ h.marks) in
+    let size : length new_done ≡ length h.done =
+      length_joined before (p ∷ h.marks) ∙ sym (length_joined before (s ∷ h.marks)) ∙ ap length (sym done_is) in
+    record { done = new_done; gap = h.gap ++ (c ∷ []); rest = n.after;
+      is = ap (λ x. set x starter p) now_is ∙ ap (λ k. set (before ++ (s ∷ tail)) k p) (sym starts) ∙ set_split before tail s p
+        ∙ sym (joined before (p ∷ h.marks) (h.gap ++ h.rest))
+        ∙ ap (λ x. new_done ++ x) (ap (λ x. h.gap ++ x) n.its ∙ sym (joined h.gap (c ∷ []) n.after));
+      writes_at = size ∙ h.writes_at; reads_at = omega (size, length_joined h.gap (c ∷ []), h.reads_at);
+      goes_on = λ result more. h.goes_on result
+        (subst (λ d. Composes d h.rest result) (sym done_is)
+          (subst (λ x. Composes (before ++ (s ∷ h.marks)) x result) (sym n.its)
+            (Composes.joins before h.marks n.after result s c p s_zero open_ (subst (λ x. IsComposite p x c) l_is is_pair) more)));
+      marks = h.marks; all = h.all; up_to = h.up_to; with_starter = (before, p, refl, starts, zero_) }
+
+-- The gap after `c` is written to its start
+record Moved (now done gap after : List ℕ) (c : ℕ) : Type 0 where
+  gap' : List ℕ
+  is : now ≡ (done ++ (c ∷ [])) ++ (gap' ++ after)
+  size : length gap' ≡ length gap
+
+moved : (done gap after : List ℕ) (c : ℕ) → Moved (set (done ++ (gap ++ (c ∷ after))) (length done) c) done gap after c
+moved done [] after c = record { gap' = []; is = set_split done after c c ∙ sym (joined done (c ∷ []) after); size = refl }
+moved done (g ∷ gap) after c =
+    record { gap' = gap ++ (c ∷ []);
+      is = set_split done (gap ++ (c ∷ after)) g c ∙ ap (λ l. done ++ (c ∷ l)) (sym (joined gap (c ∷ []) after))
+        ∙ sym (joined done (c ∷ []) ((gap ++ (c ∷ [])) ++ after));
+      size = length_joined gap (c ∷ []) ∙ omega }
+
+-- Why `c` doesn't join: there is no starter, it is blocked, or there is no composite.
+unfoldable pub Reason : (now : List ℕ) (starter last c : ℕ) (has : Bool) → Type 0
+Reason now starter last c has =
+    (has ≡ false) ⊎ (((combining_class c ≤ last) × (last ≡ 0 → ⊥)) ⊎ ((l : ℕ) × (get_elem? now starter ≡ some l) × ((p : ℕ) → IsComposite p l c → ⊥)))
+
+cannot : (old now : List ℕ) (read write starter last c : ℕ) (has : Bool) (h : IsHalf old now read write starter last has) → Reason now starter last c has
+    → CannotJoin h.done c
+unfolding Reason
+cannot old now read write starter last c false h why before between l p done_is zero_ open_ composite =
+    no_starter h.marks before between l h.all zero_ (sym h.with_starter ∙ done_is)
+cannot old now read write starter last c true h why before between l p done_is zero_ open_ composite =
+    let (front, s, is, starts, s_zero) = h.with_starter in
+    let r = same_starter front h.marks before between s l h.all (open_marks c between open_) s_zero zero_ (sym is ∙ done_is) in
+    elim why [
+      | inl no_ ↦ grind only (no_)
+      | inr (inl blocked) ↦
+        elim (opened between c open_) [
+          | inl less ↦ omega (less, blocked.0, h.up_to, ap highest r.rest)
+          | inr none_ ↦ blocked.1 (sym h.up_to ∙ ap highest r.rest ∙ none_)
+        ]
+      | inr (inr (l', at_l, none_)) ↦
+        let now_is : now ≡ front ++ (s ∷ (h.marks ++ (h.gap ++ h.rest))) =
+          h.is ∙ ap (λ d. d ++ (h.gap ++ h.rest)) is ∙ joined front (s ∷ h.marks) (h.gap ++ h.rest) in
+        let q = split_at now starter l' at_l in
+        let same_ = same_parts q.before (l' ∷ q.after) front (s ∷ (h.marks ++ (h.gap ++ h.rest))) (sym q.is ∙ now_is) (q.size ∙ sym starts) in
+        let l_is : l' ≡ l = grind only (same_.1, r.starter) in
+        none_ p (subst (λ x. IsComposite p x c) (sym l_is) composite)
+    ]
+
+-- `c` is written, as a new starter
+pub stays_starter : (old now : List ℕ) (read write starter last c : ℕ) (has : Bool) → IsHalf old now read write starter last has
+    → get_elem? now read ≡ some c → Reason now starter last c has → combining_class c ≡ 0
+    → IsHalf old (set now write c) (read + 1) (write + 1) write 0 true
+stays_starter old now read write starter last c has h found why zero_ =
+    let n = next_is old now read write starter last c has h found in
+    let m = moved h.done h.gap n.after c in
+    record { done = h.done ++ (c ∷ []); gap = m.gap'; rest = n.after;
+      is = ap (λ x. set x write c) (h.is ∙ ap (λ x. h.done ++ (h.gap ++ x)) n.its)
+        ∙ ap (λ k. set (h.done ++ (h.gap ++ (c ∷ n.after))) k c) (sym h.writes_at) ∙ m.is;
+      writes_at = length_joined h.done (c ∷ []) ∙ omega (h.writes_at);
+      reads_at = omega (length_joined h.done (c ∷ []), m.size, h.reads_at);
+      goes_on = λ result more. h.goes_on result
+        (subst (λ x. Composes h.done x result) (sym n.its)
+          (Composes.stays h.done n.after result c (cannot old now read write starter last c has h why) more));
+      marks = []; all = tt; up_to = refl; with_starter = (h.done, c, refl, h.writes_at, zero_) }
+
+-- `c` is written, as one more mark
+pub stays_mark : (old now : List ℕ) (read write starter last c : ℕ) (has : Bool) → IsHalf old now read write starter last has
+    → get_elem? now read ≡ some c → Reason now starter last c has → 0 < combining_class c
+    → IsHalf old (set now write c) (read + 1) (write + 1) starter (max last (combining_class c)) has
+stays_mark old now read write starter last c has h found why some_ =
+    let n = next_is old now read write starter last c has h found in
+    let m = moved h.done h.gap n.after c in
+    record { done = h.done ++ (c ∷ []); gap = m.gap'; rest = n.after;
+      is = ap (λ x. set x write c) (h.is ∙ ap (λ x. h.done ++ (h.gap ++ x)) n.its)
+        ∙ ap (λ k. set (h.done ++ (h.gap ++ (c ∷ n.after))) k c) (sym h.writes_at) ∙ m.is;
+      writes_at = length_joined h.done (c ∷ []) ∙ omega (h.writes_at);
+      reads_at = omega (length_joined h.done (c ∷ []), m.size, h.reads_at);
+      goes_on = λ result more. h.goes_on result
+        (subst (λ x. Composes h.done x result) (sym n.its)
+          (Composes.stays h.done n.after result c (cannot old now read write starter last c has h why) more));
+      marks = h.marks ++ (c ∷ []); all = from_joined 1 h.marks (c ∷ []) h.all (omega (some_), tt);
+      up_to = highest_with h.marks c ∙ ap (λ k. max k (combining_class c)) h.up_to; with_starter = still has h.with_starter }
+  where
+    still : (has : Bool)
+        → cond has ((before : List ℕ) × (s : ℕ) × (h.done ≡ before ++ (s ∷ h.marks)) × (length before ≡ starter) × (combining_class s ≡ 0)) (h.done ≡ h.marks)
+        → cond has ((before : List ℕ) × (s : ℕ) × (h.done ++ (c ∷ []) ≡ before ++ (s ∷ (h.marks ++ (c ∷ [])))) × (length before ≡ starter) × (combining_class s ≡ 0))
+          (h.done ++ (c ∷ []) ≡ h.marks ++ (c ∷ []))
+    still true (before, s, is, starts, zero_) = (before, s, ap (λ d. d ++ (c ∷ [])) is ∙ joined before (s ∷ h.marks) (c ∷ []), starts, zero_)
+    still false is = ap (λ d. d ++ (c ∷ [])) is
+
+pub ends : (old now : List ℕ) (read write starter last : ℕ) (has : Bool) → IsHalf old now read write starter last has → length now ≤ read
+    → Composes [] old (take write now)
+ends old now read write starter last has h past =
+    let none_ : h.rest ≡ [] = by_list h.rest (omega (ap length h.is, length_joined h.done (h.gap ++ h.rest), length_joined h.gap h.rest, h.reads_at, past)) in
+    subst (Composes [] old) (sym (ap (take write) h.is ∙ (taken h.done (h.gap ++ h.rest) write h.writes_at).0))
+      (h.goes_on h.done (subst (λ r. Composes h.done r h.done) (sym none_) (Composes.finished h.done)))
+  where
+    by_list : (l : List ℕ) → length l ≡ 0 → l ≡ []
+    by_list [] e = refl
+    by_list (x ∷ l) e = absurd (omega e)

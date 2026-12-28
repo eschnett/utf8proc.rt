@@ -4,6 +4,7 @@ rattle_library(
     name = "normalization",
     visibility = ["//visibility:public"],
     deps = [
+        "//composition",
         "//decomposition",
         "//unicode",
         "@rattle//library/std",

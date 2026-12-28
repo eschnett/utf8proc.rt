@@ -2,8 +2,10 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
-from Rattle.normalization.crate.given use by_class-given, marks_end-given, next_class-given, settle-given, order-given, sink-given
-from Rattle.normalization.specs use AllTo, AreMarks, AreNone, HasRun, IsPartly, IsSinking, buckets, of_class
+from Rattle.normalization.crate.given use
+    by_class-given, compose_slice-given, decompose-given, marks_end-given, next_class-given, settle-given, order-given, sink-given
+from Rattle.decomposition.specs use Decomposes
+from Rattle.normalization.specs use IsHalf, AllTo, AreMarks, AreNone, HasRun, IsPartly, IsSinking, buckets, of_class
 from std.List use List, ◌++◌
 from std.Path use ◌≡◌
 from native.List use drop, length, take
@@ -47,4 +49,19 @@ abbrev pub marks_end {𝓁} : marks_end-given {𝓁, _}
 marks_end = record {
   loop-end = λ now. AreMarks now.args.codes.now now.args.from now.end × (now.end ≤ length now.args.codes.now);
   loop-end-measure = λ now. length now.args.codes - now.end;
+}
+
+abbrev pub compose_slice {𝓁} : compose_slice-given {𝓁, _}
+compose_slice = record {
+  loop-read = λ now.
+      IsHalf now.args.codes.old now.codes.old now.read now.write now.starter now.last now.has × (now.read ≤ now.len)
+      × (now.len ≡ length now.codes.old);
+  loop-read-measure = λ now. now.len - now.read;
+}
+
+-- What is decomposed so far, and what the rest gives, make up the whole.
+abbrev pub decompose {𝓁} : decompose-given {𝓁, _}
+decompose = record {
+  loop-code = λ now.
+      (rest : List ℕ) → Decomposes now.compatibly now.code-iterator rest → Decomposes now.compatibly now.args.codes.now (now.out ++ rest);
 }

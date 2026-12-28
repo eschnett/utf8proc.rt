@@ -1,0 +1,150 @@
+-- The answers for the composition and for whole texts
+from RattleGenerated.Prelude use ThisTarget
+mod Forms {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, max, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite
+from Rattle.decomposition.specs use Decomposes
+from Rattle.normalization.crate.needs {𝓁} use
+    compose_slice-loop-read-preserved-2-goal, compose_slice-loop-read-preserved-goal, compose_slice-returns-goal,
+    decompose-loop-code-preserved-goal, decompose-returns-goal
+from Rattle.normalization.crate.proofs.Half use Reason, ends, joins_, stays_mark, stays_starter
+from Rattle.normalization.crate.proofs.Lists use joined, no_more
+from Rattle.normalization.specs use Composes, HasOrder, IsDecomposed, IsHalf
+from Rattle.unicode.specs.Properties use combining_class
+from native.List use get_elem?, length, set, take
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+length_set : (l : List ℕ) (i x : ℕ) → length (set l i x) ≡ length l
+length_set [] i x = refl
+length_set (y ∷ l) zero x = refl
+length_set (y ∷ l) (suc i) x = ap suc (length_set l i x)
+
+abbrev Answers : (l c : ℕ) → Option ℕ → Type 0
+Answers l c (some p) = IsComposite p l c
+Answers l c none = (p : ℕ) → IsComposite p l c → ⊥
+
+abbrev Starts : Option ℕ → Type 0
+Starts (some p) = combining_class p ≡ 0
+Starts none = Unit {0}
+
+found_pair : (l c p : ℕ) (r : Option ℕ) → r ≡ some p → Answers l c r → IsComposite p l c
+found_pair l c p r e h = subst (Answers l c) e h
+
+found_starter : (p : ℕ) (r : Option ℕ) → r ≡ some p → Starts r → combining_class p ≡ 0
+found_starter p r e h = subst Starts e h
+
+found_none : (l c : ℕ) (r : Option ℕ) → r ≡ none → Answers l c r → (p : ℕ) → IsComposite p l c → ⊥
+found_none l c r e h = subst (Answers l c) e h
+
+pub compose_slice-loop-read-preserved : compose_slice-loop-read-preserved-goal
+compose_slice-loop-read-preserved known =
+    let c = known.element-codes.value in
+    let l = known.element-codes-2.value in
+    let p = known.in-Some.field-0 in
+    let now = known.loop-read.codes in
+    let (half, inside_, len_is) = known.loop-read.invariant in
+    let its = known.combining_class-class.ensures.value in
+    let low : (known.loop-read.last < combining_class c) ⊎ (known.loop-read.last ≡ 0) =
+      elim known.after-if-last-class.branch [ inl way ↦ inl (subst (λ n. known.loop-read.last < n) its way.if-last-class.is) | inr way ↦ inr way.if-last-eq0.is ] in
+    let pair_is : IsComposite p l c = found_pair l c p known.pair.result known.in-Some.is known.pair.ensures.value in
+    let starts : combining_class p ≡ 0 = found_starter p known.pair.result known.in-Some.is known.pair.ensures.starter in
+    let h : IsHalf known.args.codes.old now known.loop-read.read known.loop-read.write known.loop-read.starter known.loop-read.last true =
+      subst (IsHalf known.args.codes.old now known.loop-read.read known.loop-read.write known.loop-read.starter known.loop-read.last) known.if-has.is half in
+    let next = joins_ known.args.codes.old now known.loop-read.read known.loop-read.write known.loop-read.starter known.loop-read.last c l p h
+          known.element-codes.is known.element-codes-2.is low pair_is starts in
+    (subst (λ r. IsHalf known.args.codes.old (set now known.loop-read.starter p) r known.loop-read.write known.loop-read.starter known.loop-read.last
+          known.loop-read.has) (sym known.read.is)
+        (subst (IsHalf known.args.codes.old (set now known.loop-read.starter p) (known.loop-read.read + 1) known.loop-read.write known.loop-read.starter
+          known.loop-read.last) (sym known.if-has.is) next),
+      omega (known.read.is, known.loop-read-test.is), len_is ∙ sym (length_set now known.loop-read.starter p))
+
+pub compose_slice-loop-read-preserved-2 : compose_slice-loop-read-preserved-2-goal
+unfolding Reason
+compose_slice-loop-read-preserved-2 known =
+    let c = known.element-codes.value in
+    let old = known.args.codes.old in
+    let now = known.loop-read.codes in
+    let read = known.loop-read.read in
+    let write = known.loop-read.write in
+    let starter = known.loop-read.starter in
+    let last = known.loop-read.last in
+    let has = known.loop-read.has in
+    let (half, inside_, len_is) = known.loop-read.invariant in
+    let its = known.combining_class-class.ensures.value in
+    let why : Reason now starter last c has =
+      elim known.after-if-has.branch [
+        | inl way ↦
+          inr (inr (way.element-codes-2.value, way.element-codes-2.is,
+            found_none way.element-codes-2.value c way.pair.result way.in-None.is way.pair.ensures.value))
+        | inr way ↦ elim way.not-then-has.branch [
+            | inl no_ ↦ inl no_.if-has.is
+            | inr blocked ↦ inr (inl (subst (λ n. n ≤ last) its blocked.if-last-class.is, blocked.if-last-eq0.is))
+          ]
+      ] in
+    let new = set now write c in
+    let half' : IsHalf old new (read + 1) (write + 1) known.if-class-eq0.starter known.if-class-eq0.last known.if-class-eq0.has =
+      elim known.if-class-eq0.branch [
+        | inl way ↦
+          let zero_ : combining_class c ≡ 0 = sym its ∙ way.if-class-eq0.is in
+          subst (λ h. IsHalf old new (read + 1) (write + 1) known.if-class-eq0.starter known.if-class-eq0.last h) (sym way.has-is)
+            (subst (λ l. IsHalf old new (read + 1) (write + 1) known.if-class-eq0.starter l true) (sym way.last-is)
+              (subst (λ s. IsHalf old new (read + 1) (write + 1) s 0 true) (sym way.starter-is)
+                (stays_starter old now read write starter last c has half known.element-codes.is why zero_)))
+        | inr way ↦
+          let some_ : 0 < combining_class c = subst (λ n. 0 < n) its (grind_qf only (way.if-class-eq0.is)) in
+          let last_is : max last (combining_class c) ≡ known.if-class-eq0.last =
+            elim way.if-class-last.branch [
+              | inl more ↦ omega (more.if-class-last.is, more.last-is, way.last-is, its)
+              | inr less ↦ omega (less.if-class-last.is, less.last-is, way.last-is, its)
+            ] in
+          subst (λ h. IsHalf old new (read + 1) (write + 1) known.if-class-eq0.starter known.if-class-eq0.last h) (sym way.has-is)
+            (subst (λ l. IsHalf old new (read + 1) (write + 1) known.if-class-eq0.starter l has) last_is
+              (subst (λ s. IsHalf old new (read + 1) (write + 1) s (max last (combining_class c)) has) (sym way.starter-is)
+                (stays_mark old now read write starter last c has half known.element-codes.is why some_)))
+      ] in
+    (subst (λ r. IsHalf old new r known.write.result known.if-class-eq0.starter known.if-class-eq0.last known.if-class-eq0.has) (sym known.read.is)
+        (subst (λ w. IsHalf old new (read + 1) w known.if-class-eq0.starter known.if-class-eq0.last known.if-class-eq0.has) (sym known.write.is) half'),
+      omega (known.read.is, known.loop-read-test.is), len_is ∙ sym (length_set now write c))
+
+pub compose_slice-returns : compose_slice-returns-goal
+compose_slice-returns known =
+    let (half, inside_, len_is) = known.loop-read.invariant in
+    subst (λ l. Composes [] known.args.codes.old (take known.loop-read.write l)) (sym known.end-codes)
+      (ends known.args.codes.old known.loop-read.codes known.loop-read.read known.loop-read.write known.loop-read.starter known.loop-read.last
+        known.loop-read.has half (omega (known.loop-read-test.is, len_is)))
+
+-- ---- Decomposition
+
+side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
+side_by_side k _ _ b y Decomposes.finished two = two
+side_by_side k _ _ b y (Decomposes.stays c codes result is one) two =
+    Decomposes.stays c (codes ++ b) (result ++ y) is (side_by_side k codes result b y one two)
+side_by_side k _ _ b y (Decomposes.maps c codes to result is one) two =
+    Decomposes.maps c (codes ++ b) to (result ++ y) is
+      (subst (λ l. Decomposes k l (result ++ y)) (joined to codes b) (side_by_side k (to ++ codes) result b y one two))
+
+pub decompose-loop-code-preserved : decompose-loop-code-preserved-goal
+decompose-loop-code-preserved known rest more =
+    let c = known.in-Some.field-0.now in
+    let k = known.args.compatibly in
+    let is : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let (new, one, out_is) = known.decompose.ensures.value in
+    subst (Decomposes k known.args.codes.now) (sym (ap (λ l. l ++ rest) out_is ∙ joined known.loop-code.out new rest))
+      (known.loop-code.invariant (new ++ rest)
+        (subst (λ l. Decomposes k l (new ++ rest)) (sym is) (side_by_side k (c ∷ []) new known.borrow-next.new rest one more)))
+
+pub decompose-returns : decompose-returns-goal
+decompose-returns known =
+    let k = known.args.compatibly in
+    let is : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    let whole : Decomposes k known.args.codes.now known.loop-code.out =
+      subst (Decomposes k known.args.codes.now) (no_more known.loop-code.out)
+        (known.loop-code.invariant [] (subst (λ l. Decomposes k l []) (sym is) Decomposes.finished)) in
+    let before : known.loop-code.out ≡ known.deref_mut.result.old = grind only (known.deref_mut.ensures.before) in
+    let after : known.borrow-deref_mut.new ≡ known.deref_mut.result.new = grind only (known.deref_mut.ensures.after) in
+    (known.loop-code.out, whole,
+      subst (HasOrder known.loop-code.out) (sym after) (subst (λ l. HasOrder l known.deref_mut.result.new) (sym before) known.order.ensures.value))
