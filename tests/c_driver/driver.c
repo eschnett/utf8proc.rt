@@ -17,7 +17,7 @@
 #error "This driver copies numbers as they are, so it needs a little-endian machine."
 #endif
 
-enum { PROPERTIES = 1, DECODE, ENCODE, BREAKS, BREAKS_WITHOUT_STATE, MAP, DECOMPOSE };
+enum { PROPERTIES = 1, DECODE, ENCODE, BREAKS, BREAKS_WITHOUT_STATE, MAP, DECOMPOSE, MAP_BY_STEPS };
 
 static void fail(const char *message) {
   fflush(stdout);
@@ -96,23 +96,31 @@ static void breaks(const int32_t *text, size_t count, int with_state) {
   free(result);
 }
 
-/* Not an option of utf8proc: decompose the text canonically before everything else.  It takes two calls. */
+/* UTF8PROC_DECOMPOSE_FIRST: decompose the text canonically before everything else.  utf8proc 2.12 doesn't have this option.  There it
+   takes another call before. */
 #define DECOMPOSE_FIRST (1u << 15)
 
-static void map(const uint8_t *text, size_t length, uint32_t options) {
-  uint8_t *result = NULL, *first = NULL;
-  utf8proc_ssize_t n;
-  if (options & DECOMPOSE_FIRST) {
-    n = utf8proc_map(text, (utf8proc_ssize_t)length, &first, UTF8PROC_DECOMPOSE | (options & UTF8PROC_NULLTERM));
-    if (n < 0) {
-      answer(n, NULL, 0);
-      return;
-    }
-    text = first;
-    length = (size_t)n;
-    options &= ~DECOMPOSE_FIRST;
+/* Makes that call if it is needed.  Then `*text` is new, and the caller has to free it. */
+static int64_t decompose_first(const uint8_t **text, size_t *length, uint32_t *options, uint8_t **first) {
+  *first = NULL;
+#if UTF8PROC_VERSION_MAJOR == 2 && UTF8PROC_VERSION_MINOR < 13
+  if (*options & DECOMPOSE_FIRST) {
+    utf8proc_ssize_t n = utf8proc_map(*text, (utf8proc_ssize_t)*length, first, UTF8PROC_DECOMPOSE | (*options & UTF8PROC_NULLTERM));
+    if (n < 0) return n;
+    *text = *first;
+    *length = (size_t)n;
+    *options &= ~DECOMPOSE_FIRST;
   }
-  n = utf8proc_map(text, (utf8proc_ssize_t)length, &result, options);
+#else
+  (void)text, (void)length, (void)options;
+#endif
+  return 0;
+}
+
+static void map(const uint8_t *text, size_t length, uint32_t options) {
+  uint8_t *result = NULL, *first;
+  utf8proc_ssize_t n = decompose_first(&text, &length, &options, &first);
+  if (n == 0) n = utf8proc_map(text, (utf8proc_ssize_t)length, &result, options);
   utf8proc_free(first);
   if (n < 0) {
     if (result) fail("utf8proc_map returned both an error and a string");
@@ -125,18 +133,29 @@ static void map(const uint8_t *text, size_t length, uint32_t options) {
   utf8proc_free(result);
 }
 
-static void decompose(const uint8_t *text, size_t length, uint32_t options) {
+static void decompose(const uint8_t *text, size_t length, uint32_t options, int reencode) {
   int32_t *result;
-  utf8proc_ssize_t size, n;
-  size = utf8proc_decompose(text, (utf8proc_ssize_t)length, NULL, 0, options);
+  uint8_t *first;
+  utf8proc_ssize_t size = decompose_first(&text, &length, &options, &first), n;
+  if (size == 0) size = utf8proc_decompose(text, (utf8proc_ssize_t)length, NULL, 0, options);
   if (size < 0) {
+    utf8proc_free(first);
     answer(size, NULL, 0);
     return;
   }
-  result = allocate(4 * (size_t)size);
+  /* utf8proc_reencode needs one byte more. */
+  result = allocate(4 * (size_t)size + (reencode ? 1 : 0));
   n = utf8proc_decompose(text, (utf8proc_ssize_t)length, result, size, options);
+  utf8proc_free(first);
   if (n != size) fail("utf8proc_decompose returned two different lengths");
-  answer(0, result, 4 * (size_t)n);
+  if (reencode) {
+    n = utf8proc_reencode(result, n, options);
+    if (n < 0 || n > 4 * size) fail("utf8proc_reencode returned an impossible length");
+    if (((uint8_t *)result)[n] != 0) fail("the result of utf8proc_reencode isn't terminated");
+    answer(0, result, (size_t)n);
+  } else {
+    answer(0, result, 4 * (size_t)n);
+  }
   free(result);
 }
 
@@ -156,7 +175,7 @@ int main(void) {
 
     /* With NULLTERM, the library reads up to a zero byte and ignores the
        length.  So the text gets one, but only then. */
-    int terminated = (op == MAP || op == DECOMPOSE) && (options & UTF8PROC_NULLTERM);
+    int terminated = (op == MAP || op == DECOMPOSE || op == MAP_BY_STEPS) && (options & UTF8PROC_NULLTERM);
     data = allocate((size_t)length + (terminated ? 1 : 0));
     if (fread(data, 1, length, stdin) != length) fail("a request ends too early");
     if (terminated) data[length] = 0;
@@ -172,7 +191,8 @@ int main(void) {
       case BREAKS: breaks((const int32_t *)data, length / 4, 1); break;
       case BREAKS_WITHOUT_STATE: breaks((const int32_t *)data, length / 4, 0); break;
       case MAP: map(data, length, options); break;
-      case DECOMPOSE: decompose(data, length, options); break;
+      case DECOMPOSE: decompose(data, length, options, 0); break;
+      case MAP_BY_STEPS: decompose(data, length, options, 1); break;
       default: answer(-100, NULL, 0);
     }
     free(data);

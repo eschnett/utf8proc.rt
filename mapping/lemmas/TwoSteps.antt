@@ -1,0 +1,133 @@
+-- `decompose` and then `renormalize` do what `map_codes` does. The marks are in order before the control characters go, and again after that.
+-- This gives the same as ordering them only after, since an exchange of two marks changes nothing for the characters around them.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.mapping.specs use
+    IsDecomposedBy, IsInForm, IsReplaced, begins_with_feed, control_to, convert, converted, has_form, is_control, is_kept, is_newline, newline_to, unmark, unmarked
+from Rattle.mapping.specs.Lemmas.Rounds use joined
+from Rattle.mapping.specs.Standard use TwoStepsMakeTheWhole
+from Rattle.mapping.types use options-Form as Form, options-Options as Options
+from Rattle.normalization.specs use HasOrder, Reorders
+from Rattle.normalization.specs.Lemmas.Twice use then
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Properties use assigned, combining_class
+from native.Bool use all_below, eqb, leb, of_all_below
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- No mark is a control character.
+
+none_low : (c : ℕ) → c < 0xA0 → eqb (combining_class c) 0 ≡ true
+unfolding combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+none_low = of_all_below 0xA0 (λ c. eqb (combining_class c) 0) refl
+
+is_high : (c : ℕ) → 0 < combining_class c → 0xA0 ≤ c
+is_high c mark =
+    let sides : (c < 0xA0) ⊎ (0xA0 ≤ c) = omega in
+    elim sides [ inl low ↦ absurd (grind_qf only (none_low c low, mark)) | inr high ↦ high ]
+
+-- ---- `convert` around a mark
+
+is_plain : (o : Options) (c : ℕ) → 0xA0 ≤ c → (control_to o c ≡ c ∷ []) × (eqb c 0x0D ≡ false)
+is_plain o c high =
+    let one : is_newline o c ≡ false = grind_qf only (high) in
+    let two : is_control c ≡ false = grind_qf only (high) in
+    (ap (λ t. cond t (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))) one
+      ∙ grind_qf only (two), grind_qf only (high))
+
+no_feed : (before rest : List ℕ) (c : ℕ) → 0xA0 ≤ c → begins_with_feed (before ++ (c ∷ rest)) ≡ begins_with_feed before
+no_feed [] rest c high = grind_qf only (high)
+no_feed (b ∷ before) rest c high = refl
+
+around : (o : Options) (before rest : List ℕ) (c : ℕ) → 0xA0 ≤ c → convert o (before ++ (c ∷ rest)) ≡ convert o before ++ (c ∷ convert o rest)
+around o [] rest c high =
+    let (stays, other) = is_plain o c high in
+    ap (λ t. cond (t && begins_with_feed rest) (convert o rest) (control_to o c ++ convert o rest)) other ∙ ap (λ l. l ++ convert o rest) stays
+around o (b ∷ before) rest c high =
+    let more = around o before rest c high in
+    ap (λ t. cond (eqb b 0x0D && t) (convert o (before ++ (c ∷ rest))) (control_to o b ++ convert o (before ++ (c ∷ rest)))) (no_feed before rest c high)
+      ∙ ap (λ l. cond (eqb b 0x0D && begins_with_feed before) l (control_to o b ++ l)) more
+      ∙ either (eqb b 0x0D && begins_with_feed before) (control_to o b) (convert o before) (c ∷ convert o rest)
+  where
+    either : (t : Bool) (one l end : List ℕ) → cond t (l ++ end) (one ++ (l ++ end)) ≡ cond t l (one ++ l) ++ end
+    either true one l end = refl
+    either false one l end = sym (joined one l end)
+
+-- Exchanging marks before converting is exchanging them after it.
+convert_order : (o : Options) (codes result : List ℕ) → Reorders codes result → Reorders (convert o codes) (convert o result)
+convert_order o _ _ (Reorders.same codes) = Reorders.same (convert o codes)
+convert_order o _ _ (Reorders.exchange before a b after result pair more) =
+    let b_high = is_high b pair.1 in
+    let a_high = is_high a (omega (pair.0, pair.1)) in
+    let two : (x y : ℕ) → 0xA0 ≤ x → 0xA0 ≤ y → convert o (before ++ (x ∷ y ∷ after)) ≡ convert o before ++ (x ∷ y ∷ convert o after) =
+      λ x y x_high y_high. around o before (y ∷ after) x x_high ∙ ap (λ l. convert o before ++ (x ∷ l)) (around o [] after y y_high) in
+    subst (λ l. Reorders l (convert o result)) (sym (two a b a_high b_high))
+      (Reorders.exchange (convert o before) a b (convert o after) (convert o result) pair
+        (subst (λ l. Reorders l (convert o result)) (two b a b_high a_high) (convert_order o (before ++ (b ∷ a ∷ after)) result more)))
+
+converted_order : (o : Options) (codes result : List ℕ) → Reorders codes result → Reorders (converted o codes) (converted o result)
+converted_order o codes result is = by (o.strip_controls || cond (is_kept o.newlines) false true)
+  where
+    by : (t : Bool) → Reorders (cond t (convert o codes) codes) (cond t (convert o result) result)
+    by true = convert_order o codes result is
+    by false = is
+
+-- ---- The whole
+
+order_once : (o : Options) (codes parts result : List ℕ) → HasOrder codes parts → HasOrder (converted o parts) result → HasOrder (converted o codes) result
+order_once o codes parts result (first, _) (second, ordered) =
+    (then (converted o codes) (converted o parts) result (converted_order o codes parts first) second, ordered)
+
+forms : (o : Options) (form : Form) (codes parts result : List ℕ) → cond (has_form form) (HasOrder codes parts) (parts ≡ codes)
+    → IsInForm form (converted o parts) result → IsInForm form (converted o codes) result
+forms o Form.NoForm codes parts result same done = done ∙ ap (converted o) same
+forms o Form.Decomposed codes parts result first done = order_once o codes parts result first done
+forms o Form.Composed codes parts result first (ordered, second, composes) = (ordered, order_once o codes parts ordered first second, composes)
+
+pub two_steps_make_the_whole : TwoStepsMakeTheWhole
+two_steps_make_the_whole o plain codes parts result (start, from, (replacement, replaces, first)) done =
+    let unchanged : unmarked o parts ≡ parts = ap (λ t. cond (t && o.strip_controls) (unmark o parts) parts) plain in
+    (start, from, (replacement, replaces, forms o o.form replacement parts result first (subst (λ l. IsInForm o.form (converted o l) result) unchanged done)))

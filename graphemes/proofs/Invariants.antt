@@ -2,8 +2,8 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌<◌
-from Rattle.graphemes.crate.given use breaks-given
-from Rattle.graphemes.specs use HasRead, breaks_from
+from Rattle.graphemes.crate.given use breaks-given, mark-given
+from Rattle.graphemes.specs use HasRead, breaks_from, read_on, with_marks
 from Rattle.graphemes.specs use breaks as breaks_of
 from std.List use List, ◌++◌
 from std.Path use ◌≡◌
@@ -15,4 +15,15 @@ breaks = record {
       (now.breaker.state < 24)
       × ((back : List ℕ) × HasRead now.breaker back
         × (breaks_of now.args.codes.now ≡ now.out ++ breaks_from back now.code-iterator));
+}
+
+-- The same for the marks. What was read at the end is what is read so far, and then the rest.
+abbrev pub mark {𝓁} : mark-given {𝓁, _}
+mark = record {
+  loop-code = λ now.
+      (now.breaker.old.state < 24)
+      × ((back : List ℕ) → HasRead now.args.breaker.old back
+        → (here : List ℕ) × HasRead now.breaker.old here
+          × (with_marks back now.args.codes.now ≡ now.out ++ with_marks here now.code-iterator)
+          × (read_on back now.args.codes.now ≡ read_on here now.code-iterator));
 }

@@ -45,7 +45,7 @@ class Difference:
 
 
 def text_of(op, data):
-    if op in (lib.DECODE, lib.MAP, lib.DECOMPOSE_OP):
+    if op == lib.DECODE or op in lib.ON_TEXTS:
         return utf8.decode(data)[0]
     return struct.unpack("<%di" % (len(data) // 4), data)
 
@@ -53,7 +53,7 @@ def text_of(op, data):
 def uses_classes(op, options):
     """Does the answer depend on grapheme breaks?"""
     return op in (lib.PROPERTIES, lib.BREAKS, lib.BREAKS_WITHOUT_STATE) or \
-        op in (lib.MAP, lib.DECOMPOSE_OP) and bool(options & lib.CHARBOUND)
+        op in lib.ON_TEXTS and bool(options & lib.CHARBOUND)
 
 
 # ---- Bugs of the C library ---------------------------------------------------
@@ -66,7 +66,7 @@ class UnassignedIgnorable(Difference):
 
     @staticmethod
     def applies(ucd, op, options, data):
-        return (uses_classes(op, options) or op in (lib.MAP, lib.DECOMPOSE_OP) and bool(options & lib.IGNORE)) and \
+        return (uses_classes(op, options) or op in lib.ON_TEXTS and bool(options & lib.IGNORE)) and \
             any(ucd.ignorable(c) and not ucd.assigned(c) for c in text_of(op, data))
 
     @staticmethod
@@ -98,7 +98,7 @@ class HangulMarkers(Difference):
 
     @staticmethod
     def applies(ucd, op, options, data):
-        return op in (lib.MAP, lib.DECOMPOSE_OP) and bool(options & lib.CHARBOUND) and \
+        return op in lib.ON_TEXTS and bool(options & lib.CHARBOUND) and \
             bool(options & (lib.COMPOSE | lib.DECOMPOSE)) and any(0xAC00 <= c <= 0xD7A3 for c in text_of(op, data))
 
     class Changes:
@@ -128,7 +128,7 @@ class ControlsBetweenMarks(Difference):
 
     @staticmethod
     def applies(ucd, op, options, data):
-        return op == lib.MAP and bool(options & lib.STRIPCC) and bool(options & (lib.COMPOSE | lib.DECOMPOSE)) and \
+        return op in lib.MAPS and bool(options & lib.STRIPCC) and bool(options & (lib.COMPOSE | lib.DECOMPOSE)) and \
             any(ucd.category(c) == "Cc" for c in text_of(op, data))
 
     class Changes:
@@ -208,7 +208,7 @@ class StripTabs(Difference):
 
     @staticmethod
     def applies(ucd, op, options, data):
-        return op == lib.MAP and bool(options & lib.STRIPCC) and (b"\t" in data or b"\x0b" in data)
+        return op in lib.MAPS and bool(options & lib.STRIPCC) and (b"\t" in data or b"\x0b" in data)
 
     class Changes:
         def is_newline(self, c, options):
@@ -237,7 +237,7 @@ class ClustersOfResult(Difference):
     name = "clusters-of-result"
     kind = CHOICE
     reason = ("CHARBOUND marks the clusters of the text that comes out. utf8proc looks for them before the marks are put in "
-              "order, line breaks replaced and control characters removed.")
+              "order, line breaks replaced and control characters removed. Taking the steps one by one does the same.")
 
     @staticmethod
     def applies(ucd, op, options, data):
@@ -260,7 +260,7 @@ class WellFormedFirst(Difference):
 
     @staticmethod
     def applies(ucd, op, options, data):
-        return op == lib.MAP and bool(options & lib.REJECTNA)
+        return op in lib.ON_TEXTS and bool(options & lib.REJECTNA)
 
     class Changes:
         def check(self, data, options):
@@ -278,7 +278,7 @@ class StripMarksAlone(Difference):
 
     @staticmethod
     def applies(ucd, op, options, data):
-        return op == lib.MAP and bool(options & lib.STRIPMARK) and not options & (lib.COMPOSE | lib.DECOMPOSE)
+        return op in lib.ON_TEXTS and bool(options & lib.STRIPMARK) and not options & (lib.COMPOSE | lib.DECOMPOSE)
 
     class Changes:
         def check(self, data, options):
@@ -322,10 +322,12 @@ UTF8PROC = Profile("utf8proc", [UnassignedIgnorable, UnassignedPictographic, Han
                                 SharpS, UnassignedWidth, UnassignedBidi, EncodeSurrogates, StripTabs])
 
 RATTLE = Profile("rattle", [SharpS, UnassignedWidth, UnassignedBidi, StripTabs, AllRulesForPairs, ClustersOfResult,
-                            WellFormedFirst, StripMarksAlone],
-                 missing_operations={lib.DECOMPOSE_OP: "`mapping::map_codes` has all steps, not only the first ones"})
+                            WellFormedFirst, StripMarksAlone])
 
-LIBRARIES = {p.name: p for p in (UTF8PROC, RATTLE)}
+# Our library through its C interface, which keeps what utf8proc.h promises
+C_API = Profile("c_api", [SharpS, UnassignedWidth, UnassignedBidi, EncodeSurrogates, StripTabs, ClustersOfResult, WellFormedFirst])
+
+LIBRARIES = {p.name: p for p in (UTF8PROC, RATTLE, C_API)}
 
 
 def changed_library(ucd, normalizer, differences, profile):

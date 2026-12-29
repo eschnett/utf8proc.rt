@@ -6,6 +6,7 @@
 
 mod operations;
 mod streams;
+mod system;
 
 use std::process;
 
@@ -18,8 +19,10 @@ const ENCODE: u8 = 3;
 const BREAKS: u8 = 4;
 const BREAKS_WITHOUT_STATE: u8 = 5;
 const MAP: u8 = 6;
+const DECOMPOSE: u8 = 7;
+const MAP_BY_STEPS: u8 = 8;
 
-/// The library doesn't have this operation. That goes for `decompose` (7): `mapping::map_codes` has all steps.
+/// The library doesn't have this operation.
 const UNKNOWN_OPERATION: i32 = -100;
 
 fn code_points(data: &[u8], codes: &mut Vec<u32>) -> Result<(), Failure> {
@@ -69,6 +72,8 @@ fn serve(input: &mut Input, output: &mut Output) -> Result<(), Failure> {
             BREAKS => operations::breaks(&codes, &mut result)?,
             BREAKS_WITHOUT_STATE => operations::breaks_without_state(&codes, &mut result),
             MAP => operations::map(&data, options, &mut result)?,
+            DECOMPOSE => operations::decompose(&data, options, &mut result, false)?,
+            MAP_BY_STEPS => operations::decompose(&data, options, &mut result, true)?,
             _ => UNKNOWN_OPERATION,
         };
         output.answer(status, &result)?;

@@ -1,6 +1,6 @@
 # The API
 
-Eight crates, from whole texts down to single characters. Most programs need only the first two or three sections.
+Eight crates, from whole texts down to single characters. They are the same in Rattle and in [Rust](C_API.md), and [the C interface](C_API.md) has its own header. Most programs need only the first two or three sections.
 
 | To | Use |
 |---|---|
@@ -18,7 +18,7 @@ Eight crates, from whole texts down to single characters. Most programs need onl
 
 - A **character** is a `u32`, its code point. The functions that take one accept any number. One above 0x10FFFF has the properties of an unassigned character.
 - A **text** is a `&[u8]` in UTF-8, or a list of characters, `&[u32]` or `Vec<u32>`.
-- No function panics, as long as its `requires` holds. Only `utf8::first`, `utf8::write`, the methods of `unicode::Class` and `Breaker::next` have one. In a proved crate the compiler makes sure that it holds. For a `Class` from `unicode::class` and a `Breaker` from `Breaker::new` it always does.
+- No function panics, as long as its `requires` holds. Only `utf8::first`, `utf8::write`, `utf8::write_code_point`, `graphemes::mark`, and the methods of `unicode::Class` and `Breaker` have one. In a proved crate the compiler makes sure that it holds. For a `Class` from `unicode::class` and a `Breaker` from `Breaker::new` or `Breaker::resume` it always does.
 - **Contracts:** each function's `ensures` in `src/lib.rt` says exactly what it does, in terms of the definitions in the crate's `specs/`. This page says the same in words.
 - `compatibly` always means the compatibility decomposition (NFKD and NFKC), which loses formatting, instead of the canonical one (NFD and NFC).
 
@@ -31,6 +31,15 @@ Does everything to a text in one call.
 | `map(text: &[u8], o: Options) -> Result<Vec<u8>, Error>` | Maps a text. |
 | `finish(codes: Vec<u32>, o: Options) -> Result<Vec<u8>, Error>` | Maps characters, and writes the result as UTF-8. Use it to change characters by a rule of your own first: `utf8::decode_all`, your change, `finish`. |
 | `map_codes(codes: Vec<u32>, o: Options) -> Vec<u32>` | Maps characters to characters. It ignores `reject_unassigned` and `boundaries`. |
+| `has_unassigned(codes: &[u32]) -> bool` | Whether `reject_unassigned` would refuse these characters. |
+
+`map` in separate steps, as the functions of utf8proc have them:
+
+| Function | What it does |
+|---|---|
+| `decompose(codes: Vec<u32>, o: Options) -> Vec<u32>` | The first steps: all but `newlines`, `strip_controls` and the composition. With a form, the marks are in order. |
+| `renormalize(codes: Vec<u32>, o: Options) -> Vec<u32>` | The other steps. After `decompose` with the same options, this gives what `map_codes` gives. With `boundaries` there may be a `graphemes::MARK` before each cluster. |
+| `write_loosely(codes: &[u32], boundaries: bool) -> Vec<u8>` | The bytes of any numbers: also of surrogates, and with `boundaries` 0xFF for a `MARK`. It leaves out other numbers. |
 
 **`options::Options`** has these fields. The constant `Options::PLAIN` has all of them off, so alone it changes nothing. Name the ones you want, and take the others from it: `Options { fold: true, ..Options::PLAIN }`.
 
@@ -97,6 +106,7 @@ assert!(normalization::normalize(&[0xfb01], true) == vec![0x66, 0x69]);
 | `push(out: &mut Vec<u8>, code: u32) -> bool` | Appends a character. For a number that is no scalar value it does nothing, and gives `false`. |
 | `write(out: &mut [u8], at: usize, code: u32) -> usize` | Writes a character at `at`, and gives its length, or 0 if it is no scalar value. Requires room for four bytes: `at + 4 <= out.len()`. |
 | `size(code: u32) -> usize` | How many bytes a character takes, or 0 if it is no scalar value |
+| `push_code_point`, `write_code_point` | Like `push` and `write`, but they write surrogates too, in three bytes, which isn't UTF-8. |
 
 Scalar values are all code points but the surrogates, 0xD800 to 0xDFFF.
 
@@ -115,6 +125,8 @@ assert!(utf8::size(0x1f600) == 4);
 |---|---|
 | `Breaker::new() -> Breaker` | Starts before the first character of a text. |
 | `Breaker::next(&mut self, code: u32) -> bool` | Reads the next character, and tells whether a cluster begins before it. |
+| `Breaker::number(self) -> u32`, `Breaker::resume(number: u32) -> Breaker` | What it has read as a number, and a breaker that goes on from there. 0 is the start of a text. |
+| `mark(codes: &[u32], breaker: &mut Breaker) -> Vec<u32>` | The characters with a `MARK`, which is 0xFFFFFFFF, before each that begins a cluster. The breaker goes on. |
 | `breaks(codes: &[u32]) -> Vec<bool>` | The same for a whole text: one answer for each character. The first is always `true`. |
 | `is_break_between(first: u32, second: u32) -> bool` | Whether there is a break between two characters if nothing is before them. In a text use one of the others, since the answer can depend on more than two. |
 
@@ -194,6 +206,7 @@ For a proved crate that builds on this library. `examples/matching` uses the fir
 | `one_decomposed`, `one_composed` | a text has only one form of each kind | `Rattle.normalization.specs.Lemmas.Twice` |
 | `decomposed_twice`, `composed_twice` | normalizing twice changes nothing | the same |
 | `equivalent_have_same_forms` | canonically equivalent texts have the same forms | `Rattle.normalization.specs.Lemmas.Equivalent` |
+| `two_steps_make_the_whole` | without `boundaries`, `decompose` and then `renormalize` give what `map_codes` gives | `Rattle.mapping.specs.Lemmas.TwoSteps` |
 | `composes_as_d117` | composing by mapping is composing as in D117 | `Rattle.normalization.specs.Lemmas.ByEquivalence` |
 
 ## Coming from utf8proc
@@ -201,7 +214,7 @@ For a proved crate that builds on this library. `examples/matching` uses the fir
 | utf8proc | Here |
 |---|---|
 | `utf8proc_iterate` | `utf8::first` |
-| `utf8proc_encode_char` | `utf8::push` or `utf8::write` |
+| `utf8proc_encode_char` | `utf8::push` or `utf8::write`, and for surrogates `push_code_point` or `write_code_point` |
 | `utf8proc_codepoint_valid` | `utf8::size(code) != 0` |
 | `utf8proc_get_property` | `unicode::class`, and the functions of `unicode` |
 | `utf8proc_category`, `utf8proc_charwidth`, `utf8proc_charwidth_ambiguous` | `unicode::category`, `width`, `is_ambiguous` |
@@ -211,10 +224,12 @@ For a proved crate that builds on this library. `examples/matching` uses the fir
 | `utf8proc_grapheme_break` | `graphemes::is_break_between` |
 | `utf8proc_map` | `mapping::map` |
 | `utf8proc_map_custom` | `utf8::decode_all`, your change, `mapping::finish` |
-| `utf8proc_decompose`, `utf8proc_normalize_utf32`, `utf8proc_reencode` | `mapping::map_codes`, `normalization::decompose`, `utf8::encode_all`. These don't correspond one to one. |
-| `utf8proc_decompose_char` | `decomposition::decompose` or `casing::fold` |
+| `utf8proc_decompose` | `mapping::decompose`, and `graphemes::mark` for `CHARBOUND` |
+| `utf8proc_normalize_utf32` | `mapping::renormalize` |
+| `utf8proc_reencode` | `mapping::renormalize`, and then `write_loosely` |
+| `utf8proc_decompose_char` | `mapping::decompose` for one character, or `decomposition::decompose` or `casing::fold` |
 | `utf8proc_NFC` and the like, `utf8proc_NFKC_Casefold` | `mapping::map` with the options above |
 
 There is nothing for `utf8proc_category_string`, `utf8proc_errmsg`, `utf8proc_version` and `utf8proc_unicode_version`. The Unicode version is 18.0. `utf8proc_free` isn't needed.
 
-[DIFFERENCES.md](DIFFERENCES.md) lists where the results differ, and why.
+[C_API.md](C_API.md) describes the library with exactly these C functions. [DIFFERENCES.md](DIFFERENCES.md) lists where the results differ, and why.

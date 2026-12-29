@@ -140,6 +140,38 @@ pub fn push(out: &mut Vec<u8>, code: u32) -> bool
     true
 }
 
+/// Like `push`, but it writes surrogates too, in three bytes. UTF-8 has no surrogates, so the result isn't well-formed then. It gives
+/// `false` for a number that is no code point.
+#[inline]
+pub fn push_code_point(out: &mut Vec<u8>, code: u32) -> bool
+    ensures right { result ≡ true → (code < 0x110000) × (out.new ≡ out.old ++ specs.encode code) }
+    ensures refused { result ≡ false → (0x110000 ≤ code) × (out.new ≡ out.old) }
+{
+    if code >= 0xd800 && code < 0xe000 {
+        out.push(0xed);
+        out.push((0x80 | code / 0x40 % 0x40) as u8);
+        out.push((0x80 | code % 0x40) as u8);
+        return true;
+    }
+    push(out, code)
+}
+
+/// Like `write`, but it writes surrogates too, in three bytes. UTF-8 has no surrogates, so the result isn't well-formed then.
+#[inline]
+pub fn write_code_point(out: &mut [u8], at: usize, code: u32) -> usize
+    requires { at + 4 ≤ length out.old }
+    ensures right { code < 0x110000 → (result ≡ length (specs.encode code)) × specs.IsWritten out.old out.new at (specs.encode code) }
+    ensures other { 0x110000 ≤ code → (result ≡ 0) × (out.new ≡ out.old) }
+{
+    if code >= 0xd800 && code < 0xe000 {
+        out[at] = 0xed;
+        out[at + 1] = (0x80 | code / 0x40 % 0x40) as u8;
+        out[at + 2] = (0x80 | code % 0x40) as u8;
+        return 3;
+    }
+    write(out, at, code)
+}
+
 /// The characters of a text, or `None` if it isn't well-formed.
 pub fn decode_all(text: &[u8]) -> Option<Vec<u32>>
     ensures { specs.IsText text.now result }

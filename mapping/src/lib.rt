@@ -3,7 +3,7 @@
 
 pub mod options;
 
-use graphemes::Breaker;
+use graphemes::{Breaker, MARK};
 use options::{Error, Form, Newlines, Options};
 use unicode::types::Category;
 
@@ -279,7 +279,8 @@ pub fn map_codes(codes: Vec<u32>, o: Options) -> Vec<u32>
     put_in_form(convert(replace(start, o), o), o.form)
 }
 
-fn has_unassigned(codes: &[u32]) -> bool
+/// Whether a text has unassigned characters.
+pub fn has_unassigned(codes: &[u32]) -> bool
     ensures { result ≡ specs.has_unassigned codes.now }
 {
     for code in codes {
@@ -367,4 +368,72 @@ pub fn map(text: &[u8], o: Options) -> Result<Vec<u8>, Error>
         Some(codes) => finish(codes, o),
         None => Err(Error::InvalidUtf8),
     }
+}
+
+// ---- The same in separate steps, as utf8proc's functions have them: `decompose`, `graphemes::mark` if clusters are to be marked,
+// `renormalize` and `write_loosely`.
+
+/// The first steps of `map_codes`: all but `newlines`, `strip_controls` and the composition. With a form, the marks are in order.
+pub fn decompose(codes: Vec<u32>, o: Options) -> Vec<u32>
+    ensures { specs.IsDecomposedBy o codes result }
+{
+    let start = if o.decompose_first { normalization::decompose(&codes, false) } else { codes };
+    let mut out = replace(start, o);
+    if has_form(o.form) {
+        normalization::order(&mut out);
+    }
+    out
+}
+
+/// Whether `strip_controls` removes a character.
+fn is_stripped(code: u32, o: Options) -> bool
+    ensures { result ≡ specs.is_stripped o code }
+{
+    o.strip_controls && (code < 0x20 || code >= 0x7f && code < 0xa0) && code != 0x09 && !is_newline(code, true)
+}
+
+fn unmark_all(codes: &[u32], o: Options) -> Vec<u32>
+    ensures { result ≡ specs.unmark o codes.now }
+{
+    let mut out: Vec<u32> = Vec::new();
+    let mut index = 0;
+    while index < codes.len() {
+        let code = codes[index];
+        index += 1;
+        if code == MARK && index < codes.len() && is_stripped(codes[index], o) {
+            continue;
+        }
+        out.push(code);
+    }
+    out
+}
+
+/// Removes the `MARK` before each character that `strip_controls` removes, since that is a cluster of its own.
+fn unmark(codes: Vec<u32>, o: Options) -> Vec<u32>
+    ensures { result ≡ specs.unmarked o codes }
+{
+    if o.boundaries && o.strip_controls { unmark_all(&codes, o) } else { codes }
+}
+
+/// The other steps of `map_codes`: `newlines` and `strip_controls`, the order of the marks and the composition. The characters may
+/// have a `MARK` before each cluster if `o` has `boundaries`. Nothing composes across one, nor across another number that is no code point.
+pub fn renormalize(codes: Vec<u32>, o: Options) -> Vec<u32>
+    ensures { specs.IsInForm o.form (specs.converted o (specs.unmarked o codes)) result }
+{
+    put_in_form(convert(unmark(codes, o), o), o.form)
+}
+
+/// Writes any list of numbers: a code point as in UTF-8, also a surrogate, and with `boundaries` a `MARK` as the byte 0xFF. It leaves
+/// out other numbers.
+pub fn write_loosely(codes: &[u32], boundaries: bool) -> Vec<u8>
+    ensures { result ≡ specs.written_loosely boundaries codes.now }
+    ensures short { length result ≤ 4 * length codes.now }
+{
+    let mut out: Vec<u8> = Vec::new();
+    for code in codes {
+        if !utf8::push_code_point(&mut out, *code) && boundaries && *code == MARK {
+            out.push(0xff);
+        }
+    }
+    out
 }

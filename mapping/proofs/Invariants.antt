@@ -2,9 +2,9 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
-from Rattle.mapping.crate.given use are_folded-given, clean_all-given, convert_all-given, fold_all-given, has_unassigned-given, split_all-given, write_marked-given
+from Rattle.mapping.crate.given use are_folded-given, clean_all-given, convert_all-given, fold_all-given, has_unassigned-given, split_all-given, unmark_all-given, write_loosely-given, write_marked-given
 from Rattle.graphemes.specs use HasRead
-from Rattle.mapping.specs use Decomposes, clean, convert, marked
+from Rattle.mapping.specs use Decomposes, clean, convert, marked, unmark, written_loosely
 from Rattle.mapping.specs use fold_all as folded
 from Rattle.mapping.specs use has_unassigned as has_one
 from Rattle.utf8.specs use AllScalar
@@ -47,4 +47,16 @@ write_marked = record {
       (now.breaker.state < 24)
       × ((back : List ℕ) × HasRead now.breaker back × (marked [] now.args.codes.now ≡ now.out ++ marked back now.code-iterator))
       × (AllScalar now.args.codes.now → AllScalar now.code-iterator) × (AllScalar now.code-iterator → AllScalar now.args.codes.now);
+}
+
+abbrev pub unmark_all {𝓁} : unmark_all-given {𝓁, _}
+unmark_all = record {
+  loop-index = λ now.
+      (unmark now.o now.args.codes.now ≡ now.out ++ unmark now.o (drop now.index now.args.codes.now)) × (now.index ≤ length now.args.codes.now);
+  loop-index-measure = λ now. length now.args.codes - now.index;
+}
+
+abbrev pub write_loosely {𝓁} : write_loosely-given {𝓁, _}
+write_loosely = record {
+  loop-code = λ now. written_loosely now.boundaries now.args.codes.now ≡ now.out ++ written_loosely now.boundaries now.code-iterator;
 }

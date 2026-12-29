@@ -63,7 +63,7 @@ impl Options {
 }
 
 /// Why a text can't be mapped.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Error {
     InvalidUtf8, Unassigned,
     /// Only from `finish`: the mapped text has a number that is no Unicode scalar value, so it has no UTF-8.

@@ -1,13 +1,13 @@
 -- Where extended grapheme clusters begin: section 3.1.1 of UAX #29, revision 49, for Unicode 18.
 pub mod States
-from Prim.Native.Nat use ℕ
+from Prim.Native.Nat use ℕ, ◌+◌
 from Rattle.graphemes.specs.States use Facts, states
 from Rattle.graphemes.types use Breaker
 from Rattle.unicode.specs.Properties use conjunct, grapheme_break, is_pictographic
 from Rattle.unicode.types use types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
 from native.List use get_elem?
 from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
-from std.List use List, [], ◌∷◌
+from std.List use List, [], ◌∷◌, ◌++◌
 from std.Option use Option, none, some
 from std.Path use ◌≡◌
 
@@ -145,3 +145,43 @@ facts back = (last_class back, ends_with_linker back, ends_with_emoji back, ends
 -- The breaker has read these characters, the last one first.
 abbrev pub HasRead : Breaker → List ℕ → Type 0
 HasRead breaker back = get_elem? states breaker.state ≡ some (facts back)
+
+-- ---- Marks in a list of characters
+
+-- 0xFFFFFFFF, which is no code point, before each character that begins a cluster
+abbrev pub with_marks : (back : List ℕ) → List ℕ → List ℕ
+with_marks back [] = []
+with_marks back (c ∷ codes) = cond (is_break back c) (0xFFFFFFFF ∷ []) [] ++ (c ∷ with_marks (c ∷ back) codes)
+
+-- All that was read after some more characters, the last one first
+abbrev pub read_on : (back : List ℕ) → List ℕ → List ℕ
+read_on back [] = back
+read_on back (c ∷ codes) = read_on (c ∷ back) codes
+
+-- ---- States as numbers
+
+-- utf8proc's numbers for the classes, from utf8proc.h
+abbrev pub class_number : GraphemeBreak → ℕ
+class_number GraphemeBreak.Other = 1
+class_number GraphemeBreak.CR = 2
+class_number GraphemeBreak.LF = 3
+class_number GraphemeBreak.Control = 4
+class_number GraphemeBreak.Extend = 5
+class_number GraphemeBreak.HangulL = 6
+class_number GraphemeBreak.HangulV = 7
+class_number GraphemeBreak.HangulT = 8
+class_number GraphemeBreak.HangulLV = 9
+class_number GraphemeBreak.HangulLVT = 10
+class_number GraphemeBreak.RegionalIndicator = 11
+class_number GraphemeBreak.SpacingMark = 12
+class_number GraphemeBreak.Prepend = 13
+class_number GraphemeBreak.ZWJ = 14
+
+-- utf8proc's state: the last class, or 19 after an emoji and 20 after one with a joiner, and 0x100 more after a linker. After an even number
+-- of flags it is the class of other characters. So that no two states have the same number, that one and an emoji with marks have 0x300 more.
+abbrev pub number_of : Facts → ℕ
+number_of (none, linker, emoji, joined, odd) = 0
+number_of (some class, linker, emoji, joined, odd) =
+    let even = is_flag class && not odd in
+    cond emoji 19 (cond joined 20 (cond even 1 (class_number class)))
+      + cond linker 0x100 (cond (even || (emoji && is_extend class)) 0x300 0)

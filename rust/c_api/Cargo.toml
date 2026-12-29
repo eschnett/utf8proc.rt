@@ -1,0 +1,26 @@
+[package]
+name = "c_api"
+description = "utf8proc's C interface for the proved library"
+version.workspace = true
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+name = "utf8proc"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+casing = { path = "../casing" }
+graphemes = { path = "../graphemes" }
+mapping = { path = "../mapping" }
+unicode = { path = "../unicode" }
+utf8 = { path = "../utf8" }
+
+# The build script makes the table for `utf8proc_get_property`.
+[build-dependencies]
+casing = { path = "../casing" }
+composition = { path = "../composition" }
+decomposition = { path = "../decomposition" }
+normalization = { path = "../normalization" }
+unicode = { path = "../unicode" }

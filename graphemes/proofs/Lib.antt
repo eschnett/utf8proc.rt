@@ -2,6 +2,8 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 pub mod Machine
 pub mod Texts
+pub mod Marks
 pub from Rattle.graphemes.crate.proofs.Machine {𝓁} use impl-Breaker-next-returns, impl-Breaker-next-returns-clause-bound
 pub from Rattle.graphemes.crate.proofs.Texts {𝓁} use breaks-loop-code-preserved, breaks-returns
+pub from Rattle.graphemes.crate.proofs.Marks {𝓁} use mark-loop-code-preserved, mark-returns
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

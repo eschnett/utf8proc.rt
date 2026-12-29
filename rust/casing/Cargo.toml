@@ -1,0 +1,10 @@
+# Made by tools/to_rust.py.
+[package]
+name = "casing"
+version.workspace = true
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+unicode = { path = "../unicode" }

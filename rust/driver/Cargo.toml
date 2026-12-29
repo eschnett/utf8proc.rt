@@ -1,0 +1,14 @@
+# Made by tools/to_rust.py.
+[package]
+name = "driver"
+version.workspace = true
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+casing = { path = "../casing" }
+graphemes = { path = "../graphemes" }
+mapping = { path = "../mapping" }
+unicode = { path = "../unicode" }
+utf8 = { path = "../utf8" }

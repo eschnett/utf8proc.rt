@@ -1,0 +1,44 @@
+-- Marks in a list of characters
+from RattleGenerated.Prelude use ThisTarget
+mod Marks {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌<◌
+from Rattle.graphemes.crate.needs {𝓁} use mark-loop-code-preserved-goal, mark-returns-goal
+from Rattle.graphemes.specs use HasRead, is_break, read_on, with_marks
+from std.Bool use cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+joined [] b c = refl
+joined (x ∷ a) b c = ap (λ l. x ∷ l) (joined a b c)
+
+no_more : (a : List ℕ) → a ++ [] ≡ a
+no_more [] = refl
+no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
+
+pub mark-loop-code-preserved : mark-loop-code-preserved-goal
+mark-loop-code-preserved known =
+    let c = known.in-Some.field-0.now in
+    let left : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let out = known.loop-code.out in
+    (known.next-2.ensures.bound, λ back read.
+      let (here, now, whole, end) = known.loop-code.invariant.1 back read in
+      let (is, next) = known.next-2.ensures.value here now in
+      let one = cond (is_break here c) (0xFFFFFFFF ∷ []) [] in
+      let rest = with_marks (c ∷ here) known.borrow-next.new in
+      let first : known.if-next.out ≡ out ++ one = elim known.if-next.branch [
+        | inl way ↦ way.out-is ∙ way.push.ensures.value ∙ ap (λ t. out ++ cond t (0xFFFFFFFF ∷ []) []) (sym (sym is ∙ way.if-next.is))
+        | inr way ↦ way.out-is ∙ sym (no_more out) ∙ ap (λ t. out ++ cond t (0xFFFFFFFF ∷ []) []) (sym (sym is ∙ way.if-next.is))
+      ] in
+      (c ∷ here, next,
+        whole ∙ ap (λ l. out ++ with_marks here l) left ∙ sym (joined out one (c ∷ rest)) ∙ ap (λ l. l ++ (c ∷ rest)) (sym first)
+          ∙ sym (joined known.if-next.out (c ∷ []) rest) ∙ ap (λ l. l ++ rest) (sym known.push-2.ensures.value),
+        end ∙ ap (read_on here) left))
+
+pub mark-returns : mark-returns-goal
+mark-returns known = λ back read.
+    let left : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    let (here, now, whole, end) = known.loop-code.invariant.1 back read in
+    (sym (whole ∙ ap (λ l. known.loop-code.out ++ with_marks here l) left ∙ no_more known.loop-code.out),
+      subst (λ l. HasRead known.args.breaker.new l) (sym (end ∙ ap (read_on here) left)) (subst (λ b. HasRead b here) (sym known.end-breaker) now))

@@ -1,11 +1,9 @@
 //! Standard input and output, with buffers.
 
-use std::io::{self, Errno};
-
 use crate::operations::Failure;
+use crate::system;
 
 const SIZE: usize = 1 << 16;
-const INTERRUPTED: u16 = 4;
 
 /// A little-endian number of four bytes.
 pub fn number(data: &[u8], at: usize) -> u32 {
@@ -42,11 +40,10 @@ impl Input {
                 output.flush()?;
                 self.at = 0;
                 self.end = 0;
-                match io::read(0, &mut self.buffer) {
-                    Ok(0) => return Ok(()),
-                    Ok(got) => self.end = got,
-                    Err(Errno(INTERRUPTED)) => continue,
-                    Err(_) => return Err(Failure::new("can't read the requests")),
+                match system::read(&mut self.buffer) {
+                    Some(0) => return Ok(()),
+                    Some(got) => self.end = got,
+                    None => return Err(Failure::new("can't read the requests")),
                 }
             }
             let part = left.min(self.end - self.at);
@@ -78,11 +75,8 @@ impl Output {
     }
 
     pub fn flush(&mut self) -> Result<(), Failure> {
-        let written = io::write_all(1, &self.waiting);
+        let written = system::write(&self.waiting);
         self.waiting.clear();
-        match written {
-            Ok(()) => Ok(()),
-            Err(_) => Err(Failure::new("can't write the answer")),
-        }
+        if written { Ok(()) } else { Err(Failure::new("can't write the answer")) }
     }
 }

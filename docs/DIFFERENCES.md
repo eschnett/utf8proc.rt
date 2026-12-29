@@ -2,6 +2,8 @@
 
 Compared with utf8proc at commit f72a402, which is 2.12.0 and four commits. The tests know each of these (`tests/expected_differences.py`), and accept no others.
 
+This is about the interface in Rattle and Rust. The [C interface](C_API.md) differs less, since it keeps what utf8proc.h promises.
+
 ## The C library doesn't do what the standard or its own documentation says
 
 | utf8proc | This library |
@@ -23,7 +25,6 @@ Each of these is fixed, or has a fix proposed, in utf8proc after this version.
 | `NULLTERM` | There is no such option. | A slice has a length. |
 | `STABLE` has no effect in this version. | There is no such option. | |
 | A function of the caller changes each character first (`utf8proc_map_custom`). | The caller changes the characters between `utf8::decode_all` and `mapping::finish`. | It needs no function pointer, and the contract of `finish` says what happens to any list of characters. |
-| `utf8proc_decompose` gives the characters before control characters are replaced and before the composition. | `mapping::map_codes` gives those after all steps. | |
 | Texts can't be compared without regard to case in one call as the standard defines it (D145). `<03B1 0345 0301>` and `<03B1 0301 0345>` are canonically equivalent, but `CASEFOLD` makes them different. | With `decompose_first`, equivalent texts always have the same result, also with `fold` and a form. That is proved. | U+0345, the Greek iota below a letter, is a mark that folds to a letter, so the marks have to be in order before. |
 
 ## Other choices

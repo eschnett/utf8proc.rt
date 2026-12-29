@@ -1,0 +1,15 @@
+# Made by tools/to_rust.py.
+[package]
+name = "mapping"
+version.workspace = true
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+casing = { path = "../casing" }
+decomposition = { path = "../decomposition" }
+graphemes = { path = "../graphemes" }
+normalization = { path = "../normalization" }
+unicode = { path = "../unicode" }
+utf8 = { path = "../utf8" }

@@ -3,7 +3,7 @@
 
 mod tables;
 
-use tables::NEXT;
+use tables::{NEXT, NUMBER, STATE};
 
 /// Reads a text character by character, and tells where a grapheme cluster begins.
 #[derive(Clone, Copy)]
@@ -34,6 +34,53 @@ impl Breaker {
         self.state = entry & 0x7f;
         entry >= 0x80
     }
+
+    /// What it has read as a number, for a program that can't keep a `Breaker`. It is 0 only before the first character. The
+    /// numbers are those that utf8proc has for its state, except that some are 0x300 larger. A caller shouldn't rely on that.
+    #[inline]
+    pub fn number(self) -> u32
+        requires { self.state < 24 }
+        ensures { (back : List ℕ) → specs.HasRead self back → result ≡ specs.number_of (specs.facts back) }
+    {
+        NUMBER[self.state as usize] as u32
+    }
+
+    /// Goes on from where a breaker had this number. Any other number counts as the start of a text, or as utf8proc understands it.
+    #[inline]
+    pub fn resume(number: u32) -> Breaker
+        ensures {
+            (breaker : types.Breaker) (back : List ℕ) → specs.HasRead breaker back → number ≡ specs.number_of (specs.facts back)
+            → specs.HasRead result back
+        }
+        ensures bound { result.state < 24 }
+    {
+        if number >= 0x400 {
+            return Breaker { state: 0 };
+        }
+        Breaker { state: STATE[(number / 256 * 32 + number % 32) as usize] }
+    }
+}
+
+/// Stands for the start of a grapheme cluster in a list of characters. It is no code point.
+pub const MARK: u32 = 0xffff_ffff;
+
+/// Puts a `MARK` before each character that begins a cluster. The breaker has read what is before the text, and goes on.
+pub fn mark(codes: &[u32], breaker: &mut Breaker) -> Vec<u32>
+    requires { breaker.old.state < 24 }
+    ensures {
+        (back : List ℕ) → specs.HasRead breaker.old back
+        → (result ≡ specs.with_marks back codes.now) × specs.HasRead breaker.new (specs.read_on back codes.now)
+    }
+    ensures bound { breaker.new.state < 24 }
+{
+    let mut out: Vec<u32> = Vec::new();
+    for code in codes {
+        if breaker.next(*code) {
+            out.push(MARK);
+        }
+        out.push(*code);
+    }
+    out
 }
 
 /// For each character of a text, whether a cluster begins before it. The first is always `true`.

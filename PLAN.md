@@ -120,9 +120,17 @@ A reviewer who hadn't written the specs compared all of them with the standard, 
 - Three calls of `map` give one side of the compatibility caseless match (D146) (`mapping/lemmas/Compatibility.antt`).
 - After two rounds of folding and decomposing, a third changes nothing, whatever the other options are (`mapping/lemmas/Casefold.antt`).
 
+### 8. Rust and C
+- A script that translates the library to Rust, by removing the contracts
+- A C library on top of that, compatible with utf8proc 2.x
+
+*Done when* the tests of the library pass for both, on more than one kind of machine, and utf8proc's own tests pass with the C library or their failures are explained.
+
+**Result on 2026-12-28:** `rust/`, and `docs/C_API.md`. The C library is compatible with 2.12, and calls itself 2.13.0. For it `mapping`, `graphemes` and `utf8` got the functions that they lacked, with proofs: the steps of `map` one by one, marks in a list of characters, the state of grapheme breaks as a number, and writing surrogates. `mapping/lemmas/TwoSteps.antt` proves that the steps make the whole. The layer that turns C's pointers into slices has about 700 lines, isn't proved, and is tested against utf8proc side by side.
+
 ## What isn't proved
 
-What no standard defines, such as the width and `lump`, is stated as utf8proc has it. We know of no other claim about results that is open. The speed, the comparisons with the C library and statements about which characters some difference concerns are measured or tested.
+Not proved are the C functions in `rust/c_api`, and that a text means the same in Rattle and in Rust. What no standard defines, such as the width and `lump`, is stated as utf8proc has it. We know of no other claim about results that is open. The speed, the comparisons with the C library and statements about which characters some difference concerns are measured or tested.
 
 ## How the work is supervised
 

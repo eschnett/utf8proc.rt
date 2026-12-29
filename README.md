@@ -12,6 +12,8 @@ A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8pr
 | `casing/` | Case folding, upper and title case |
 | `mapping/` | `map` with its options |
 
+For other machines and languages there is the same library **in Rust**, translated from the Rattle files by a script, and **as a C library** with the interface of utf8proc 2.12 and a little more, so that it can take its place. [docs/C_API.md](docs/C_API.md) describes both.
+
 [docs/API.md](docs/API.md) describes every function, with the names in the C library beside ours. See [PLAN.md](PLAN.md) for how it was made and which theorems connect it with the standard, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
 
 ## What is proved
@@ -28,7 +30,7 @@ For every input, not only for tested ones:
 
 The definitions are in the `specs/` folder of each crate, such as [normalization/specs/Lib.antt](normalization/specs/Lib.antt). They are what a reader has to check. The proofs also rest on Rattle's compiler and proof checker.
 
-Not proved: the speed, and that there is enough memory. Where no standard says what is right, such as for the width of a character or for `lump`, the definitions follow utf8proc.
+Not proved: the speed, that there is enough memory, that the Rust version means the same as the text that it is made from, and the thin layer of C functions. Where no standard says what is right, such as for the width of a character or for `lump`, the definitions follow utf8proc.
 
 ## Examples
 

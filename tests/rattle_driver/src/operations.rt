@@ -164,6 +164,16 @@ pub fn encode(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
         if utf8::size(code) != length || utf8::push(out, code) != (length > 0) {
             return Err(Failure { message: format!("`write`, `size` and `push` differ at {code:#x}") });
         }
+        // The same for any code point, also a surrogate
+        let mut four = [EMPTY; 4];
+        let wide = utf8::write_code_point(&mut four, 0, code);
+        let mut alone: Vec<u8> = Vec::new();
+        if utf8::push_code_point(&mut alone, code) != (code < 0x110000) || alone[..] != four[..wide] {
+            return Err(Failure { message: format!("`write_code_point` and `push_code_point` differ at {code:#x}") });
+        }
+        if length > 0 && alone[..] != written[at..at + length] {
+            return Err(Failure { message: format!("`write_code_point` and `write` differ at {code:#x}") });
+        }
         complete = complete && length > 0;
         at += length;
     }
@@ -248,9 +258,8 @@ fn read_options(bits: u32) -> Option<Options> {
     })
 }
 
-pub fn map(data: &[u8], bits: u32, out: &mut Vec<u8>) -> Result<i32, Failure> {
-    let Some(options) = read_options(bits) else { return Ok(INVALID_OPTIONS) };
-    // Ours takes a slice, so it needs no option for a text that ends with a zero byte.
+/// Where a text ends. Ours takes a slice, so it needs no option for a text that ends with a zero byte.
+fn end_of(data: &[u8], bits: u32) -> usize {
     let mut end = data.len();
     if bits & 1 == 1 {
         end = 0;
@@ -258,7 +267,46 @@ pub fn map(data: &[u8], bits: u32, out: &mut Vec<u8>) -> Result<i32, Failure> {
             end += 1;
         }
     }
-    let text = &data[..end];
+    end
+}
+
+/// The first steps of `map`, or all of them one after another. In between it takes the numbers of the clusters apart and together again.
+pub fn decompose(data: &[u8], bits: u32, out: &mut Vec<u8>, to_the_end: bool) -> Result<i32, Failure> {
+    let Some(options) = read_options(bits) else { return Ok(INVALID_OPTIONS) };
+    let Some(codes) = utf8::decode_all(&data[..end_of(data, bits)]) else { return Ok(INVALID_UTF8) };
+    if options.reject_unassigned && mapping::has_unassigned(&codes) {
+        return Ok(NOT_ASSIGNED);
+    }
+    let whole = mapping::map_codes(codes.to_vec(), options);
+    let mut parts = mapping::decompose(codes, options);
+    if options.boundaries {
+        let middle = parts.len() / 2;
+        let mut breaker = Breaker::new();
+        let mut marked = graphemes::mark(&parts[..middle], &mut breaker);
+        let mut again = Breaker::resume(breaker.number());
+        marked.extend_from_slice(&graphemes::mark(&parts[middle..], &mut again));
+        if marked != graphemes::mark(&parts, &mut Breaker::new()) {
+            return Err(Failure::new("a breaker doesn't go on where it was"));
+        }
+        parts = marked;
+    }
+    if !to_the_end {
+        for &code in &parts {
+            push_number(out, code);
+        }
+        return Ok(0);
+    }
+    let result = mapping::renormalize(parts, options);
+    if !options.boundaries && result != whole {
+        return Err(Failure::new("the two steps and `map_codes` differ"));
+    }
+    out.extend_from_slice(&mapping::write_loosely(&result, options.boundaries));
+    Ok(0)
+}
+
+pub fn map(data: &[u8], bits: u32, out: &mut Vec<u8>) -> Result<i32, Failure> {
+    let Some(options) = read_options(bits) else { return Ok(INVALID_OPTIONS) };
+    let text = &data[..end_of(data, bits)];
     let result = mapping::map(text, options);
     if let Some(codes) = utf8::decode_all(text) {
         if mapping::finish(codes, options) != result {

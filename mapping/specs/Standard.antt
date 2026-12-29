@@ -1,6 +1,6 @@
 -- What the standard says of case folding for whole texts, and theorems that connect it with `map`. mapping/lemmas has the proofs.
 from Prim.Native.Nat use ℕ
-from Rattle.mapping.specs use IsMapped, IsRound, fold_all, has_form
+from Rattle.mapping.specs use IsDecomposedBy, IsInForm, IsMapped, IsRound, converted, fold_all, has_form, unmarked
 from Rattle.mapping.types use options-Form as Form, options-Newlines as Newlines, options-Options as Options
 from Rattle.normalization.specs use IsComposed, IsDecomposed
 from Rattle.unicode.specs.Properties use nfkc_casefold
@@ -79,3 +79,10 @@ abbrev pub TwoRoundsAreEnough : Type 0
 TwoRoundsAreEnough =
     (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (codes middle result : List ℕ) → IsRound o codes middle → IsRound o middle result
     → IsRound o result result
+
+-- `decompose` and then `renormalize`, with the same options, do what `map_codes` does. With `boundaries` the marks of clusters come between
+-- them, so this is for the options without it.
+abbrev pub TwoStepsMakeTheWhole : Type 0
+TwoStepsMakeTheWhole =
+    (o : Options) → o.boundaries ≡ false → (codes parts result : List ℕ) → IsDecomposedBy o codes parts
+    → IsInForm o.form (converted o (unmarked o parts)) result → IsMapped o codes result

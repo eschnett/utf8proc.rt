@@ -25,7 +25,9 @@ OPTION_NAMES = ("NULLTERM STABLE COMPAT COMPOSE DECOMPOSE IGNORE REJECTNA NLF2LS
 INVALID_UTF8, NOT_ASSIGNED, INVALID_OPTIONS = -3, -4, -5
 UNKNOWN_OP = -100
 
-PROPERTIES, DECODE, ENCODE, BREAKS, BREAKS_WITHOUT_STATE, MAP, DECOMPOSE_OP = range(1, 8)
+PROPERTIES, DECODE, ENCODE, BREAKS, BREAKS_WITHOUT_STATE, MAP, DECOMPOSE_OP, MAP_BY_STEPS = OPERATIONS = range(1, 9)
+MAPS = MAP, MAP_BY_STEPS
+ON_TEXTS = MAP, DECOMPOSE_OP, MAP_BY_STEPS
 
 MARKER = -1     # stands for the byte 0xFF between grapheme clusters
 
@@ -283,7 +285,11 @@ class Library:
         return 0, text
 
     def map(self, data, options):
-        """Op 6."""
+        """Op 6. utf8proc.h: "`utf8proc_map` simply calls `utf8proc_decompose` followed by `utf8proc_reencode`"."""
+        return self.map_by_steps(data, options)
+
+    def map_by_steps(self, data, options):
+        """Op 8: the marks of the clusters stay where the first step put them."""
         status, text = self.decompose(data, options)
         if status:
             return status, None
@@ -307,13 +313,13 @@ class Library:
         if op == DECODE:
             first = utf8.decode_first(data)
             return (0, struct.pack("<2i", *first)) if first else (INVALID_UTF8, b"")
-        if op == MAP:
-            status, result = self.map(data, options)
+        if op in MAPS:
+            status, result = (self.map if op == MAP else self.map_by_steps)(data, options)
             return status, result or b""
         if op == DECOMPOSE_OP:
             status, result = self.decompose(data, options)
             return status, struct.pack("<%di" % len(result), *result) if result else b""
-        if op not in range(1, 8):
+        if op not in OPERATIONS:
             return UNKNOWN_OP, b""
         text = struct.unpack("<%di" % (len(data) // 4), data)
         if op == PROPERTIES:

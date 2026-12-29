@@ -10,6 +10,11 @@ from make_tables import BREAKS, CONJUNCTS, kinds, rows
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 START = (None, False, False, False, False)
 
+# utf8proc's numbers for the classes (UTF8PROC_BOUNDCLASS_...)
+CLASS = {None: 0, 'Other': 1, 'CR': 2, 'LF': 3, 'Control': 4, 'Extend': 5, 'L': 6, 'V': 7, 'T': 8, 'LV': 9, 'LVT': 10, 'Regional_Indicator': 11,
+         'SpacingMark': 12, 'Prepend': 13, 'ZWJ': 14}
+EMOJI, JOINED_EMOJI = 19, 20
+
 
 def after(state, kind):
     last, linker, emoji, joined, odd = state
@@ -34,6 +39,15 @@ def is_break(state, kind):
     return not (linker and conjunct == 'Consonant' or joined and pictographic or odd and gcb == 'Regional_Indicator')
 
 
+def number(state):
+    """The state as utf8proc writes it: a class, plus 256 after a linker. utf8proc has the same number for some states that behave the
+    same from then on. Here one of them has 0x300 more, so that each state has its own."""
+    last, linker, emoji, joined, odd = state
+    even = last == 'Regional_Indicator' and not odd
+    first = EMOJI if emoji else JOINED_EMOJI if joined else 1 if even else CLASS[last]
+    return first + (0x100 if linker else 0x300 if even or emoji and last == 'Extend' else 0)
+
+
 def main():
     kind = kinds()
     states = [START]
@@ -46,9 +60,18 @@ def main():
     for state in states:
         row = [states.index(after(state, one)) + 128 * is_break(state, one) for one in kind]
         table += row + [128] * (32 - len(kind))
+    numbers = [number(state) for state in states]
+    assert len(set(numbers)) == len(numbers)
+    # The state for each number, at (number >> 8) * 32 + (number & 31). The part above 255 is utf8proc's number for a conjunct class. If no
+    # state has a number, the class alone counts, and what is no class either counts as the start.
+    back = [next((numbers.index(n) for n in (high * 256 + low, low) if n in numbers), 0) for high in range(4) for low in range(32)]
     with open(os.path.join(ROOT, 'graphemes/src/tables.rt'), 'w') as out:
         out.write('//! The state machine, made by tools/make_breaks.py.\n\n/// For each state and each kind of character, the next state, '
-                  f'plus 128 if there is a break.\npub(crate) static NEXT: [u8; {len(table)}] = [\n{rows(map(str, table))}\n];\n')
+                  f'plus 128 if there is a break.\npub(crate) static NEXT: [u8; {len(table)}] = [\n{rows(map(str, table))}\n];\n\n'
+                  '/// The number of each state.\n'
+                  f'pub(crate) static NUMBER: [u16; {len(numbers)}] = [\n{rows(map(str, numbers))}\n];\n\n'
+                  '/// The state for each number, at its high byte times 32 plus its low byte.\n'
+                  f'pub(crate) static STATE: [u8; {len(back)}] = [\n{rows(map(str, back))}\n];\n')
     boolean = lambda x: 'true' if x else 'false'
     name = lambda x: f'some GraphemeBreak.{BREAKS.get(x, x)}' if x else 'none'
     with open(os.path.join(ROOT, 'graphemes/specs/States.antt'), 'w') as out:

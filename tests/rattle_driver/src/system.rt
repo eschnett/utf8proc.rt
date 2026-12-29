@@ -1,0 +1,21 @@
+//! Reading and writing. Rust's library has other names for this, so rust/driver has its own file.
+
+use std::io::{self, Errno};
+
+const INTERRUPTED: u16 = 4;
+
+/// Reads some bytes from standard input, and gives how many: 0 at its end, or `None` if it can't.
+pub fn read(buffer: &mut [u8]) -> Option<usize> {
+    loop {
+        match io::read(0, buffer) {
+            Ok(got) => return Some(got),
+            Err(Errno(INTERRUPTED)) => continue,
+            Err(_) => return None,
+        }
+    }
+}
+
+/// Writes all bytes to standard output, or gives `false`.
+pub fn write(data: &[u8]) -> bool {
+    io::write_all(1, data).is_ok()
+}

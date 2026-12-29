@@ -26,17 +26,36 @@ These tests compare a library with a model of the Unicode Standard, and with ano
 - It shares four choices of utf8proc: the width of unassigned code points, that they have no bidi class, ẞ as the upper case of ß, and what `STRIPCC` does with tabs. It doesn't encode surrogates.
 - Breaks without state follow all rules for the two characters, also GB9c.
 - `map` has three choices of its own: `clusters-of-result`, `well-formed-first` and `strip-marks-alone`. `docs/DIFFERENCES.md` has the reasons.
-- `decompose` doesn't exist. The driver answers -100, and these cases are skipped and counted. For any other operation, -100 is a failure.
 
-With `--against`, a case that one driver skips is skipped for both. The output ends with what wasn't tested. When the library gets one of these, take it out of the profile.
+**The profile `c_api`** is for the C interface. It has fewer differences, since that keeps what utf8proc.h promises.
 
-**rattle_driver/** calls every public function of `unicode`, `utf8` and `graphemes`, and `map` and `finish` of `mapping`. Where two of them should agree, such as `write` and `push`, it compares them. If they differ, it says so and ends with status 2, which the tests count as a failure. It also puts other bytes around a text, to see if the library reads or writes too far.
+A driver can answer -100 for an operation that its library doesn't have, if the profile says so. With `--against`, a case that one driver skips is skipped for both. The output ends with what wasn't tested.
+
+**rattle_driver/** calls every public function of `unicode`, `utf8` and `graphemes`, and those of `mapping`. Where two of them should agree, such as `write` and `push`, it compares them. If they differ, it says so and ends with status 2, which the tests count as a failure. It also puts other bytes around a text, to see if the library reads or writes too far.
 
 **suites.py** has the test cases. Its comments say what each suite covers.
 
 **bench.py** makes its texts from a fixed seed. It takes the best of several runs, does all that twice, and prints how far the two are apart. To measure another library, implement `c_driver/bench.h` and link it with `c_driver/bench.c`. A Rattle crate can't easily offer C functions, so `rattle_bench/` has its own measuring loop. It works on the same texts and prints the same lines. bench.py also compares the results, and ends with status 1 if they differ. For `graphemes` and `nfkc_casefold` on `random` they do: that text has an unassigned character that is ignorable, which the C library doesn't treat as such (`unassigned-ignorable`).
 
-Not covered in the C library: `utf8proc_map_custom`, the functions with a buffer that is too small, `utf8proc_normalize_utf32` and `utf8proc_reencode` on their own, texts of 2 GB and more, running out of memory, and the fields `comp_exclusion` and `control_boundary`, which the library stores but doesn't use.
+Not covered by these tests: `utf8proc_map_custom`, the functions with a buffer that is too small, `utf8proc_normalize_utf32` and `utf8proc_reencode` on their own (`c_api/side_by_side.c` has them), texts of 2 GB and more, running out of memory, and the fields `comp_exclusion` and `control_boundary`, which the library stores but doesn't use.
+
+## Rust and C
+
+    tools/to_rust.py --check                     # is rust/ up to date?
+    tests/c_api/build.sh OUT                     # the Rust version and the C interface, with all programs below. `--checked` looks for overflow
+    tests/compare.py OUT/rust_driver --library rattle                # the Rust crates
+    tests/compare.py OUT/driver --library c_api                      # the C interface
+    tests/c_api/upstream.sh OUT                  # utf8proc's own test programs
+    tests/bench.py C/bench OUT/bench             # speed, against the C library that c_driver/build.sh C has built
+
+    # Side by side with the C library, some seconds
+    gcc -O2 -fPIC -shared -DUTF8PROC_EXPORTS C/utf8proc/utf8proc.c -o C/libutf8proc.so
+    OUT/side_by_side OUT/libutf8proc.so C/libutf8proc.so [SEED]
+
+    # Undefined behaviour, half a minute for each machine. It needs a nightly Rust with miri and rust-src.
+    cd rust && cargo +nightly miri test -p c_api --test calls --target s390x-unknown-linux-gnu
+
+`rust/driver` is `rattle_driver` in Rust. It can be built for another machine and run in an emulator: give compare.py a script that starts it, such as `exec qemu-aarch64 driver`.
 
 ## Smaller tests
 

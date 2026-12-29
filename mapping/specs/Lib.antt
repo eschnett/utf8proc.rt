@@ -16,7 +16,7 @@ pub from Rattle.utf8.specs use AllScalar
 from Rattle.utf8.specs use IsText, encode, encode_all
 from RattleGenerated.Prelude use Err, Ok, Result
 from native.Bool use eqb, leb, ltb
-from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Option use none, some
 from std.Path use ◌≡◌
@@ -202,3 +202,33 @@ Maps o bytes (Err Error.InvalidUtf8) = IsText bytes none
 
 abbrev pub folded_ascii : (fold : Bool) → List ℕ → List ℕ
 folded_ascii fold text = cond fold (in_lowercase text) text
+
+-- ---- The same in separate steps, as utf8proc's functions have them
+
+abbrev pub IsDecomposedBy : Options → List ℕ → List ℕ → Type 0
+IsDecomposedBy o codes result =
+    (start : List ℕ) × IsStart o codes start
+    × ((replacement : List ℕ) × IsReplaced o start replacement × cond (has_form o.form) (HasOrder replacement result) (result ≡ replacement))
+
+abbrev pub is_stripped : Options → ℕ → Bool
+is_stripped o c = o.strip_controls && (is_control c && (not (eqb c 0x09) && not (is_newline_if true c)))
+
+abbrev pub begins_with_stripped : Options → List ℕ → Bool
+begins_with_stripped o [] = false
+begins_with_stripped o (c ∷ codes) = is_stripped o c
+
+-- 0xFFFFFFFF marks the start of a cluster. If the character after a mark is stripped, so is the mark.
+abbrev pub unmark : Options → List ℕ → List ℕ
+unmark o [] = []
+unmark o (c ∷ codes) = cond (eqb c 0xFFFFFFFF && begins_with_stripped o codes) (unmark o codes) (c ∷ unmark o codes)
+
+abbrev pub unmarked : Options → List ℕ → List ℕ
+unmarked o codes = cond (o.boundaries && o.strip_controls) (unmark o codes) codes
+
+-- A code point as in UTF-8, also a surrogate, and a mark as the byte 0xFF. Other numbers have no bytes.
+abbrev pub written_one : (boundaries : Bool) → ℕ → List ℕ
+written_one boundaries c = cond (ltb c 0x110000) (encode c) (cond (boundaries && eqb c 0xFFFFFFFF) (0xFF ∷ []) [])
+
+abbrev pub written_loosely : (boundaries : Bool) → List ℕ → List ℕ
+written_loosely boundaries [] = []
+written_loosely boundaries (c ∷ codes) = written_one boundaries c ++ written_loosely boundaries codes

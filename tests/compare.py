@@ -25,7 +25,8 @@ from reference import library, utf8
 from reference.normalization import Normalizer
 from reference.ucd import Ucd
 
-OP_NAMES = {1: "properties", 2: "decode", 3: "encode", 4: "breaks", 5: "breaks without state", 6: "map", 7: "decompose"}
+OP_NAMES = {1: "properties", 2: "decode", 3: "encode", 4: "breaks", 5: "breaks without state", 6: "map", 7: "decompose",
+            8: "map by steps"}
 CODE_POINT_OPS = (library.PROPERTIES, library.ENCODE, library.BREAKS, library.BREAKS_WITHOUT_STATE)
 RECORD = struct.Struct("<8B3i")
 RECORD_FIELDS = ("category combining-class bidi-class decomposition-type width boundclass conjunct-break flags "
@@ -231,7 +232,7 @@ def show_failure(failure, names):
     op, options, data = failure.request
     text = hexadecimal(struct.unpack("<%di" % (len(data) // 4), data), False) if op in CODE_POINT_OPS else \
         show_bytes(data)
-    if op in (library.MAP, library.DECOMPOSE_OP):
+    if op in library.ON_TEXTS:
         text = f"options {library.option_text(options)}, {text or 'empty'}"
     return (f"    shortest failing example, {names[failure.driver]}: {OP_NAMES.get(op, op)}, {text}\n"
             f"        got       {show_answer(op, failure.answer)}\n"

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["casing", "composition", "decomposition", "graphemes", "mapping", "normalization", "unicode", "utf8", "c_api", "driver"]
+
+[workspace.package]
+version = "0.1.0"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+# The release build with checks for overflow, and with debug assertions
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true

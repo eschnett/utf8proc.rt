@@ -1,0 +1,146 @@
+-- The answers for the functions that do a part of the steps
+from RattleGenerated.Prelude use ThisTarget
+mod Separate {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.mapping.crate.needs {𝓁} use
+    unmark_all-loop-index-preserved-goal, unmark_all-loop-index-preserved-2-goal, unmark_all-returns-goal,
+    write_loosely-loop-code-preserved-goal, write_loosely-returns-goal, write_loosely-returns-clause-short-goal
+from Rattle.mapping.crate.proofs.Steps use all_done, drop_all, drop_here, one_more
+from Rattle.mapping.specs use begins_with_stripped, is_stripped, unmark, written_loosely, written_one
+from Rattle.mapping.specs.Lemmas.Rounds use no_more
+from Rattle.mapping.types use options-Options as Options
+from Rattle.utf8.specs use encode
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_elem?, length, length-append
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Marks before characters that are stripped
+
+-- One round that reads the character `c` at `i` and writes `one`
+reads : (f : List ℕ → List ℕ) (whole out out' one : List ℕ) (i i' c : ℕ) → (f whole ≡ out ++ f (drop i whole)) × (i ≤ length whole)
+    → get_elem? whole i ≡ some c → i < length whole → i' ≡ i + 1 → f (c ∷ drop (i + 1) whole) ≡ one ++ f (drop (i + 1) whole)
+    → out' ≡ out ++ one → (f whole ≡ out' ++ f (drop i' whole)) × (i' ≤ length whole)
+reads f whole out out' one i i' c (so_far, _) here inside_ step next new =
+    (one_more f whole out out' one (drop i whole) (drop i' whole) so_far
+        (ap f (drop_here whole i c here) ∙ next ∙ ap (λ k. one ++ f (drop k whole)) (sym step)) new,
+      omega (step, inside_))
+
+next_is : (o : Options) (l : List ℕ) (i x : ℕ) → get_elem? l i ≡ some x → begins_with_stripped o (drop i l) ≡ is_stripped o x
+next_is o l i x there = ap (begins_with_stripped o) (drop_here l i x there)
+
+pub unmark_all-loop-index-preserved : unmark_all-loop-index-preserved-goal
+unmark_all-loop-index-preserved known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let there : get_elem? l (i + 1) ≡ some known.element-codes-2.value =
+      subst (λ k. get_elem? l k ≡ some known.element-codes-2.value) known.index.is known.element-codes-2.is in
+    let gone : begins_with_stripped o (drop (i + 1) l) ≡ true =
+      next_is o l (i + 1) known.element-codes-2.value there ∙ sym known.is_stripped.ensures.value ∙ known.if-is_stripped.is in
+    let rest = drop (i + 1) l in
+    let is : (eqb c 0xFFFFFFFF && begins_with_stripped o rest) ≡ true = grind_qf only (known.if-code-eq4294967295.is, gone) in
+    reads (unmark o) l known.loop-index.out known.loop-index.out [] i known.index.result c known.loop-index.invariant known.element-codes.is
+      (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is
+      (ap (λ t. cond t (unmark o rest) (c ∷ unmark o rest)) is) (sym (no_more known.loop-index.out))
+
+pub unmark_all-loop-index-preserved-2 : unmark_all-loop-index-preserved-2-goal
+unmark_all-loop-index-preserved-2 known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let rest = drop (i + 1) l in
+    let is : (eqb c 0xFFFFFFFF && begins_with_stripped o rest) ≡ false = elim known.not-then-code-eq4294967295.branch [
+      | inl way ↦ grind_qf only (way.if-code-eq4294967295.is)
+      | inr (inl way) ↦
+        let nothing : begins_with_stripped o rest ≡ false =
+          ap (begins_with_stripped o)
+            (drop_all l (i + 1) (omega (way.if-index-len.is, way.len-then-code-eq4294967295.ensures.value, known.index.is))) in
+        grind_qf only (nothing)
+      | inr (inr way) ↦
+        let there : get_elem? l (i + 1) ≡ some way.element-codes-2.value =
+          subst (λ k. get_elem? l k ≡ some way.element-codes-2.value) known.index.is way.element-codes-2.is in
+        let stays : begins_with_stripped o rest ≡ false =
+          next_is o l (i + 1) way.element-codes-2.value there ∙ sym way.is_stripped.ensures.value ∙ way.if-is_stripped.is in
+        grind_qf only (stays)
+    ] in
+    reads (unmark o) l known.loop-index.out known.borrow-push.new (c ∷ []) i known.index.result c known.loop-index.invariant known.element-codes.is
+      (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is
+      (ap (λ t. cond t (unmark o rest) (c ∷ unmark o rest)) is) known.push.ensures.value
+
+pub unmark_all-returns : unmark_all-returns-goal
+unmark_all-returns known =
+    let l = known.args.codes.now in
+    all_done (unmark known.args.o) l known.loop-index.out (drop known.loop-index.index l) known.loop-index.invariant.0
+      (drop_all l known.loop-index.index (omega (known.loop-index-test.is, known.len.ensures.value))) refl
+
+-- ---- Writing
+
+one_code : (b : Bool) (c : ℕ) → c < 0x110000 → written_one b c ≡ encode c
+one_code b c less = ap (λ t. cond t (encode c) (cond (b && eqb c 0xFFFFFFFF) (0xFF ∷ []) [])) {x = ltb c 0x110000} {y = true} (grind_qf only (less))
+
+no_code : (b : Bool) (c : ℕ) → 0x110000 ≤ c → written_one b c ≡ cond (b && eqb c 0xFFFFFFFF) (0xFF ∷ []) []
+no_code b c more = ap (λ t. cond t (encode c) (cond (b && eqb c 0xFFFFFFFF) (0xFF ∷ []) [])) {x = ltb c 0x110000} {y = false} (grind_qf only (more))
+
+pub write_loosely-loop-code-preserved : write_loosely-loop-code-preserved-goal
+write_loosely-loop-code-preserved known =
+    let b = known.args.boundaries in
+    let c = known.in-Some.field-0.now in
+    let out = known.loop-code.out in
+    let left : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let new : known.after-if-not-push_code_point.out ≡ out ++ written_one b c = elim known.after-if-not-push_code_point.branch [
+      | inl way ↦
+        let (more, same) = known.push_code_point.ensures.refused way.if-not-push_code_point.is in
+        let mark : (b && eqb c 0xFFFFFFFF) ≡ true = grind_qf only (way.if-boundaries.is, way.if-code-eq4294967295.is) in
+        way.out-is ∙ way.push.ensures.value ∙ ap (λ l. l ++ (0xFF ∷ [])) same
+          ∙ ap (λ l. out ++ l) (sym (no_code b c more ∙ ap (λ t. cond t (0xFF ∷ []) []) mark))
+      | inr way ↦ way.out-is ∙ (elim way.not-then-not-push_code_point.branch [
+        | inl way' ↦
+          let (less, wrote) = known.push_code_point.ensures.right way'.if-not-push_code_point.is in
+          wrote ∙ ap (λ l. out ++ l) (sym (one_code b c less))
+        | inr (inl way') ↦
+          let (more, same) = known.push_code_point.ensures.refused way'.if-not-push_code_point.is in
+          let mark : (b && eqb c 0xFFFFFFFF) ≡ false = grind_qf only (way'.if-boundaries.is) in
+          same ∙ sym (no_more out) ∙ ap (λ l. out ++ l) (sym (no_code b c more ∙ ap (λ t. cond t (0xFF ∷ []) []) mark))
+        | inr (inr way') ↦
+          let (more, same) = known.push_code_point.ensures.refused way'.if-not-push_code_point.is in
+          let mark : (b && eqb c 0xFFFFFFFF) ≡ false = grind_qf only (way'.if-boundaries.is, way'.if-code-eq4294967295.is) in
+          same ∙ sym (no_more out) ∙ ap (λ l. out ++ l) (sym (no_code b c more ∙ ap (λ t. cond t (0xFF ∷ []) []) mark))
+      ])
+    ] in
+    one_more (written_loosely b) known.args.codes.now out known.after-if-not-push_code_point.out (written_one b c)
+      known.loop-code.code-iterator known.borrow-next.new known.loop-code.invariant (ap (written_loosely b) left) new
+
+pub write_loosely-returns : write_loosely-returns-goal
+write_loosely-returns known =
+    let left : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    all_done (written_loosely known.args.boundaries) known.args.codes.now known.loop-code.out known.loop-code.code-iterator known.loop-code.invariant left refl
+
+four : (t : Bool) (a b : List ℕ) → length a ≤ 4 → length b ≤ 4 → length (cond t a b) ≤ 4
+four true a b x y = x
+four false a b x y = y
+
+encoded_four : (c : ℕ) → length (encode c) ≤ 4
+encoded_four c =
+    let a = 0x80 + c % 0x40 in
+    four (ltb c 0x80) (c ∷ []) _ (omega)
+      (four (ltb c 0x800) ((0xC0 + c / 0x40) ∷ a ∷ []) _ (omega)
+        (four (ltb c 0x10000) ((0xE0 + c / 0x1000) ∷ (0x80 + c / 0x40 % 0x40) ∷ a ∷ []) _ (omega) (omega)))
+
+at_most_four : (b : Bool) (c : ℕ) → length (written_one b c) ≤ 4
+at_most_four b c =
+    four (ltb c 0x110000) (encode c) (cond (b && eqb c 0xFFFFFFFF) (0xFF ∷ []) []) (encoded_four c)
+      (four (b && eqb c 0xFFFFFFFF) (0xFF ∷ []) [] (omega) (omega))
+
+short : (b : Bool) (codes : List ℕ) → length (written_loosely b codes) ≤ 4 * length codes
+short b [] = omega
+short b (c ∷ codes) = omega (length-append (written_one b c) (written_loosely b codes), at_most_four b c, short b codes)
+
+pub write_loosely-returns-clause-short : write_loosely-returns-clause-short-goal
+write_loosely-returns-clause-short known =
+    subst (λ l. length l ≤ 4 * length known.args.codes.now) (sym (write_loosely-returns known)) (short known.args.boundaries known.args.codes.now)

@@ -15,7 +15,7 @@ import struct
 
 from reference import library as lib, testfiles, utf8
 from reference.library import (BREAKS, BREAKS_WITHOUT_STATE, CASEFOLD, CHARBOUND, COMPAT, COMPOSE, DECODE, DECOMPOSE,
-                               DECOMPOSE_FIRST, DECOMPOSE_OP, ENCODE, IGNORE, LUMP, MAP, NLF2LS, NLF2PS, NULLTERM, PROPERTIES, REJECTNA,
+                               DECOMPOSE_FIRST, DECOMPOSE_OP, ENCODE, IGNORE, LUMP, MAP, MAP_BY_STEPS, NLF2LS, NLF2PS, NULLTERM, PROPERTIES, REJECTNA,
                                STABLE, STRIPCC, STRIPMARK, STRIPNA)
 from reference.ucd import CODE_POINTS
 
@@ -336,11 +336,11 @@ def option_combinations(ctx, rng):
 
     def requests():
         for o in options:
-            for _ in range(3):
+            for _ in range(5):
                 text = [rng.choice(special) for _ in range(rng.randrange(1, 9))]
                 if rng.random() < 0.3:
                     text[rng.randrange(len(text)):0] = [0x0D, 0x0A]
-                yield (MAP if rng.random() < 0.8 else DECOMPOSE_OP), o, utf8_text(text)
+                yield rng.choice([MAP, MAP, DECOMPOSE_OP, MAP_BY_STEPS]), o, utf8_text(text)
         # With bits that have no meaning.
         for o in (1 << 15, 1 << 31, 0xFFFF8000, 0xFFFF8000 | COMPOSE):
             yield MAP, o, "A\u030a\u00ad".encode()
@@ -357,7 +357,7 @@ def zero_bytes(ctx, rng):
             data = data[:rng.randrange(len(data) + 1)] + rng.choice([b"\xff", b"\xc3", b"\xf0\x9f"]) + \
                 data[rng.randrange(len(data) + 1):]
         options = rng.choice(FORMS + [0, CHARBOUND, STRIPCC])
-        op = rng.choice([MAP, MAP, DECOMPOSE_OP])
+        op = rng.choice([MAP, MAP, DECOMPOSE_OP, MAP_BY_STEPS])
         batch += [(op, options | NULLTERM, data), (op, options, data)]
     yield batch
 
@@ -505,7 +505,7 @@ def random_options(rng):
 def random_requests(text, data, rng):
     yield MAP, random_options(rng), data
     yield MAP, random_options(rng), data
-    yield DECOMPOSE_OP, random_options(rng), data
+    yield rng.choice([DECOMPOSE_OP, MAP_BY_STEPS]), random_options(rng), data
     yield BREAKS, 0, points(text)
     yield rng.choice([(BREAKS_WITHOUT_STATE, 0, points(text)), (ENCODE, 0, points(text)),
                       (PROPERTIES, 0, points(text)), (DECODE, 0, data or b"\0")])
