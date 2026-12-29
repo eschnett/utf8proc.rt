@@ -4,3 +4,4 @@ __pycache__/
 *~
 .#*
 /rust/target/
+/tests/c_version/Cargo.lock

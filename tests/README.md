@@ -57,6 +57,14 @@ Not covered by these tests: `utf8proc_map_custom`, the functions with a buffer t
 
 `rust/driver` is `rattle_driver` in Rust. It can be built for another machine and run in an emulator: give compare.py a script that starts it, such as `exec qemu-aarch64 driver`.
 
+## The C version
+
+    tools/to_c.py --check                        # is c/ up to date?
+    tests/c_version/run.sh OUT                   # the same as the Rust version? Half a minute, with sanitizers and without memory
+    gcc -O2 -I c tests/c_version/speed.c c/utf8proc_rt.c -o speed -ldl && ./speed TEXT LIBRARY.so ...    # speed, against libraries with utf8proc's functions
+
+[docs/C_VERSION.md](../docs/C_VERSION.md) says what these do.
+
 ## Smaller tests
 
 Each of these folders has a program in Rattle, and most have the same in C beside it. They need less than a minute.

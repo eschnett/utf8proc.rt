@@ -1,0 +1,26 @@
+[package]
+name = "trace"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "trace"
+path = "trace.rs"
+
+[[bin]]
+name = "constructs"
+path = "constructs.rs"
+
+# Overflow has to stop the program, since the C version has nothing for it.
+[profile.release]
+overflow-checks = true
+
+[dependencies]
+composition = { path = "../../rust/composition" }
+decomposition = { path = "../../rust/decomposition" }
+normalization = { path = "../../rust/normalization" }
+unicode = { path = "../../rust/unicode" }
+utf8 = { path = "../../rust/utf8" }
+
+[workspace]

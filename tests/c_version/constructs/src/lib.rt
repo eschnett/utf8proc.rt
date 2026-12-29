@@ -1,0 +1,267 @@
+//! Everything that tools/to_c.py can translate, with code where a wrong translation gives another result. It is Rust too, so
+//! run.sh compares both. The functions make no sense otherwise.
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Small, Even, Odd, Large,
+}
+
+#[derive(Clone, Copy)]
+pub struct Counter {
+    pub calls: u32,
+    last: u8,
+    kind: Kind,
+}
+
+const LIMIT: u32 = 0xffff_fff0;
+static TABLE: [u64; 4] = [0xffff_ffff_ffff_ffff, 0x8000_0000, 0x1_0000_0000, 7];
+static MAYBE: [Option<Kind>; 3] = [None, Some(Kind::Odd), Some(Kind::Large)];
+
+impl Counter {
+    pub fn new(last: u8) -> Counter {
+        Counter { calls: 0, kind: Kind::Small, last }
+    }
+
+    /// Each call gives another number, so the order of calls shows.
+    pub fn next(&mut self) -> u32 {
+        self.calls += 1;
+        self.last = (self.last & 0x3f) * 3 + 1;
+        self.calls * 10 + self.last as u32
+    }
+
+    pub fn peek(self) -> u32 {
+        self.calls
+    }
+
+    pub fn last(&self) -> u8 {
+        self.last
+    }
+}
+
+fn kind_of(code: u32) -> Kind {
+    if code < 10 {
+        Kind::Small
+    } else if code >= LIMIT {
+        Kind::Large
+    } else if code % 2 == 0 {
+        Kind::Even
+    } else {
+        Kind::Odd
+    }
+}
+
+fn number_of(kind: Kind) -> u32 {
+    match kind {
+        Kind::Small => 1,
+        Kind::Even | Kind::Odd => {
+            let more = if kind == Kind::Odd { 5 } else { 6 };
+            more * 2
+        }
+        _ => 3,
+    }
+}
+
+/// Where C and Rust bind operators in another way, and where the order of equal ones matters
+fn precedence(a: u32, b: u32, c: u32) -> u32 {
+    let (a, b, c) = (a % 1000 + 3000, b % 1000 + 1000, c % 100 + 1);
+    let one = a - (b - c);
+    let two = a - (b + c);
+    let three = a / (b / c + 1) * c;
+    let four = a % (b % c + 1);
+    let five = a & b == c || a | b != c && a ^ b > c;
+    let six = a & 0xff | b << 2 & 0xf0 ^ c;
+    let seven = (a & 0xff) + (b | 1) * (c ^ 3);
+    let eight = a >> (c & 7) << 3 >> (b & 3);
+    let nine = !(a == b) && !(a < b || c > 50);
+    let ten = !(a + b) >> 4;
+    let eleven = a >> 2 & 7 == 3 || (a >> 1 & 1) as usize == 1;
+    let twelve = 1 << (c & 31);
+    let all = one ^ two << 1 ^ three << 2 ^ four << 3 ^ six ^ seven ^ eight ^ ten ^ twelve;
+    all.wrapping_add(five as u32 + (nine as u32) * 2 + eleven as u32 * 4)
+}
+
+/// Small numbers, which C widens
+fn small(a: u32, b: u32) -> u32 {
+    let x = a as u8;
+    let y = b as u16;
+    let lost = (a as u8) as u32 + (b as u16) as u32;
+    let up = x << 3 >> 3;
+    let not = !x >> 1;
+    let not16 = !y >> 3;
+    let shifted = y << 7 >> 9;
+    let both = (x & 0x0f) * 15 + (x >> 4);
+    let is = !x == 0xf0 || x << 4 == 0x30;
+    lost + up as u32 + not as u32 * 3 + not16 as u32 * 5 + shifted as u32 * 7 + both as u32 * 11 + is as u32 * 13
+}
+
+fn large(a: u32, at: usize) -> u64 {
+    let entry = TABLE[at % 4];
+    let word = (a as u64) << 32 | entry >> 1;
+    let part = (word >> 40) as u32;
+    let bit = if word & 0x8000_0000 != 0 { 0x1_0000_0001 } else { 0xf000_0000 };
+    let shifted = 1 << (a % 64);
+    word ^ part as u64 ^ bit ^ shifted ^ (entry as u32) as u64
+}
+
+/// The operands are evaluated from left to right, also if C would do it in another order.
+fn order(start: u8) -> u32 {
+    let mut counter = Counter::new(start);
+    let one = counter.next() * 3 + counter.next() * 5 + counter.next() * 7;
+    let two = counter.calls * 1000 + counter.next();
+    let three = three_of(counter.next(), counter.calls, counter.next());
+    let four = counter.peek() < 7 && counter.next() > 5 || counter.next() == 0;
+    let five = counter.calls > 100 && counter.next() > 0;
+    let (six, seven) = (counter.next(), counter.last());
+    counter.kind = kind_of(counter.calls);
+    one ^ two << 4 ^ three << 8 ^ (four as u32) << 20 ^ (five as u32) << 21 ^ six ^ (seven as u32) << 22 ^ number_of(counter.kind)
+}
+
+fn three_of(a: u32, b: u32, c: u32) -> u32 {
+    a * 7 + b * 11 + c * 13
+}
+
+/// Owns the list, and gives it back or another one.
+fn trimmed(codes: Vec<u32>, limit: u32) -> Vec<u32> {
+    if codes.len() < 3 {
+        return codes;
+    }
+    let mut out: Vec<u32> = Vec::new();
+    for code in &codes {
+        if *code == 13 {
+            continue;
+        }
+        if *code > limit {
+            break;
+        }
+        out.push(*code);
+    }
+    out
+}
+
+fn doubled(codes: &[u32]) -> Vec<u32> {
+    let mut out: Vec<u32> = Vec::with_capacity(codes.len());
+    out.extend_from_slice(codes);
+    out.extend_from_slice(codes);
+    out
+}
+
+fn halves(codes: &mut [u32], at: usize) -> usize {
+    let (left, right) = codes.split_at_mut(at);
+    let mut index = 0;
+    while index < left.len() && index < right.len() {
+        let old = left[index];
+        left[index] = right[index];
+        right[index] = old.wrapping_mul(3);
+        index += 1;
+    }
+    left.len() * 100 + right.len()
+}
+
+fn found(codes: &[u32], key: u32) -> Option<(usize, bool)> {
+    let mut at = 0;
+    for code in codes {
+        if *code == key {
+            return Some((at, *code % 2 == 0));
+        }
+        at += 1;
+    }
+    None
+}
+
+fn checked(codes: &[u32], limit: usize) -> Result<Vec<u32>, Kind> {
+    if codes.len() > limit {
+        return Err(Kind::Large);
+    }
+    let Some((at, even)) = found(codes, 7) else { return Err(Kind::Small) };
+    let mut out = doubled(&trimmed(doubled(codes), 1000));
+    out.push(if even { 1 } else { at as u32 });
+    Ok(out)
+}
+
+fn maybe(codes: &[u32], limit: usize) -> Option<Vec<u32>> {
+    match checked(codes, limit) {
+        Ok(list) => Some(list),
+        Err(kind) => if kind == Kind::Small { Some(trimmed(codes_of(3), 2)) } else { None },
+    }
+}
+
+fn codes_of(count: u32) -> Vec<u32> {
+    let mut out = Vec::new();
+    let mut code = 0;
+    while code < count {
+        out.push(code);
+        code += 1;
+    }
+    out
+}
+
+/// Lists in loops, in branches, and moved out in only some of them
+fn lists(codes: &[u32]) -> Vec<u32> {
+    let mut all: Vec<u32> = Vec::new();
+    let mut round = 0;
+    while round < 5 {
+        round += 1;
+        let part = doubled(codes);
+        let kept = if round % 2 == 0 { trimmed(part, 500) } else { part };
+        if kept.len() > 30 {
+            continue;
+        }
+        let last = match maybe(&kept, 20) {
+            Some(list) => list,
+            None => codes_of(round),
+        };
+        all.extend_from_slice(&last);
+        if let Some((at, _)) = found(&all, 9) {
+            all.truncate(at + 40);
+        } else {
+            all.push(round);
+        }
+    }
+    let codes = all;
+    let mut codes = trimmed(codes, 900);
+    let at = codes.len() / 3;
+    let sizes = halves(&mut codes, at);
+    codes.push(sizes as u32);
+    codes
+}
+
+fn bytes(codes: &[u32]) -> u32 {
+    let mut out: Vec<u8> = Vec::new();
+    for code in codes {
+        out.push(*code as u8);
+    }
+    let plain = out.is_ascii();
+    out.make_ascii_lowercase();
+    let mut sum = plain as u32;
+    for byte in &out {
+        sum = sum.wrapping_mul(31).wrapping_add(*byte as u32);
+    }
+    let mut last = 0;
+    let mut place = 0;
+    (last, place) = (sum as u8, out.len());
+    sum ^ (last as u32) << 8 ^ place as u32
+}
+
+fn tables(at: usize) -> u32 {
+    match MAYBE[at % 3] {
+        None => 100,
+        Some(kind) => number_of(kind),
+    }
+}
+
+/// Appends what all of the above give for some numbers.
+pub fn all(codes: &[u32], out: &mut Vec<u32>) {
+    let (a, b, c) = (codes[0], codes[1], codes[2]);
+    out.push(precedence(a, b, c));
+    out.push(small(a, b));
+    let wide = large(a, b as usize);
+    out.push(wide as u32);
+    out.push((wide >> 32) as u32);
+    out.push(order(c as u8));
+    out.push(number_of(kind_of(a)) + number_of(kind_of(a % 20)) * 16);
+    out.push(tables(c as usize));
+    out.push(bytes(codes));
+    let list = lists(codes);
+    out.push(list.len() as u32);
+    out.extend_from_slice(&list);
+}
