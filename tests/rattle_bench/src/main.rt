@@ -1,7 +1,6 @@
 //! The benchmark for our library: `rattle_bench FILE REPEATS`, for tests/bench.py.
 //!
-//! It does the same as tests/c_driver/bench.c and prints the same lines, so far without those for normalization. A Rattle crate
-//! can't easily offer the C functions of bench.h, so the measuring loop is here a second time.
+//! It does the same as tests/c_driver/bench.c and prints the same lines. A Rattle crate can't easily offer the C functions of bench.h, so the measuring loop is here a second time.
 #![dialect(Rust)]
 
 use std::hint::black_box;
@@ -9,6 +8,7 @@ use std::time::Instant;
 use std::{env, fs, process};
 
 use graphemes::Breaker;
+use mapping::options::{Form, Newlines, Options};
 
 /// The sum of the code points.
 #[inline(never)]
@@ -45,6 +45,27 @@ fn lookup(codes: &[u32]) -> u64 {
     sum
 }
 
+/// The length of the mapped text, plus its last byte.
+#[inline(never)]
+fn map(text: &[u8], form: Form, casefold: bool) -> u64 {
+    let options = Options {
+        form,
+        compatibly: casefold,
+        fold: casefold,
+        ignore: casefold,
+        strip_unassigned: false,
+        reject_unassigned: false,
+        strip_marks: false,
+        strip_controls: false,
+        lump: false,
+        newlines: Newlines::Kept,
+        boundaries: false,
+    };
+    let Ok(result) = mapping::map(text, options) else { panic!("can't map the text") };
+    let last = if result.len() > 0 { result[result.len() - 1] as u64 } else { 0 };
+    result.len() as u64 + last
+}
+
 fn report(name: &str, best: u64, text: &[u8], codes: &[u32], result: u64) {
     println!("{name} {best} {} {} {result}", text.len(), codes.len());
 }
@@ -65,21 +86,27 @@ fn main() {
         process::exit(1);
     };
 
-    let mut best = [u64::MAX; 3];
-    let mut results = [0u64; 3];
-    for i in 0..3 {
+    let mut best = [u64::MAX; 6];
+    let mut results = [0u64; 6];
+    for i in 0..6 {
         for _ in 0..repeats {
             let start = Instant::now();
             let result = match i {
                 0 => decode(black_box(&text)),
                 1 => graphemes(black_box(&codes)),
-                _ => lookup(black_box(&codes)),
+                2 => lookup(black_box(&codes)),
+                3 => map(black_box(&text), Form::Composed, false),
+                4 => map(black_box(&text), Form::Decomposed, false),
+                _ => map(black_box(&text), Form::Composed, true),
             };
             best[i] = best[i].min(start.elapsed().as_nanos() as u64);
             results[i] = black_box(result);
         }
     }
     report("decode", best[0], &text, &codes, results[0]);
+    report("nfc", best[3], &text, &codes, results[3]);
+    report("nfd", best[4], &text, &codes, results[4]);
+    report("nfkc_casefold", best[5], &text, &codes, results[5]);
     report("graphemes", best[1], &text, &codes, results[1]);
     report("lookup", best[2], &text, &codes, results[2]);
 }

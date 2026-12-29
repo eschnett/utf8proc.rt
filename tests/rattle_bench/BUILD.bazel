@@ -7,6 +7,7 @@ rattle_binary(
     whole_program = True,
     deps = [
         "//graphemes",
+        "//mapping",
         "//unicode",
         "//utf8",
         "@rattle//library/std",
