@@ -107,7 +107,7 @@ That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Cas
 
 *Done when* no benchmark is slower than the C library beyond the noise, or we have agreed on the exceptions.
 
-**Result on 2026-12-28:** `docs/SPEED.md` has the measurements. Nothing is slower than C beyond the noise, except in some runs the upper case of code points drawn at random. There is a fast path for ASCII. Text in other scripts that is normalized already has none: it takes 40 to 60% of the time of C, and a quick check would need another table and a harder proof.
+**Result on 2026-12-28:** `docs/SPEED.md` has the measurements. Nothing is slower than C beyond the noise, except the upper case of code points drawn at random, by about 15%. For real text it is faster. There is a fast path for ASCII. Text in other scripts that is normalized already has none: it takes 40 to 60% of the time of C, and a quick check would need another table and a harder proof.
 
 A reviewer who hadn't written the specs compared all of them with the standard, and found no wrong rule. It found that the contract of `finish` allowed a result that isn't well-formed, which the code never gave. The contract excludes that now. It also found a false statement about the standard's caseless match and several loose comments, which are corrected.
 

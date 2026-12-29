@@ -34,7 +34,7 @@ These depend on where the compiler puts the loop. The same instructions 16 bytes
 
 ## Lookups
 
-One property takes about 1.2 ns in both. Two properties of a character take less time than in C, and so does the upper case of most characters. For the upper case of code points drawn at random from all of Unicode, ours has been up to 20% slower in some runs and faster in others.
+One property takes about 1.2 ns in both. Two properties of a character take less time than in C, and so does the upper case of most characters. The exception is the upper case of code points drawn at random from all of Unicode: 1.6 ns against 1.4 ns in C. For ASCII it is 0.9 against 4.1 ns, for Latin to Cyrillic 1.0 against 7.4 ns, and for CJK 1.0 against 1.2 ns.
 
 ## Why ours is faster
 
