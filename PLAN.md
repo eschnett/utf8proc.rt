@@ -38,7 +38,7 @@ Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties
 **Result on 2026-12-28:** the tests are in `tests/`. They compare a library with a model of the standard in Python, about 8 million cases in a minute. The C library has the two known bugs, one more that a pull request upstream already covers (`STRIPCC` can leave marks out of order), and no other unexpected difference. The tests found all 44 bugs that their author planted, and all 13 of mine. For the speed, see `docs/SPEED_CHECK.md`.
 
 ### 1. Unicode data and tables
-- Specs that read the seven Unicode files and give each property of each code point, with the standard's defaults for unassigned ones (except that these have no bidi class, as in utf8proc)
+- Specs that read the Unicode files and give each property of each code point, with the standard's defaults for unassigned ones (except that these have no bidi class, as in utf8proc)
 - The table layout, and the program that makes the tables
 - Lookup functions
 
@@ -99,7 +99,7 @@ D117 composes `<L, C>` to a primary composite that is *canonically equivalent* t
 
 There is no function that takes the caller's own mapping. The caller changes the characters between `utf8::decode_all` and `mapping::finish`, and the contract of `finish` holds for any list of numbers. It refuses a result that isn't all scalar values.
 
-That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Casefold was compared with Unicode's file for every character, but isn't proved.
+`compatibly`, `fold`, `ignore` and the composed form together give toNFKC_Casefold, as Unicode's file has it. That was proved after milestone 7, in `mapping/lemmas/Casefold.antt`.
 
 ### 7. Speed and finish
 - Fast paths, such as for ASCII and for text that is normalized already
@@ -111,15 +111,17 @@ That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Cas
 
 A reviewer who hadn't written the specs compared all of them with the standard, and found no wrong rule. It found that the contract of `finish` allowed a result that isn't well-formed, which the code never gave. The contract excludes that now. It also found a false statement about the standard's caseless match and several loose comments, which are corrected.
 
-**Added later**, as theorems. The first two are stated in `normalization/specs/Standard.antt`, with the standard's own definitions:
+**Added later**, as theorems. The files `normalization/specs/Standard.antt` and `mapping/specs/Standard.antt` state most of them, with the standard's own definitions:
 
 - Canonically equivalent texts (D70) have the same NFC, NFD, NFKC and NFKD (`normalization/lemmas/Equivalent.antt`).
 - Composing by mapping is composing as in D117 (`normalization/lemmas/ByEquivalence.antt`).
-- `map` has only one result, and with the option `decompose_first` canonically equivalent texts have the same one, whatever the other options are (`mapping/lemmas/Match.antt`). The option is for the standard's caseless matches D145 and D147. `docs/DIFFERENCES.md` says how to get D146.
+- `map` has only one result, and with the option `decompose_first` canonically equivalent texts have the same one, whatever the other options are (`mapping/lemmas/Match.antt`).
+- The options for it give toNFKC_Casefold (R5), with the property NFKC_CF as DerivedNormalizationProps.txt has it. With `decompose_first` they give one side of the match for identifiers (D147), and the canonical options one side of the canonical caseless match (D145) (`mapping/lemmas/Casefold.antt`).
+- After two rounds of folding and decomposing, a third changes nothing, whatever the other options are (same file).
 
 ## What isn't proved
 
-- That the options for NFKC_Casefold give Unicode's NFKC_Casefold, that `decompose_first` gives the standard's caseless matches D145 and D147, and that a third round of folding changes nothing. These were compared for every character and for random texts. `mapping/specs/Standard.antt` states them, and the proofs are being written.
+- That the two calls in `docs/DIFFERENCES.md` give the compatibility caseless match D146. They were compared with its definition for random texts.
 - What no standard defines, such as the width and `lump`, is stated as utf8proc has it.
 
 ## How the work is supervised

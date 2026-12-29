@@ -97,7 +97,8 @@ abbrev pub IsRound : Options → List ℕ → List ℕ → Type 0
 IsRound o codes result = (split : List ℕ) × Splits o (cond o.fold (fold_all codes) codes) split × (result ≡ clean o split)
 
 -- With both, it takes two rounds, since a decomposition can have characters that fold. A third round would change nothing. With
--- `compatibly` and `ignore` the steps are those of toNFKC_Casefold (R5), by a comparison for every character and not by a proof.
+-- `compatibly` and `ignore` the steps are those of toNFKC_Casefold (R5). mapping/lemmas/Casefold.antt proves both, and that
+-- `decompose_first` gives D145 and D147.
 --
 -- D145 and D147, which define when texts match without regard to case, decompose the text before all of this. `decompose_first` does
 -- that. (D146 also puts the marks in order between the rounds, which these steps don't. The results differ if a mark follows U+037A.)
