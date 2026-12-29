@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "fold_dump",
+    proved = False,  # It only prints. The crate that it tests has a proved build of its own.
+    deps = [
+        "//casing",
+        "@rattle//library/std",
+    ],
+)

@@ -1,12 +1,47 @@
 //! Case conversion and case folding of characters.
 #![total]
 
+mod tables;
+
+use tables::{CLASS, PAGE, SEQUENCE, SHIFT};
+
+ghost { from native.List use get_or };
+
+/// How a character folds: a place in `SHIFT`, or behind that one in `SEQUENCE`.
+#[inline]
+fn class_of(code: u32) -> usize
+    requires { code < 0x1E940 }
+    ensures { result ≡ get_or types.tables-CLASS (get_or types.tables-PAGE (code / 64) 0 * 64 + code % 64) 0 }
+{
+    CLASS[PAGE[(code >> 6) as usize] as usize * 64 + (code & 0x3f) as usize] as usize
+}
+
 /// Appends the full case folding of a character: the mappings with the status C or F in CaseFolding.txt. It has one to three
 /// characters. A character without one stays.
 pub fn fold(out: &mut Vec<u32>, code: u32)
     ensures { out.new ≡ out.old ++ specs.case_fold code }
 {
-    out.push(code);
+    if code < 0x80 {
+        out.push(if code >= 0x41 && code <= 0x5a { code + 32 } else { code });
+        return;
+    }
+    // Nothing folds from the end of Coptic to the start of Cyrillic Extended-B, which has CJK, nor after Adlam.
+    if code >= 0x2d00 && code < 0xa640 || code >= 0x1e940 {
+        out.push(code);
+        return;
+    }
+    let class = class_of(code);
+    if class < 102 {
+        out.push(code.wrapping_add(SHIFT[class]));
+        return;
+    }
+    let sequence = SEQUENCE[class - 102];
+    out.push((sequence & 0x1f_ffff) as u32);
+    out.push((sequence >> 21 & 0x1f_ffff) as u32);
+    let third = (sequence >> 42) as u32;
+    if third != 0 {
+        out.push(third);
+    }
 }
 
 /// The upper case. This is Unicode's simple mapping, except that ß becomes ẞ.

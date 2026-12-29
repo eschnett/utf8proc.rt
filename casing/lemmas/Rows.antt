@@ -1,0 +1,29 @@
+-- The rows of CaseFolding.txt that the full case folding uses.
+from Prim.Native.Nat use ℕ
+from Prim.Native.String use String
+from Rattle.unicode.specs.Files use case_folding
+from Rattle.unicode.specs.Properties use case_fold
+from Rattle.unicode.specs.Read use Row, at, concat, field, hexes, rows, same
+from std.Bool use Bool, cond, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+
+-- The spec has the same definitions, but doesn't export them.
+abbrev is_full : String → Bool
+is_full line = cond (same (field 1 line) "C") true (same (field 1 line) "F")
+
+abbrev full : List Row → List Row
+full [] = []
+full ((first, last, line) ∷ more) = cond (is_full line) ((first, last, line) ∷ full more) (full more)
+
+unfoldable pub folds : List Row
+folds = full (rows (concat case_folding))
+
+abbrev pub fold_by : ℕ → Option String → List ℕ
+fold_by c none = c ∷ []
+fold_by c (some line) = hexes (field 2 line)
+
+pub fold_is : (c : ℕ) → case_fold c ≡ fold_by c (at folds c)
+unfolding case_fold folds
+fold_is c = refl

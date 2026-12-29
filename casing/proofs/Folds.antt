@@ -1,0 +1,31 @@
+-- What the program computes from the class of a character.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from native.Bool use eqb, ltb
+from native.List use get_or
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+-- Two or three code points of 21 bits
+abbrev pub sequence_of : ℕ → List ℕ
+sequence_of s = s % 2 ^ 21 ∷ s / 2 ^ 21 % 2 ^ 21 ∷ cond (eqb (s / 2 ^ 42) 0) [] (s / 2 ^ 42 ∷ [])
+
+abbrev pub by_class : (shifts sequences : List ℕ) (class code : ℕ) → List ℕ
+by_class shifts sequences k c = cond (ltb k 102) ((c + get_or shifts k 0) % 2 ^ 32 ∷ []) (sequence_of (get_or sequences (k - 102) 0))
+
+abbrev pub ascii : ℕ → List ℕ
+ascii c = cond (ltb 0x40 c && ltb c 0x5B) ((c + 32) ∷ []) (c ∷ [])
+
+abbrev pub same_list : List ℕ → List ℕ → Bool
+same_list [] [] = true
+same_list [] (y ∷ ys) = false
+same_list (x ∷ xs) [] = false
+same_list (x ∷ xs) (y ∷ ys) = eqb x y && same_list xs ys
+
+pub same_list_sound : (xs ys : List ℕ) → same_list xs ys ≡ true → xs ≡ ys
+same_list_sound [] [] e = refl
+same_list_sound [] (y ∷ ys) e = grind
+same_list_sound (x ∷ xs) [] e = grind
+same_list_sound (x ∷ xs) (y ∷ ys) e =
+    let facts : (x ≡ y) × (same_list xs ys ≡ true) = grind_qf only (e) in
+    ap (λ h. h ∷ xs) facts.0 ∙ ap (λ l. y ∷ l) (same_list_sound xs ys facts.1)
