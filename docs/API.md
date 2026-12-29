@@ -38,6 +38,7 @@ Does everything to a text in one call.
 | Function | What it does |
 |---|---|
 | `decompose(codes: Vec<u32>, o: Options) -> Vec<u32>` | The first steps: all but `newlines`, `strip_controls` and the composition. With a form, the marks are in order. |
+| `decompose_one(code: u32, o: Options) -> Vec<u32>` | The same as `decompose` for a single character. It is faster if there is a form and none of `fold`, `ignore`, `strip_unassigned`, `lump`, `strip_marks` and `decompose_first`. |
 | `stays(code: u32, o: Options) -> bool` | A quick check for a single character: if it is true, `decompose` keeps the character. If not, that may still be so. |
 | `renormalize(codes: Vec<u32>, o: Options) -> Vec<u32>` | The other steps. After `decompose` with the same options, this gives what `map_codes` gives. With `boundaries` there may be a `graphemes::MARK` before each cluster. |
 | `write_loosely(codes: &[u32], boundaries: bool) -> Vec<u8>` | The bytes of any numbers: also of surrogates, and with `boundaries` 0xFF for a `MARK`. It leaves out other numbers. |
@@ -229,7 +230,7 @@ For a proved crate that builds on this library. `examples/matching` uses the fir
 | `utf8proc_decompose` | `mapping::decompose`, and `graphemes::mark` for `CHARBOUND` |
 | `utf8proc_normalize_utf32` | `mapping::renormalize` |
 | `utf8proc_reencode` | `mapping::renormalize`, and then `write_loosely` |
-| `utf8proc_decompose_char` | `mapping::stays`, and `mapping::decompose` for one character, or `decomposition::decompose` or `casing::fold` |
+| `utf8proc_decompose_char` | `mapping::stays` and `mapping::decompose_one`, or `decomposition::decompose` or `casing::fold` |
 | `utf8proc_NFC` and the like, `utf8proc_NFKC_Casefold` | `mapping::map` with the options above |
 
 There is nothing for `utf8proc_category_string`, `utf8proc_errmsg`, `utf8proc_version` and `utf8proc_unicode_version`. The Unicode version is 18.0. `utf8proc_free` isn't needed.

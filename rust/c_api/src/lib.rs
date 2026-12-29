@@ -235,7 +235,7 @@ pub unsafe extern "C" fn utf8proc_decompose_char(codepoint: i32, dst: *mut i32, 
         // SAFETY: the caller promises the room.
         return unsafe { give_code_points(&[code], dst, bufsize) };
     }
-    let mut parts = mapping::decompose(vec![code], o);
+    let mut parts = mapping::decompose_one(code, o);
     if o.boundaries {
         let mut breaker = Breaker::new();
         if !last_boundclass.is_null() {

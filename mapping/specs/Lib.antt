@@ -210,6 +210,12 @@ IsDecomposedBy o codes result =
     (start : List ℕ) × IsStart o codes start
     × ((replacement : List ℕ) × IsReplaced o start replacement × cond (has_form o.form) (HasOrder replacement result) (result ≡ replacement))
 
+-- Options that ask for a form and change no character otherwise
+abbrev pub OnlySplits : Options → Type 0
+OnlySplits o =
+    (has_form o.form ≡ true) × (o.fold ≡ false) × (o.ignore ≡ false) × (o.strip_unassigned ≡ false) × (o.lump ≡ false)
+    × (o.strip_marks ≡ false) × (o.decompose_first ≡ false)
+
 abbrev pub is_stripped : Options → ℕ → Bool
 is_stripped o c = o.strip_controls && (is_control c && (not (eqb c 0x09) && not (is_newline_if true c)))
 

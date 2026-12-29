@@ -1,11 +1,11 @@
--- The answer for the quick check of a single character
+-- The answers for a single character
 from RattleGenerated.Prelude use ThisTarget
 mod Single {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ
 from Rattle.casing.specs use case_fold
-from Rattle.mapping.crate.needs {𝓁} use stays-returns-goal
+from Rattle.mapping.crate.needs {𝓁} use decompose_one-returns-then-only_splits-goal, stays-returns-goal
 from Rattle.mapping.specs use
-    Decomposes, IsDecomposedBy, IsReplaced, IsRound, IsStart, Splits, clean, clean_one, fold_all, has_form
+    Decomposes, IsDecomposedBy, IsReplaced, IsRound, IsStart, OnlySplits, Splits, clean, clean_one, fold_all, has_form
 from Rattle.mapping.specs.Lemmas.Rounds use no_more
 from Rattle.mapping.types use options-Options as Options
 from Rattle.normalization.specs use HasOrder, IsDecomposed, Reorders
@@ -65,3 +65,47 @@ stays-returns known yes_ =
       | inr way ↦ inr (way.stays.ensures.value way.if-not-stays.is)
     ] in
     one_stays o c (known.is_clean.ensures.value yes_) same whole
+
+-- ---- Only the decomposition
+
+when : (t : Bool) (A B : Type 0) → t ≡ true → A → cond t A B
+when t A B is a = subst (λ x. cond x A B) (sym is) a
+
+unless : (t : Bool) (A B : Type 0) → t ≡ false → B → cond t A B
+unless t A B is b = subst (λ x. cond x A B) (sym is) b
+
+one_kept : (o : Options) → OnlySplits o → (c : ℕ) → clean_one o c ≡ c ∷ []
+one_kept o (_, _, ignore, unassigned, lump, marks, _) c = grind_qf only (ignore, unassigned, lump, marks)
+
+all_kept : (o : Options) → OnlySplits o → (l : List ℕ) → clean o l ≡ l
+all_kept o only_ [] = refl
+all_kept o only_ (c ∷ l) = ap (λ x. x ++ clean o l) (one_kept o only_ c) ∙ ap (λ x. c ∷ x) (all_kept o only_ l)
+
+just_split : (o : Options) → OnlySplits o → (l split result : List ℕ) → Decomposes o.compatibly l split → HasOrder split result
+    → IsDecomposedBy o l result
+just_split o only_ l split result splits ordered =
+    let (form, fold, _, _, _, _, first) = only_ in
+    let one : IsRound o l split =
+      (split,
+        subst (λ x. Splits o x split) (sym (ap (λ t. cond t (fold_all l) l) fold))
+          (when (has_form o.form) (Decomposes o.compatibly l split) (split ≡ l) form splits),
+        sym (all_kept o only_ split)) in
+    let cleaned : IsRound o (clean o l) split = subst (λ x. IsRound o x split) (sym (all_kept o only_ l)) one in
+    let once : (o.fold && has_form o.form) ≡ false = ap (λ t. t && has_form o.form) fold in
+    (l, unless o.decompose_first (IsDecomposed false l l) (l ≡ l) first refl,
+      (split,
+        unless (o.fold && has_form o.form) ((middle : List ℕ) × IsRound o (clean o l) middle × IsRound o middle split)
+          (IsRound o (clean o l) split) once cleaned,
+        when (has_form o.form) (HasOrder split result) (result ≡ split) form ordered))
+
+pub decompose_one-returns-then-only_splits : decompose_one-returns-then-only_splits-goal
+decompose_one-returns-then-only_splits known =
+    let (split, splits, added) = known.decompose.ensures.value in
+    let start : known.deref_mut.result.old ≡ split =
+      grind only (known.deref_mut.ensures.before, added, known.with_capacity-out.ensures.value) in
+    let after : known.borrow-deref_mut.new ≡ known.deref_mut.result.new = grind only (known.deref_mut.ensures.after) in
+    let ordered : HasOrder split known.borrow-deref_mut.new =
+      subst (λ x. HasOrder split x) (sym after)
+        (subst (λ x. HasOrder x known.deref_mut.result.new) start known.order.ensures.value) in
+    just_split known.args.o (known.only_splits.ensures.value known.if-only_splits.is) (known.args.code ∷ []) split known.borrow-deref_mut.new
+      splits ordered

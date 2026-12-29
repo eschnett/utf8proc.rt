@@ -25,7 +25,9 @@ fn unit(at: usize) -> u32
     (UNITS[at / 2] >> (at % 2 * 32) & 0xffff_ffff) as u32
 }
 
+// Without `inline(always)`, Rust makes it a call in the loops over whole texts, which are then 5 to 10% slower.
 /// Appends the full decomposition of a character: the canonical one, or the compatibility decomposition if it is `compatibly`.
+#[inline(always)]
 pub fn decompose(out: &mut Vec<u32>, code: u32, compatibly: bool)
 {
     if code < 0xa0 {

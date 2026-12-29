@@ -278,7 +278,13 @@ pub fn decompose(data: &[u8], bits: u32, out: &mut Vec<u8>, to_the_end: bool) ->
         return Ok(NOT_ASSIGNED);
     }
     let whole = mapping::map_codes(codes.to_vec(), options);
+    let single = if codes.len() == 1 { Some(codes[0]) } else { None };
     let mut parts = mapping::decompose(codes, options);
+    if let Some(code) = single {
+        if parts != mapping::decompose_one(code, options) || mapping::stays(code, options) && parts != [code] {
+            return Err(Failure::new("a single character differs from a text"));
+        }
+    }
     if options.boundaries {
         let middle = parts.len() / 2;
         let mut breaker = Breaker::new();

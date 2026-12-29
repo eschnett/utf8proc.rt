@@ -19,6 +19,8 @@ Texts of half a megabyte. `NFC, short` cuts them into pieces of about 16 bytes. 
 
 Two whole runs differ by 1.5% in the median, and by up to 11%.
 
+A later change on 2026-12-29 made the Rust and C versions faster, but the normalization columns of this table 2 to 7% slower on average. The table doesn't have that yet.
+
 ## Encoding, ns for each character
 
 | Text | C | Ours |

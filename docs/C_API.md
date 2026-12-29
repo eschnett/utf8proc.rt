@@ -67,16 +67,16 @@ Time of the C interface divided by that of utf8proc, measured with the same prog
 
 | Text | decode | NFC | NFC, 16 bytes at a time | NFD | NFKC_Casefold | clusters |
 |---|---|---|---|---|---|---|
-| ASCII | 1.27 | 0.02 | 0.07 | 0.02 | 0.02 | 0.81 |
-| Latin | 1.24 | 0.57 | 0.58 | 0.55 | 0.89 | 0.76 |
-| Greek and Cyrillic | 1.00 | 0.60 | 0.70 | 0.58 | 0.90 | 0.79 |
-| CJK | 0.83 | 0.55 | 0.77 | 0.48 | 0.85 | 0.74 |
-| Hangul | 0.89 | 0.78 | 0.82 | 0.82 | 1.27 | 0.63 |
-| Hindi | 1.09 | 0.74 | 0.90 | 0.64 | 1.07 | 0.54 |
-| Emoji | 1.06 | 0.66 | 1.03 | 0.56 | 1.03 | 0.53 |
-| Random code points | 0.78 | 0.53 | 0.91 | 0.42 | 1.12 | 0.76 |
+| ASCII | 1.29 | 0.03 | 0.08 | 0.04 | 0.03 | 0.79 |
+| Latin | 1.20 | 0.53 | 0.56 | 0.48 | 0.88 | 0.77 |
+| Greek and Cyrillic | 0.99 | 0.60 | 0.69 | 0.53 | 0.92 | 0.81 |
+| CJK | 0.77 | 0.56 | 0.79 | 0.45 | 0.88 | 0.76 |
+| Hangul | 0.84 | 0.74 | 0.78 | 0.73 | 1.26 | 0.62 |
+| Hindi | 1.10 | 0.74 | 0.89 | 0.59 | 1.10 | 0.57 |
+| Emoji | 1.19 | 0.73 | 1.05 | 0.60 | 1.06 | 0.52 |
+| Random code points | 0.70 | 0.57 | 0.88 | 0.45 | 1.12 | 0.76 |
 
-On single characters, the lookup of a property takes as long as in C, `utf8proc_encode_char` about 0.5 ns longer, and `utf8proc_grapheme_break_stateful` 60% of the time. `utf8proc_decompose_char` takes 16 to 21 ns for a character that stays as it is, against 7 to 8 ns in C. For others, such as é or a Hangul syllable, it is slow: 80 to 165 ns against 8 to 29 ns, since it makes lists. Use `utf8proc_decompose` for texts.
+On single characters, the lookup of a property takes as long as in C, `utf8proc_encode_char` about 0.5 ns longer, and `utf8proc_grapheme_break_stateful` 60% of the time. `utf8proc_decompose_char` takes 15 to 18 ns for a character that stays as it is, against 6 to 7 ns in C. For others it is slower than C, since it makes lists: 41 to 55 ns against 6 to 39 ns if only a decomposition is wanted, and 120 to 160 ns against 6 to 45 ns with `CASEFOLD` or `IGNORE`. Use `utf8proc_decompose` for texts.
 
 The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), since it checks indices again.
 
@@ -86,6 +86,6 @@ The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), sin
 - **utf8proc's own test programs** pass with our library, with two exceptions that follow from the differences above. `misc` expects that NFKC_Casefold keeps an unassigned character that is ignorable (utf8proc's issue 383). `custom` expects an error if the caller's function gives another result the second time.
 - **Side by side with utf8proc:** all fields and functions for all code points, single characters with 66 combinations of options, buffers of any size, lists of any numbers, and wrong arguments.
 - **Miri** found no undefined behaviour in a call of every function, on x86-64, i686 and s390x, whose bytes are in the other order. There the struct has the bytes that a C compiler gives it.
-- **Planted bugs:** 21 in the C layer and 9 in the short path for single characters. The tests notice 29 of them, and the compiler refuses one, a table with a place that doesn't exist.
+- **Planted bugs:** 21 in the C layer and 21 in the short paths for single characters. The tests notice 38 of them, and the compiler refuses one, a table with a place that doesn't exist. The other three change no result, and the proofs refuse them.
 
 [tests/README.md](../tests/README.md) says how to run them.

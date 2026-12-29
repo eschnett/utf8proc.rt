@@ -17,5 +17,5 @@ pub from Rattle.mapping.crate.proofs.Whole {𝓁} use finish-returns, map-return
 pub from Rattle.mapping.crate.proofs.Separate {𝓁} use
     unmark_all-loop-index-preserved, unmark_all-loop-index-preserved-2, unmark_all-returns,
     write_loosely-loop-code-preserved, write_loosely-returns, write_loosely-returns-clause-short
-pub from Rattle.mapping.crate.proofs.Single {𝓁} use stays-returns
+pub from Rattle.mapping.crate.proofs.Single {𝓁} use decompose_one-returns-then-only_splits, stays-returns
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
