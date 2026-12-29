@@ -34,8 +34,7 @@ fn class_of(code: u32) -> usize
         return 0;
     }
     let page = PAGE[(code >> 8) as usize] as usize;
-    let low = (code & 0xff) as usize;
-    (WORDS[page * 32 + low / 8] >> (low % 8 * 8) & 0xff) as usize
+    (WORDS[page * 32 + (code >> 3 & 31) as usize] >> (code << 3 & 63) & 0xff) as usize
 }
 
 /// The class of a code point by its case mappings, and by Uppercase and Lowercase.

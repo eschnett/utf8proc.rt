@@ -16,6 +16,8 @@ uint64_t bench_decode(const uint8_t *text, size_t length);
 uint64_t bench_nfc(const uint8_t *text, size_t length);
 uint64_t bench_nfd(const uint8_t *text, size_t length);
 uint64_t bench_nfkc_casefold(const uint8_t *text, size_t length);
+/* The same as bench_nfc for pieces of about 16 bytes, one after another.  Returns the sum of the results. */
+uint64_t bench_nfc_short(const uint8_t *text, size_t length);
 /* Find the breaks between code points, with state.  Returns their number. */
 uint64_t bench_graphemes(const int32_t *text, size_t count);
 /* Look up the category of every code point.  Returns the sum of utf8proc's numbers for them. */

@@ -31,6 +31,17 @@ uint64_t bench_nfc(const uint8_t *text, size_t length) {
   return map(text, length, UTF8PROC_STABLE | UTF8PROC_COMPOSE);
 }
 
+uint64_t bench_nfc_short(const uint8_t *text, size_t length) {
+  uint64_t sum = 0;
+  for (size_t start = 0; start < length;) {
+    size_t end = start + 16 < length ? start + 16 : length;
+    while (end < length && (text[end] & 0xC0) == 0x80) end++;
+    sum += map(text + start, end - start, UTF8PROC_STABLE | UTF8PROC_COMPOSE);
+    start = end;
+  }
+  return sum;
+}
+
 uint64_t bench_nfd(const uint8_t *text, size_t length) {
   return map(text, length, UTF8PROC_STABLE | UTF8PROC_DECOMPOSE);
 }

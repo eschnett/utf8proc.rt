@@ -14,7 +14,7 @@ pub from Rattle.utf8.crate.proofs.First {𝓁} use
 pub from Rattle.utf8.crate.proofs.Texts {𝓁} use
     decode_all-loop-at-preserved, decode_all-returns, decode_all-returns-else-first, encode_all-loop-code-preserved,
     encode_all-returns,
-    push-returns-clause-right, push-returns-then-code-lt2048-clause-right, push-returns-then-code-lt65536-clause-right,
+    push-returns-clause-right, push-returns-then-code-lt2048-clause-right, push-returns-then-code-ge65536-clause-right,
     write-returns-clause-scalar, write-returns-then-code-lt128-clause-scalar,
-    write-returns-then-code-lt2048-clause-scalar, write-returns-then-code-lt65536-clause-scalar
+    write-returns-then-code-lt2048-clause-scalar, write-returns-then-code-ge65536-clause-scalar
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

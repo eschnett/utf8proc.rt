@@ -69,9 +69,10 @@ fn decode(text: &[u8]) -> u32 {
 
 #[inline(never)]
 fn encode(codes: &[u32], out: &mut [u8]) -> u32 {
-    let mut at = 0;
+    let mut at = 0usize;
     for code in codes {
-        at += utf8::write(out, at, *code);
+        // A proved loop has no check for an overflow either.
+        at = at.wrapping_add(utf8::write(out, at, *code));
     }
     at as u32
 }

@@ -30,7 +30,7 @@ pages_under = refl
 pub class_of-in_bounds-value-2 : class_of-in_bounds-value-2-goal
 class_of-in_bounds-value-2 known =
     let page = bounded 185 tables-PAGE-value (known.args.code / 2 ^ 8) known.element-value.value pages_under known.element-value.is in
-    omega (page, bit_and-le_right known.args.code 255)
+    omega (page, bit_and-le_right (known.args.code / 2 ^ 3) 31)
 
 case_pages_under : under 38 tables-CASE_PAGE-value ≡ true
 case_pages_under = refl
@@ -45,14 +45,18 @@ got [] i x e = grind
 got (y ∷ xs) zero x e = grind
 got (y ∷ xs) (suc i) x e = got xs i x e
 
-one_byte : (words : List ℕ) (p low c w : ℕ) → low ≡ c % 256 → get_elem? words (p * 32 + low / 8) ≡ some w
-    → byte_at words (p * 256 + c % 256) ≡ w / 2 ^ (low % 8 * 8) % 256
-one_byte words p low c w is found =
-    let place : (p * 256 + c % 256) / 8 ≡ p * 32 + low / 8 = omega in
-    let shift : (p * 256 + c % 256) % 8 ≡ low % 8 = omega in
+one_byte : (words : List ℕ) (p c w : ℕ) → get_elem? words (p * 32 + c / 8 % 32) ≡ some w
+    → byte_at words (p * 256 + c % 256) ≡ w / 2 ^ (c % 8 * 8) % 256
+one_byte words p c w found =
+    let place : (p * 256 + c % 256) / 8 ≡ p * 32 + c / 8 % 32 = omega in
+    let shift : (p * 256 + c % 256) % 8 ≡ c % 8 = omega in
     ap (λ i. get_or words i 0 / 2 ^ ((p * 256 + c % 256) % 8 * 8) % 256) place
-    ∙ ap (λ n. get_or words (p * 32 + low / 8) 0 / 2 ^ (n * 8) % 256) shift
-    ∙ ap (λ word. word / 2 ^ (low % 8 * 8) % 256) (got words (p * 32 + low / 8) w found)
+    ∙ ap (λ n. get_or words (p * 32 + c / 8 % 32) 0 / 2 ^ (n * 8) % 256) shift
+    ∙ ap (λ word. word / 2 ^ (c % 8 * 8) % 256) (got words (p * 32 + c / 8 % 32) w found)
+
+-- The place of the byte in its word, in bits
+shift_is : (c : ℕ) → c < 0x110000 → bit_and (c * 2 ^ 3 % 2 ^ 32) 63 ≡ c % 8 * 8
+shift_is c low = bit_and-two-pow-sub-one 6 (c * 2 ^ 3 % 2 ^ 32) ∙ omega (low)
 
 inside : (limit : ℕ) (page words : List ℕ) (c p : ℕ) → c < limit → get_or page (c / 256) 0 ≡ p
     → class_of limit page words c ≡ byte_at words (p * 256 + c % 256)
@@ -66,12 +70,12 @@ class_of-returns known =
     let c = known.args.code in
     let p = known.element-value.value in
     let w = known.element-value-2.value in
-    let low = known.low.result in
-    let is_low : low ≡ c % 256 = known.low.is ∙ bit_and-two-pow-sub-one 8 c in
-    let found : get_elem? tables-WORDS-value (p * 32 + low / 8) ≡ some w =
-      ap (λ q. get_elem? tables-WORDS-value (q * 32 + low / 8)) (sym known.page.is) ∙ known.element-value-2.is in
-    bit_and-two-pow-sub-one 8 (w / 2 ^ (low % 8 * 8))
-    ∙ sym (one_byte tables-WORDS-value p low c w is_low found)
+    let found : get_elem? tables-WORDS-value (p * 32 + c / 8 % 32) ≡ some w =
+      ap (λ k. get_elem? tables-WORDS-value (p * 32 + k)) (sym (bit_and-two-pow-sub-one 5 (c / 8)))
+        ∙ ap (λ q. get_elem? tables-WORDS-value (q * 32 + bit_and (c / 8) 31)) (sym known.page.is) ∙ known.element-value-2.is in
+    ap (λ k. bit_and (w / 2 ^ k) 255) (shift_is c known.if-code-ge1114112.is)
+    ∙ bit_and-two-pow-sub-one 8 (w / 2 ^ (c % 8 * 8))
+    ∙ sym (one_byte tables-WORDS-value p c w found)
     ∙ sym (inside 0x110000 tables-PAGE-value tables-WORDS-value c p (known.if-code-ge1114112.is)
       (got tables-PAGE-value (c / 256) p known.element-value.is))
 

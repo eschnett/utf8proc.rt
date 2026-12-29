@@ -77,6 +77,7 @@ int main(int argc, char **argv) {
   read_text(argv[1]);
   MEASURE(decode, text, length);
   MEASURE(nfc, text, length);
+  MEASURE(nfc_short, text, length);
   MEASURE(nfd, text, length);
   MEASURE(nfkc_casefold, text, length);
   MEASURE(graphemes, points, count);

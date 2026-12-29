@@ -66,6 +66,22 @@ fn map(text: &[u8], form: Form, casefold: bool) -> u64 {
     result.len() as u64 + last
 }
 
+/// The same for pieces of about 16 bytes, one after another. The result is the sum.
+#[inline(never)]
+fn map_short(text: &[u8]) -> u64 {
+    let mut sum = 0u64;
+    let mut start = 0;
+    while start < text.len() {
+        let mut end = if start + 16 < text.len() { start + 16 } else { text.len() };
+        while end < text.len() && text[end] & 0xc0 == 0x80 {
+            end += 1;
+        }
+        sum += map(&text[start..end], Form::Composed, false);
+        start = end;
+    }
+    sum
+}
+
 fn report(name: &str, best: u64, text: &[u8], codes: &[u32], result: u64) {
     println!("{name} {best} {} {} {result}", text.len(), codes.len());
 }
@@ -86,9 +102,9 @@ fn main() {
         process::exit(1);
     };
 
-    let mut best = [u64::MAX; 6];
-    let mut results = [0u64; 6];
-    for i in 0..6 {
+    let mut best = [u64::MAX; 7];
+    let mut results = [0u64; 7];
+    for i in 0..7 {
         for _ in 0..repeats {
             let start = Instant::now();
             let result = match i {
@@ -97,7 +113,8 @@ fn main() {
                 2 => lookup(black_box(&codes)),
                 3 => map(black_box(&text), Form::Composed, false),
                 4 => map(black_box(&text), Form::Decomposed, false),
-                _ => map(black_box(&text), Form::Composed, true),
+                5 => map(black_box(&text), Form::Composed, true),
+                _ => map_short(black_box(&text)),
             };
             best[i] = best[i].min(start.elapsed().as_nanos() as u64);
             results[i] = black_box(result);
@@ -105,6 +122,7 @@ fn main() {
     }
     report("decode", best[0], &text, &codes, results[0]);
     report("nfc", best[3], &text, &codes, results[3]);
+    report("nfc_short", best[6], &text, &codes, results[6]);
     report("nfd", best[4], &text, &codes, results[4]);
     report("nfkc_casefold", best[5], &text, &codes, results[5]);
     report("graphemes", best[1], &text, &codes, results[1]);

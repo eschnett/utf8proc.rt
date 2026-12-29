@@ -25,7 +25,7 @@ from reference import utf8
 from reference.normalization import Normalizer
 from reference.ucd import CODE_POINTS, Ucd
 
-FUNCTIONS = "decode nfc nfd nfkc_casefold graphemes lookup".split()
+FUNCTIONS = "decode nfc nfc_short nfd nfkc_casefold graphemes lookup".split()
 SEED = 20261228
 
 

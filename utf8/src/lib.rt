@@ -78,32 +78,32 @@ pub fn write(out: &mut [u8], at: usize, code: u32) -> usize
     ensures scalar { specs.IsScalar code → (result ≡ length (specs.encode code)) × specs.IsWritten out.old out.new at (specs.encode code) }
     ensures other { (specs.IsScalar code → ⊥) → (result ≡ 0) × (out.new ≡ out.old) }
 {
-    if code < 0x80 {
-        out[at] = code as u8;
-        return 1;
-    }
     if code < 0x800 {
-        out[at] = (0xc0 + code / 0x40) as u8;
-        out[at + 1] = (0x80 + code % 0x40) as u8;
+        if code < 0x80 {
+            out[at] = code as u8;
+            return 1;
+        }
+        out[at] = (0xc0 | code / 0x40) as u8;
+        out[at + 1] = (0x80 | code % 0x40) as u8;
         return 2;
     }
-    if code < 0x10000 {
-        if code >= 0xd800 && code < 0xe000 {
+    if code >= 0x10000 {
+        if code >= 0x110000 {
             return 0;
         }
-        out[at] = (0xe0 + code / 0x1000) as u8;
-        out[at + 1] = (0x80 + code / 0x40 % 0x40) as u8;
-        out[at + 2] = (0x80 + code % 0x40) as u8;
-        return 3;
+        out[at] = (0xf0 | code / 0x40000) as u8;
+        out[at + 1] = (0x80 | code / 0x1000 % 0x40) as u8;
+        out[at + 2] = (0x80 | code / 0x40 % 0x40) as u8;
+        out[at + 3] = (0x80 | code % 0x40) as u8;
+        return 4;
     }
-    if code >= 0x110000 {
+    if code >= 0xd800 && code < 0xe000 {
         return 0;
     }
-    out[at] = (0xf0 + code / 0x40000) as u8;
-    out[at + 1] = (0x80 + code / 0x1000 % 0x40) as u8;
-    out[at + 2] = (0x80 + code / 0x40 % 0x40) as u8;
-    out[at + 3] = (0x80 + code % 0x40) as u8;
-    4
+    out[at] = (0xe0 | code / 0x1000) as u8;
+    out[at + 1] = (0x80 | code / 0x40 % 0x40) as u8;
+    out[at + 2] = (0x80 | code % 0x40) as u8;
+    3
 }
 
 /// Appends a character. For a number that isn't a scalar value, such as a surrogate, it does nothing and gives `false`.
@@ -112,31 +112,31 @@ pub fn push(out: &mut Vec<u8>, code: u32) -> bool
     ensures right { result ≡ true → specs.IsScalar code × (out.new ≡ out.old ++ specs.encode code) }
     ensures refused { result ≡ false → (specs.IsScalar code → ⊥) × (out.new ≡ out.old) }
 {
-    if code < 0x80 {
-        out.push(code as u8);
-        return true;
-    }
     if code < 0x800 {
-        out.push((0xc0 + code / 0x40) as u8);
-        out.push((0x80 + code % 0x40) as u8);
+        if code < 0x80 {
+            out.push(code as u8);
+            return true;
+        }
+        out.push((0xc0 | code / 0x40) as u8);
+        out.push((0x80 | code % 0x40) as u8);
         return true;
     }
-    if code < 0x10000 {
-        if code >= 0xd800 && code < 0xe000 {
+    if code >= 0x10000 {
+        if code >= 0x110000 {
             return false;
         }
-        out.push((0xe0 + code / 0x1000) as u8);
-        out.push((0x80 + code / 0x40 % 0x40) as u8);
-        out.push((0x80 + code % 0x40) as u8);
+        out.push((0xf0 | code / 0x40000) as u8);
+        out.push((0x80 | code / 0x1000 % 0x40) as u8);
+        out.push((0x80 | code / 0x40 % 0x40) as u8);
+        out.push((0x80 | code % 0x40) as u8);
         return true;
     }
-    if code >= 0x110000 {
+    if code >= 0xd800 && code < 0xe000 {
         return false;
     }
-    out.push((0xf0 + code / 0x40000) as u8);
-    out.push((0x80 + code / 0x1000 % 0x40) as u8);
-    out.push((0x80 + code / 0x40 % 0x40) as u8);
-    out.push((0x80 + code % 0x40) as u8);
+    out.push((0xe0 | code / 0x1000) as u8);
+    out.push((0x80 | code / 0x40 % 0x40) as u8);
+    out.push((0x80 | code % 0x40) as u8);
     true
 }
 
