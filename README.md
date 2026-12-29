@@ -12,7 +12,7 @@ A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8pr
 | `casing/` | Case folding, upper and title case |
 | `mapping/` | `map` with its options |
 
-See [PLAN.md](PLAN.md) for how it was made and what isn't proved, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
+See [PLAN.md](PLAN.md) for how it was made and which theorems connect it with the standard, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
 
 ## License
 

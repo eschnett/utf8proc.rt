@@ -122,7 +122,7 @@ A reviewer who hadn't written the specs compared all of them with the standard, 
 
 ## What isn't proved
 
-What no standard defines, such as the width and `lump`, is stated as utf8proc has it. The rest of what the specs and documents claim about results is proved. The speed, the comparisons with the C library and statements about which characters some difference concerns are measured or tested.
+What no standard defines, such as the width and `lump`, is stated as utf8proc has it. We know of no other claim about results that is open. The speed, the comparisons with the C library and statements about which characters some difference concerns are measured or tested.
 
 ## How the work is supervised
 
