@@ -10,7 +10,7 @@ Compared with utf8proc 2.12.0. The tests know each of these (`tests/expected_dif
 | `CHARBOUND` puts no mark before a Hangul syllable if there is a normalization form too. | Every cluster has its mark. |
 | `STRIPCC` removes control characters after the marks were put in order. If a control character was between marks, the result isn't normalized. | Control characters go first, so the result is always ordered. |
 
-The first two are fixed or have a fix proposed in utf8proc after this version.
+Each of these is fixed, or has a fix proposed, in utf8proc after this version.
 
 ## Choices for `map`
 
