@@ -1,0 +1,145 @@
+-- A character maps only to scalar values.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.decomposition.specs use if_any, is_syllable, jamo, mapped
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Properties use assigned, data_field_of, has_compatibility_mapping, mapping
+from Rattle.unicode.specs.Read use Row, after, at, has, hexes
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- Unicode's scalar values are the code points without the surrogates.
+abbrev pub IsScalar : ℕ → Type 0
+IsScalar c = (c < 0xD800) ⊎ ((0xE000 ≤ c) × (c < 0x110000))
+
+abbrev pub AllScalar : List ℕ → Type 0
+AllScalar [] = Unit {0}
+AllScalar (c ∷ codes) = IsScalar c × AllScalar codes
+
+abbrev is_scalar : ℕ → Bool
+is_scalar c = ltb c 0xD800 || (leb 0xE000 c && ltb c 0x110000)
+
+scalar_sound : (c : ℕ) → is_scalar c ≡ true → IsScalar c
+scalar_sound c is =
+    let side : (c < 0xD800) ⊎ (0xD800 ≤ c) = omega in
+    elim side [
+      | inl low ↦ inl low
+      | inr high ↦ inr (grind_qf only (is, high))
+    ]
+
+abbrev are_scalar : List ℕ → Bool
+are_scalar [] = true
+are_scalar (c ∷ codes) = is_scalar c && are_scalar codes
+
+all_sound : (codes : List ℕ) → are_scalar codes ≡ true → AllScalar codes
+all_sound [] is = tt
+all_sound (c ∷ codes) is =
+    let facts : (is_scalar c ≡ true) × (are_scalar codes ≡ true) = both (is_scalar c) (are_scalar codes) is in
+    (scalar_sound c facts.0, all_sound codes facts.1)
+  where
+    both : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+    both a b h = grind_qf only (h)
+
+-- What holds for each line holds for the one that `at` finds.
+abbrev every : (Option String → Bool) → List Row → Bool
+every test [] = test none
+every test ((first, last, line) ∷ more) = test (some line) && every test more
+
+every_at : (test : Option String → Bool) (rows : List Row) → every test rows ≡ true → (c : ℕ) → test (at rows c) ≡ true
+every_at test [] all c = all
+every_at test ((first, last, line) ∷ more) all c =
+    by_row (leb first c && leb c last) (grind_qf only (all)) (every_at test more (grind_qf only (all)) c)
+  where
+    by_row : (b : Bool) → test (some line) ≡ true → test (at more c) ≡ true → test (cond b (some line) (at more c)) ≡ true
+    by_row true x y = x
+    by_row false x y = y
+
+-- ---- The mappings in the file
+
+abbrev target : Option String → List ℕ
+target o = cond (has "<" (data_field_of 5 o)) (hexes (after "> " (data_field_of 5 o))) (hexes (data_field_of 5 o))
+
+rows_scalar : every (λ o. are_scalar (target o)) assigned ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+rows_scalar = refl
+
+mapping_scalar : (c : ℕ) → AllScalar (mapping c)
+unfolding mapping has_compatibility_mapping
+mapping_scalar c = all_sound (target (at assigned c)) (every_at (λ o. are_scalar (target o)) assigned rows_scalar c)
+
+-- ---- Hangul
+
+jamo_scalar : (c : ℕ) → is_syllable c ≡ true → AllScalar (jamo c)
+jamo_scalar c is = by_last (eqb ((c - 0xAC00) % 28) 0)
+  where
+    range : (0xAC00 ≤ c) × (c < 0xAC00 + 11172)
+    range = grind_qf only (is)
+    by_last : (b : Bool) → AllScalar
+        (cond b ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ [])
+          ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ (0x11A7 + (c - 0xAC00) % 28) ∷ []))
+    by_last true = (inl (omega (range)), (inl (omega), tt))
+    by_last false = (inl (omega (range)), (inl (omega), (inl (omega), tt)))
+
+-- ---- Both
+
+if_any_is : (codes to : List ℕ) → if_any codes ≡ some to → codes ≡ to
+if_any_is [] to e = grind
+if_any_is (c ∷ codes) to e = grind
+
+some_is : (a b : List ℕ) → some a ≡ some b → a ≡ b
+some_is a b e = grind
+
+pub mapped_scalar : (k : Bool) (c : ℕ) (to : List ℕ) → mapped k c ≡ some to → AllScalar to
+unfolding mapped
+mapped_scalar k c to is = by_kind (is_syllable c) (has_compatibility_mapping c && not k) refl is
+  where
+    by_kind : (s n : Bool) → is_syllable c ≡ s → cond s (some (jamo c)) (cond n none (if_any (mapping c))) ≡ some to → AllScalar to
+    by_kind true n kind e = subst AllScalar (some_is (jamo c) to e) (jamo_scalar c kind)
+    by_kind false true kind e = grind
+    by_kind false false kind e = subst AllScalar (if_any_is (mapping c) to e) (mapping_scalar c)

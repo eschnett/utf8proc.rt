@@ -1,0 +1,37 @@
+-- A composite is a scalar value.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite
+from Rattle.composition.specs.Lemmas.AllPairs use pairs
+from Rattle.composition.specs.Lemmas.Pairs use Entry, every, every_at, is_listed_
+from Rattle.decomposition.specs use is_syllable
+from native.Bool use leb, ltb
+from std.Bool use Bool, true, ◌&&◌, ◌||◌
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, ◌≡◌
+
+-- Unicode's scalar values are the code points without the surrogates.
+abbrev pub IsScalar : ℕ → Type 0
+IsScalar c = (c < 0xD800) ⊎ ((0xE000 ≤ c) × (c < 0x110000))
+
+abbrev is_scalar : ℕ → Bool
+is_scalar c = ltb c 0xD800 || (leb 0xE000 c && ltb c 0x110000)
+
+scalar_sound : (c : ℕ) → is_scalar c ≡ true → IsScalar c
+scalar_sound c is =
+    let side : (c < 0xD800) ⊎ (0xD800 ≤ c) = omega in
+    elim side [
+      | inl low ↦ inl low
+      | inr high ↦ inr (grind_qf only (is, high))
+    ]
+
+pairs_scalar : every (λ e. is_scalar e.0) pairs ≡ true
+unfolding pairs
+pairs_scalar = refl
+
+pub composite_scalar : (p l c : ℕ) → IsComposite p l c → IsScalar p
+composite_scalar p l c (inl (syllable, parts)) =
+    let range : (0xAC00 ≤ p) × (p < 0xAC00 + 11172) = grind_qf only (syllable) in
+    inl (omega (range))
+composite_scalar p l c (inr (canonical, maps, kept, zero_, first_zero)) =
+    scalar_sound p (every_at (λ e. is_scalar e.0) pairs pairs_scalar (p, l, c) (is_listed_ p l c canonical maps kept zero_ first_zero))

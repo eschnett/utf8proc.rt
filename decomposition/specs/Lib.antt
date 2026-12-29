@@ -1,4 +1,5 @@
 -- Decomposition, from chapter 3 of the Unicode Standard.
+pub mod Lemmas
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
 from Rattle.unicode.specs.Properties use has_compatibility_mapping, mapping
 from native.Bool use eqb, leb, ltb
