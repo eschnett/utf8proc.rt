@@ -6,10 +6,10 @@ from Rattle.composition.specs.Lemmas.Seconds use second_is
 from Rattle.core.specs.Text.Char use to_ascii_lowercase
 from Rattle.core.specs.Text.Str use IsAscii, in_lowercase
 from Rattle.decomposition.specs use mapped
-from Rattle.mapping.crate.proofs.Steps use AllStay, is_none, is_nothing, no_more, stay_decompose
 from Rattle.mapping.specs use
     AllScalar, Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, Maps, Splits, clean, clean_one, converted, convert, fold_all, folded_ascii, has_form,
     has_unassigned, is_kept, is_mark, is_rejected, is_removed, is_unassigned, marked, replaced, written
+from Rattle.mapping.specs.Lemmas.Rounds use AllStay, is_none, is_nothing, is_only, no_more, only_is, stay_decompose
 from Rattle.mapping.types use options-Form as Form, options-Options as Options
 from Rattle.normalization.specs use CannotJoin, Composes, IsDecomposed, IsOrdered, Reorders
 from Rattle.unicode.specs.Files use case_folding
@@ -86,11 +86,6 @@ from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
 -- ---- What the files say of the 128 characters
 
-abbrev is_only : List ℕ → ℕ → Bool
-is_only [] c = false
-is_only (x ∷ []) c = eqb x c
-is_only (x ∷ y ∷ l) c = false
-
 abbrev is_quiet : ℕ → Bool
 is_quiet c =
     is_none (mapped false c) && is_none (mapped true c) && not (is_default_ignorable c) && not (is_unassigned (category c)) && not (is_mark (category c))
@@ -120,11 +115,6 @@ record Quiet (c : ℕ) : Type 0 where
   no_mark : is_mark (category c) ≡ false
   starter : combining_class c ≡ 0
   folds_to : case_fold c ≡ to_ascii_lowercase c ∷ []
-
-only_is : (l : List ℕ) (c : ℕ) → is_only l c ≡ true → l ≡ c ∷ []
-only_is [] c e = grind
-only_is (x ∷ []) c e = ap (λ y. y ∷ []) {x = x} {y = c} (grind_qf only (e))
-only_is (x ∷ y ∷ l) c e = grind
 
 quiet : (c : ℕ) → c < 128 → Quiet c
 quiet c low =

@@ -1,6 +1,6 @@
 -- Comparing the page table with the entries, as unicode/proofs/Pages.antt does with runs: a walk over the code points.
 from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
-from Rattle.decomposition.crate.proofs.Entries use Entry, at_code
+from Rattle.decomposition.specs.Lemmas.Entries use Entry, at_code
 from native.Bool use eqb, leb, ltb
 from native.List use drop, get_or, get_or-drop, length
 from std.Bool use Bool, cond, false, true, ◌&&◌

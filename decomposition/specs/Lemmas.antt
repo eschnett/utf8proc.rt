@@ -1,2 +1,8 @@
 -- Facts about decomposition that other crates use
 pub mod Scalar
+pub mod Entries
+pub mod Steps
+pub mod Rows
+pub mod AllEntries
+pub mod Full
+pub mod Table

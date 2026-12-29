@@ -1,0 +1,298 @@
+-- What the files say of each character, by computation. Only the characters in a row of a file need one, and the Hangul syllables.
+-- For all others, each step gives the character itself.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.casing.specs use case_fold
+from Rattle.casing.specs.Lemmas.Rows use fold_by, folds
+from Rattle.decomposition.specs use is_syllable, jamo, mapped
+from Rattle.decomposition.specs.Lemmas.AllEntries use all_entries
+from Rattle.decomposition.specs.Lemmas.Entries use Entry, at_code
+from Rattle.decomposition.specs.Lemmas.Entries use find as find_entry
+from Rattle.decomposition.specs.Lemmas.Rows use full_by, same_list, same_list_sound
+from Rattle.decomposition.specs.Lemmas.Table use all_of, entries, entry_of, full_is, full_of, tree
+from Rattle.mapping.specs use fold_all
+from Rattle.mapping.specs.Lemmas.Rounds use All, no_more, stay_decompose
+from Rattle.mapping.specs.Lemmas.Search use all_from, every, every_at, find, from_at
+from Rattle.mapping.specs.Lemmas.Trees use
+    fold_there, fold_tree, folds_to, ignorable_rows, ignorable_there, ignorable_tree, is_ignorable, nfkc_by, nfkc_gives, nfkc_rows, nfkc_there,
+    nfkc_tree
+from Rattle.normalization.specs.Lemmas.Twice use one_decomposition
+from Rattle.unicode.specs.Files use case_folding, derived_core_properties, derived_normalization_props
+from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
+from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
+from Rattle.unicode.specs.Files.DerivedCoreProperties0 use lines as derived_core_properties0
+from Rattle.unicode.specs.Files.DerivedCoreProperties1 use lines as derived_core_properties1
+from Rattle.unicode.specs.Files.DerivedCoreProperties2 use lines as derived_core_properties2
+from Rattle.unicode.specs.Files.DerivedCoreProperties3 use lines as derived_core_properties3
+from Rattle.unicode.specs.Files.DerivedCoreProperties4 use lines as derived_core_properties4
+from Rattle.unicode.specs.Files.DerivedCoreProperties5 use lines as derived_core_properties5
+from Rattle.unicode.specs.Files.DerivedCoreProperties6 use lines as derived_core_properties6
+from Rattle.unicode.specs.Files.DerivedCoreProperties7 use lines as derived_core_properties7
+from Rattle.unicode.specs.Files.DerivedCoreProperties8 use lines as derived_core_properties8
+from Rattle.unicode.specs.Files.DerivedCoreProperties9 use lines as derived_core_properties9
+from Rattle.unicode.specs.Files.DerivedCoreProperties10 use lines as derived_core_properties10
+from Rattle.unicode.specs.Files.DerivedCoreProperties11 use lines as derived_core_properties11
+from Rattle.unicode.specs.Files.DerivedCoreProperties12 use lines as derived_core_properties12
+from Rattle.unicode.specs.Files.DerivedCoreProperties13 use lines as derived_core_properties13
+from Rattle.unicode.specs.Files.DerivedNormalizationProps0 use lines as derived_normalization_props0
+from Rattle.unicode.specs.Files.DerivedNormalizationProps1 use lines as derived_normalization_props1
+from Rattle.unicode.specs.Files.DerivedNormalizationProps2 use lines as derived_normalization_props2
+from Rattle.unicode.specs.Files.DerivedNormalizationProps3 use lines as derived_normalization_props3
+from Rattle.unicode.specs.Files.DerivedNormalizationProps4 use lines as derived_normalization_props4
+from Rattle.unicode.specs.Files.DerivedNormalizationProps5 use lines as derived_normalization_props5
+from Rattle.unicode.specs.Files.DerivedNormalizationProps6 use lines as derived_normalization_props6
+from Rattle.unicode.specs.Properties use derived, is_default_ignorable, is_listed, nfkc_casefold
+from Rattle.unicode.specs.Read use at
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- The steps, as the theorems need them
+
+-- What `ignore` leaves
+abbrev pub visible : List ℕ → List ℕ
+visible [] = []
+visible (c ∷ codes) = cond (is_default_ignorable c) [] (c ∷ []) ++ visible codes
+
+-- A round with `compatibly` and `ignore`
+abbrev pub round : List ℕ → List ℕ
+round codes = visible (all_of true (fold_all codes))
+
+abbrev pub IsStable : ℕ → Type 0
+IsStable c = case_fold c ≡ c ∷ []
+
+-- After folding and decomposing `c` nothing folds any more.
+abbrev pub Settles : Bool → ℕ → Type 0
+Settles k c = All IsStable (all_of k (case_fold c))
+
+-- ---- The same by the trees, which compute
+
+abbrev fold_now : ℕ → List ℕ
+fold_now c = fold_by c (find fold_tree c)
+
+abbrev fold_list : List ℕ → List ℕ
+fold_list [] = []
+fold_list (c ∷ codes) = fold_now c ++ fold_list codes
+
+abbrev kept : List ℕ → List ℕ
+kept [] = []
+kept (c ∷ codes) = cond (is_listed (find ignorable_tree c)) [] (c ∷ []) ++ kept codes
+
+abbrev round_now : List ℕ → List ℕ
+round_now codes = kept (all_of true (fold_list codes))
+
+abbrev all_codes : (ℕ → Bool) → List ℕ → Bool
+all_codes test [] = true
+all_codes test (c ∷ codes) = test c && all_codes test codes
+
+abbrev is_stable : ℕ → Bool
+is_stable c = not (is_listed (find fold_tree c))
+
+abbrev settles_now : Bool → ℕ → Bool
+settles_now k c = all_codes is_stable (all_of k (fold_now c))
+
+-- ---- The tests
+
+-- A character without a canonical mapping settles in one round.
+abbrev one_test : ℕ → Bool
+one_test c = not (same_list (full_of false c) (c ∷ [])) || settles_now false c
+
+-- Any character settles in two rounds.
+abbrev two_test : Bool → ℕ → Bool
+two_test k c = all_codes (settles_now k) (all_of k (fold_now c))
+
+-- NFKC_Casefold gives the same as two rounds.
+abbrev nfkc_test : ℕ → Bool
+nfkc_test c = same_list (all_of false (nfkc_by c (find nfkc_tree c))) (round_now (round_now (kept (c ∷ []))))
+
+abbrev every_entry : (ℕ → Bool) → List Entry → Bool
+every_entry test [] = true
+every_entry test (e ∷ es) = test e.0 && every_entry test es
+
+-- ---- The computations
+
+one_folds : every one_test folds ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries
+one_folds = refl
+
+two_folds : (every (two_test false) folds && every (two_test true) folds) ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries
+two_folds = refl
+
+two_entries : (every_entry (two_test false) entries && every_entry (two_test true) entries) ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries entries
+two_entries = refl
+
+two_syllables : (all_from 11172 0xAC00 (two_test false) && all_from 11172 0xAC00 (two_test true)) ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries
+two_syllables = refl
+
+nfkc_folds : every nfkc_test folds ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries ignorable_tree ignorable_rows derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 nfkc_tree nfkc_rows derived_normalization_props derived_normalization_props0 derived_normalization_props1 derived_normalization_props2 derived_normalization_props3 derived_normalization_props4 derived_normalization_props5 derived_normalization_props6
+nfkc_folds = refl
+
+nfkc_entries : every_entry nfkc_test entries ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries entries ignorable_tree ignorable_rows derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 nfkc_tree nfkc_rows derived_normalization_props derived_normalization_props0 derived_normalization_props1 derived_normalization_props2 derived_normalization_props3 derived_normalization_props4 derived_normalization_props5 derived_normalization_props6
+nfkc_entries = refl
+
+nfkc_ignorable : every nfkc_test ignorable_rows ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries ignorable_tree ignorable_rows derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 nfkc_tree nfkc_rows derived_normalization_props derived_normalization_props0 derived_normalization_props1 derived_normalization_props2 derived_normalization_props3 derived_normalization_props4 derived_normalization_props5 derived_normalization_props6
+nfkc_ignorable = refl
+
+nfkc_listed : every nfkc_test nfkc_rows ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries ignorable_tree ignorable_rows derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 nfkc_tree nfkc_rows derived_normalization_props derived_normalization_props0 derived_normalization_props1 derived_normalization_props2 derived_normalization_props3 derived_normalization_props4 derived_normalization_props5 derived_normalization_props6
+nfkc_listed = refl
+
+nfkc_syllables : all_from 11172 0xAC00 nfkc_test ≡ true
+unfolding fold_tree folds case_folding case_folding0 case_folding1 full_of tree all_entries ignorable_tree ignorable_rows derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 nfkc_tree nfkc_rows derived_normalization_props derived_normalization_props0 derived_normalization_props1 derived_normalization_props2 derived_normalization_props3 derived_normalization_props4 derived_normalization_props5 derived_normalization_props6
+nfkc_syllables = refl
+
+-- ---- They cover all characters.
+
+both : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+both a b h = grind_qf only (h)
+
+and_true : (a b : Bool) → a ≡ true → b ≡ true → (a && b) ≡ true
+and_true a b x y = grind_qf only (x, y)
+
+entry_at : (test : ℕ → Bool) (es : List Entry) → every_entry test es ≡ true → (c : ℕ) (e : Entry) → at_code es c ≡ some e → test c ≡ true
+entry_at test [] all c e is = grind
+entry_at test (x ∷ es) all c e is = by_order (ltb c x.0) (eqb c x.0) refl is (entry_at test es facts.1 c e)
+  where
+    facts : (test x.0 ≡ true) × (every_entry test es ≡ true)
+    facts = both (test x.0) (every_entry test es) all
+    by_order : (less same : Bool) → eqb c x.0 ≡ same → cond less none (cond same (some x) (at_code es c)) ≡ some e
+        → (at_code es c ≡ some e → test c ≡ true) → test c ≡ true
+    by_order true same is_ found rest = grind only (found)
+    by_order false true is_ found rest = ap test {x = c} {y = x.0} (grind_qf only (is_)) ∙ facts.0
+    by_order false false is_ found rest = rest found
+
+-- No row of CaseFolding.txt or UnicodeData.txt changes `c`.
+record IsPlain (c : ℕ) : Type 0 where
+  no_fold : find fold_tree c ≡ none
+  full : (k : Bool) → full_of k c ≡ c ∷ []
+
+covered : (test : ℕ → Bool) → every test folds ≡ true → every_entry test entries ≡ true → all_from 11172 0xAC00 test ≡ true
+    → (c : ℕ) → (IsPlain c → test c ≡ true) → test c ≡ true
+unfolding full_of
+covered test in_folds in_entries in_syllables c other = by_kind (is_syllable c) refl (at folds c) refl (find_entry tree c) refl
+  where
+    by_kind : (t : Bool) → is_syllable c ≡ t → (o : Option String) → at folds c ≡ o → (e : Option Entry) → find_entry tree c ≡ e → test c ≡ true
+    by_kind true is o fold_is_ e entry_is =
+      let range : (0xAC00 ≤ c) × (c < 0xAC00 + 11172) = grind_qf only (is) in
+      from_at 11172 0xAC00 test in_syllables c range.0 range.1
+    by_kind false is (some line) fold_is_ e entry_is = every_at test folds in_folds c line fold_is_
+    by_kind false is none fold_is_ (some e) entry_is = entry_at test entries in_entries c e (sym (entry_of c) ∙ entry_is)
+    by_kind false is none fold_is_ none entry_is =
+      other (record {
+        no_fold = sym (fold_there c) ∙ fold_is_;
+        full = λ k. ap (λ t. cond t (jamo c) (full_by k c (find_entry tree c))) is ∙ ap (full_by k c) entry_is
+      })
+
+plain_all : (k : Bool) (c : ℕ) → IsPlain c → all_of k (fold_now c) ≡ c ∷ []
+plain_all k c plain = ap (λ o. all_of k (fold_by c o)) plain.no_fold ∙ no_more (full_of k c) ∙ plain.full k
+
+plain_settles : (k : Bool) (c : ℕ) → IsPlain c → settles_now k c ≡ true
+plain_settles k c plain =
+    ap (all_codes is_stable) (plain_all k c plain) ∙ and_true (is_stable c) true (ap (λ o. not (is_listed o)) plain.no_fold) refl
+
+two_plain : (k : Bool) (c : ℕ) → IsPlain c → two_test k c ≡ true
+two_plain k c plain = ap (all_codes (settles_now k)) (plain_all k c plain) ∙ and_true (settles_now k c) true (plain_settles k c plain) refl
+
+two_all : (k : Bool) (c : ℕ) → two_test k c ≡ true
+two_all false c =
+    covered (two_test false) (both (every (two_test false) folds) (every (two_test true) folds) two_folds).0
+      (both (every_entry (two_test false) entries) (every_entry (two_test true) entries) two_entries).0
+      (both (all_from 11172 0xAC00 (two_test false)) (all_from 11172 0xAC00 (two_test true)) two_syllables).0 c (two_plain false c)
+two_all true c =
+    covered (two_test true) (both (every (two_test false) folds) (every (two_test true) folds) two_folds).1
+      (both (every_entry (two_test false) entries) (every_entry (two_test true) entries) two_entries).1
+      (both (all_from 11172 0xAC00 (two_test false)) (all_from 11172 0xAC00 (two_test true)) two_syllables).1 c (two_plain true c)
+
+plain_kept : (c : ℕ) → find ignorable_tree c ≡ none → kept (c ∷ []) ≡ c ∷ []
+plain_kept c no_ = ap (λ o. cond (is_listed o) [] (c ∷ []) ++ []) no_
+
+plain_round : (c : ℕ) → IsPlain c → find ignorable_tree c ≡ none → round_now (c ∷ []) ≡ c ∷ []
+plain_round c plain no_ =
+    ap (λ l. kept (all_of true l)) (no_more (fold_now c)) ∙ ap kept (plain_all true c plain) ∙ plain_kept c no_
+
+nfkc_plain : (c : ℕ) → IsPlain c → find ignorable_tree c ≡ none → find nfkc_tree c ≡ none → nfkc_test c ≡ true
+nfkc_plain c plain seen unlisted =
+    let left : all_of false (nfkc_by c (find nfkc_tree c)) ≡ c ∷ [] =
+      ap (λ o. all_of false (nfkc_by c o)) unlisted ∙ no_more (full_of false c) ∙ plain.full false in
+    let right : round_now (round_now (kept (c ∷ []))) ≡ c ∷ [] =
+      ap (λ l. round_now (round_now l)) (plain_kept c seen) ∙ ap round_now (plain_round c plain seen) ∙ plain_round c plain seen in
+    ap (λ l. same_list l (round_now (round_now (kept (c ∷ []))))) left ∙ ap (same_list (c ∷ [])) right ∙ and_true (eqb c c) true (grind) refl
+
+nfkc_all : (c : ℕ) → nfkc_test c ≡ true
+nfkc_all c = by_rows (at nfkc_rows c) refl (at ignorable_rows c) refl
+  where
+    by_rows : (n : Option String) → at nfkc_rows c ≡ n → (i : Option String) → at ignorable_rows c ≡ i → nfkc_test c ≡ true
+    by_rows (some line) n_is i i_is = every_at nfkc_test nfkc_rows nfkc_listed c line n_is
+    by_rows none n_is (some line) i_is = every_at nfkc_test ignorable_rows nfkc_ignorable c line i_is
+    by_rows none n_is none i_is =
+      covered nfkc_test nfkc_folds nfkc_entries nfkc_syllables c
+        (λ plain. nfkc_plain c plain (sym (ignorable_there c) ∙ i_is) (sym (nfkc_there c) ∙ n_is))
+
+-- ---- What the tests say of the files' properties
+
+not_listed : (o : Option String) → not (is_listed o) ≡ true → o ≡ none
+not_listed none e = refl
+not_listed (some line) e = grind
+
+sound : (test : ℕ → Bool) (P : ℕ → Type 0) → ((c : ℕ) → test c ≡ true → P c) → (codes : List ℕ) → all_codes test codes ≡ true → All P codes
+sound test P each [] all = tt
+sound test P each (c ∷ codes) all =
+    let facts = both (test c) (all_codes test codes) all in
+    (each c facts.0, sound test P each codes facts.1)
+
+stable_sound : (c : ℕ) → is_stable c ≡ true → IsStable c
+stable_sound c is = folds_to c ∙ ap (fold_by c) (not_listed (find fold_tree c) is)
+
+settles_sound : (k : Bool) (c : ℕ) → settles_now k c ≡ true → Settles k c
+settles_sound k c all =
+    subst (λ l. All IsStable (all_of k l)) (sym (folds_to c)) (sound is_stable IsStable stable_sound (all_of k (fold_now c)) all)
+
+pub two_settle : (k : Bool) (c : ℕ) → All (Settles k) (all_of k (case_fold c))
+two_settle k c =
+    subst (λ l. All (Settles k) (all_of k l)) (sym (folds_to c))
+      (sound (settles_now k) (Settles k) (settles_sound k) (all_of k (fold_now c)) (two_all k c))
+
+-- A character that stays is its own full decomposition.
+pub full_stays : (k : Bool) (c : ℕ) → mapped k c ≡ none → full_of k c ≡ c ∷ []
+full_stays k c is = one_decomposition k (c ∷ []) (full_of k c) (c ∷ []) (full_is k c) (stay_decompose k (c ∷ []) (is, tt))
+
+pub one_settles : (c : ℕ) → mapped false c ≡ none → Settles false c
+one_settles c is = settles_sound false c (by_row (at folds c) refl)
+  where
+    full : full_of false c ≡ c ∷ []
+    full = full_stays false c is
+    same : same_list (full_of false c) (c ∷ []) ≡ true
+    same = ap (λ l. same_list l (c ∷ [])) full ∙ and_true (eqb c c) true (grind) refl
+    by_row : (o : Option String) → at folds c ≡ o → settles_now false c ≡ true
+    by_row (some line) found = ap (λ t. not t || settles_now false c) (sym same) ∙ every_at one_test folds one_folds c line found
+    by_row none found =
+      let no_fold : find fold_tree c ≡ none = sym (fold_there c) ∙ found in
+      ap (λ o. all_codes is_stable (all_of false (fold_by c o))) no_fold ∙ ap (all_codes is_stable) (no_more (full_of false c) ∙ full)
+      ∙ and_true (is_stable c) true (ap (λ o. not (is_listed o)) no_fold) refl
+
+folds_all : (codes : List ℕ) → fold_list codes ≡ fold_all codes
+folds_all [] = refl
+folds_all (c ∷ codes) = ap (λ l. l ++ fold_list codes) (sym (folds_to c)) ∙ ap (λ l. case_fold c ++ l) (folds_all codes)
+
+kept_all : (codes : List ℕ) → kept codes ≡ visible codes
+kept_all [] = refl
+kept_all (c ∷ codes) =
+    ap (λ t. cond t [] (c ∷ []) ++ kept codes) (sym (is_ignorable c)) ∙ ap (λ l. cond (is_default_ignorable c) [] (c ∷ []) ++ l) (kept_all codes)
+
+round_all : (codes : List ℕ) → round_now codes ≡ round codes
+round_all codes = ap (λ l. kept (all_of true l)) (folds_all codes) ∙ kept_all (all_of true (fold_all codes))
+
+-- NFKC_Casefold of a character, decomposed, is what two rounds give.
+pub nfkc_rounds : (c : ℕ) → all_of false (nfkc_casefold c) ≡ round (round (visible (c ∷ [])))
+nfkc_rounds c =
+    ap (all_of false) (nfkc_gives c)
+    ∙ same_list_sound (all_of false (nfkc_by c (find nfkc_tree c))) (round_now (round_now (kept (c ∷ [])))) (nfkc_all c)
+    ∙ ap (λ l. round_now (round_now l)) (kept_all (c ∷ [])) ∙ ap round_now (round_all (visible (c ∷ []))) ∙ round_all (round (visible (c ∷ [])))

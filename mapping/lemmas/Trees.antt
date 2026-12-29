@@ -1,0 +1,96 @@
+-- Folding, NFKC_Casefold and what is ignorable, by search trees over the rows of the files.
+from Prim.Native.Nat use ℕ
+from Prim.Native.String use String
+from Rattle.casing.specs.Lemmas.Rows use fold_by, fold_is, folds
+from Rattle.mapping.specs.Lemmas.Search use Tree, build, find, fits, found
+from Rattle.unicode.specs.Files use case_folding, derived_core_properties, derived_normalization_props
+from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
+from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
+from Rattle.unicode.specs.Files.DerivedCoreProperties0 use lines as derived_core_properties0
+from Rattle.unicode.specs.Files.DerivedCoreProperties1 use lines as derived_core_properties1
+from Rattle.unicode.specs.Files.DerivedCoreProperties2 use lines as derived_core_properties2
+from Rattle.unicode.specs.Files.DerivedCoreProperties3 use lines as derived_core_properties3
+from Rattle.unicode.specs.Files.DerivedCoreProperties4 use lines as derived_core_properties4
+from Rattle.unicode.specs.Files.DerivedCoreProperties5 use lines as derived_core_properties5
+from Rattle.unicode.specs.Files.DerivedCoreProperties6 use lines as derived_core_properties6
+from Rattle.unicode.specs.Files.DerivedCoreProperties7 use lines as derived_core_properties7
+from Rattle.unicode.specs.Files.DerivedCoreProperties8 use lines as derived_core_properties8
+from Rattle.unicode.specs.Files.DerivedCoreProperties9 use lines as derived_core_properties9
+from Rattle.unicode.specs.Files.DerivedCoreProperties10 use lines as derived_core_properties10
+from Rattle.unicode.specs.Files.DerivedCoreProperties11 use lines as derived_core_properties11
+from Rattle.unicode.specs.Files.DerivedCoreProperties12 use lines as derived_core_properties12
+from Rattle.unicode.specs.Files.DerivedCoreProperties13 use lines as derived_core_properties13
+from Rattle.unicode.specs.Files.DerivedNormalizationProps0 use lines as derived_normalization_props0
+from Rattle.unicode.specs.Files.DerivedNormalizationProps1 use lines as derived_normalization_props1
+from Rattle.unicode.specs.Files.DerivedNormalizationProps2 use lines as derived_normalization_props2
+from Rattle.unicode.specs.Files.DerivedNormalizationProps3 use lines as derived_normalization_props3
+from Rattle.unicode.specs.Files.DerivedNormalizationProps4 use lines as derived_normalization_props4
+from Rattle.unicode.specs.Files.DerivedNormalizationProps5 use lines as derived_normalization_props5
+from Rattle.unicode.specs.Files.DerivedNormalizationProps6 use lines as derived_normalization_props6
+from Rattle.unicode.specs.Properties use case_fold, derived, is_default_ignorable, is_listed, nfkc_casefold
+from Rattle.unicode.specs.Read use Row, at, concat, field, hexes, only, rows
+from std.Bool use true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+unfoldable pub ignorable_rows : List Row
+ignorable_rows = derived "Default_Ignorable_Code_Point"
+
+unfoldable pub nfkc_rows : List Row
+nfkc_rows = only "NFKC_CF" (rows (concat derived_normalization_props))
+
+abbrev pub nfkc_by : ℕ → Option String → List ℕ
+nfkc_by c none = c ∷ []
+nfkc_by c (some line) = hexes (field 2 line)
+
+-- ---- The computations: the trees have all the rows.
+
+folds_fit : fits 11 folds ≡ true
+unfolding folds case_folding case_folding0 case_folding1
+folds_fit = refl
+
+ignorable_fit : fits 5 ignorable_rows ≡ true
+unfolding ignorable_rows derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13
+ignorable_fit = refl
+
+nfkc_fit : fits 13 nfkc_rows ≡ true
+unfolding nfkc_rows derived_normalization_props derived_normalization_props0 derived_normalization_props1 derived_normalization_props2 derived_normalization_props3 derived_normalization_props4 derived_normalization_props5 derived_normalization_props6
+nfkc_fit = refl
+
+-- ---- The properties by the trees
+
+unfoldable pub fold_tree : Tree
+fold_tree = (build 11 folds).0
+
+unfoldable pub ignorable_tree : Tree
+ignorable_tree = (build 5 ignorable_rows).0
+
+unfoldable pub nfkc_tree : Tree
+nfkc_tree = (build 13 nfkc_rows).0
+
+pub fold_there : (c : ℕ) → at folds c ≡ find fold_tree c
+unfolding fold_tree
+fold_there c = found 11 folds folds_fit c
+
+pub ignorable_there : (c : ℕ) → at ignorable_rows c ≡ find ignorable_tree c
+unfolding ignorable_tree
+ignorable_there c = found 5 ignorable_rows ignorable_fit c
+
+pub nfkc_there : (c : ℕ) → at nfkc_rows c ≡ find nfkc_tree c
+unfolding nfkc_tree
+nfkc_there c = found 13 nfkc_rows nfkc_fit c
+
+pub folds_to : (c : ℕ) → case_fold c ≡ fold_by c (find fold_tree c)
+folds_to c = fold_is c ∙ ap (fold_by c) (fold_there c)
+
+pub is_ignorable : (c : ℕ) → is_default_ignorable c ≡ is_listed (find ignorable_tree c)
+unfolding is_default_ignorable ignorable_rows
+is_ignorable c = ap is_listed (ignorable_there c)
+
+nfkc_is : (c : ℕ) → nfkc_casefold c ≡ nfkc_by c (at nfkc_rows c)
+unfolding nfkc_casefold nfkc_rows
+nfkc_is c = refl
+
+pub nfkc_gives : (c : ℕ) → nfkc_casefold c ≡ nfkc_by c (find nfkc_tree c)
+nfkc_gives c = nfkc_is c ∙ ap (nfkc_by c) (nfkc_there c)

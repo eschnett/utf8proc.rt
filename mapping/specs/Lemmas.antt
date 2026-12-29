@@ -1,2 +1,7 @@
 -- Theorems about `map`
 pub mod Match
+pub mod Rounds
+pub mod Search
+pub mod Trees
+pub mod Checked
+pub mod Casefold

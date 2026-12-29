@@ -1,0 +1,117 @@
+-- The computations: the entries are those of UnicodeData.txt. So they give the full decomposition of every character.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.decomposition.specs use Decomposes, finished, is_syllable, jamo
+from Rattle.decomposition.specs.Lemmas.AllEntries use all_entries
+from Rattle.decomposition.specs.Lemmas.Entries use Entry, Tree, at_code, build, find, find_at, flatten, ordered
+from Rattle.decomposition.specs.Lemmas.Full use is_none, right_full, right_syllable
+from Rattle.decomposition.specs.Lemmas.Rows use Matches, ascends, full_by, walk, walked
+from Rattle.decomposition.specs.Lemmas.Steps use joined
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Properties use assigned
+from Rattle.unicode.specs.Read use at
+from native.Bool use all_below
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- The entries as a search tree. It has all of them, since the walk below finds one for each mapping.
+unfoldable pub tree : Tree
+unfolding all_entries
+tree = (build 13 all_entries).0
+
+unfoldable pub entries : List Entry
+entries = flatten tree
+
+tree_ordered : ordered 0x110000 tree ≡ true
+unfolding tree all_entries
+tree_ordered = refl
+
+pub entries_are : entries ≡ flatten tree
+unfolding entries
+entries_are = refl
+
+rows_ascend : ascends 0 assigned ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+rows_ascend = refl
+
+rows_walked : walk tree assigned entries ≡ true
+unfolding tree all_entries entries assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+rows_walked = refl
+
+-- No part of a Hangul syllable has a mapping.
+pub none_jamo : all_below 195 (λ i. is_none (find tree (0x1100 + i))) ≡ true
+unfolding tree all_entries
+none_jamo = refl
+
+-- ---- What they show
+
+pub entry_of : (c : ℕ) → find tree c ≡ at_code entries c
+entry_of c = find_at 0x110000 tree tree_ordered c ∙ ap (λ es. at_code es c) (sym entries_are)
+
+pub agreed : (c : ℕ) → Matches tree c (at assigned c) (find tree c)
+agreed c = subst (Matches tree c (at assigned c)) (sym (entry_of c)) (walked tree 0 assigned entries rows_ascend rows_walked c)
+
+-- The full decomposition of any character
+unfoldable pub full_of : (compatibly : Bool) → ℕ → List ℕ
+full_of k c = cond (is_syllable c) (jamo c) (full_by k c (find tree c))
+
+pub full_is : (k : Bool) (c : ℕ) → Decomposes k (c ∷ []) (full_of k c)
+unfolding full_of
+full_is k c = by_kind (is_syllable c) refl
+  where
+    by_kind : (t : Bool) → is_syllable c ≡ t → Decomposes k (c ∷ []) (cond t (jamo c) (full_by k c (find tree c)))
+    by_kind true is =
+      let range : (0xAC00 ≤ c) × (c < 0xD7A4) = grind_qf only (is) in
+      right_syllable tree agreed none_jamo k c range.0 range.1
+    by_kind false other = right_full tree agreed k c other
+
+-- The full decomposition of a text
+abbrev pub all_of : (compatibly : Bool) → List ℕ → List ℕ
+all_of k [] = []
+all_of k (c ∷ codes) = full_of k c ++ all_of k codes
+
+pub all_is : (k : Bool) (codes : List ℕ) → Decomposes k codes (all_of k codes)
+all_is k [] = finished
+all_is k (c ∷ codes) = joined k (c ∷ []) (full_of k c) codes (all_of k codes) (full_is k c) (all_is k codes)
