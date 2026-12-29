@@ -1,0 +1,19 @@
+//! Finds a name in a list, whatever its case and however its accents are written. The comparison is in `examples/matching`, with
+//! a proof that it is the caseless match of the Unicode Standard.
+//!
+//!     bazel run //examples/find_name
+#![dialect(Rust)]
+
+fn main() {
+    let names = ["Stra\u{df}e", "\u{c5}ngstr\u{f6}m", "Erd\u{151}s", "\u{3a3}\u{3af}\u{3c3}\u{3c5}\u{3c6}\u{3bf}\u{3c2}"];
+    for wanted in ["STRASSE", "a\u{30a}ngstro\u{308}m", "\u{3c3}\u{3af}\u{3c3}\u{3c5}\u{3c6}\u{3bf}\u{3c3}", "Erdos"] {
+        let mut found = "nothing";
+        for name in names {
+            let (Some(x), Some(y)) = (utf8::decode_all(wanted.as_bytes()), utf8::decode_all(name.as_bytes())) else { continue };
+            if matching::is_same_name(x, y) {
+                found = name;
+            }
+        }
+        println!("{wanted} finds {found}");
+    }
+}

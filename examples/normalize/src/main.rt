@@ -1,0 +1,26 @@
+//! Normalizes texts: the same word, written in two ways, becomes the same.
+//!
+//!     bazel run //examples/normalize
+#![dialect(Rust)]
+
+use std::str;
+
+/// NFC, or NFKC if it is `compatibly`. `None` if the text isn't UTF-8.
+fn normalized(text: &str, compatibly: bool) -> Option<Vec<u8>> {
+    let codes = utf8::decode_all(text.as_bytes())?;
+    utf8::encode_all(&normalization::normalize(&codes, compatibly))
+}
+
+fn main() {
+    // An é as one character, and as an e with an accent behind it
+    let one = "caf\u{e9}";
+    let two = "cafe\u{301}";
+    println!("the same bytes: {}", one == two);
+    println!("the same in NFC: {}", normalized(one, false) == normalized(two, false));
+
+    // NFKC also replaces characters that only look special.
+    for text in ["\u{fb01}ne", "x\u{b2}", "\u{2460}", "\u{ff21}\u{ff22}"] {
+        let Some(result) = normalized(text, true) else { continue };
+        println!("{text} -> {}", str::from_utf8(&result).unwrap());
+    }
+}

@@ -1,0 +1,33 @@
+//! Compares names without regard to case, with a contract that states the standard's own definition.
+//!
+//! This crate is proved. It only uses what the contract of `map_codes` and a theorem of `mapping` say, not how they work.
+#![total]
+
+use mapping::options::{Form, Newlines, Options};
+
+/// The options that make `map` give NFD(toCasefold(NFD(X))).
+fn canonical_casefold() -> Options
+    ensures { specs.ForCanonicalCasefold result }
+{
+    Options {
+        form: Form::Decomposed,
+        compatibly: false,
+        fold: true,
+        decompose_first: true,
+        ignore: false,
+        strip_unassigned: false,
+        reject_unassigned: false,
+        strip_marks: false,
+        strip_controls: false,
+        lump: false,
+        newlines: Newlines::Kept,
+        boundaries: false,
+    }
+}
+
+/// Whether two names are the same, except for their case and for how their accents are written.
+pub fn is_same_name(x: Vec<u32>, y: Vec<u32>) -> bool
+    ensures { result ≡ true ↔ specs.IsCaselessMatch x y }
+{
+    mapping::map_codes(x, canonical_casefold()) == mapping::map_codes(y, canonical_casefold())
+}

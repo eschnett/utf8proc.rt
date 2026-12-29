@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "clusters",
+    proved = False,  # It prints. The crates that it calls are proved.
+    deps = [
+        "//graphemes",
+        "//utf8",
+        "@rattle//library/std",
+    ],
+)

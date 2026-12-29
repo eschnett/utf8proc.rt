@@ -1,0 +1,8 @@
+-- D145 of the Unicode Standard: "A string X is a canonical caseless match for a string Y if and only if:
+-- NFD(toCasefold(NFD(X))) = NFD(toCasefold(NFD(Y)))"
+from Prim.Native.Nat use ℕ
+pub from Rattle.mapping.specs.Standard use ForCanonicalCasefold, IsCanonicalCasefold
+from std.List use List
+
+abbrev pub IsCaselessMatch : List ℕ → List ℕ → Type 0
+IsCaselessMatch x y = (both : List ℕ) × IsCanonicalCasefold x both × IsCanonicalCasefold y both

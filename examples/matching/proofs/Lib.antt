@@ -1,0 +1,41 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+from Rattle.core.specs.Lemmas.Traits.CmpLists use list_eq_itself, same_if_list_eq
+from Rattle.core.specs.Traits.Cmp use is_eq, list_eq, nat_cmp
+from Rattle.mapping.specs use fold_all
+from Rattle.mapping.specs.Lemmas.Casefold use gives_canonical_casefold
+from Rattle.matching.crate.needs {𝓁} use is_same_name-returns-goal
+from Rattle.matching.specs use IsCanonicalCasefold
+from Rattle.normalization.specs use IsDecomposed
+from Rattle.normalization.specs.Lemmas.Twice use one_decomposed
+from std.Bool use false, true
+from std.List use List
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+-- A text has only one such form, since each decomposition has only one result.
+one_casefold : (x a b : List ℕ) → IsCanonicalCasefold x a → IsCanonicalCasefold x b → a ≡ b
+one_casefold x a b (full, is, folded) (full', is', folded') =
+    one_decomposed false (fold_all full) a b folded
+      (subst (λ f. IsDecomposed false (fold_all f) b) (one_decomposed false x full' full is' is) folded')
+
+pub is_same_name-returns : is_same_name-returns-goal
+is_same_name-returns known =
+    let x = known.args.x in
+    let y = known.args.y in
+    let a = known.map_codes.result in
+    let b = known.map_codes-2.result in
+    -- The theorem of `mapping`: with these options `map` gives the form of the standard.
+    let one : IsCanonicalCasefold x a =
+      gives_canonical_casefold known.canonical_casefold.result known.canonical_casefold.ensures.value x a known.map_codes.ensures.value in
+    let two : IsCanonicalCasefold y b =
+      gives_canonical_casefold known.canonical_casefold-2.result known.canonical_casefold-2.ensures.value y b known.map_codes-2.ensures.value in
+    (λ yes_.
+        let same : a ≡ b =
+          same_if_list_eq (λ m n. is_eq (nat_cmp m n)) a b (sym known.eq.ensures.value ∙ yes_) (λ m n e. grind only (e)) in
+        (b, subst (IsCanonicalCasefold x) same one, two),
+      λ match_.
+        let (both, first, second) = match_ in
+        let same : b ≡ a = one_casefold y b both two second ∙ sym (one_casefold x a both one first) in
+        known.eq.ensures.value ∙ ap (list_eq (λ m n. is_eq (nat_cmp m n)) a) same ∙ list_eq_itself (λ m n. is_eq (nat_cmp m n)) a (λ m. grind))

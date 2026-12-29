@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "clean",
+    proved = False,  # It prints. The crates that it calls are proved.
+    deps = [
+        "//mapping",
+        "//unicode",
+        "//utf8",
+        "@rattle//library/std",
+    ],
+)

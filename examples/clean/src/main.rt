@@ -1,0 +1,63 @@
+//! Cleans up text from outside with the options of `map`, and changes characters with a rule of its own.
+//!
+//!     bazel run //examples/clean
+#![dialect(Rust)]
+
+use std::str;
+
+use mapping::options::{Error, Form, Newlines, Options};
+use unicode::types::Category;
+
+/// NFC and nothing else. The functions below start from this.
+const PLAIN: Options = Options {
+    form: Form::Composed,
+    compatibly: false,
+    fold: false,
+    decompose_first: false,
+    ignore: false,
+    strip_unassigned: false,
+    reject_unassigned: false,
+    strip_marks: false,
+    strip_controls: false,
+    lump: false,
+    newlines: Newlines::Kept,
+    boundaries: false,
+};
+
+/// One line without control characters and invisible ones, and with ASCII quotes and dashes.
+fn one_line(text: &[u8]) -> Result<Vec<u8>, Error> {
+    mapping::map(text, Options { ignore: true, strip_controls: true, lump: true, ..PLAIN })
+}
+
+fn is_letter_or_digit(code: u32) -> bool {
+    match unicode::category(code) {
+        Category::Lu | Category::Ll | Category::Lt | Category::Lm | Category::Lo | Category::Nd => true,
+        _ => false,
+    }
+}
+
+/// A name for a file or an address: lower case, without accents, and with `-` for all that is no letter or digit.
+fn slug(text: &[u8]) -> Result<Vec<u8>, Error> {
+    let simple = mapping::map(text, Options { compatibly: true, fold: true, strip_marks: true, ..PLAIN })?;
+    // For a rule of your own, change the characters, and let `finish` do the rest.
+    let mut codes: Vec<u32> = Vec::new();
+    for code in utf8::decode_all(&simple).ok_or(Error::InvalidUtf8)? {
+        codes.push(if is_letter_or_digit(code) { code } else { 0x2d });
+    }
+    mapping::finish(codes, PLAIN)
+}
+
+fn show(name: &str, result: Result<Vec<u8>, Error>) {
+    match result {
+        Ok(text) => println!("{name}: {}", str::from_utf8(&text).unwrap()),
+        Err(Error::InvalidUtf8) => println!("{name}: this isn't UTF-8"),
+        Err(_) => println!("{name}: this text can't be mapped"),
+    }
+}
+
+fn main() {
+    let text = "\u{2018}Cr\u{e8}me br\u{fb}l\u{e9}e\u{2019}\u{200b} \u{2013} the\r\nrecipe\u{7}".as_bytes();
+    show("one line", one_line(text));
+    show("slug", slug("Cr\u{e8}me Br\u{fb}l\u{e9}e No 7".as_bytes()));
+    show("broken", one_line(&[0x63, 0x61, 0x66, 0xe9]));
+}
