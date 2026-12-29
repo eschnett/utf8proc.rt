@@ -1,0 +1,62 @@
+-- What the standard says of case folding for whole texts, and theorems that connect it with `map`. mapping/lemmas has the proofs.
+from Prim.Native.Nat use ℕ
+from Rattle.mapping.specs use IsMapped, IsRound, fold_all, has_form
+from Rattle.mapping.types use options-Form as Form, options-Newlines as Newlines, options-Options as Options
+from Rattle.normalization.specs use IsComposed, IsDecomposed
+from Rattle.unicode.specs.Properties use nfkc_casefold
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+-- R5, toNFKC_Casefold(X): "Map each character C in X to NFKC_Casefold(C) and then normalize the resulting string to NFC." The
+-- property is in DerivedNormalizationProps.txt.
+abbrev pub nfkc_casefold_all : List ℕ → List ℕ
+nfkc_casefold_all [] = []
+nfkc_casefold_all (c ∷ codes) = nfkc_casefold c ++ nfkc_casefold_all codes
+
+abbrev pub IsNfkcCasefold : List ℕ → List ℕ → Type 0
+IsNfkcCasefold codes result = IsComposed false (nfkc_casefold_all codes) result
+
+-- One side of D145, a canonical caseless match: "NFD(toCasefold(NFD(X)))"
+abbrev pub IsCanonicalCasefold : List ℕ → List ℕ → Type 0
+IsCanonicalCasefold codes result = (full : List ℕ) × IsDecomposed false codes full × IsDecomposed false (fold_all full) result
+
+-- One side of D147, an identifier caseless match: "toNFKC_Casefold(NFD(X))"
+abbrev pub IsIdentifierCasefold : List ℕ → List ℕ → Type 0
+IsIdentifierCasefold codes result = (full : List ℕ) × IsDecomposed false codes full × IsNfkcCasefold full result
+
+-- ---- The options for them. `boundaries` and `reject_unassigned` don't change the characters.
+
+-- Nothing is replaced or removed, except perhaps what is ignorable.
+abbrev pub OnlyFolds : Options → Type 0
+OnlyFolds o =
+    (o.fold ≡ true) × (o.strip_unassigned ≡ false) × (o.lump ≡ false) × (o.strip_marks ≡ false) × (o.strip_controls ≡ false)
+    × (o.newlines ≡ Newlines.Kept)
+
+abbrev pub ForNfkcCasefold : Options → Type 0
+ForNfkcCasefold o = OnlyFolds o × (o.form ≡ Form.Composed) × (o.compatibly ≡ true) × (o.ignore ≡ true)
+
+abbrev pub ForCanonicalCasefold : Options → Type 0
+ForCanonicalCasefold o =
+    OnlyFolds o × (o.form ≡ Form.Decomposed) × (o.compatibly ≡ false) × (o.ignore ≡ false) × (o.decompose_first ≡ true)
+
+-- ---- The theorems
+
+abbrev pub GivesNfkcCasefold : Type 0
+GivesNfkcCasefold =
+    (o : Options) → ForNfkcCasefold o → o.decompose_first ≡ false → (codes result : List ℕ) → IsMapped o codes result → IsNfkcCasefold codes result
+
+abbrev pub GivesIdentifierCasefold : Type 0
+GivesIdentifierCasefold =
+    (o : Options) → ForNfkcCasefold o → o.decompose_first ≡ true → (codes result : List ℕ) → IsMapped o codes result
+    → IsIdentifierCasefold codes result
+
+abbrev pub GivesCanonicalCasefold : Type 0
+GivesCanonicalCasefold =
+    (o : Options) → ForCanonicalCasefold o → (codes result : List ℕ) → IsMapped o codes result → IsCanonicalCasefold codes result
+
+-- After two rounds of folding and decomposing, a third changes nothing, whatever the other options are.
+abbrev pub TwoRoundsAreEnough : Type 0
+TwoRoundsAreEnough =
+    (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (codes middle result : List ℕ) → IsRound o codes middle → IsRound o middle result
+    → IsRound o result result

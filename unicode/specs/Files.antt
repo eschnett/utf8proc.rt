@@ -1,4 +1,5 @@
--- The lines of the Unicode files, word for word, without comments and empty lines. They come in pieces of up to
+-- The lines of the Unicode files, word for word, without comments and empty lines. DerivedNormalizationProps.txt has only
+-- those about NFKC_CF. They come in pieces of up to
 -- 1000. Made by tools/import_ucd.py, whose `--check` compares them with data/ucd.
 pub mod UnicodeData0
 pub mod UnicodeData1
@@ -66,6 +67,13 @@ pub mod EastAsianWidth2
 pub mod CaseFolding0
 pub mod CaseFolding1
 pub mod CompositionExclusions0
+pub mod DerivedNormalizationProps0
+pub mod DerivedNormalizationProps1
+pub mod DerivedNormalizationProps2
+pub mod DerivedNormalizationProps3
+pub mod DerivedNormalizationProps4
+pub mod DerivedNormalizationProps5
+pub mod DerivedNormalizationProps6
 from Prim.Native.String use String
 from std.List use List, [], ◌∷◌
 from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
@@ -134,6 +142,13 @@ from Rattle.unicode.specs.Files.EastAsianWidth2 use lines as east_asian_width2
 from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
 from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
 from Rattle.unicode.specs.Files.CompositionExclusions0 use lines as composition_exclusions0
+from Rattle.unicode.specs.Files.DerivedNormalizationProps0 use lines as derived_normalization_props0
+from Rattle.unicode.specs.Files.DerivedNormalizationProps1 use lines as derived_normalization_props1
+from Rattle.unicode.specs.Files.DerivedNormalizationProps2 use lines as derived_normalization_props2
+from Rattle.unicode.specs.Files.DerivedNormalizationProps3 use lines as derived_normalization_props3
+from Rattle.unicode.specs.Files.DerivedNormalizationProps4 use lines as derived_normalization_props4
+from Rattle.unicode.specs.Files.DerivedNormalizationProps5 use lines as derived_normalization_props5
+from Rattle.unicode.specs.Files.DerivedNormalizationProps6 use lines as derived_normalization_props6
 
 -- UnicodeData.txt
 unfoldable pub unicode_data : List (List String)
@@ -234,4 +249,16 @@ case_folding =
 unfoldable pub composition_exclusions : List (List String)
 composition_exclusions =
     composition_exclusions0 ∷
+    []
+
+-- DerivedNormalizationProps.txt
+unfoldable pub derived_normalization_props : List (List String)
+derived_normalization_props =
+    derived_normalization_props0 ∷
+    derived_normalization_props1 ∷
+    derived_normalization_props2 ∷
+    derived_normalization_props3 ∷
+    derived_normalization_props4 ∷
+    derived_normalization_props5 ∷
+    derived_normalization_props6 ∷
     []

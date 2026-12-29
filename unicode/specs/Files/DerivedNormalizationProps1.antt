@@ -1,0 +1,1007 @@
+-- DerivedNormalizationProps.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "1FA3          ; NFKC_CF; 1F63 03B9      # L&       GREEK SMALL LETTER OMEGA WITH DASIA AND VARIA AND YPOGEGRAMMENI" ∷
+    "1FA4          ; NFKC_CF; 1F64 03B9      # L&       GREEK SMALL LETTER OMEGA WITH PSILI AND OXIA AND YPOGEGRAMMENI" ∷
+    "1FA5          ; NFKC_CF; 1F65 03B9      # L&       GREEK SMALL LETTER OMEGA WITH DASIA AND OXIA AND YPOGEGRAMMENI" ∷
+    "1FA6          ; NFKC_CF; 1F66 03B9      # L&       GREEK SMALL LETTER OMEGA WITH PSILI AND PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1FA7          ; NFKC_CF; 1F67 03B9      # L&       GREEK SMALL LETTER OMEGA WITH DASIA AND PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1FA8          ; NFKC_CF; 1F60 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND PROSGEGRAMMENI" ∷
+    "1FA9          ; NFKC_CF; 1F61 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND PROSGEGRAMMENI" ∷
+    "1FAA          ; NFKC_CF; 1F62 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND VARIA AND PROSGEGRAMMENI" ∷
+    "1FAB          ; NFKC_CF; 1F63 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND VARIA AND PROSGEGRAMMENI" ∷
+    "1FAC          ; NFKC_CF; 1F64 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND OXIA AND PROSGEGRAMMENI" ∷
+    "1FAD          ; NFKC_CF; 1F65 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND OXIA AND PROSGEGRAMMENI" ∷
+    "1FAE          ; NFKC_CF; 1F66 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND PERISPOMENI AND PROSGEGRAMMENI" ∷
+    "1FAF          ; NFKC_CF; 1F67 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND PERISPOMENI AND PROSGEGRAMMENI" ∷
+    "1FB2          ; NFKC_CF; 1F70 03B9      # L&       GREEK SMALL LETTER ALPHA WITH VARIA AND YPOGEGRAMMENI" ∷
+    "1FB3          ; NFKC_CF; 03B1 03B9      # L&       GREEK SMALL LETTER ALPHA WITH YPOGEGRAMMENI" ∷
+    "1FB4          ; NFKC_CF; 03AC 03B9      # L&       GREEK SMALL LETTER ALPHA WITH OXIA AND YPOGEGRAMMENI" ∷
+    "1FB7          ; NFKC_CF; 1FB6 03B9      # L&       GREEK SMALL LETTER ALPHA WITH PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1FB8          ; NFKC_CF; 1FB0           # L&       GREEK CAPITAL LETTER ALPHA WITH VRACHY" ∷
+    "1FB9          ; NFKC_CF; 1FB1           # L&       GREEK CAPITAL LETTER ALPHA WITH MACRON" ∷
+    "1FBA          ; NFKC_CF; 1F70           # L&       GREEK CAPITAL LETTER ALPHA WITH VARIA" ∷
+    "1FBB          ; NFKC_CF; 03AC           # L&       GREEK CAPITAL LETTER ALPHA WITH OXIA" ∷
+    "1FBC          ; NFKC_CF; 03B1 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH PROSGEGRAMMENI" ∷
+    "1FBD          ; NFKC_CF; 0020 0313      # Sk       GREEK KORONIS" ∷
+    "1FBE          ; NFKC_CF; 03B9           # L&       GREEK PROSGEGRAMMENI" ∷
+    "1FBF          ; NFKC_CF; 0020 0313      # Sk       GREEK PSILI" ∷
+    "1FC0          ; NFKC_CF; 0020 0342      # Sk       GREEK PERISPOMENI" ∷
+    "1FC1          ; NFKC_CF; 0020 0308 0342 # Sk       GREEK DIALYTIKA AND PERISPOMENI" ∷
+    "1FC2          ; NFKC_CF; 1F74 03B9      # L&       GREEK SMALL LETTER ETA WITH VARIA AND YPOGEGRAMMENI" ∷
+    "1FC3          ; NFKC_CF; 03B7 03B9      # L&       GREEK SMALL LETTER ETA WITH YPOGEGRAMMENI" ∷
+    "1FC4          ; NFKC_CF; 03AE 03B9      # L&       GREEK SMALL LETTER ETA WITH OXIA AND YPOGEGRAMMENI" ∷
+    "1FC7          ; NFKC_CF; 1FC6 03B9      # L&       GREEK SMALL LETTER ETA WITH PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1FC8          ; NFKC_CF; 1F72           # L&       GREEK CAPITAL LETTER EPSILON WITH VARIA" ∷
+    "1FC9          ; NFKC_CF; 03AD           # L&       GREEK CAPITAL LETTER EPSILON WITH OXIA" ∷
+    "1FCA          ; NFKC_CF; 1F74           # L&       GREEK CAPITAL LETTER ETA WITH VARIA" ∷
+    "1FCB          ; NFKC_CF; 03AE           # L&       GREEK CAPITAL LETTER ETA WITH OXIA" ∷
+    "1FCC          ; NFKC_CF; 03B7 03B9      # L&       GREEK CAPITAL LETTER ETA WITH PROSGEGRAMMENI" ∷
+    "1FCD          ; NFKC_CF; 0020 0313 0300 # Sk       GREEK PSILI AND VARIA" ∷
+    "1FCE          ; NFKC_CF; 0020 0313 0301 # Sk       GREEK PSILI AND OXIA" ∷
+    "1FCF          ; NFKC_CF; 0020 0313 0342 # Sk       GREEK PSILI AND PERISPOMENI" ∷
+    "1FD3          ; NFKC_CF; 0390           # L&       GREEK SMALL LETTER IOTA WITH DIALYTIKA AND OXIA" ∷
+    "1FD8          ; NFKC_CF; 1FD0           # L&       GREEK CAPITAL LETTER IOTA WITH VRACHY" ∷
+    "1FD9          ; NFKC_CF; 1FD1           # L&       GREEK CAPITAL LETTER IOTA WITH MACRON" ∷
+    "1FDA          ; NFKC_CF; 1F76           # L&       GREEK CAPITAL LETTER IOTA WITH VARIA" ∷
+    "1FDB          ; NFKC_CF; 03AF           # L&       GREEK CAPITAL LETTER IOTA WITH OXIA" ∷
+    "1FDD          ; NFKC_CF; 0020 0314 0300 # Sk       GREEK DASIA AND VARIA" ∷
+    "1FDE          ; NFKC_CF; 0020 0314 0301 # Sk       GREEK DASIA AND OXIA" ∷
+    "1FDF          ; NFKC_CF; 0020 0314 0342 # Sk       GREEK DASIA AND PERISPOMENI" ∷
+    "1FE3          ; NFKC_CF; 03B0           # L&       GREEK SMALL LETTER UPSILON WITH DIALYTIKA AND OXIA" ∷
+    "1FE8          ; NFKC_CF; 1FE0           # L&       GREEK CAPITAL LETTER UPSILON WITH VRACHY" ∷
+    "1FE9          ; NFKC_CF; 1FE1           # L&       GREEK CAPITAL LETTER UPSILON WITH MACRON" ∷
+    "1FEA          ; NFKC_CF; 1F7A           # L&       GREEK CAPITAL LETTER UPSILON WITH VARIA" ∷
+    "1FEB          ; NFKC_CF; 03CD           # L&       GREEK CAPITAL LETTER UPSILON WITH OXIA" ∷
+    "1FEC          ; NFKC_CF; 1FE5           # L&       GREEK CAPITAL LETTER RHO WITH DASIA" ∷
+    "1FED          ; NFKC_CF; 0020 0308 0300 # Sk       GREEK DIALYTIKA AND VARIA" ∷
+    "1FEE          ; NFKC_CF; 0020 0308 0301 # Sk       GREEK DIALYTIKA AND OXIA" ∷
+    "1FEF          ; NFKC_CF; 0060           # Sk       GREEK VARIA" ∷
+    "1FF2          ; NFKC_CF; 1F7C 03B9      # L&       GREEK SMALL LETTER OMEGA WITH VARIA AND YPOGEGRAMMENI" ∷
+    "1FF3          ; NFKC_CF; 03C9 03B9      # L&       GREEK SMALL LETTER OMEGA WITH YPOGEGRAMMENI" ∷
+    "1FF4          ; NFKC_CF; 03CE 03B9      # L&       GREEK SMALL LETTER OMEGA WITH OXIA AND YPOGEGRAMMENI" ∷
+    "1FF7          ; NFKC_CF; 1FF6 03B9      # L&       GREEK SMALL LETTER OMEGA WITH PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1FF8          ; NFKC_CF; 1F78           # L&       GREEK CAPITAL LETTER OMICRON WITH VARIA" ∷
+    "1FF9          ; NFKC_CF; 03CC           # L&       GREEK CAPITAL LETTER OMICRON WITH OXIA" ∷
+    "1FFA          ; NFKC_CF; 1F7C           # L&       GREEK CAPITAL LETTER OMEGA WITH VARIA" ∷
+    "1FFB          ; NFKC_CF; 03CE           # L&       GREEK CAPITAL LETTER OMEGA WITH OXIA" ∷
+    "1FFC          ; NFKC_CF; 03C9 03B9      # L&       GREEK CAPITAL LETTER OMEGA WITH PROSGEGRAMMENI" ∷
+    "1FFD          ; NFKC_CF; 0020 0301      # Sk       GREEK OXIA" ∷
+    "1FFE          ; NFKC_CF; 0020 0314      # Sk       GREEK DASIA" ∷
+    "2000..200A    ; NFKC_CF; 0020           # Zs  [11] EN QUAD..HAIR SPACE" ∷
+    "200B..200F    ; NFKC_CF;                # Cf   [5] ZERO WIDTH SPACE..RIGHT-TO-LEFT MARK" ∷
+    "2011          ; NFKC_CF; 2010           # Pd       NON-BREAKING HYPHEN" ∷
+    "2017          ; NFKC_CF; 0020 0333      # Po       DOUBLE LOW LINE" ∷
+    "2024          ; NFKC_CF; 002E           # Po       ONE DOT LEADER" ∷
+    "2025          ; NFKC_CF; 002E 002E      # Po       TWO DOT LEADER" ∷
+    "2026          ; NFKC_CF; 002E 002E 002E # Po       HORIZONTAL ELLIPSIS" ∷
+    "202A..202E    ; NFKC_CF;                # Cf   [5] LEFT-TO-RIGHT EMBEDDING..RIGHT-TO-LEFT OVERRIDE" ∷
+    "202F          ; NFKC_CF; 0020           # Zs       NARROW NO-BREAK SPACE" ∷
+    "2033          ; NFKC_CF; 2032 2032      # Po       DOUBLE PRIME" ∷
+    "2034          ; NFKC_CF; 2032 2032 2032 # Po       TRIPLE PRIME" ∷
+    "2036          ; NFKC_CF; 2035 2035      # Po       REVERSED DOUBLE PRIME" ∷
+    "2037          ; NFKC_CF; 2035 2035 2035 # Po       REVERSED TRIPLE PRIME" ∷
+    "203C          ; NFKC_CF; 0021 0021      # Po       DOUBLE EXCLAMATION MARK" ∷
+    "203E          ; NFKC_CF; 0020 0305      # Po       OVERLINE" ∷
+    "2047          ; NFKC_CF; 003F 003F      # Po       DOUBLE QUESTION MARK" ∷
+    "2048          ; NFKC_CF; 003F 0021      # Po       QUESTION EXCLAMATION MARK" ∷
+    "2049          ; NFKC_CF; 0021 003F      # Po       EXCLAMATION QUESTION MARK" ∷
+    "2057          ; NFKC_CF; 2032 2032 2032 2032 #Po   QUADRUPLE PRIME" ∷
+    "205F          ; NFKC_CF; 0020           # Zs       MEDIUM MATHEMATICAL SPACE" ∷
+    "2060..2064    ; NFKC_CF;                # Cf   [5] WORD JOINER..INVISIBLE PLUS" ∷
+    "2065          ; NFKC_CF;                # Cn       <reserved-2065>" ∷
+    "2066..206F    ; NFKC_CF;                # Cf  [10] LEFT-TO-RIGHT ISOLATE..NOMINAL DIGIT SHAPES" ∷
+    "2070          ; NFKC_CF; 0030           # No       SUPERSCRIPT ZERO" ∷
+    "2071          ; NFKC_CF; 0069           # Lm       SUPERSCRIPT LATIN SMALL LETTER I" ∷
+    "2074          ; NFKC_CF; 0034           # No       SUPERSCRIPT FOUR" ∷
+    "2075          ; NFKC_CF; 0035           # No       SUPERSCRIPT FIVE" ∷
+    "2076          ; NFKC_CF; 0036           # No       SUPERSCRIPT SIX" ∷
+    "2077          ; NFKC_CF; 0037           # No       SUPERSCRIPT SEVEN" ∷
+    "2078          ; NFKC_CF; 0038           # No       SUPERSCRIPT EIGHT" ∷
+    "2079          ; NFKC_CF; 0039           # No       SUPERSCRIPT NINE" ∷
+    "207A          ; NFKC_CF; 002B           # Sm       SUPERSCRIPT PLUS SIGN" ∷
+    "207B          ; NFKC_CF; 2212           # Sm       SUPERSCRIPT MINUS" ∷
+    "207C          ; NFKC_CF; 003D           # Sm       SUPERSCRIPT EQUALS SIGN" ∷
+    "207D          ; NFKC_CF; 0028           # Ps       SUPERSCRIPT LEFT PARENTHESIS" ∷
+    "207E          ; NFKC_CF; 0029           # Pe       SUPERSCRIPT RIGHT PARENTHESIS" ∷
+    "207F          ; NFKC_CF; 006E           # Lm       SUPERSCRIPT LATIN SMALL LETTER N" ∷
+    "2080          ; NFKC_CF; 0030           # No       SUBSCRIPT ZERO" ∷
+    "2081          ; NFKC_CF; 0031           # No       SUBSCRIPT ONE" ∷
+    "2082          ; NFKC_CF; 0032           # No       SUBSCRIPT TWO" ∷
+    "2083          ; NFKC_CF; 0033           # No       SUBSCRIPT THREE" ∷
+    "2084          ; NFKC_CF; 0034           # No       SUBSCRIPT FOUR" ∷
+    "2085          ; NFKC_CF; 0035           # No       SUBSCRIPT FIVE" ∷
+    "2086          ; NFKC_CF; 0036           # No       SUBSCRIPT SIX" ∷
+    "2087          ; NFKC_CF; 0037           # No       SUBSCRIPT SEVEN" ∷
+    "2088          ; NFKC_CF; 0038           # No       SUBSCRIPT EIGHT" ∷
+    "2089          ; NFKC_CF; 0039           # No       SUBSCRIPT NINE" ∷
+    "208A          ; NFKC_CF; 002B           # Sm       SUBSCRIPT PLUS SIGN" ∷
+    "208B          ; NFKC_CF; 2212           # Sm       SUBSCRIPT MINUS" ∷
+    "208C          ; NFKC_CF; 003D           # Sm       SUBSCRIPT EQUALS SIGN" ∷
+    "208D          ; NFKC_CF; 0028           # Ps       SUBSCRIPT LEFT PARENTHESIS" ∷
+    "208E          ; NFKC_CF; 0029           # Pe       SUBSCRIPT RIGHT PARENTHESIS" ∷
+    "2090          ; NFKC_CF; 0061           # Lm       LATIN SUBSCRIPT SMALL LETTER A" ∷
+    "2091          ; NFKC_CF; 0065           # Lm       LATIN SUBSCRIPT SMALL LETTER E" ∷
+    "2092          ; NFKC_CF; 006F           # Lm       LATIN SUBSCRIPT SMALL LETTER O" ∷
+    "2093          ; NFKC_CF; 0078           # Lm       LATIN SUBSCRIPT SMALL LETTER X" ∷
+    "2094          ; NFKC_CF; 0259           # Lm       LATIN SUBSCRIPT SMALL LETTER SCHWA" ∷
+    "2095          ; NFKC_CF; 0068           # Lm       LATIN SUBSCRIPT SMALL LETTER H" ∷
+    "2096          ; NFKC_CF; 006B           # Lm       LATIN SUBSCRIPT SMALL LETTER K" ∷
+    "2097          ; NFKC_CF; 006C           # Lm       LATIN SUBSCRIPT SMALL LETTER L" ∷
+    "2098          ; NFKC_CF; 006D           # Lm       LATIN SUBSCRIPT SMALL LETTER M" ∷
+    "2099          ; NFKC_CF; 006E           # Lm       LATIN SUBSCRIPT SMALL LETTER N" ∷
+    "209A          ; NFKC_CF; 0070           # Lm       LATIN SUBSCRIPT SMALL LETTER P" ∷
+    "209B          ; NFKC_CF; 0073           # Lm       LATIN SUBSCRIPT SMALL LETTER S" ∷
+    "209C          ; NFKC_CF; 0074           # Lm       LATIN SUBSCRIPT SMALL LETTER T" ∷
+    "209D          ; NFKC_CF; 0077           # Lm       LATIN SUBSCRIPT SMALL LETTER W" ∷
+    "209E          ; NFKC_CF; 0079           # Lm       LATIN SUBSCRIPT SMALL LETTER Y" ∷
+    "209F          ; NFKC_CF; 007A           # Lm       LATIN SUBSCRIPT SMALL LETTER Z" ∷
+    "20A8          ; NFKC_CF; 0072 0073      # Sc       RUPEE SIGN" ∷
+    "2100          ; NFKC_CF; 0061 002F 0063 # So       ACCOUNT OF" ∷
+    "2101          ; NFKC_CF; 0061 002F 0073 # So       ADDRESSED TO THE SUBJECT" ∷
+    "2102          ; NFKC_CF; 0063           # L&       DOUBLE-STRUCK CAPITAL C" ∷
+    "2103          ; NFKC_CF; 00B0 0063      # So       DEGREE CELSIUS" ∷
+    "2105          ; NFKC_CF; 0063 002F 006F # So       CARE OF" ∷
+    "2106          ; NFKC_CF; 0063 002F 0075 # So       CADA UNA" ∷
+    "2107          ; NFKC_CF; 025B           # L&       EULER CONSTANT" ∷
+    "2109          ; NFKC_CF; 00B0 0066      # So       DEGREE FAHRENHEIT" ∷
+    "210A          ; NFKC_CF; 0067           # L&       SCRIPT SMALL G" ∷
+    "210B..210E    ; NFKC_CF; 0068           # L&   [4] SCRIPT CAPITAL H..PLANCK CONSTANT" ∷
+    "210F          ; NFKC_CF; 0127           # L&       PLANCK CONSTANT OVER TWO PI" ∷
+    "2110..2111    ; NFKC_CF; 0069           # L&   [2] SCRIPT CAPITAL I..BLACK-LETTER CAPITAL I" ∷
+    "2112..2113    ; NFKC_CF; 006C           # L&   [2] SCRIPT CAPITAL L..SCRIPT SMALL L" ∷
+    "2115          ; NFKC_CF; 006E           # L&       DOUBLE-STRUCK CAPITAL N" ∷
+    "2116          ; NFKC_CF; 006E 006F      # So       NUMERO SIGN" ∷
+    "2119          ; NFKC_CF; 0070           # L&       DOUBLE-STRUCK CAPITAL P" ∷
+    "211A          ; NFKC_CF; 0071           # L&       DOUBLE-STRUCK CAPITAL Q" ∷
+    "211B..211D    ; NFKC_CF; 0072           # L&   [3] SCRIPT CAPITAL R..DOUBLE-STRUCK CAPITAL R" ∷
+    "2120          ; NFKC_CF; 0073 006D      # So       SERVICE MARK" ∷
+    "2121          ; NFKC_CF; 0074 0065 006C # So       TELEPHONE SIGN" ∷
+    "2122          ; NFKC_CF; 0074 006D      # So       TRADE MARK SIGN" ∷
+    "2124          ; NFKC_CF; 007A           # L&       DOUBLE-STRUCK CAPITAL Z" ∷
+    "2126          ; NFKC_CF; 03C9           # L&       OHM SIGN" ∷
+    "2128          ; NFKC_CF; 007A           # L&       BLACK-LETTER CAPITAL Z" ∷
+    "212A          ; NFKC_CF; 006B           # L&       KELVIN SIGN" ∷
+    "212B          ; NFKC_CF; 00E5           # L&       ANGSTROM SIGN" ∷
+    "212C          ; NFKC_CF; 0062           # L&       SCRIPT CAPITAL B" ∷
+    "212D          ; NFKC_CF; 0063           # L&       BLACK-LETTER CAPITAL C" ∷
+    "212F..2130    ; NFKC_CF; 0065           # L&   [2] SCRIPT SMALL E..SCRIPT CAPITAL E" ∷
+    "2131          ; NFKC_CF; 0066           # L&       SCRIPT CAPITAL F" ∷
+    "2132          ; NFKC_CF; 214E           # L&       TURNED CAPITAL F" ∷
+    "2133          ; NFKC_CF; 006D           # L&       SCRIPT CAPITAL M" ∷
+    "2134          ; NFKC_CF; 006F           # L&       SCRIPT SMALL O" ∷
+    "2135          ; NFKC_CF; 05D0           # Lo       ALEF SYMBOL" ∷
+    "2136          ; NFKC_CF; 05D1           # Lo       BET SYMBOL" ∷
+    "2137          ; NFKC_CF; 05D2           # Lo       GIMEL SYMBOL" ∷
+    "2138          ; NFKC_CF; 05D3           # Lo       DALET SYMBOL" ∷
+    "2139          ; NFKC_CF; 0069           # L&       INFORMATION SOURCE" ∷
+    "213B          ; NFKC_CF; 0066 0061 0078 # So       FACSIMILE SIGN" ∷
+    "213C          ; NFKC_CF; 03C0           # L&       DOUBLE-STRUCK SMALL PI" ∷
+    "213D..213E    ; NFKC_CF; 03B3           # L&   [2] DOUBLE-STRUCK SMALL GAMMA..DOUBLE-STRUCK CAPITAL GAMMA" ∷
+    "213F          ; NFKC_CF; 03C0           # L&       DOUBLE-STRUCK CAPITAL PI" ∷
+    "2140          ; NFKC_CF; 2211           # Sm       DOUBLE-STRUCK N-ARY SUMMATION" ∷
+    "2145..2146    ; NFKC_CF; 0064           # L&   [2] DOUBLE-STRUCK ITALIC CAPITAL D..DOUBLE-STRUCK ITALIC SMALL D" ∷
+    "2147          ; NFKC_CF; 0065           # L&       DOUBLE-STRUCK ITALIC SMALL E" ∷
+    "2148          ; NFKC_CF; 0069           # L&       DOUBLE-STRUCK ITALIC SMALL I" ∷
+    "2149          ; NFKC_CF; 006A           # L&       DOUBLE-STRUCK ITALIC SMALL J" ∷
+    "2150          ; NFKC_CF; 0031 2044 0037 # No       VULGAR FRACTION ONE SEVENTH" ∷
+    "2151          ; NFKC_CF; 0031 2044 0039 # No       VULGAR FRACTION ONE NINTH" ∷
+    "2152          ; NFKC_CF; 0031 2044 0031 0030 #No   VULGAR FRACTION ONE TENTH" ∷
+    "2153          ; NFKC_CF; 0031 2044 0033 # No       VULGAR FRACTION ONE THIRD" ∷
+    "2154          ; NFKC_CF; 0032 2044 0033 # No       VULGAR FRACTION TWO THIRDS" ∷
+    "2155          ; NFKC_CF; 0031 2044 0035 # No       VULGAR FRACTION ONE FIFTH" ∷
+    "2156          ; NFKC_CF; 0032 2044 0035 # No       VULGAR FRACTION TWO FIFTHS" ∷
+    "2157          ; NFKC_CF; 0033 2044 0035 # No       VULGAR FRACTION THREE FIFTHS" ∷
+    "2158          ; NFKC_CF; 0034 2044 0035 # No       VULGAR FRACTION FOUR FIFTHS" ∷
+    "2159          ; NFKC_CF; 0031 2044 0036 # No       VULGAR FRACTION ONE SIXTH" ∷
+    "215A          ; NFKC_CF; 0035 2044 0036 # No       VULGAR FRACTION FIVE SIXTHS" ∷
+    "215B          ; NFKC_CF; 0031 2044 0038 # No       VULGAR FRACTION ONE EIGHTH" ∷
+    "215C          ; NFKC_CF; 0033 2044 0038 # No       VULGAR FRACTION THREE EIGHTHS" ∷
+    "215D          ; NFKC_CF; 0035 2044 0038 # No       VULGAR FRACTION FIVE EIGHTHS" ∷
+    "215E          ; NFKC_CF; 0037 2044 0038 # No       VULGAR FRACTION SEVEN EIGHTHS" ∷
+    "215F          ; NFKC_CF; 0031 2044      # No       FRACTION NUMERATOR ONE" ∷
+    "2160          ; NFKC_CF; 0069           # Nl       ROMAN NUMERAL ONE" ∷
+    "2161          ; NFKC_CF; 0069 0069      # Nl       ROMAN NUMERAL TWO" ∷
+    "2162          ; NFKC_CF; 0069 0069 0069 # Nl       ROMAN NUMERAL THREE" ∷
+    "2163          ; NFKC_CF; 0069 0076      # Nl       ROMAN NUMERAL FOUR" ∷
+    "2164          ; NFKC_CF; 0076           # Nl       ROMAN NUMERAL FIVE" ∷
+    "2165          ; NFKC_CF; 0076 0069      # Nl       ROMAN NUMERAL SIX" ∷
+    "2166          ; NFKC_CF; 0076 0069 0069 # Nl       ROMAN NUMERAL SEVEN" ∷
+    "2167          ; NFKC_CF; 0076 0069 0069 0069 #Nl   ROMAN NUMERAL EIGHT" ∷
+    "2168          ; NFKC_CF; 0069 0078      # Nl       ROMAN NUMERAL NINE" ∷
+    "2169          ; NFKC_CF; 0078           # Nl       ROMAN NUMERAL TEN" ∷
+    "216A          ; NFKC_CF; 0078 0069      # Nl       ROMAN NUMERAL ELEVEN" ∷
+    "216B          ; NFKC_CF; 0078 0069 0069 # Nl       ROMAN NUMERAL TWELVE" ∷
+    "216C          ; NFKC_CF; 006C           # Nl       ROMAN NUMERAL FIFTY" ∷
+    "216D          ; NFKC_CF; 0063           # Nl       ROMAN NUMERAL ONE HUNDRED" ∷
+    "216E          ; NFKC_CF; 0064           # Nl       ROMAN NUMERAL FIVE HUNDRED" ∷
+    "216F          ; NFKC_CF; 006D           # Nl       ROMAN NUMERAL ONE THOUSAND" ∷
+    "2170          ; NFKC_CF; 0069           # Nl       SMALL ROMAN NUMERAL ONE" ∷
+    "2171          ; NFKC_CF; 0069 0069      # Nl       SMALL ROMAN NUMERAL TWO" ∷
+    "2172          ; NFKC_CF; 0069 0069 0069 # Nl       SMALL ROMAN NUMERAL THREE" ∷
+    "2173          ; NFKC_CF; 0069 0076      # Nl       SMALL ROMAN NUMERAL FOUR" ∷
+    "2174          ; NFKC_CF; 0076           # Nl       SMALL ROMAN NUMERAL FIVE" ∷
+    "2175          ; NFKC_CF; 0076 0069      # Nl       SMALL ROMAN NUMERAL SIX" ∷
+    "2176          ; NFKC_CF; 0076 0069 0069 # Nl       SMALL ROMAN NUMERAL SEVEN" ∷
+    "2177          ; NFKC_CF; 0076 0069 0069 0069 #Nl   SMALL ROMAN NUMERAL EIGHT" ∷
+    "2178          ; NFKC_CF; 0069 0078      # Nl       SMALL ROMAN NUMERAL NINE" ∷
+    "2179          ; NFKC_CF; 0078           # Nl       SMALL ROMAN NUMERAL TEN" ∷
+    "217A          ; NFKC_CF; 0078 0069      # Nl       SMALL ROMAN NUMERAL ELEVEN" ∷
+    "217B          ; NFKC_CF; 0078 0069 0069 # Nl       SMALL ROMAN NUMERAL TWELVE" ∷
+    "217C          ; NFKC_CF; 006C           # Nl       SMALL ROMAN NUMERAL FIFTY" ∷
+    "217D          ; NFKC_CF; 0063           # Nl       SMALL ROMAN NUMERAL ONE HUNDRED" ∷
+    "217E          ; NFKC_CF; 0064           # Nl       SMALL ROMAN NUMERAL FIVE HUNDRED" ∷
+    "217F          ; NFKC_CF; 006D           # Nl       SMALL ROMAN NUMERAL ONE THOUSAND" ∷
+    "2183          ; NFKC_CF; 2184           # L&       ROMAN NUMERAL REVERSED ONE HUNDRED" ∷
+    "2189          ; NFKC_CF; 0030 2044 0033 # No       VULGAR FRACTION ZERO THIRDS" ∷
+    "222C          ; NFKC_CF; 222B 222B      # Sm       DOUBLE INTEGRAL" ∷
+    "222D          ; NFKC_CF; 222B 222B 222B # Sm       TRIPLE INTEGRAL" ∷
+    "222F          ; NFKC_CF; 222E 222E      # Sm       SURFACE INTEGRAL" ∷
+    "2230          ; NFKC_CF; 222E 222E 222E # Sm       VOLUME INTEGRAL" ∷
+    "2329          ; NFKC_CF; 3008           # Ps       LEFT-POINTING ANGLE BRACKET" ∷
+    "232A          ; NFKC_CF; 3009           # Pe       RIGHT-POINTING ANGLE BRACKET" ∷
+    "2460          ; NFKC_CF; 0031           # No       CIRCLED DIGIT ONE" ∷
+    "2461          ; NFKC_CF; 0032           # No       CIRCLED DIGIT TWO" ∷
+    "2462          ; NFKC_CF; 0033           # No       CIRCLED DIGIT THREE" ∷
+    "2463          ; NFKC_CF; 0034           # No       CIRCLED DIGIT FOUR" ∷
+    "2464          ; NFKC_CF; 0035           # No       CIRCLED DIGIT FIVE" ∷
+    "2465          ; NFKC_CF; 0036           # No       CIRCLED DIGIT SIX" ∷
+    "2466          ; NFKC_CF; 0037           # No       CIRCLED DIGIT SEVEN" ∷
+    "2467          ; NFKC_CF; 0038           # No       CIRCLED DIGIT EIGHT" ∷
+    "2468          ; NFKC_CF; 0039           # No       CIRCLED DIGIT NINE" ∷
+    "2469          ; NFKC_CF; 0031 0030      # No       CIRCLED NUMBER TEN" ∷
+    "246A          ; NFKC_CF; 0031 0031      # No       CIRCLED NUMBER ELEVEN" ∷
+    "246B          ; NFKC_CF; 0031 0032      # No       CIRCLED NUMBER TWELVE" ∷
+    "246C          ; NFKC_CF; 0031 0033      # No       CIRCLED NUMBER THIRTEEN" ∷
+    "246D          ; NFKC_CF; 0031 0034      # No       CIRCLED NUMBER FOURTEEN" ∷
+    "246E          ; NFKC_CF; 0031 0035      # No       CIRCLED NUMBER FIFTEEN" ∷
+    "246F          ; NFKC_CF; 0031 0036      # No       CIRCLED NUMBER SIXTEEN" ∷
+    "2470          ; NFKC_CF; 0031 0037      # No       CIRCLED NUMBER SEVENTEEN" ∷
+    "2471          ; NFKC_CF; 0031 0038      # No       CIRCLED NUMBER EIGHTEEN" ∷
+    "2472          ; NFKC_CF; 0031 0039      # No       CIRCLED NUMBER NINETEEN" ∷
+    "2473          ; NFKC_CF; 0032 0030      # No       CIRCLED NUMBER TWENTY" ∷
+    "2474          ; NFKC_CF; 0028 0031 0029 # No       PARENTHESIZED DIGIT ONE" ∷
+    "2475          ; NFKC_CF; 0028 0032 0029 # No       PARENTHESIZED DIGIT TWO" ∷
+    "2476          ; NFKC_CF; 0028 0033 0029 # No       PARENTHESIZED DIGIT THREE" ∷
+    "2477          ; NFKC_CF; 0028 0034 0029 # No       PARENTHESIZED DIGIT FOUR" ∷
+    "2478          ; NFKC_CF; 0028 0035 0029 # No       PARENTHESIZED DIGIT FIVE" ∷
+    "2479          ; NFKC_CF; 0028 0036 0029 # No       PARENTHESIZED DIGIT SIX" ∷
+    "247A          ; NFKC_CF; 0028 0037 0029 # No       PARENTHESIZED DIGIT SEVEN" ∷
+    "247B          ; NFKC_CF; 0028 0038 0029 # No       PARENTHESIZED DIGIT EIGHT" ∷
+    "247C          ; NFKC_CF; 0028 0039 0029 # No       PARENTHESIZED DIGIT NINE" ∷
+    "247D          ; NFKC_CF; 0028 0031 0030 0029 #No   PARENTHESIZED NUMBER TEN" ∷
+    "247E          ; NFKC_CF; 0028 0031 0031 0029 #No   PARENTHESIZED NUMBER ELEVEN" ∷
+    "247F          ; NFKC_CF; 0028 0031 0032 0029 #No   PARENTHESIZED NUMBER TWELVE" ∷
+    "2480          ; NFKC_CF; 0028 0031 0033 0029 #No   PARENTHESIZED NUMBER THIRTEEN" ∷
+    "2481          ; NFKC_CF; 0028 0031 0034 0029 #No   PARENTHESIZED NUMBER FOURTEEN" ∷
+    "2482          ; NFKC_CF; 0028 0031 0035 0029 #No   PARENTHESIZED NUMBER FIFTEEN" ∷
+    "2483          ; NFKC_CF; 0028 0031 0036 0029 #No   PARENTHESIZED NUMBER SIXTEEN" ∷
+    "2484          ; NFKC_CF; 0028 0031 0037 0029 #No   PARENTHESIZED NUMBER SEVENTEEN" ∷
+    "2485          ; NFKC_CF; 0028 0031 0038 0029 #No   PARENTHESIZED NUMBER EIGHTEEN" ∷
+    "2486          ; NFKC_CF; 0028 0031 0039 0029 #No   PARENTHESIZED NUMBER NINETEEN" ∷
+    "2487          ; NFKC_CF; 0028 0032 0030 0029 #No   PARENTHESIZED NUMBER TWENTY" ∷
+    "2488          ; NFKC_CF; 0031 002E      # No       DIGIT ONE FULL STOP" ∷
+    "2489          ; NFKC_CF; 0032 002E      # No       DIGIT TWO FULL STOP" ∷
+    "248A          ; NFKC_CF; 0033 002E      # No       DIGIT THREE FULL STOP" ∷
+    "248B          ; NFKC_CF; 0034 002E      # No       DIGIT FOUR FULL STOP" ∷
+    "248C          ; NFKC_CF; 0035 002E      # No       DIGIT FIVE FULL STOP" ∷
+    "248D          ; NFKC_CF; 0036 002E      # No       DIGIT SIX FULL STOP" ∷
+    "248E          ; NFKC_CF; 0037 002E      # No       DIGIT SEVEN FULL STOP" ∷
+    "248F          ; NFKC_CF; 0038 002E      # No       DIGIT EIGHT FULL STOP" ∷
+    "2490          ; NFKC_CF; 0039 002E      # No       DIGIT NINE FULL STOP" ∷
+    "2491          ; NFKC_CF; 0031 0030 002E # No       NUMBER TEN FULL STOP" ∷
+    "2492          ; NFKC_CF; 0031 0031 002E # No       NUMBER ELEVEN FULL STOP" ∷
+    "2493          ; NFKC_CF; 0031 0032 002E # No       NUMBER TWELVE FULL STOP" ∷
+    "2494          ; NFKC_CF; 0031 0033 002E # No       NUMBER THIRTEEN FULL STOP" ∷
+    "2495          ; NFKC_CF; 0031 0034 002E # No       NUMBER FOURTEEN FULL STOP" ∷
+    "2496          ; NFKC_CF; 0031 0035 002E # No       NUMBER FIFTEEN FULL STOP" ∷
+    "2497          ; NFKC_CF; 0031 0036 002E # No       NUMBER SIXTEEN FULL STOP" ∷
+    "2498          ; NFKC_CF; 0031 0037 002E # No       NUMBER SEVENTEEN FULL STOP" ∷
+    "2499          ; NFKC_CF; 0031 0038 002E # No       NUMBER EIGHTEEN FULL STOP" ∷
+    "249A          ; NFKC_CF; 0031 0039 002E # No       NUMBER NINETEEN FULL STOP" ∷
+    "249B          ; NFKC_CF; 0032 0030 002E # No       NUMBER TWENTY FULL STOP" ∷
+    "249C          ; NFKC_CF; 0028 0061 0029 # So       PARENTHESIZED LATIN SMALL LETTER A" ∷
+    "249D          ; NFKC_CF; 0028 0062 0029 # So       PARENTHESIZED LATIN SMALL LETTER B" ∷
+    "249E          ; NFKC_CF; 0028 0063 0029 # So       PARENTHESIZED LATIN SMALL LETTER C" ∷
+    "249F          ; NFKC_CF; 0028 0064 0029 # So       PARENTHESIZED LATIN SMALL LETTER D" ∷
+    "24A0          ; NFKC_CF; 0028 0065 0029 # So       PARENTHESIZED LATIN SMALL LETTER E" ∷
+    "24A1          ; NFKC_CF; 0028 0066 0029 # So       PARENTHESIZED LATIN SMALL LETTER F" ∷
+    "24A2          ; NFKC_CF; 0028 0067 0029 # So       PARENTHESIZED LATIN SMALL LETTER G" ∷
+    "24A3          ; NFKC_CF; 0028 0068 0029 # So       PARENTHESIZED LATIN SMALL LETTER H" ∷
+    "24A4          ; NFKC_CF; 0028 0069 0029 # So       PARENTHESIZED LATIN SMALL LETTER I" ∷
+    "24A5          ; NFKC_CF; 0028 006A 0029 # So       PARENTHESIZED LATIN SMALL LETTER J" ∷
+    "24A6          ; NFKC_CF; 0028 006B 0029 # So       PARENTHESIZED LATIN SMALL LETTER K" ∷
+    "24A7          ; NFKC_CF; 0028 006C 0029 # So       PARENTHESIZED LATIN SMALL LETTER L" ∷
+    "24A8          ; NFKC_CF; 0028 006D 0029 # So       PARENTHESIZED LATIN SMALL LETTER M" ∷
+    "24A9          ; NFKC_CF; 0028 006E 0029 # So       PARENTHESIZED LATIN SMALL LETTER N" ∷
+    "24AA          ; NFKC_CF; 0028 006F 0029 # So       PARENTHESIZED LATIN SMALL LETTER O" ∷
+    "24AB          ; NFKC_CF; 0028 0070 0029 # So       PARENTHESIZED LATIN SMALL LETTER P" ∷
+    "24AC          ; NFKC_CF; 0028 0071 0029 # So       PARENTHESIZED LATIN SMALL LETTER Q" ∷
+    "24AD          ; NFKC_CF; 0028 0072 0029 # So       PARENTHESIZED LATIN SMALL LETTER R" ∷
+    "24AE          ; NFKC_CF; 0028 0073 0029 # So       PARENTHESIZED LATIN SMALL LETTER S" ∷
+    "24AF          ; NFKC_CF; 0028 0074 0029 # So       PARENTHESIZED LATIN SMALL LETTER T" ∷
+    "24B0          ; NFKC_CF; 0028 0075 0029 # So       PARENTHESIZED LATIN SMALL LETTER U" ∷
+    "24B1          ; NFKC_CF; 0028 0076 0029 # So       PARENTHESIZED LATIN SMALL LETTER V" ∷
+    "24B2          ; NFKC_CF; 0028 0077 0029 # So       PARENTHESIZED LATIN SMALL LETTER W" ∷
+    "24B3          ; NFKC_CF; 0028 0078 0029 # So       PARENTHESIZED LATIN SMALL LETTER X" ∷
+    "24B4          ; NFKC_CF; 0028 0079 0029 # So       PARENTHESIZED LATIN SMALL LETTER Y" ∷
+    "24B5          ; NFKC_CF; 0028 007A 0029 # So       PARENTHESIZED LATIN SMALL LETTER Z" ∷
+    "24B6          ; NFKC_CF; 0061           # So       CIRCLED LATIN CAPITAL LETTER A" ∷
+    "24B7          ; NFKC_CF; 0062           # So       CIRCLED LATIN CAPITAL LETTER B" ∷
+    "24B8          ; NFKC_CF; 0063           # So       CIRCLED LATIN CAPITAL LETTER C" ∷
+    "24B9          ; NFKC_CF; 0064           # So       CIRCLED LATIN CAPITAL LETTER D" ∷
+    "24BA          ; NFKC_CF; 0065           # So       CIRCLED LATIN CAPITAL LETTER E" ∷
+    "24BB          ; NFKC_CF; 0066           # So       CIRCLED LATIN CAPITAL LETTER F" ∷
+    "24BC          ; NFKC_CF; 0067           # So       CIRCLED LATIN CAPITAL LETTER G" ∷
+    "24BD          ; NFKC_CF; 0068           # So       CIRCLED LATIN CAPITAL LETTER H" ∷
+    "24BE          ; NFKC_CF; 0069           # So       CIRCLED LATIN CAPITAL LETTER I" ∷
+    "24BF          ; NFKC_CF; 006A           # So       CIRCLED LATIN CAPITAL LETTER J" ∷
+    "24C0          ; NFKC_CF; 006B           # So       CIRCLED LATIN CAPITAL LETTER K" ∷
+    "24C1          ; NFKC_CF; 006C           # So       CIRCLED LATIN CAPITAL LETTER L" ∷
+    "24C2          ; NFKC_CF; 006D           # So       CIRCLED LATIN CAPITAL LETTER M" ∷
+    "24C3          ; NFKC_CF; 006E           # So       CIRCLED LATIN CAPITAL LETTER N" ∷
+    "24C4          ; NFKC_CF; 006F           # So       CIRCLED LATIN CAPITAL LETTER O" ∷
+    "24C5          ; NFKC_CF; 0070           # So       CIRCLED LATIN CAPITAL LETTER P" ∷
+    "24C6          ; NFKC_CF; 0071           # So       CIRCLED LATIN CAPITAL LETTER Q" ∷
+    "24C7          ; NFKC_CF; 0072           # So       CIRCLED LATIN CAPITAL LETTER R" ∷
+    "24C8          ; NFKC_CF; 0073           # So       CIRCLED LATIN CAPITAL LETTER S" ∷
+    "24C9          ; NFKC_CF; 0074           # So       CIRCLED LATIN CAPITAL LETTER T" ∷
+    "24CA          ; NFKC_CF; 0075           # So       CIRCLED LATIN CAPITAL LETTER U" ∷
+    "24CB          ; NFKC_CF; 0076           # So       CIRCLED LATIN CAPITAL LETTER V" ∷
+    "24CC          ; NFKC_CF; 0077           # So       CIRCLED LATIN CAPITAL LETTER W" ∷
+    "24CD          ; NFKC_CF; 0078           # So       CIRCLED LATIN CAPITAL LETTER X" ∷
+    "24CE          ; NFKC_CF; 0079           # So       CIRCLED LATIN CAPITAL LETTER Y" ∷
+    "24CF          ; NFKC_CF; 007A           # So       CIRCLED LATIN CAPITAL LETTER Z" ∷
+    "24D0          ; NFKC_CF; 0061           # So       CIRCLED LATIN SMALL LETTER A" ∷
+    "24D1          ; NFKC_CF; 0062           # So       CIRCLED LATIN SMALL LETTER B" ∷
+    "24D2          ; NFKC_CF; 0063           # So       CIRCLED LATIN SMALL LETTER C" ∷
+    "24D3          ; NFKC_CF; 0064           # So       CIRCLED LATIN SMALL LETTER D" ∷
+    "24D4          ; NFKC_CF; 0065           # So       CIRCLED LATIN SMALL LETTER E" ∷
+    "24D5          ; NFKC_CF; 0066           # So       CIRCLED LATIN SMALL LETTER F" ∷
+    "24D6          ; NFKC_CF; 0067           # So       CIRCLED LATIN SMALL LETTER G" ∷
+    "24D7          ; NFKC_CF; 0068           # So       CIRCLED LATIN SMALL LETTER H" ∷
+    "24D8          ; NFKC_CF; 0069           # So       CIRCLED LATIN SMALL LETTER I" ∷
+    "24D9          ; NFKC_CF; 006A           # So       CIRCLED LATIN SMALL LETTER J" ∷
+    "24DA          ; NFKC_CF; 006B           # So       CIRCLED LATIN SMALL LETTER K" ∷
+    "24DB          ; NFKC_CF; 006C           # So       CIRCLED LATIN SMALL LETTER L" ∷
+    "24DC          ; NFKC_CF; 006D           # So       CIRCLED LATIN SMALL LETTER M" ∷
+    "24DD          ; NFKC_CF; 006E           # So       CIRCLED LATIN SMALL LETTER N" ∷
+    "24DE          ; NFKC_CF; 006F           # So       CIRCLED LATIN SMALL LETTER O" ∷
+    "24DF          ; NFKC_CF; 0070           # So       CIRCLED LATIN SMALL LETTER P" ∷
+    "24E0          ; NFKC_CF; 0071           # So       CIRCLED LATIN SMALL LETTER Q" ∷
+    "24E1          ; NFKC_CF; 0072           # So       CIRCLED LATIN SMALL LETTER R" ∷
+    "24E2          ; NFKC_CF; 0073           # So       CIRCLED LATIN SMALL LETTER S" ∷
+    "24E3          ; NFKC_CF; 0074           # So       CIRCLED LATIN SMALL LETTER T" ∷
+    "24E4          ; NFKC_CF; 0075           # So       CIRCLED LATIN SMALL LETTER U" ∷
+    "24E5          ; NFKC_CF; 0076           # So       CIRCLED LATIN SMALL LETTER V" ∷
+    "24E6          ; NFKC_CF; 0077           # So       CIRCLED LATIN SMALL LETTER W" ∷
+    "24E7          ; NFKC_CF; 0078           # So       CIRCLED LATIN SMALL LETTER X" ∷
+    "24E8          ; NFKC_CF; 0079           # So       CIRCLED LATIN SMALL LETTER Y" ∷
+    "24E9          ; NFKC_CF; 007A           # So       CIRCLED LATIN SMALL LETTER Z" ∷
+    "24EA          ; NFKC_CF; 0030           # No       CIRCLED DIGIT ZERO" ∷
+    "2A0C          ; NFKC_CF; 222B 222B 222B 222B #Sm   QUADRUPLE INTEGRAL OPERATOR" ∷
+    "2A74          ; NFKC_CF; 003A 003A 003D # Sm       DOUBLE COLON EQUAL" ∷
+    "2A75          ; NFKC_CF; 003D 003D      # Sm       TWO CONSECUTIVE EQUALS SIGNS" ∷
+    "2A76          ; NFKC_CF; 003D 003D 003D # Sm       THREE CONSECUTIVE EQUALS SIGNS" ∷
+    "2ADC          ; NFKC_CF; 2ADD 0338      # Sm       FORKING" ∷
+    "2C00          ; NFKC_CF; 2C30           # L&       GLAGOLITIC CAPITAL LETTER AZU" ∷
+    "2C01          ; NFKC_CF; 2C31           # L&       GLAGOLITIC CAPITAL LETTER BUKY" ∷
+    "2C02          ; NFKC_CF; 2C32           # L&       GLAGOLITIC CAPITAL LETTER VEDE" ∷
+    "2C03          ; NFKC_CF; 2C33           # L&       GLAGOLITIC CAPITAL LETTER GLAGOLI" ∷
+    "2C04          ; NFKC_CF; 2C34           # L&       GLAGOLITIC CAPITAL LETTER DOBRO" ∷
+    "2C05          ; NFKC_CF; 2C35           # L&       GLAGOLITIC CAPITAL LETTER YESTU" ∷
+    "2C06          ; NFKC_CF; 2C36           # L&       GLAGOLITIC CAPITAL LETTER ZHIVETE" ∷
+    "2C07          ; NFKC_CF; 2C37           # L&       GLAGOLITIC CAPITAL LETTER DZELO" ∷
+    "2C08          ; NFKC_CF; 2C38           # L&       GLAGOLITIC CAPITAL LETTER ZEMLJA" ∷
+    "2C09          ; NFKC_CF; 2C39           # L&       GLAGOLITIC CAPITAL LETTER IZHE" ∷
+    "2C0A          ; NFKC_CF; 2C3A           # L&       GLAGOLITIC CAPITAL LETTER INITIAL IZHE" ∷
+    "2C0B          ; NFKC_CF; 2C3B           # L&       GLAGOLITIC CAPITAL LETTER I" ∷
+    "2C0C          ; NFKC_CF; 2C3C           # L&       GLAGOLITIC CAPITAL LETTER DJERVI" ∷
+    "2C0D          ; NFKC_CF; 2C3D           # L&       GLAGOLITIC CAPITAL LETTER KAKO" ∷
+    "2C0E          ; NFKC_CF; 2C3E           # L&       GLAGOLITIC CAPITAL LETTER LJUDIJE" ∷
+    "2C0F          ; NFKC_CF; 2C3F           # L&       GLAGOLITIC CAPITAL LETTER MYSLITE" ∷
+    "2C10          ; NFKC_CF; 2C40           # L&       GLAGOLITIC CAPITAL LETTER NASHI" ∷
+    "2C11          ; NFKC_CF; 2C41           # L&       GLAGOLITIC CAPITAL LETTER ONU" ∷
+    "2C12          ; NFKC_CF; 2C42           # L&       GLAGOLITIC CAPITAL LETTER POKOJI" ∷
+    "2C13          ; NFKC_CF; 2C43           # L&       GLAGOLITIC CAPITAL LETTER RITSI" ∷
+    "2C14          ; NFKC_CF; 2C44           # L&       GLAGOLITIC CAPITAL LETTER SLOVO" ∷
+    "2C15          ; NFKC_CF; 2C45           # L&       GLAGOLITIC CAPITAL LETTER TVRIDO" ∷
+    "2C16          ; NFKC_CF; 2C46           # L&       GLAGOLITIC CAPITAL LETTER UKU" ∷
+    "2C17          ; NFKC_CF; 2C47           # L&       GLAGOLITIC CAPITAL LETTER FRITU" ∷
+    "2C18          ; NFKC_CF; 2C48           # L&       GLAGOLITIC CAPITAL LETTER HERU" ∷
+    "2C19          ; NFKC_CF; 2C49           # L&       GLAGOLITIC CAPITAL LETTER OTU" ∷
+    "2C1A          ; NFKC_CF; 2C4A           # L&       GLAGOLITIC CAPITAL LETTER PE" ∷
+    "2C1B          ; NFKC_CF; 2C4B           # L&       GLAGOLITIC CAPITAL LETTER SHTA" ∷
+    "2C1C          ; NFKC_CF; 2C4C           # L&       GLAGOLITIC CAPITAL LETTER TSI" ∷
+    "2C1D          ; NFKC_CF; 2C4D           # L&       GLAGOLITIC CAPITAL LETTER CHRIVI" ∷
+    "2C1E          ; NFKC_CF; 2C4E           # L&       GLAGOLITIC CAPITAL LETTER SHA" ∷
+    "2C1F          ; NFKC_CF; 2C4F           # L&       GLAGOLITIC CAPITAL LETTER YERU" ∷
+    "2C20          ; NFKC_CF; 2C50           # L&       GLAGOLITIC CAPITAL LETTER YERI" ∷
+    "2C21          ; NFKC_CF; 2C51           # L&       GLAGOLITIC CAPITAL LETTER YATI" ∷
+    "2C22          ; NFKC_CF; 2C52           # L&       GLAGOLITIC CAPITAL LETTER SPIDERY HA" ∷
+    "2C23          ; NFKC_CF; 2C53           # L&       GLAGOLITIC CAPITAL LETTER YU" ∷
+    "2C24          ; NFKC_CF; 2C54           # L&       GLAGOLITIC CAPITAL LETTER SMALL YUS" ∷
+    "2C25          ; NFKC_CF; 2C55           # L&       GLAGOLITIC CAPITAL LETTER SMALL YUS WITH TAIL" ∷
+    "2C26          ; NFKC_CF; 2C56           # L&       GLAGOLITIC CAPITAL LETTER YO" ∷
+    "2C27          ; NFKC_CF; 2C57           # L&       GLAGOLITIC CAPITAL LETTER IOTATED SMALL YUS" ∷
+    "2C28          ; NFKC_CF; 2C58           # L&       GLAGOLITIC CAPITAL LETTER BIG YUS" ∷
+    "2C29          ; NFKC_CF; 2C59           # L&       GLAGOLITIC CAPITAL LETTER IOTATED BIG YUS" ∷
+    "2C2A          ; NFKC_CF; 2C5A           # L&       GLAGOLITIC CAPITAL LETTER FITA" ∷
+    "2C2B          ; NFKC_CF; 2C5B           # L&       GLAGOLITIC CAPITAL LETTER IZHITSA" ∷
+    "2C2C          ; NFKC_CF; 2C5C           # L&       GLAGOLITIC CAPITAL LETTER SHTAPIC" ∷
+    "2C2D          ; NFKC_CF; 2C5D           # L&       GLAGOLITIC CAPITAL LETTER TROKUTASTI A" ∷
+    "2C2E          ; NFKC_CF; 2C5E           # L&       GLAGOLITIC CAPITAL LETTER LATINATE MYSLITE" ∷
+    "2C2F          ; NFKC_CF; 2C5F           # L&       GLAGOLITIC CAPITAL LETTER CAUDATE CHRIVI" ∷
+    "2C60          ; NFKC_CF; 2C61           # L&       LATIN CAPITAL LETTER L WITH DOUBLE BAR" ∷
+    "2C62          ; NFKC_CF; 026B           # L&       LATIN CAPITAL LETTER L WITH MIDDLE TILDE" ∷
+    "2C63          ; NFKC_CF; 1D7D           # L&       LATIN CAPITAL LETTER P WITH STROKE" ∷
+    "2C64          ; NFKC_CF; 027D           # L&       LATIN CAPITAL LETTER R WITH TAIL" ∷
+    "2C67          ; NFKC_CF; 2C68           # L&       LATIN CAPITAL LETTER H WITH DESCENDER" ∷
+    "2C69          ; NFKC_CF; 2C6A           # L&       LATIN CAPITAL LETTER K WITH DESCENDER" ∷
+    "2C6B          ; NFKC_CF; 2C6C           # L&       LATIN CAPITAL LETTER Z WITH DESCENDER" ∷
+    "2C6D          ; NFKC_CF; 0251           # L&       LATIN CAPITAL LETTER ALPHA" ∷
+    "2C6E          ; NFKC_CF; 0271           # L&       LATIN CAPITAL LETTER M WITH HOOK" ∷
+    "2C6F          ; NFKC_CF; 0250           # L&       LATIN CAPITAL LETTER TURNED A" ∷
+    "2C70          ; NFKC_CF; 0252           # L&       LATIN CAPITAL LETTER TURNED ALPHA" ∷
+    "2C72          ; NFKC_CF; 2C73           # L&       LATIN CAPITAL LETTER W WITH HOOK" ∷
+    "2C75          ; NFKC_CF; 2C76           # L&       LATIN CAPITAL LETTER HALF H" ∷
+    "2C7C          ; NFKC_CF; 006A           # Lm       LATIN SUBSCRIPT SMALL LETTER J" ∷
+    "2C7D          ; NFKC_CF; 0076           # Lm       MODIFIER LETTER CAPITAL V" ∷
+    "2C7E          ; NFKC_CF; 023F           # L&       LATIN CAPITAL LETTER S WITH SWASH TAIL" ∷
+    "2C7F          ; NFKC_CF; 0240           # L&       LATIN CAPITAL LETTER Z WITH SWASH TAIL" ∷
+    "2C80          ; NFKC_CF; 2C81           # L&       COPTIC CAPITAL LETTER ALFA" ∷
+    "2C82          ; NFKC_CF; 2C83           # L&       COPTIC CAPITAL LETTER VIDA" ∷
+    "2C84          ; NFKC_CF; 2C85           # L&       COPTIC CAPITAL LETTER GAMMA" ∷
+    "2C86          ; NFKC_CF; 2C87           # L&       COPTIC CAPITAL LETTER DALDA" ∷
+    "2C88          ; NFKC_CF; 2C89           # L&       COPTIC CAPITAL LETTER EIE" ∷
+    "2C8A          ; NFKC_CF; 2C8B           # L&       COPTIC CAPITAL LETTER SOU" ∷
+    "2C8C          ; NFKC_CF; 2C8D           # L&       COPTIC CAPITAL LETTER ZATA" ∷
+    "2C8E          ; NFKC_CF; 2C8F           # L&       COPTIC CAPITAL LETTER HATE" ∷
+    "2C90          ; NFKC_CF; 2C91           # L&       COPTIC CAPITAL LETTER THETHE" ∷
+    "2C92          ; NFKC_CF; 2C93           # L&       COPTIC CAPITAL LETTER IAUDA" ∷
+    "2C94          ; NFKC_CF; 2C95           # L&       COPTIC CAPITAL LETTER KAPA" ∷
+    "2C96          ; NFKC_CF; 2C97           # L&       COPTIC CAPITAL LETTER LAULA" ∷
+    "2C98          ; NFKC_CF; 2C99           # L&       COPTIC CAPITAL LETTER MI" ∷
+    "2C9A          ; NFKC_CF; 2C9B           # L&       COPTIC CAPITAL LETTER NI" ∷
+    "2C9C          ; NFKC_CF; 2C9D           # L&       COPTIC CAPITAL LETTER KSI" ∷
+    "2C9E          ; NFKC_CF; 2C9F           # L&       COPTIC CAPITAL LETTER O" ∷
+    "2CA0          ; NFKC_CF; 2CA1           # L&       COPTIC CAPITAL LETTER PI" ∷
+    "2CA2          ; NFKC_CF; 2CA3           # L&       COPTIC CAPITAL LETTER RO" ∷
+    "2CA4          ; NFKC_CF; 2CA5           # L&       COPTIC CAPITAL LETTER SIMA" ∷
+    "2CA6          ; NFKC_CF; 2CA7           # L&       COPTIC CAPITAL LETTER TAU" ∷
+    "2CA8          ; NFKC_CF; 2CA9           # L&       COPTIC CAPITAL LETTER UA" ∷
+    "2CAA          ; NFKC_CF; 2CAB           # L&       COPTIC CAPITAL LETTER FI" ∷
+    "2CAC          ; NFKC_CF; 2CAD           # L&       COPTIC CAPITAL LETTER KHI" ∷
+    "2CAE          ; NFKC_CF; 2CAF           # L&       COPTIC CAPITAL LETTER PSI" ∷
+    "2CB0          ; NFKC_CF; 2CB1           # L&       COPTIC CAPITAL LETTER OOU" ∷
+    "2CB2          ; NFKC_CF; 2CB3           # L&       COPTIC CAPITAL LETTER DIALECT-P ALEF" ∷
+    "2CB4          ; NFKC_CF; 2CB5           # L&       COPTIC CAPITAL LETTER OLD COPTIC AIN" ∷
+    "2CB6          ; NFKC_CF; 2CB7           # L&       COPTIC CAPITAL LETTER CRYPTOGRAMMIC EIE" ∷
+    "2CB8          ; NFKC_CF; 2CB9           # L&       COPTIC CAPITAL LETTER DIALECT-P KAPA" ∷
+    "2CBA          ; NFKC_CF; 2CBB           # L&       COPTIC CAPITAL LETTER DIALECT-P NI" ∷
+    "2CBC          ; NFKC_CF; 2CBD           # L&       COPTIC CAPITAL LETTER CRYPTOGRAMMIC NI" ∷
+    "2CBE          ; NFKC_CF; 2CBF           # L&       COPTIC CAPITAL LETTER OLD COPTIC OOU" ∷
+    "2CC0          ; NFKC_CF; 2CC1           # L&       COPTIC CAPITAL LETTER SAMPI" ∷
+    "2CC2          ; NFKC_CF; 2CC3           # L&       COPTIC CAPITAL LETTER CROSSED SHEI" ∷
+    "2CC4          ; NFKC_CF; 2CC5           # L&       COPTIC CAPITAL LETTER OLD COPTIC SHEI" ∷
+    "2CC6          ; NFKC_CF; 2CC7           # L&       COPTIC CAPITAL LETTER OLD COPTIC ESH" ∷
+    "2CC8          ; NFKC_CF; 2CC9           # L&       COPTIC CAPITAL LETTER AKHMIMIC KHEI" ∷
+    "2CCA          ; NFKC_CF; 2CCB           # L&       COPTIC CAPITAL LETTER DIALECT-P HORI" ∷
+    "2CCC          ; NFKC_CF; 2CCD           # L&       COPTIC CAPITAL LETTER OLD COPTIC HORI" ∷
+    "2CCE          ; NFKC_CF; 2CCF           # L&       COPTIC CAPITAL LETTER OLD COPTIC HA" ∷
+    "2CD0          ; NFKC_CF; 2CD1           # L&       COPTIC CAPITAL LETTER L-SHAPED HA" ∷
+    "2CD2          ; NFKC_CF; 2CD3           # L&       COPTIC CAPITAL LETTER OLD COPTIC HEI" ∷
+    "2CD4          ; NFKC_CF; 2CD5           # L&       COPTIC CAPITAL LETTER OLD COPTIC HAT" ∷
+    "2CD6          ; NFKC_CF; 2CD7           # L&       COPTIC CAPITAL LETTER OLD COPTIC GANGIA" ∷
+    "2CD8          ; NFKC_CF; 2CD9           # L&       COPTIC CAPITAL LETTER OLD COPTIC DJA" ∷
+    "2CDA          ; NFKC_CF; 2CDB           # L&       COPTIC CAPITAL LETTER OLD COPTIC SHIMA" ∷
+    "2CDC          ; NFKC_CF; 2CDD           # L&       COPTIC CAPITAL LETTER OLD NUBIAN SHIMA" ∷
+    "2CDE          ; NFKC_CF; 2CDF           # L&       COPTIC CAPITAL LETTER OLD NUBIAN NGI" ∷
+    "2CE0          ; NFKC_CF; 2CE1           # L&       COPTIC CAPITAL LETTER OLD NUBIAN NYI" ∷
+    "2CE2          ; NFKC_CF; 2CE3           # L&       COPTIC CAPITAL LETTER OLD NUBIAN WAU" ∷
+    "2CEB          ; NFKC_CF; 2CEC           # L&       COPTIC CAPITAL LETTER CRYPTOGRAMMIC SHEI" ∷
+    "2CED          ; NFKC_CF; 2CEE           # L&       COPTIC CAPITAL LETTER CRYPTOGRAMMIC GANGIA" ∷
+    "2CF2          ; NFKC_CF; 2CF3           # L&       COPTIC CAPITAL LETTER BOHAIRIC KHEI" ∷
+    "2D6F          ; NFKC_CF; 2D61           # Lm       TIFINAGH MODIFIER LETTER LABIALIZATION MARK" ∷
+    "2E9F          ; NFKC_CF; 6BCD           # So       CJK RADICAL MOTHER" ∷
+    "2EF3          ; NFKC_CF; 9F9F           # So       CJK RADICAL C-SIMPLIFIED TURTLE" ∷
+    "2F00          ; NFKC_CF; 4E00           # So       KANGXI RADICAL ONE" ∷
+    "2F01          ; NFKC_CF; 4E28           # So       KANGXI RADICAL LINE" ∷
+    "2F02          ; NFKC_CF; 4E36           # So       KANGXI RADICAL DOT" ∷
+    "2F03          ; NFKC_CF; 4E3F           # So       KANGXI RADICAL SLASH" ∷
+    "2F04          ; NFKC_CF; 4E59           # So       KANGXI RADICAL SECOND" ∷
+    "2F05          ; NFKC_CF; 4E85           # So       KANGXI RADICAL HOOK" ∷
+    "2F06          ; NFKC_CF; 4E8C           # So       KANGXI RADICAL TWO" ∷
+    "2F07          ; NFKC_CF; 4EA0           # So       KANGXI RADICAL LID" ∷
+    "2F08          ; NFKC_CF; 4EBA           # So       KANGXI RADICAL MAN" ∷
+    "2F09          ; NFKC_CF; 513F           # So       KANGXI RADICAL LEGS" ∷
+    "2F0A          ; NFKC_CF; 5165           # So       KANGXI RADICAL ENTER" ∷
+    "2F0B          ; NFKC_CF; 516B           # So       KANGXI RADICAL EIGHT" ∷
+    "2F0C          ; NFKC_CF; 5182           # So       KANGXI RADICAL DOWN BOX" ∷
+    "2F0D          ; NFKC_CF; 5196           # So       KANGXI RADICAL COVER" ∷
+    "2F0E          ; NFKC_CF; 51AB           # So       KANGXI RADICAL ICE" ∷
+    "2F0F          ; NFKC_CF; 51E0           # So       KANGXI RADICAL TABLE" ∷
+    "2F10          ; NFKC_CF; 51F5           # So       KANGXI RADICAL OPEN BOX" ∷
+    "2F11          ; NFKC_CF; 5200           # So       KANGXI RADICAL KNIFE" ∷
+    "2F12          ; NFKC_CF; 529B           # So       KANGXI RADICAL POWER" ∷
+    "2F13          ; NFKC_CF; 52F9           # So       KANGXI RADICAL WRAP" ∷
+    "2F14          ; NFKC_CF; 5315           # So       KANGXI RADICAL SPOON" ∷
+    "2F15          ; NFKC_CF; 531A           # So       KANGXI RADICAL RIGHT OPEN BOX" ∷
+    "2F16          ; NFKC_CF; 5338           # So       KANGXI RADICAL HIDING ENCLOSURE" ∷
+    "2F17          ; NFKC_CF; 5341           # So       KANGXI RADICAL TEN" ∷
+    "2F18          ; NFKC_CF; 535C           # So       KANGXI RADICAL DIVINATION" ∷
+    "2F19          ; NFKC_CF; 5369           # So       KANGXI RADICAL SEAL" ∷
+    "2F1A          ; NFKC_CF; 5382           # So       KANGXI RADICAL CLIFF" ∷
+    "2F1B          ; NFKC_CF; 53B6           # So       KANGXI RADICAL PRIVATE" ∷
+    "2F1C          ; NFKC_CF; 53C8           # So       KANGXI RADICAL AGAIN" ∷
+    "2F1D          ; NFKC_CF; 53E3           # So       KANGXI RADICAL MOUTH" ∷
+    "2F1E          ; NFKC_CF; 56D7           # So       KANGXI RADICAL ENCLOSURE" ∷
+    "2F1F          ; NFKC_CF; 571F           # So       KANGXI RADICAL EARTH" ∷
+    "2F20          ; NFKC_CF; 58EB           # So       KANGXI RADICAL SCHOLAR" ∷
+    "2F21          ; NFKC_CF; 5902           # So       KANGXI RADICAL GO" ∷
+    "2F22          ; NFKC_CF; 590A           # So       KANGXI RADICAL GO SLOWLY" ∷
+    "2F23          ; NFKC_CF; 5915           # So       KANGXI RADICAL EVENING" ∷
+    "2F24          ; NFKC_CF; 5927           # So       KANGXI RADICAL BIG" ∷
+    "2F25          ; NFKC_CF; 5973           # So       KANGXI RADICAL WOMAN" ∷
+    "2F26          ; NFKC_CF; 5B50           # So       KANGXI RADICAL CHILD" ∷
+    "2F27          ; NFKC_CF; 5B80           # So       KANGXI RADICAL ROOF" ∷
+    "2F28          ; NFKC_CF; 5BF8           # So       KANGXI RADICAL INCH" ∷
+    "2F29          ; NFKC_CF; 5C0F           # So       KANGXI RADICAL SMALL" ∷
+    "2F2A          ; NFKC_CF; 5C22           # So       KANGXI RADICAL LAME" ∷
+    "2F2B          ; NFKC_CF; 5C38           # So       KANGXI RADICAL CORPSE" ∷
+    "2F2C          ; NFKC_CF; 5C6E           # So       KANGXI RADICAL SPROUT" ∷
+    "2F2D          ; NFKC_CF; 5C71           # So       KANGXI RADICAL MOUNTAIN" ∷
+    "2F2E          ; NFKC_CF; 5DDB           # So       KANGXI RADICAL RIVER" ∷
+    "2F2F          ; NFKC_CF; 5DE5           # So       KANGXI RADICAL WORK" ∷
+    "2F30          ; NFKC_CF; 5DF1           # So       KANGXI RADICAL ONESELF" ∷
+    "2F31          ; NFKC_CF; 5DFE           # So       KANGXI RADICAL TURBAN" ∷
+    "2F32          ; NFKC_CF; 5E72           # So       KANGXI RADICAL DRY" ∷
+    "2F33          ; NFKC_CF; 5E7A           # So       KANGXI RADICAL SHORT THREAD" ∷
+    "2F34          ; NFKC_CF; 5E7F           # So       KANGXI RADICAL DOTTED CLIFF" ∷
+    "2F35          ; NFKC_CF; 5EF4           # So       KANGXI RADICAL LONG STRIDE" ∷
+    "2F36          ; NFKC_CF; 5EFE           # So       KANGXI RADICAL TWO HANDS" ∷
+    "2F37          ; NFKC_CF; 5F0B           # So       KANGXI RADICAL SHOOT" ∷
+    "2F38          ; NFKC_CF; 5F13           # So       KANGXI RADICAL BOW" ∷
+    "2F39          ; NFKC_CF; 5F50           # So       KANGXI RADICAL SNOUT" ∷
+    "2F3A          ; NFKC_CF; 5F61           # So       KANGXI RADICAL BRISTLE" ∷
+    "2F3B          ; NFKC_CF; 5F73           # So       KANGXI RADICAL STEP" ∷
+    "2F3C          ; NFKC_CF; 5FC3           # So       KANGXI RADICAL HEART" ∷
+    "2F3D          ; NFKC_CF; 6208           # So       KANGXI RADICAL HALBERD" ∷
+    "2F3E          ; NFKC_CF; 6236           # So       KANGXI RADICAL DOOR" ∷
+    "2F3F          ; NFKC_CF; 624B           # So       KANGXI RADICAL HAND" ∷
+    "2F40          ; NFKC_CF; 652F           # So       KANGXI RADICAL BRANCH" ∷
+    "2F41          ; NFKC_CF; 6534           # So       KANGXI RADICAL RAP" ∷
+    "2F42          ; NFKC_CF; 6587           # So       KANGXI RADICAL SCRIPT" ∷
+    "2F43          ; NFKC_CF; 6597           # So       KANGXI RADICAL DIPPER" ∷
+    "2F44          ; NFKC_CF; 65A4           # So       KANGXI RADICAL AXE" ∷
+    "2F45          ; NFKC_CF; 65B9           # So       KANGXI RADICAL SQUARE" ∷
+    "2F46          ; NFKC_CF; 65E0           # So       KANGXI RADICAL NOT" ∷
+    "2F47          ; NFKC_CF; 65E5           # So       KANGXI RADICAL SUN" ∷
+    "2F48          ; NFKC_CF; 66F0           # So       KANGXI RADICAL SAY" ∷
+    "2F49          ; NFKC_CF; 6708           # So       KANGXI RADICAL MOON" ∷
+    "2F4A          ; NFKC_CF; 6728           # So       KANGXI RADICAL TREE" ∷
+    "2F4B          ; NFKC_CF; 6B20           # So       KANGXI RADICAL LACK" ∷
+    "2F4C          ; NFKC_CF; 6B62           # So       KANGXI RADICAL STOP" ∷
+    "2F4D          ; NFKC_CF; 6B79           # So       KANGXI RADICAL DEATH" ∷
+    "2F4E          ; NFKC_CF; 6BB3           # So       KANGXI RADICAL WEAPON" ∷
+    "2F4F          ; NFKC_CF; 6BCB           # So       KANGXI RADICAL DO NOT" ∷
+    "2F50          ; NFKC_CF; 6BD4           # So       KANGXI RADICAL COMPARE" ∷
+    "2F51          ; NFKC_CF; 6BDB           # So       KANGXI RADICAL FUR" ∷
+    "2F52          ; NFKC_CF; 6C0F           # So       KANGXI RADICAL CLAN" ∷
+    "2F53          ; NFKC_CF; 6C14           # So       KANGXI RADICAL STEAM" ∷
+    "2F54          ; NFKC_CF; 6C34           # So       KANGXI RADICAL WATER" ∷
+    "2F55          ; NFKC_CF; 706B           # So       KANGXI RADICAL FIRE" ∷
+    "2F56          ; NFKC_CF; 722A           # So       KANGXI RADICAL CLAW" ∷
+    "2F57          ; NFKC_CF; 7236           # So       KANGXI RADICAL FATHER" ∷
+    "2F58          ; NFKC_CF; 723B           # So       KANGXI RADICAL DOUBLE X" ∷
+    "2F59          ; NFKC_CF; 723F           # So       KANGXI RADICAL HALF TREE TRUNK" ∷
+    "2F5A          ; NFKC_CF; 7247           # So       KANGXI RADICAL SLICE" ∷
+    "2F5B          ; NFKC_CF; 7259           # So       KANGXI RADICAL FANG" ∷
+    "2F5C          ; NFKC_CF; 725B           # So       KANGXI RADICAL COW" ∷
+    "2F5D          ; NFKC_CF; 72AC           # So       KANGXI RADICAL DOG" ∷
+    "2F5E          ; NFKC_CF; 7384           # So       KANGXI RADICAL PROFOUND" ∷
+    "2F5F          ; NFKC_CF; 7389           # So       KANGXI RADICAL JADE" ∷
+    "2F60          ; NFKC_CF; 74DC           # So       KANGXI RADICAL MELON" ∷
+    "2F61          ; NFKC_CF; 74E6           # So       KANGXI RADICAL TILE" ∷
+    "2F62          ; NFKC_CF; 7518           # So       KANGXI RADICAL SWEET" ∷
+    "2F63          ; NFKC_CF; 751F           # So       KANGXI RADICAL LIFE" ∷
+    "2F64          ; NFKC_CF; 7528           # So       KANGXI RADICAL USE" ∷
+    "2F65          ; NFKC_CF; 7530           # So       KANGXI RADICAL FIELD" ∷
+    "2F66          ; NFKC_CF; 758B           # So       KANGXI RADICAL BOLT OF CLOTH" ∷
+    "2F67          ; NFKC_CF; 7592           # So       KANGXI RADICAL SICKNESS" ∷
+    "2F68          ; NFKC_CF; 7676           # So       KANGXI RADICAL DOTTED TENT" ∷
+    "2F69          ; NFKC_CF; 767D           # So       KANGXI RADICAL WHITE" ∷
+    "2F6A          ; NFKC_CF; 76AE           # So       KANGXI RADICAL SKIN" ∷
+    "2F6B          ; NFKC_CF; 76BF           # So       KANGXI RADICAL DISH" ∷
+    "2F6C          ; NFKC_CF; 76EE           # So       KANGXI RADICAL EYE" ∷
+    "2F6D          ; NFKC_CF; 77DB           # So       KANGXI RADICAL SPEAR" ∷
+    "2F6E          ; NFKC_CF; 77E2           # So       KANGXI RADICAL ARROW" ∷
+    "2F6F          ; NFKC_CF; 77F3           # So       KANGXI RADICAL STONE" ∷
+    "2F70          ; NFKC_CF; 793A           # So       KANGXI RADICAL SPIRIT" ∷
+    "2F71          ; NFKC_CF; 79B8           # So       KANGXI RADICAL TRACK" ∷
+    "2F72          ; NFKC_CF; 79BE           # So       KANGXI RADICAL GRAIN" ∷
+    "2F73          ; NFKC_CF; 7A74           # So       KANGXI RADICAL CAVE" ∷
+    "2F74          ; NFKC_CF; 7ACB           # So       KANGXI RADICAL STAND" ∷
+    "2F75          ; NFKC_CF; 7AF9           # So       KANGXI RADICAL BAMBOO" ∷
+    "2F76          ; NFKC_CF; 7C73           # So       KANGXI RADICAL RICE" ∷
+    "2F77          ; NFKC_CF; 7CF8           # So       KANGXI RADICAL SILK" ∷
+    "2F78          ; NFKC_CF; 7F36           # So       KANGXI RADICAL JAR" ∷
+    "2F79          ; NFKC_CF; 7F51           # So       KANGXI RADICAL NET" ∷
+    "2F7A          ; NFKC_CF; 7F8A           # So       KANGXI RADICAL SHEEP" ∷
+    "2F7B          ; NFKC_CF; 7FBD           # So       KANGXI RADICAL FEATHER" ∷
+    "2F7C          ; NFKC_CF; 8001           # So       KANGXI RADICAL OLD" ∷
+    "2F7D          ; NFKC_CF; 800C           # So       KANGXI RADICAL AND" ∷
+    "2F7E          ; NFKC_CF; 8012           # So       KANGXI RADICAL PLOW" ∷
+    "2F7F          ; NFKC_CF; 8033           # So       KANGXI RADICAL EAR" ∷
+    "2F80          ; NFKC_CF; 807F           # So       KANGXI RADICAL BRUSH" ∷
+    "2F81          ; NFKC_CF; 8089           # So       KANGXI RADICAL MEAT" ∷
+    "2F82          ; NFKC_CF; 81E3           # So       KANGXI RADICAL MINISTER" ∷
+    "2F83          ; NFKC_CF; 81EA           # So       KANGXI RADICAL SELF" ∷
+    "2F84          ; NFKC_CF; 81F3           # So       KANGXI RADICAL ARRIVE" ∷
+    "2F85          ; NFKC_CF; 81FC           # So       KANGXI RADICAL MORTAR" ∷
+    "2F86          ; NFKC_CF; 820C           # So       KANGXI RADICAL TONGUE" ∷
+    "2F87          ; NFKC_CF; 821B           # So       KANGXI RADICAL OPPOSE" ∷
+    "2F88          ; NFKC_CF; 821F           # So       KANGXI RADICAL BOAT" ∷
+    "2F89          ; NFKC_CF; 826E           # So       KANGXI RADICAL STOPPING" ∷
+    "2F8A          ; NFKC_CF; 8272           # So       KANGXI RADICAL COLOR" ∷
+    "2F8B          ; NFKC_CF; 8278           # So       KANGXI RADICAL GRASS" ∷
+    "2F8C          ; NFKC_CF; 864D           # So       KANGXI RADICAL TIGER" ∷
+    "2F8D          ; NFKC_CF; 866B           # So       KANGXI RADICAL INSECT" ∷
+    "2F8E          ; NFKC_CF; 8840           # So       KANGXI RADICAL BLOOD" ∷
+    "2F8F          ; NFKC_CF; 884C           # So       KANGXI RADICAL WALK ENCLOSURE" ∷
+    "2F90          ; NFKC_CF; 8863           # So       KANGXI RADICAL CLOTHES" ∷
+    "2F91          ; NFKC_CF; 897E           # So       KANGXI RADICAL WEST" ∷
+    "2F92          ; NFKC_CF; 898B           # So       KANGXI RADICAL SEE" ∷
+    "2F93          ; NFKC_CF; 89D2           # So       KANGXI RADICAL HORN" ∷
+    "2F94          ; NFKC_CF; 8A00           # So       KANGXI RADICAL SPEECH" ∷
+    "2F95          ; NFKC_CF; 8C37           # So       KANGXI RADICAL VALLEY" ∷
+    "2F96          ; NFKC_CF; 8C46           # So       KANGXI RADICAL BEAN" ∷
+    "2F97          ; NFKC_CF; 8C55           # So       KANGXI RADICAL PIG" ∷
+    "2F98          ; NFKC_CF; 8C78           # So       KANGXI RADICAL BADGER" ∷
+    "2F99          ; NFKC_CF; 8C9D           # So       KANGXI RADICAL SHELL" ∷
+    "2F9A          ; NFKC_CF; 8D64           # So       KANGXI RADICAL RED" ∷
+    "2F9B          ; NFKC_CF; 8D70           # So       KANGXI RADICAL RUN" ∷
+    "2F9C          ; NFKC_CF; 8DB3           # So       KANGXI RADICAL FOOT" ∷
+    "2F9D          ; NFKC_CF; 8EAB           # So       KANGXI RADICAL BODY" ∷
+    "2F9E          ; NFKC_CF; 8ECA           # So       KANGXI RADICAL CART" ∷
+    "2F9F          ; NFKC_CF; 8F9B           # So       KANGXI RADICAL BITTER" ∷
+    "2FA0          ; NFKC_CF; 8FB0           # So       KANGXI RADICAL MORNING" ∷
+    "2FA1          ; NFKC_CF; 8FB5           # So       KANGXI RADICAL WALK" ∷
+    "2FA2          ; NFKC_CF; 9091           # So       KANGXI RADICAL CITY" ∷
+    "2FA3          ; NFKC_CF; 9149           # So       KANGXI RADICAL WINE" ∷
+    "2FA4          ; NFKC_CF; 91C6           # So       KANGXI RADICAL DISTINGUISH" ∷
+    "2FA5          ; NFKC_CF; 91CC           # So       KANGXI RADICAL VILLAGE" ∷
+    "2FA6          ; NFKC_CF; 91D1           # So       KANGXI RADICAL GOLD" ∷
+    "2FA7          ; NFKC_CF; 9577           # So       KANGXI RADICAL LONG" ∷
+    "2FA8          ; NFKC_CF; 9580           # So       KANGXI RADICAL GATE" ∷
+    "2FA9          ; NFKC_CF; 961C           # So       KANGXI RADICAL MOUND" ∷
+    "2FAA          ; NFKC_CF; 96B6           # So       KANGXI RADICAL SLAVE" ∷
+    "2FAB          ; NFKC_CF; 96B9           # So       KANGXI RADICAL SHORT TAILED BIRD" ∷
+    "2FAC          ; NFKC_CF; 96E8           # So       KANGXI RADICAL RAIN" ∷
+    "2FAD          ; NFKC_CF; 9751           # So       KANGXI RADICAL BLUE" ∷
+    "2FAE          ; NFKC_CF; 975E           # So       KANGXI RADICAL WRONG" ∷
+    "2FAF          ; NFKC_CF; 9762           # So       KANGXI RADICAL FACE" ∷
+    "2FB0          ; NFKC_CF; 9769           # So       KANGXI RADICAL LEATHER" ∷
+    "2FB1          ; NFKC_CF; 97CB           # So       KANGXI RADICAL TANNED LEATHER" ∷
+    "2FB2          ; NFKC_CF; 97ED           # So       KANGXI RADICAL LEEK" ∷
+    "2FB3          ; NFKC_CF; 97F3           # So       KANGXI RADICAL SOUND" ∷
+    "2FB4          ; NFKC_CF; 9801           # So       KANGXI RADICAL LEAF" ∷
+    "2FB5          ; NFKC_CF; 98A8           # So       KANGXI RADICAL WIND" ∷
+    "2FB6          ; NFKC_CF; 98DB           # So       KANGXI RADICAL FLY" ∷
+    "2FB7          ; NFKC_CF; 98DF           # So       KANGXI RADICAL EAT" ∷
+    "2FB8          ; NFKC_CF; 9996           # So       KANGXI RADICAL HEAD" ∷
+    "2FB9          ; NFKC_CF; 9999           # So       KANGXI RADICAL FRAGRANT" ∷
+    "2FBA          ; NFKC_CF; 99AC           # So       KANGXI RADICAL HORSE" ∷
+    "2FBB          ; NFKC_CF; 9AA8           # So       KANGXI RADICAL BONE" ∷
+    "2FBC          ; NFKC_CF; 9AD8           # So       KANGXI RADICAL TALL" ∷
+    "2FBD          ; NFKC_CF; 9ADF           # So       KANGXI RADICAL HAIR" ∷
+    "2FBE          ; NFKC_CF; 9B25           # So       KANGXI RADICAL FIGHT" ∷
+    "2FBF          ; NFKC_CF; 9B2F           # So       KANGXI RADICAL SACRIFICIAL WINE" ∷
+    "2FC0          ; NFKC_CF; 9B32           # So       KANGXI RADICAL CAULDRON" ∷
+    "2FC1          ; NFKC_CF; 9B3C           # So       KANGXI RADICAL GHOST" ∷
+    "2FC2          ; NFKC_CF; 9B5A           # So       KANGXI RADICAL FISH" ∷
+    "2FC3          ; NFKC_CF; 9CE5           # So       KANGXI RADICAL BIRD" ∷
+    "2FC4          ; NFKC_CF; 9E75           # So       KANGXI RADICAL SALT" ∷
+    "2FC5          ; NFKC_CF; 9E7F           # So       KANGXI RADICAL DEER" ∷
+    "2FC6          ; NFKC_CF; 9EA5           # So       KANGXI RADICAL WHEAT" ∷
+    "2FC7          ; NFKC_CF; 9EBB           # So       KANGXI RADICAL HEMP" ∷
+    "2FC8          ; NFKC_CF; 9EC3           # So       KANGXI RADICAL YELLOW" ∷
+    "2FC9          ; NFKC_CF; 9ECD           # So       KANGXI RADICAL MILLET" ∷
+    "2FCA          ; NFKC_CF; 9ED1           # So       KANGXI RADICAL BLACK" ∷
+    "2FCB          ; NFKC_CF; 9EF9           # So       KANGXI RADICAL EMBROIDERY" ∷
+    "2FCC          ; NFKC_CF; 9EFD           # So       KANGXI RADICAL FROG" ∷
+    "2FCD          ; NFKC_CF; 9F0E           # So       KANGXI RADICAL TRIPOD" ∷
+    "2FCE          ; NFKC_CF; 9F13           # So       KANGXI RADICAL DRUM" ∷
+    "2FCF          ; NFKC_CF; 9F20           # So       KANGXI RADICAL RAT" ∷
+    "2FD0          ; NFKC_CF; 9F3B           # So       KANGXI RADICAL NOSE" ∷
+    "2FD1          ; NFKC_CF; 9F4A           # So       KANGXI RADICAL EVEN" ∷
+    "2FD2          ; NFKC_CF; 9F52           # So       KANGXI RADICAL TOOTH" ∷
+    "2FD3          ; NFKC_CF; 9F8D           # So       KANGXI RADICAL DRAGON" ∷
+    "2FD4          ; NFKC_CF; 9F9C           # So       KANGXI RADICAL TURTLE" ∷
+    "2FD5          ; NFKC_CF; 9FA0           # So       KANGXI RADICAL FLUTE" ∷
+    "3000          ; NFKC_CF; 0020           # Zs       IDEOGRAPHIC SPACE" ∷
+    "3036          ; NFKC_CF; 3012           # So       CIRCLED POSTAL MARK" ∷
+    "3038          ; NFKC_CF; 5341           # Nl       HANGZHOU NUMERAL TEN" ∷
+    "3039          ; NFKC_CF; 5344           # Nl       HANGZHOU NUMERAL TWENTY" ∷
+    "303A          ; NFKC_CF; 5345           # Nl       HANGZHOU NUMERAL THIRTY" ∷
+    "309B          ; NFKC_CF; 0020 3099      # Sk       KATAKANA-HIRAGANA VOICED SOUND MARK" ∷
+    "309C          ; NFKC_CF; 0020 309A      # Sk       KATAKANA-HIRAGANA SEMI-VOICED SOUND MARK" ∷
+    "309F          ; NFKC_CF; 3088 308A      # Lo       HIRAGANA DIGRAPH YORI" ∷
+    "30FF          ; NFKC_CF; 30B3 30C8      # Lo       KATAKANA DIGRAPH KOTO" ∷
+    "3131          ; NFKC_CF; 1100           # Lo       HANGUL LETTER KIYEOK" ∷
+    "3132          ; NFKC_CF; 1101           # Lo       HANGUL LETTER SSANGKIYEOK" ∷
+    "3133          ; NFKC_CF; 11AA           # Lo       HANGUL LETTER KIYEOK-SIOS" ∷
+    "3134          ; NFKC_CF; 1102           # Lo       HANGUL LETTER NIEUN" ∷
+    "3135          ; NFKC_CF; 11AC           # Lo       HANGUL LETTER NIEUN-CIEUC" ∷
+    "3136          ; NFKC_CF; 11AD           # Lo       HANGUL LETTER NIEUN-HIEUH" ∷
+    "3137          ; NFKC_CF; 1103           # Lo       HANGUL LETTER TIKEUT" ∷
+    "3138          ; NFKC_CF; 1104           # Lo       HANGUL LETTER SSANGTIKEUT" ∷
+    "3139          ; NFKC_CF; 1105           # Lo       HANGUL LETTER RIEUL" ∷
+    "313A          ; NFKC_CF; 11B0           # Lo       HANGUL LETTER RIEUL-KIYEOK" ∷
+    "313B          ; NFKC_CF; 11B1           # Lo       HANGUL LETTER RIEUL-MIEUM" ∷
+    "313C          ; NFKC_CF; 11B2           # Lo       HANGUL LETTER RIEUL-PIEUP" ∷
+    "313D          ; NFKC_CF; 11B3           # Lo       HANGUL LETTER RIEUL-SIOS" ∷
+    "313E          ; NFKC_CF; 11B4           # Lo       HANGUL LETTER RIEUL-THIEUTH" ∷
+    "313F          ; NFKC_CF; 11B5           # Lo       HANGUL LETTER RIEUL-PHIEUPH" ∷
+    "3140          ; NFKC_CF; 111A           # Lo       HANGUL LETTER RIEUL-HIEUH" ∷
+    "3141          ; NFKC_CF; 1106           # Lo       HANGUL LETTER MIEUM" ∷
+    "3142          ; NFKC_CF; 1107           # Lo       HANGUL LETTER PIEUP" ∷
+    "3143          ; NFKC_CF; 1108           # Lo       HANGUL LETTER SSANGPIEUP" ∷
+    "3144          ; NFKC_CF; 1121           # Lo       HANGUL LETTER PIEUP-SIOS" ∷
+    "3145          ; NFKC_CF; 1109           # Lo       HANGUL LETTER SIOS" ∷
+    "3146          ; NFKC_CF; 110A           # Lo       HANGUL LETTER SSANGSIOS" ∷
+    "3147          ; NFKC_CF; 110B           # Lo       HANGUL LETTER IEUNG" ∷
+    "3148          ; NFKC_CF; 110C           # Lo       HANGUL LETTER CIEUC" ∷
+    "3149          ; NFKC_CF; 110D           # Lo       HANGUL LETTER SSANGCIEUC" ∷
+    "314A          ; NFKC_CF; 110E           # Lo       HANGUL LETTER CHIEUCH" ∷
+    "314B          ; NFKC_CF; 110F           # Lo       HANGUL LETTER KHIEUKH" ∷
+    "314C          ; NFKC_CF; 1110           # Lo       HANGUL LETTER THIEUTH" ∷
+    "314D          ; NFKC_CF; 1111           # Lo       HANGUL LETTER PHIEUPH" ∷
+    "314E          ; NFKC_CF; 1112           # Lo       HANGUL LETTER HIEUH" ∷
+    "314F          ; NFKC_CF; 1161           # Lo       HANGUL LETTER A" ∷
+    "3150          ; NFKC_CF; 1162           # Lo       HANGUL LETTER AE" ∷
+    "3151          ; NFKC_CF; 1163           # Lo       HANGUL LETTER YA" ∷
+    "3152          ; NFKC_CF; 1164           # Lo       HANGUL LETTER YAE" ∷
+    "3153          ; NFKC_CF; 1165           # Lo       HANGUL LETTER EO" ∷
+    "3154          ; NFKC_CF; 1166           # Lo       HANGUL LETTER E" ∷
+    "3155          ; NFKC_CF; 1167           # Lo       HANGUL LETTER YEO" ∷
+    "3156          ; NFKC_CF; 1168           # Lo       HANGUL LETTER YE" ∷
+    "3157          ; NFKC_CF; 1169           # Lo       HANGUL LETTER O" ∷
+    "3158          ; NFKC_CF; 116A           # Lo       HANGUL LETTER WA" ∷
+    "3159          ; NFKC_CF; 116B           # Lo       HANGUL LETTER WAE" ∷
+    "315A          ; NFKC_CF; 116C           # Lo       HANGUL LETTER OE" ∷
+    "315B          ; NFKC_CF; 116D           # Lo       HANGUL LETTER YO" ∷
+    "315C          ; NFKC_CF; 116E           # Lo       HANGUL LETTER U" ∷
+    "315D          ; NFKC_CF; 116F           # Lo       HANGUL LETTER WEO" ∷
+    "315E          ; NFKC_CF; 1170           # Lo       HANGUL LETTER WE" ∷
+    "315F          ; NFKC_CF; 1171           # Lo       HANGUL LETTER WI" ∷
+    "3160          ; NFKC_CF; 1172           # Lo       HANGUL LETTER YU" ∷
+    "3161          ; NFKC_CF; 1173           # Lo       HANGUL LETTER EU" ∷
+    "3162          ; NFKC_CF; 1174           # Lo       HANGUL LETTER YI" ∷
+    "3163          ; NFKC_CF; 1175           # Lo       HANGUL LETTER I" ∷
+    "3164          ; NFKC_CF;                # Lo       HANGUL FILLER" ∷
+    "3165          ; NFKC_CF; 1114           # Lo       HANGUL LETTER SSANGNIEUN" ∷
+    "3166          ; NFKC_CF; 1115           # Lo       HANGUL LETTER NIEUN-TIKEUT" ∷
+    "3167          ; NFKC_CF; 11C7           # Lo       HANGUL LETTER NIEUN-SIOS" ∷
+    "3168          ; NFKC_CF; 11C8           # Lo       HANGUL LETTER NIEUN-PANSIOS" ∷
+    "3169          ; NFKC_CF; 11CC           # Lo       HANGUL LETTER RIEUL-KIYEOK-SIOS" ∷
+    "316A          ; NFKC_CF; 11CE           # Lo       HANGUL LETTER RIEUL-TIKEUT" ∷
+    "316B          ; NFKC_CF; 11D3           # Lo       HANGUL LETTER RIEUL-PIEUP-SIOS" ∷
+    "316C          ; NFKC_CF; 11D7           # Lo       HANGUL LETTER RIEUL-PANSIOS" ∷
+    "316D          ; NFKC_CF; 11D9           # Lo       HANGUL LETTER RIEUL-YEORINHIEUH" ∷
+    "316E          ; NFKC_CF; 111C           # Lo       HANGUL LETTER MIEUM-PIEUP" ∷
+    "316F          ; NFKC_CF; 11DD           # Lo       HANGUL LETTER MIEUM-SIOS" ∷
+    "3170          ; NFKC_CF; 11DF           # Lo       HANGUL LETTER MIEUM-PANSIOS" ∷
+    "3171          ; NFKC_CF; 111D           # Lo       HANGUL LETTER KAPYEOUNMIEUM" ∷
+    "3172          ; NFKC_CF; 111E           # Lo       HANGUL LETTER PIEUP-KIYEOK" ∷
+    "3173          ; NFKC_CF; 1120           # Lo       HANGUL LETTER PIEUP-TIKEUT" ∷
+    "3174          ; NFKC_CF; 1122           # Lo       HANGUL LETTER PIEUP-SIOS-KIYEOK" ∷
+    "3175          ; NFKC_CF; 1123           # Lo       HANGUL LETTER PIEUP-SIOS-TIKEUT" ∷
+    "3176          ; NFKC_CF; 1127           # Lo       HANGUL LETTER PIEUP-CIEUC" ∷
+    "3177          ; NFKC_CF; 1129           # Lo       HANGUL LETTER PIEUP-THIEUTH" ∷
+    "3178          ; NFKC_CF; 112B           # Lo       HANGUL LETTER KAPYEOUNPIEUP" ∷
+    "3179          ; NFKC_CF; 112C           # Lo       HANGUL LETTER KAPYEOUNSSANGPIEUP" ∷
+    "317A          ; NFKC_CF; 112D           # Lo       HANGUL LETTER SIOS-KIYEOK" ∷
+    "317B          ; NFKC_CF; 112E           # Lo       HANGUL LETTER SIOS-NIEUN" ∷
+    "317C          ; NFKC_CF; 112F           # Lo       HANGUL LETTER SIOS-TIKEUT" ∷
+    "317D          ; NFKC_CF; 1132           # Lo       HANGUL LETTER SIOS-PIEUP" ∷
+    "317E          ; NFKC_CF; 1136           # Lo       HANGUL LETTER SIOS-CIEUC" ∷
+    "317F          ; NFKC_CF; 1140           # Lo       HANGUL LETTER PANSIOS" ∷
+    "3180          ; NFKC_CF; 1147           # Lo       HANGUL LETTER SSANGIEUNG" ∷
+    "3181          ; NFKC_CF; 114C           # Lo       HANGUL LETTER YESIEUNG" ∷
+    "3182          ; NFKC_CF; 11F1           # Lo       HANGUL LETTER YESIEUNG-SIOS" ∷
+    "3183          ; NFKC_CF; 11F2           # Lo       HANGUL LETTER YESIEUNG-PANSIOS" ∷
+    "3184          ; NFKC_CF; 1157           # Lo       HANGUL LETTER KAPYEOUNPHIEUPH" ∷
+    "3185          ; NFKC_CF; 1158           # Lo       HANGUL LETTER SSANGHIEUH" ∷
+    "3186          ; NFKC_CF; 1159           # Lo       HANGUL LETTER YEORINHIEUH" ∷
+    "3187          ; NFKC_CF; 1184           # Lo       HANGUL LETTER YO-YA" ∷
+    "3188          ; NFKC_CF; 1185           # Lo       HANGUL LETTER YO-YAE" ∷
+    "3189          ; NFKC_CF; 1188           # Lo       HANGUL LETTER YO-I" ∷
+    "318A          ; NFKC_CF; 1191           # Lo       HANGUL LETTER YU-YEO" ∷
+    "318B          ; NFKC_CF; 1192           # Lo       HANGUL LETTER YU-YE" ∷
+    "318C          ; NFKC_CF; 1194           # Lo       HANGUL LETTER YU-I" ∷
+    "318D          ; NFKC_CF; 119E           # Lo       HANGUL LETTER ARAEA" ∷
+    "318E          ; NFKC_CF; 11A1           # Lo       HANGUL LETTER ARAEAE" ∷
+    "3192          ; NFKC_CF; 4E00           # No       IDEOGRAPHIC ANNOTATION ONE MARK" ∷
+    "3193          ; NFKC_CF; 4E8C           # No       IDEOGRAPHIC ANNOTATION TWO MARK" ∷
+    "3194          ; NFKC_CF; 4E09           # No       IDEOGRAPHIC ANNOTATION THREE MARK" ∷
+    "3195          ; NFKC_CF; 56DB           # No       IDEOGRAPHIC ANNOTATION FOUR MARK" ∷
+    "3196          ; NFKC_CF; 4E0A           # So       IDEOGRAPHIC ANNOTATION TOP MARK" ∷
+    "3197          ; NFKC_CF; 4E2D           # So       IDEOGRAPHIC ANNOTATION MIDDLE MARK" ∷
+    "3198          ; NFKC_CF; 4E0B           # So       IDEOGRAPHIC ANNOTATION BOTTOM MARK" ∷
+    "3199          ; NFKC_CF; 7532           # So       IDEOGRAPHIC ANNOTATION FIRST MARK" ∷
+    "319A          ; NFKC_CF; 4E59           # So       IDEOGRAPHIC ANNOTATION SECOND MARK" ∷
+    "319B          ; NFKC_CF; 4E19           # So       IDEOGRAPHIC ANNOTATION THIRD MARK" ∷
+    "319C          ; NFKC_CF; 4E01           # So       IDEOGRAPHIC ANNOTATION FOURTH MARK" ∷
+    "319D          ; NFKC_CF; 5929           # So       IDEOGRAPHIC ANNOTATION HEAVEN MARK" ∷
+    "319E          ; NFKC_CF; 5730           # So       IDEOGRAPHIC ANNOTATION EARTH MARK" ∷
+    "319F          ; NFKC_CF; 4EBA           # So       IDEOGRAPHIC ANNOTATION MAN MARK" ∷
+    "3200          ; NFKC_CF; 0028 1100 0029 # So       PARENTHESIZED HANGUL KIYEOK" ∷
+    "3201          ; NFKC_CF; 0028 1102 0029 # So       PARENTHESIZED HANGUL NIEUN" ∷
+    "3202          ; NFKC_CF; 0028 1103 0029 # So       PARENTHESIZED HANGUL TIKEUT" ∷
+    "3203          ; NFKC_CF; 0028 1105 0029 # So       PARENTHESIZED HANGUL RIEUL" ∷
+    "3204          ; NFKC_CF; 0028 1106 0029 # So       PARENTHESIZED HANGUL MIEUM" ∷
+    "3205          ; NFKC_CF; 0028 1107 0029 # So       PARENTHESIZED HANGUL PIEUP" ∷
+    "3206          ; NFKC_CF; 0028 1109 0029 # So       PARENTHESIZED HANGUL SIOS" ∷
+    "3207          ; NFKC_CF; 0028 110B 0029 # So       PARENTHESIZED HANGUL IEUNG" ∷
+    "3208          ; NFKC_CF; 0028 110C 0029 # So       PARENTHESIZED HANGUL CIEUC" ∷
+    "3209          ; NFKC_CF; 0028 110E 0029 # So       PARENTHESIZED HANGUL CHIEUCH" ∷
+    "320A          ; NFKC_CF; 0028 110F 0029 # So       PARENTHESIZED HANGUL KHIEUKH" ∷
+    "320B          ; NFKC_CF; 0028 1110 0029 # So       PARENTHESIZED HANGUL THIEUTH" ∷
+    "320C          ; NFKC_CF; 0028 1111 0029 # So       PARENTHESIZED HANGUL PHIEUPH" ∷
+    "320D          ; NFKC_CF; 0028 1112 0029 # So       PARENTHESIZED HANGUL HIEUH" ∷
+    "320E          ; NFKC_CF; 0028 AC00 0029 # So       PARENTHESIZED HANGUL KIYEOK A" ∷
+    "320F          ; NFKC_CF; 0028 B098 0029 # So       PARENTHESIZED HANGUL NIEUN A" ∷
+    "3210          ; NFKC_CF; 0028 B2E4 0029 # So       PARENTHESIZED HANGUL TIKEUT A" ∷
+    "3211          ; NFKC_CF; 0028 B77C 0029 # So       PARENTHESIZED HANGUL RIEUL A" ∷
+    "3212          ; NFKC_CF; 0028 B9C8 0029 # So       PARENTHESIZED HANGUL MIEUM A" ∷
+    "3213          ; NFKC_CF; 0028 BC14 0029 # So       PARENTHESIZED HANGUL PIEUP A" ∷
+    "3214          ; NFKC_CF; 0028 C0AC 0029 # So       PARENTHESIZED HANGUL SIOS A" ∷
+    "3215          ; NFKC_CF; 0028 C544 0029 # So       PARENTHESIZED HANGUL IEUNG A" ∷
+    "3216          ; NFKC_CF; 0028 C790 0029 # So       PARENTHESIZED HANGUL CIEUC A" ∷
+    "3217          ; NFKC_CF; 0028 CC28 0029 # So       PARENTHESIZED HANGUL CHIEUCH A" ∷
+    "3218          ; NFKC_CF; 0028 CE74 0029 # So       PARENTHESIZED HANGUL KHIEUKH A" ∷
+    "3219          ; NFKC_CF; 0028 D0C0 0029 # So       PARENTHESIZED HANGUL THIEUTH A" ∷
+    "321A          ; NFKC_CF; 0028 D30C 0029 # So       PARENTHESIZED HANGUL PHIEUPH A" ∷
+    "321B          ; NFKC_CF; 0028 D558 0029 # So       PARENTHESIZED HANGUL HIEUH A" ∷
+    "321C          ; NFKC_CF; 0028 C8FC 0029 # So       PARENTHESIZED HANGUL CIEUC U" ∷
+    "321D          ; NFKC_CF; 0028 C624 C804 0029 #So   PARENTHESIZED KOREAN CHARACTER OJEON" ∷
+    "321E          ; NFKC_CF; 0028 C624 D6C4 0029 #So   PARENTHESIZED KOREAN CHARACTER O HU" ∷
+    "3220          ; NFKC_CF; 0028 4E00 0029 # No       PARENTHESIZED IDEOGRAPH ONE" ∷
+    "3221          ; NFKC_CF; 0028 4E8C 0029 # No       PARENTHESIZED IDEOGRAPH TWO" ∷
+    "3222          ; NFKC_CF; 0028 4E09 0029 # No       PARENTHESIZED IDEOGRAPH THREE" ∷
+    "3223          ; NFKC_CF; 0028 56DB 0029 # No       PARENTHESIZED IDEOGRAPH FOUR" ∷
+    "3224          ; NFKC_CF; 0028 4E94 0029 # No       PARENTHESIZED IDEOGRAPH FIVE" ∷
+    "3225          ; NFKC_CF; 0028 516D 0029 # No       PARENTHESIZED IDEOGRAPH SIX" ∷
+    "3226          ; NFKC_CF; 0028 4E03 0029 # No       PARENTHESIZED IDEOGRAPH SEVEN" ∷
+    "3227          ; NFKC_CF; 0028 516B 0029 # No       PARENTHESIZED IDEOGRAPH EIGHT" ∷
+    "3228          ; NFKC_CF; 0028 4E5D 0029 # No       PARENTHESIZED IDEOGRAPH NINE" ∷
+    "3229          ; NFKC_CF; 0028 5341 0029 # No       PARENTHESIZED IDEOGRAPH TEN" ∷
+    "322A          ; NFKC_CF; 0028 6708 0029 # So       PARENTHESIZED IDEOGRAPH MOON" ∷
+    "322B          ; NFKC_CF; 0028 706B 0029 # So       PARENTHESIZED IDEOGRAPH FIRE" ∷
+    "322C          ; NFKC_CF; 0028 6C34 0029 # So       PARENTHESIZED IDEOGRAPH WATER" ∷
+    "322D          ; NFKC_CF; 0028 6728 0029 # So       PARENTHESIZED IDEOGRAPH WOOD" ∷
+    "322E          ; NFKC_CF; 0028 91D1 0029 # So       PARENTHESIZED IDEOGRAPH METAL" ∷
+    "322F          ; NFKC_CF; 0028 571F 0029 # So       PARENTHESIZED IDEOGRAPH EARTH" ∷
+    "3230          ; NFKC_CF; 0028 65E5 0029 # So       PARENTHESIZED IDEOGRAPH SUN" ∷
+    "3231          ; NFKC_CF; 0028 682A 0029 # So       PARENTHESIZED IDEOGRAPH STOCK" ∷
+    "3232          ; NFKC_CF; 0028 6709 0029 # So       PARENTHESIZED IDEOGRAPH HAVE" ∷
+    "3233          ; NFKC_CF; 0028 793E 0029 # So       PARENTHESIZED IDEOGRAPH SOCIETY" ∷
+    "3234          ; NFKC_CF; 0028 540D 0029 # So       PARENTHESIZED IDEOGRAPH NAME" ∷
+    "3235          ; NFKC_CF; 0028 7279 0029 # So       PARENTHESIZED IDEOGRAPH SPECIAL" ∷
+    "3236          ; NFKC_CF; 0028 8CA1 0029 # So       PARENTHESIZED IDEOGRAPH FINANCIAL" ∷
+    "3237          ; NFKC_CF; 0028 795D 0029 # So       PARENTHESIZED IDEOGRAPH CONGRATULATION" ∷
+    "3238          ; NFKC_CF; 0028 52B4 0029 # So       PARENTHESIZED IDEOGRAPH LABOR" ∷
+    "3239          ; NFKC_CF; 0028 4EE3 0029 # So       PARENTHESIZED IDEOGRAPH REPRESENT" ∷
+    "323A          ; NFKC_CF; 0028 547C 0029 # So       PARENTHESIZED IDEOGRAPH CALL" ∷
+    "323B          ; NFKC_CF; 0028 5B66 0029 # So       PARENTHESIZED IDEOGRAPH STUDY" ∷
+    "323C          ; NFKC_CF; 0028 76E3 0029 # So       PARENTHESIZED IDEOGRAPH SUPERVISE" ∷
+    "323D          ; NFKC_CF; 0028 4F01 0029 # So       PARENTHESIZED IDEOGRAPH ENTERPRISE" ∷
+    "323E          ; NFKC_CF; 0028 8CC7 0029 # So       PARENTHESIZED IDEOGRAPH RESOURCE" ∷
+    "323F          ; NFKC_CF; 0028 5354 0029 # So       PARENTHESIZED IDEOGRAPH ALLIANCE" ∷
+    "3240          ; NFKC_CF; 0028 796D 0029 # So       PARENTHESIZED IDEOGRAPH FESTIVAL" ∷
+    "3241          ; NFKC_CF; 0028 4F11 0029 # So       PARENTHESIZED IDEOGRAPH REST" ∷
+    "3242          ; NFKC_CF; 0028 81EA 0029 # So       PARENTHESIZED IDEOGRAPH SELF" ∷
+    "3243          ; NFKC_CF; 0028 81F3 0029 # So       PARENTHESIZED IDEOGRAPH REACH" ∷
+    "3244          ; NFKC_CF; 554F           # So       CIRCLED IDEOGRAPH QUESTION" ∷
+    "3245          ; NFKC_CF; 5E7C           # So       CIRCLED IDEOGRAPH KINDERGARTEN" ∷
+    "3246          ; NFKC_CF; 6587           # So       CIRCLED IDEOGRAPH SCHOOL" ∷
+    "3247          ; NFKC_CF; 7B8F           # So       CIRCLED IDEOGRAPH KOTO" ∷
+    "3250          ; NFKC_CF; 0070 0074 0065 # So       PARTNERSHIP SIGN" ∷
+    "3251          ; NFKC_CF; 0032 0031      # No       CIRCLED NUMBER TWENTY ONE" ∷
+    "3252          ; NFKC_CF; 0032 0032      # No       CIRCLED NUMBER TWENTY TWO" ∷
+    "3253          ; NFKC_CF; 0032 0033      # No       CIRCLED NUMBER TWENTY THREE" ∷
+    "3254          ; NFKC_CF; 0032 0034      # No       CIRCLED NUMBER TWENTY FOUR" ∷
+    "3255          ; NFKC_CF; 0032 0035      # No       CIRCLED NUMBER TWENTY FIVE" ∷
+    "3256          ; NFKC_CF; 0032 0036      # No       CIRCLED NUMBER TWENTY SIX" ∷
+    "3257          ; NFKC_CF; 0032 0037      # No       CIRCLED NUMBER TWENTY SEVEN" ∷
+    "3258          ; NFKC_CF; 0032 0038      # No       CIRCLED NUMBER TWENTY EIGHT" ∷
+    "3259          ; NFKC_CF; 0032 0039      # No       CIRCLED NUMBER TWENTY NINE" ∷
+    "325A          ; NFKC_CF; 0033 0030      # No       CIRCLED NUMBER THIRTY" ∷
+    "325B          ; NFKC_CF; 0033 0031      # No       CIRCLED NUMBER THIRTY ONE" ∷
+    "325C          ; NFKC_CF; 0033 0032      # No       CIRCLED NUMBER THIRTY TWO" ∷
+    "325D          ; NFKC_CF; 0033 0033      # No       CIRCLED NUMBER THIRTY THREE" ∷
+    "325E          ; NFKC_CF; 0033 0034      # No       CIRCLED NUMBER THIRTY FOUR" ∷
+    "325F          ; NFKC_CF; 0033 0035      # No       CIRCLED NUMBER THIRTY FIVE" ∷
+    "3260          ; NFKC_CF; 1100           # So       CIRCLED HANGUL KIYEOK" ∷
+    "3261          ; NFKC_CF; 1102           # So       CIRCLED HANGUL NIEUN" ∷
+    "3262          ; NFKC_CF; 1103           # So       CIRCLED HANGUL TIKEUT" ∷
+    "3263          ; NFKC_CF; 1105           # So       CIRCLED HANGUL RIEUL" ∷
+    "3264          ; NFKC_CF; 1106           # So       CIRCLED HANGUL MIEUM" ∷
+    "3265          ; NFKC_CF; 1107           # So       CIRCLED HANGUL PIEUP" ∷
+    "3266          ; NFKC_CF; 1109           # So       CIRCLED HANGUL SIOS" ∷
+    "3267          ; NFKC_CF; 110B           # So       CIRCLED HANGUL IEUNG" ∷
+    "3268          ; NFKC_CF; 110C           # So       CIRCLED HANGUL CIEUC" ∷
+    "3269          ; NFKC_CF; 110E           # So       CIRCLED HANGUL CHIEUCH" ∷
+    "326A          ; NFKC_CF; 110F           # So       CIRCLED HANGUL KHIEUKH" ∷
+    "326B          ; NFKC_CF; 1110           # So       CIRCLED HANGUL THIEUTH" ∷
+    "326C          ; NFKC_CF; 1111           # So       CIRCLED HANGUL PHIEUPH" ∷
+    "326D          ; NFKC_CF; 1112           # So       CIRCLED HANGUL HIEUH" ∷
+    "326E          ; NFKC_CF; AC00           # So       CIRCLED HANGUL KIYEOK A" ∷
+    "326F          ; NFKC_CF; B098           # So       CIRCLED HANGUL NIEUN A" ∷
+    "3270          ; NFKC_CF; B2E4           # So       CIRCLED HANGUL TIKEUT A" ∷
+    "3271          ; NFKC_CF; B77C           # So       CIRCLED HANGUL RIEUL A" ∷
+    "3272          ; NFKC_CF; B9C8           # So       CIRCLED HANGUL MIEUM A" ∷
+    "3273          ; NFKC_CF; BC14           # So       CIRCLED HANGUL PIEUP A" ∷
+    "3274          ; NFKC_CF; C0AC           # So       CIRCLED HANGUL SIOS A" ∷
+    "3275          ; NFKC_CF; C544           # So       CIRCLED HANGUL IEUNG A" ∷
+    "3276          ; NFKC_CF; C790           # So       CIRCLED HANGUL CIEUC A" ∷
+    "3277          ; NFKC_CF; CC28           # So       CIRCLED HANGUL CHIEUCH A" ∷
+    "3278          ; NFKC_CF; CE74           # So       CIRCLED HANGUL KHIEUKH A" ∷
+    "3279          ; NFKC_CF; D0C0           # So       CIRCLED HANGUL THIEUTH A" ∷
+    "327A          ; NFKC_CF; D30C           # So       CIRCLED HANGUL PHIEUPH A" ∷
+    "327B          ; NFKC_CF; D558           # So       CIRCLED HANGUL HIEUH A" ∷
+    "327C          ; NFKC_CF; CC38 ACE0      # So       CIRCLED KOREAN CHARACTER CHAMKO" ∷
+    "327D          ; NFKC_CF; C8FC C758      # So       CIRCLED KOREAN CHARACTER JUEUI" ∷
+    "327E          ; NFKC_CF; C6B0           # So       CIRCLED HANGUL IEUNG U" ∷
+    "3280          ; NFKC_CF; 4E00           # No       CIRCLED IDEOGRAPH ONE" ∷
+    "3281          ; NFKC_CF; 4E8C           # No       CIRCLED IDEOGRAPH TWO" ∷
+    "3282          ; NFKC_CF; 4E09           # No       CIRCLED IDEOGRAPH THREE" ∷
+    "3283          ; NFKC_CF; 56DB           # No       CIRCLED IDEOGRAPH FOUR" ∷
+    "3284          ; NFKC_CF; 4E94           # No       CIRCLED IDEOGRAPH FIVE" ∷
+    "3285          ; NFKC_CF; 516D           # No       CIRCLED IDEOGRAPH SIX" ∷
+    "3286          ; NFKC_CF; 4E03           # No       CIRCLED IDEOGRAPH SEVEN" ∷
+    "3287          ; NFKC_CF; 516B           # No       CIRCLED IDEOGRAPH EIGHT" ∷
+    "3288          ; NFKC_CF; 4E5D           # No       CIRCLED IDEOGRAPH NINE" ∷
+    "3289          ; NFKC_CF; 5341           # No       CIRCLED IDEOGRAPH TEN" ∷
+    "328A          ; NFKC_CF; 6708           # So       CIRCLED IDEOGRAPH MOON" ∷
+    "328B          ; NFKC_CF; 706B           # So       CIRCLED IDEOGRAPH FIRE" ∷
+    "328C          ; NFKC_CF; 6C34           # So       CIRCLED IDEOGRAPH WATER" ∷
+    "328D          ; NFKC_CF; 6728           # So       CIRCLED IDEOGRAPH WOOD" ∷
+    "328E          ; NFKC_CF; 91D1           # So       CIRCLED IDEOGRAPH METAL" ∷
+    "328F          ; NFKC_CF; 571F           # So       CIRCLED IDEOGRAPH EARTH" ∷
+    "3290          ; NFKC_CF; 65E5           # So       CIRCLED IDEOGRAPH SUN" ∷
+    "3291          ; NFKC_CF; 682A           # So       CIRCLED IDEOGRAPH STOCK" ∷
+    "3292          ; NFKC_CF; 6709           # So       CIRCLED IDEOGRAPH HAVE" ∷
+    "3293          ; NFKC_CF; 793E           # So       CIRCLED IDEOGRAPH SOCIETY" ∷
+    "3294          ; NFKC_CF; 540D           # So       CIRCLED IDEOGRAPH NAME" ∷
+    "3295          ; NFKC_CF; 7279           # So       CIRCLED IDEOGRAPH SPECIAL" ∷
+    "3296          ; NFKC_CF; 8CA1           # So       CIRCLED IDEOGRAPH FINANCIAL" ∷
+    "3297          ; NFKC_CF; 795D           # So       CIRCLED IDEOGRAPH CONGRATULATION" ∷
+    "3298          ; NFKC_CF; 52B4           # So       CIRCLED IDEOGRAPH LABOR" ∷
+    "3299          ; NFKC_CF; 79D8           # So       CIRCLED IDEOGRAPH SECRET" ∷
+    "329A          ; NFKC_CF; 7537           # So       CIRCLED IDEOGRAPH MALE" ∷
+    "329B          ; NFKC_CF; 5973           # So       CIRCLED IDEOGRAPH FEMALE" ∷
+    "329C          ; NFKC_CF; 9069           # So       CIRCLED IDEOGRAPH SUITABLE" ∷
+    "329D          ; NFKC_CF; 512A           # So       CIRCLED IDEOGRAPH EXCELLENT" ∷
+    "329E          ; NFKC_CF; 5370           # So       CIRCLED IDEOGRAPH PRINT" ∷
+    "329F          ; NFKC_CF; 6CE8           # So       CIRCLED IDEOGRAPH ATTENTION" ∷
+    "32A0          ; NFKC_CF; 9805           # So       CIRCLED IDEOGRAPH ITEM" ∷
+    "32A1          ; NFKC_CF; 4F11           # So       CIRCLED IDEOGRAPH REST" ∷
+    "32A2          ; NFKC_CF; 5199           # So       CIRCLED IDEOGRAPH COPY" ∷
+    "32A3          ; NFKC_CF; 6B63           # So       CIRCLED IDEOGRAPH CORRECT" ∷
+    "32A4          ; NFKC_CF; 4E0A           # So       CIRCLED IDEOGRAPH HIGH" ∷
+    "32A5          ; NFKC_CF; 4E2D           # So       CIRCLED IDEOGRAPH CENTRE" ∷
+    "32A6          ; NFKC_CF; 4E0B           # So       CIRCLED IDEOGRAPH LOW" ∷
+    "32A7          ; NFKC_CF; 5DE6           # So       CIRCLED IDEOGRAPH LEFT" ∷
+    "32A8          ; NFKC_CF; 53F3           # So       CIRCLED IDEOGRAPH RIGHT" ∷
+    "32A9          ; NFKC_CF; 533B           # So       CIRCLED IDEOGRAPH MEDICINE" ∷
+    "32AA          ; NFKC_CF; 5B97           # So       CIRCLED IDEOGRAPH RELIGION" ∷
+    "32AB          ; NFKC_CF; 5B66           # So       CIRCLED IDEOGRAPH STUDY" ∷
+    "32AC          ; NFKC_CF; 76E3           # So       CIRCLED IDEOGRAPH SUPERVISE" ∷
+    "32AD          ; NFKC_CF; 4F01           # So       CIRCLED IDEOGRAPH ENTERPRISE" ∷
+    "32AE          ; NFKC_CF; 8CC7           # So       CIRCLED IDEOGRAPH RESOURCE" ∷
+    []

@@ -1,0 +1,1007 @@
+-- DerivedNormalizationProps.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "10588         ; NFKC_CF; 105AF          # L&       VITHKUQI CAPITAL LETTER PE" ∷
+    "10589         ; NFKC_CF; 105B0          # L&       VITHKUQI CAPITAL LETTER QA" ∷
+    "1058A         ; NFKC_CF; 105B1          # L&       VITHKUQI CAPITAL LETTER RE" ∷
+    "1058C         ; NFKC_CF; 105B3          # L&       VITHKUQI CAPITAL LETTER SE" ∷
+    "1058D         ; NFKC_CF; 105B4          # L&       VITHKUQI CAPITAL LETTER SHE" ∷
+    "1058E         ; NFKC_CF; 105B5          # L&       VITHKUQI CAPITAL LETTER TE" ∷
+    "1058F         ; NFKC_CF; 105B6          # L&       VITHKUQI CAPITAL LETTER THE" ∷
+    "10590         ; NFKC_CF; 105B7          # L&       VITHKUQI CAPITAL LETTER U" ∷
+    "10591         ; NFKC_CF; 105B8          # L&       VITHKUQI CAPITAL LETTER VE" ∷
+    "10592         ; NFKC_CF; 105B9          # L&       VITHKUQI CAPITAL LETTER XE" ∷
+    "10594         ; NFKC_CF; 105BB          # L&       VITHKUQI CAPITAL LETTER Y" ∷
+    "10595         ; NFKC_CF; 105BC          # L&       VITHKUQI CAPITAL LETTER ZE" ∷
+    "10781         ; NFKC_CF; 02D0           # Lm       MODIFIER LETTER SUPERSCRIPT TRIANGULAR COLON" ∷
+    "10782         ; NFKC_CF; 02D1           # Lm       MODIFIER LETTER SUPERSCRIPT HALF TRIANGULAR COLON" ∷
+    "10783         ; NFKC_CF; 00E6           # Lm       MODIFIER LETTER SMALL AE" ∷
+    "10784         ; NFKC_CF; 0299           # Lm       MODIFIER LETTER SMALL CAPITAL B" ∷
+    "10785         ; NFKC_CF; 0253           # Lm       MODIFIER LETTER SMALL B WITH HOOK" ∷
+    "10787         ; NFKC_CF; 02A3           # Lm       MODIFIER LETTER SMALL DZ DIGRAPH" ∷
+    "10788         ; NFKC_CF; AB66           # Lm       MODIFIER LETTER SMALL DZ DIGRAPH WITH RETROFLEX HOOK" ∷
+    "10789         ; NFKC_CF; 02A5           # Lm       MODIFIER LETTER SMALL DZ DIGRAPH WITH CURL" ∷
+    "1078A         ; NFKC_CF; 02A4           # Lm       MODIFIER LETTER SMALL DEZH DIGRAPH" ∷
+    "1078B         ; NFKC_CF; 0256           # Lm       MODIFIER LETTER SMALL D WITH TAIL" ∷
+    "1078C         ; NFKC_CF; 0257           # Lm       MODIFIER LETTER SMALL D WITH HOOK" ∷
+    "1078D         ; NFKC_CF; 1D91           # Lm       MODIFIER LETTER SMALL D WITH HOOK AND TAIL" ∷
+    "1078E         ; NFKC_CF; 0258           # Lm       MODIFIER LETTER SMALL REVERSED E" ∷
+    "1078F         ; NFKC_CF; 025E           # Lm       MODIFIER LETTER SMALL CLOSED REVERSED OPEN E" ∷
+    "10790         ; NFKC_CF; 02A9           # Lm       MODIFIER LETTER SMALL FENG DIGRAPH" ∷
+    "10791         ; NFKC_CF; 0264           # Lm       MODIFIER LETTER SMALL RAMS HORN" ∷
+    "10792         ; NFKC_CF; 0262           # Lm       MODIFIER LETTER SMALL CAPITAL G" ∷
+    "10793         ; NFKC_CF; 0260           # Lm       MODIFIER LETTER SMALL G WITH HOOK" ∷
+    "10794         ; NFKC_CF; 029B           # Lm       MODIFIER LETTER SMALL CAPITAL G WITH HOOK" ∷
+    "10795         ; NFKC_CF; 0127           # Lm       MODIFIER LETTER SMALL H WITH STROKE" ∷
+    "10796         ; NFKC_CF; 029C           # Lm       MODIFIER LETTER SMALL CAPITAL H" ∷
+    "10797         ; NFKC_CF; 0267           # Lm       MODIFIER LETTER SMALL HENG WITH HOOK" ∷
+    "10798         ; NFKC_CF; 0284           # Lm       MODIFIER LETTER SMALL DOTLESS J WITH STROKE AND HOOK" ∷
+    "10799         ; NFKC_CF; 02AA           # Lm       MODIFIER LETTER SMALL LS DIGRAPH" ∷
+    "1079A         ; NFKC_CF; 02AB           # Lm       MODIFIER LETTER SMALL LZ DIGRAPH" ∷
+    "1079B         ; NFKC_CF; 026C           # Lm       MODIFIER LETTER SMALL L WITH BELT" ∷
+    "1079C         ; NFKC_CF; 1DF04          # Lm       MODIFIER LETTER SMALL CAPITAL L WITH BELT" ∷
+    "1079D         ; NFKC_CF; A78E           # Lm       MODIFIER LETTER SMALL L WITH RETROFLEX HOOK AND BELT" ∷
+    "1079E         ; NFKC_CF; 026E           # Lm       MODIFIER LETTER SMALL LEZH" ∷
+    "1079F         ; NFKC_CF; 1DF05          # Lm       MODIFIER LETTER SMALL LEZH WITH RETROFLEX HOOK" ∷
+    "107A0         ; NFKC_CF; 028E           # Lm       MODIFIER LETTER SMALL TURNED Y" ∷
+    "107A1         ; NFKC_CF; 1DF06          # Lm       MODIFIER LETTER SMALL TURNED Y WITH BELT" ∷
+    "107A2         ; NFKC_CF; 00F8           # Lm       MODIFIER LETTER SMALL O WITH STROKE" ∷
+    "107A3         ; NFKC_CF; 0276           # Lm       MODIFIER LETTER SMALL CAPITAL OE" ∷
+    "107A4         ; NFKC_CF; 0277           # Lm       MODIFIER LETTER SMALL CLOSED OMEGA" ∷
+    "107A5         ; NFKC_CF; 0071           # Lm       MODIFIER LETTER SMALL Q" ∷
+    "107A6         ; NFKC_CF; 027A           # Lm       MODIFIER LETTER SMALL TURNED R WITH LONG LEG" ∷
+    "107A7         ; NFKC_CF; 1DF08          # Lm       MODIFIER LETTER SMALL TURNED R WITH LONG LEG AND RETROFLEX HOOK" ∷
+    "107A8         ; NFKC_CF; 027D           # Lm       MODIFIER LETTER SMALL R WITH TAIL" ∷
+    "107A9         ; NFKC_CF; 027E           # Lm       MODIFIER LETTER SMALL R WITH FISHHOOK" ∷
+    "107AA         ; NFKC_CF; 0280           # Lm       MODIFIER LETTER SMALL CAPITAL R" ∷
+    "107AB         ; NFKC_CF; 02A8           # Lm       MODIFIER LETTER SMALL TC DIGRAPH WITH CURL" ∷
+    "107AC         ; NFKC_CF; 02A6           # Lm       MODIFIER LETTER SMALL TS DIGRAPH" ∷
+    "107AD         ; NFKC_CF; AB67           # Lm       MODIFIER LETTER SMALL TS DIGRAPH WITH RETROFLEX HOOK" ∷
+    "107AE         ; NFKC_CF; 02A7           # Lm       MODIFIER LETTER SMALL TESH DIGRAPH" ∷
+    "107AF         ; NFKC_CF; 0288           # Lm       MODIFIER LETTER SMALL T WITH RETROFLEX HOOK" ∷
+    "107B0         ; NFKC_CF; 2C71           # Lm       MODIFIER LETTER SMALL V WITH RIGHT HOOK" ∷
+    "107B2         ; NFKC_CF; 028F           # Lm       MODIFIER LETTER SMALL CAPITAL Y" ∷
+    "107B3         ; NFKC_CF; 02A1           # Lm       MODIFIER LETTER GLOTTAL STOP WITH STROKE" ∷
+    "107B4         ; NFKC_CF; 02A2           # Lm       MODIFIER LETTER REVERSED GLOTTAL STOP WITH STROKE" ∷
+    "107B5         ; NFKC_CF; 0298           # Lm       MODIFIER LETTER BILABIAL CLICK" ∷
+    "107B6         ; NFKC_CF; 01C0           # Lm       MODIFIER LETTER DENTAL CLICK" ∷
+    "107B7         ; NFKC_CF; 01C1           # Lm       MODIFIER LETTER LATERAL CLICK" ∷
+    "107B8         ; NFKC_CF; 01C2           # Lm       MODIFIER LETTER ALVEOLAR CLICK" ∷
+    "107B9         ; NFKC_CF; 1DF0A          # Lm       MODIFIER LETTER RETROFLEX CLICK WITH RETROFLEX HOOK" ∷
+    "107BA         ; NFKC_CF; 1DF1E          # Lm       MODIFIER LETTER SMALL S WITH CURL" ∷
+    "107BB         ; NFKC_CF; 0287           # Lm       MODIFIER LETTER SMALL TURNED T" ∷
+    "107BC         ; NFKC_CF; 0296           # Lm       MODIFIER LETTER INVERTED GLOTTAL STOP" ∷
+    "107BD         ; NFKC_CF; 0297           # Lm       MODIFIER LETTER STRETCHED C" ∷
+    "107BE         ; NFKC_CF; 029E           # Lm       MODIFIER LETTER SMALL TURNED K" ∷
+    "107BF         ; NFKC_CF; 1DF0B          # Lm       MODIFIER LETTER SMALL ESH WITH DOUBLE BAR" ∷
+    "10C80         ; NFKC_CF; 10CC0          # L&       OLD HUNGARIAN CAPITAL LETTER A" ∷
+    "10C81         ; NFKC_CF; 10CC1          # L&       OLD HUNGARIAN CAPITAL LETTER AA" ∷
+    "10C82         ; NFKC_CF; 10CC2          # L&       OLD HUNGARIAN CAPITAL LETTER EB" ∷
+    "10C83         ; NFKC_CF; 10CC3          # L&       OLD HUNGARIAN CAPITAL LETTER AMB" ∷
+    "10C84         ; NFKC_CF; 10CC4          # L&       OLD HUNGARIAN CAPITAL LETTER EC" ∷
+    "10C85         ; NFKC_CF; 10CC5          # L&       OLD HUNGARIAN CAPITAL LETTER ENC" ∷
+    "10C86         ; NFKC_CF; 10CC6          # L&       OLD HUNGARIAN CAPITAL LETTER ECS" ∷
+    "10C87         ; NFKC_CF; 10CC7          # L&       OLD HUNGARIAN CAPITAL LETTER ED" ∷
+    "10C88         ; NFKC_CF; 10CC8          # L&       OLD HUNGARIAN CAPITAL LETTER AND" ∷
+    "10C89         ; NFKC_CF; 10CC9          # L&       OLD HUNGARIAN CAPITAL LETTER E" ∷
+    "10C8A         ; NFKC_CF; 10CCA          # L&       OLD HUNGARIAN CAPITAL LETTER CLOSE E" ∷
+    "10C8B         ; NFKC_CF; 10CCB          # L&       OLD HUNGARIAN CAPITAL LETTER EE" ∷
+    "10C8C         ; NFKC_CF; 10CCC          # L&       OLD HUNGARIAN CAPITAL LETTER EF" ∷
+    "10C8D         ; NFKC_CF; 10CCD          # L&       OLD HUNGARIAN CAPITAL LETTER EG" ∷
+    "10C8E         ; NFKC_CF; 10CCE          # L&       OLD HUNGARIAN CAPITAL LETTER EGY" ∷
+    "10C8F         ; NFKC_CF; 10CCF          # L&       OLD HUNGARIAN CAPITAL LETTER EH" ∷
+    "10C90         ; NFKC_CF; 10CD0          # L&       OLD HUNGARIAN CAPITAL LETTER I" ∷
+    "10C91         ; NFKC_CF; 10CD1          # L&       OLD HUNGARIAN CAPITAL LETTER II" ∷
+    "10C92         ; NFKC_CF; 10CD2          # L&       OLD HUNGARIAN CAPITAL LETTER EJ" ∷
+    "10C93         ; NFKC_CF; 10CD3          # L&       OLD HUNGARIAN CAPITAL LETTER EK" ∷
+    "10C94         ; NFKC_CF; 10CD4          # L&       OLD HUNGARIAN CAPITAL LETTER AK" ∷
+    "10C95         ; NFKC_CF; 10CD5          # L&       OLD HUNGARIAN CAPITAL LETTER UNK" ∷
+    "10C96         ; NFKC_CF; 10CD6          # L&       OLD HUNGARIAN CAPITAL LETTER EL" ∷
+    "10C97         ; NFKC_CF; 10CD7          # L&       OLD HUNGARIAN CAPITAL LETTER ELY" ∷
+    "10C98         ; NFKC_CF; 10CD8          # L&       OLD HUNGARIAN CAPITAL LETTER EM" ∷
+    "10C99         ; NFKC_CF; 10CD9          # L&       OLD HUNGARIAN CAPITAL LETTER EN" ∷
+    "10C9A         ; NFKC_CF; 10CDA          # L&       OLD HUNGARIAN CAPITAL LETTER ENY" ∷
+    "10C9B         ; NFKC_CF; 10CDB          # L&       OLD HUNGARIAN CAPITAL LETTER O" ∷
+    "10C9C         ; NFKC_CF; 10CDC          # L&       OLD HUNGARIAN CAPITAL LETTER OO" ∷
+    "10C9D         ; NFKC_CF; 10CDD          # L&       OLD HUNGARIAN CAPITAL LETTER NIKOLSBURG OE" ∷
+    "10C9E         ; NFKC_CF; 10CDE          # L&       OLD HUNGARIAN CAPITAL LETTER RUDIMENTA OE" ∷
+    "10C9F         ; NFKC_CF; 10CDF          # L&       OLD HUNGARIAN CAPITAL LETTER OEE" ∷
+    "10CA0         ; NFKC_CF; 10CE0          # L&       OLD HUNGARIAN CAPITAL LETTER EP" ∷
+    "10CA1         ; NFKC_CF; 10CE1          # L&       OLD HUNGARIAN CAPITAL LETTER EMP" ∷
+    "10CA2         ; NFKC_CF; 10CE2          # L&       OLD HUNGARIAN CAPITAL LETTER ER" ∷
+    "10CA3         ; NFKC_CF; 10CE3          # L&       OLD HUNGARIAN CAPITAL LETTER SHORT ER" ∷
+    "10CA4         ; NFKC_CF; 10CE4          # L&       OLD HUNGARIAN CAPITAL LETTER ES" ∷
+    "10CA5         ; NFKC_CF; 10CE5          # L&       OLD HUNGARIAN CAPITAL LETTER ESZ" ∷
+    "10CA6         ; NFKC_CF; 10CE6          # L&       OLD HUNGARIAN CAPITAL LETTER ET" ∷
+    "10CA7         ; NFKC_CF; 10CE7          # L&       OLD HUNGARIAN CAPITAL LETTER ENT" ∷
+    "10CA8         ; NFKC_CF; 10CE8          # L&       OLD HUNGARIAN CAPITAL LETTER ETY" ∷
+    "10CA9         ; NFKC_CF; 10CE9          # L&       OLD HUNGARIAN CAPITAL LETTER ECH" ∷
+    "10CAA         ; NFKC_CF; 10CEA          # L&       OLD HUNGARIAN CAPITAL LETTER U" ∷
+    "10CAB         ; NFKC_CF; 10CEB          # L&       OLD HUNGARIAN CAPITAL LETTER UU" ∷
+    "10CAC         ; NFKC_CF; 10CEC          # L&       OLD HUNGARIAN CAPITAL LETTER NIKOLSBURG UE" ∷
+    "10CAD         ; NFKC_CF; 10CED          # L&       OLD HUNGARIAN CAPITAL LETTER RUDIMENTA UE" ∷
+    "10CAE         ; NFKC_CF; 10CEE          # L&       OLD HUNGARIAN CAPITAL LETTER EV" ∷
+    "10CAF         ; NFKC_CF; 10CEF          # L&       OLD HUNGARIAN CAPITAL LETTER EZ" ∷
+    "10CB0         ; NFKC_CF; 10CF0          # L&       OLD HUNGARIAN CAPITAL LETTER EZS" ∷
+    "10CB1         ; NFKC_CF; 10CF1          # L&       OLD HUNGARIAN CAPITAL LETTER ENT-SHAPED SIGN" ∷
+    "10CB2         ; NFKC_CF; 10CF2          # L&       OLD HUNGARIAN CAPITAL LETTER US" ∷
+    "10D50         ; NFKC_CF; 10D70          # L&       GARAY CAPITAL LETTER A" ∷
+    "10D51         ; NFKC_CF; 10D71          # L&       GARAY CAPITAL LETTER CA" ∷
+    "10D52         ; NFKC_CF; 10D72          # L&       GARAY CAPITAL LETTER MA" ∷
+    "10D53         ; NFKC_CF; 10D73          # L&       GARAY CAPITAL LETTER KA" ∷
+    "10D54         ; NFKC_CF; 10D74          # L&       GARAY CAPITAL LETTER BA" ∷
+    "10D55         ; NFKC_CF; 10D75          # L&       GARAY CAPITAL LETTER JA" ∷
+    "10D56         ; NFKC_CF; 10D76          # L&       GARAY CAPITAL LETTER SA" ∷
+    "10D57         ; NFKC_CF; 10D77          # L&       GARAY CAPITAL LETTER WA" ∷
+    "10D58         ; NFKC_CF; 10D78          # L&       GARAY CAPITAL LETTER LA" ∷
+    "10D59         ; NFKC_CF; 10D79          # L&       GARAY CAPITAL LETTER GA" ∷
+    "10D5A         ; NFKC_CF; 10D7A          # L&       GARAY CAPITAL LETTER DA" ∷
+    "10D5B         ; NFKC_CF; 10D7B          # L&       GARAY CAPITAL LETTER XA" ∷
+    "10D5C         ; NFKC_CF; 10D7C          # L&       GARAY CAPITAL LETTER YA" ∷
+    "10D5D         ; NFKC_CF; 10D7D          # L&       GARAY CAPITAL LETTER TA" ∷
+    "10D5E         ; NFKC_CF; 10D7E          # L&       GARAY CAPITAL LETTER RA" ∷
+    "10D5F         ; NFKC_CF; 10D7F          # L&       GARAY CAPITAL LETTER NYA" ∷
+    "10D60         ; NFKC_CF; 10D80          # L&       GARAY CAPITAL LETTER FA" ∷
+    "10D61         ; NFKC_CF; 10D81          # L&       GARAY CAPITAL LETTER NA" ∷
+    "10D62         ; NFKC_CF; 10D82          # L&       GARAY CAPITAL LETTER PA" ∷
+    "10D63         ; NFKC_CF; 10D83          # L&       GARAY CAPITAL LETTER HA" ∷
+    "10D64         ; NFKC_CF; 10D84          # L&       GARAY CAPITAL LETTER OLD KA" ∷
+    "10D65         ; NFKC_CF; 10D85          # L&       GARAY CAPITAL LETTER OLD NA" ∷
+    "118A0         ; NFKC_CF; 118C0          # L&       WARANG CITI CAPITAL LETTER NGAA" ∷
+    "118A1         ; NFKC_CF; 118C1          # L&       WARANG CITI CAPITAL LETTER A" ∷
+    "118A2         ; NFKC_CF; 118C2          # L&       WARANG CITI CAPITAL LETTER WI" ∷
+    "118A3         ; NFKC_CF; 118C3          # L&       WARANG CITI CAPITAL LETTER YU" ∷
+    "118A4         ; NFKC_CF; 118C4          # L&       WARANG CITI CAPITAL LETTER YA" ∷
+    "118A5         ; NFKC_CF; 118C5          # L&       WARANG CITI CAPITAL LETTER YO" ∷
+    "118A6         ; NFKC_CF; 118C6          # L&       WARANG CITI CAPITAL LETTER II" ∷
+    "118A7         ; NFKC_CF; 118C7          # L&       WARANG CITI CAPITAL LETTER UU" ∷
+    "118A8         ; NFKC_CF; 118C8          # L&       WARANG CITI CAPITAL LETTER E" ∷
+    "118A9         ; NFKC_CF; 118C9          # L&       WARANG CITI CAPITAL LETTER O" ∷
+    "118AA         ; NFKC_CF; 118CA          # L&       WARANG CITI CAPITAL LETTER ANG" ∷
+    "118AB         ; NFKC_CF; 118CB          # L&       WARANG CITI CAPITAL LETTER GA" ∷
+    "118AC         ; NFKC_CF; 118CC          # L&       WARANG CITI CAPITAL LETTER KO" ∷
+    "118AD         ; NFKC_CF; 118CD          # L&       WARANG CITI CAPITAL LETTER ENY" ∷
+    "118AE         ; NFKC_CF; 118CE          # L&       WARANG CITI CAPITAL LETTER YUJ" ∷
+    "118AF         ; NFKC_CF; 118CF          # L&       WARANG CITI CAPITAL LETTER UC" ∷
+    "118B0         ; NFKC_CF; 118D0          # L&       WARANG CITI CAPITAL LETTER ENN" ∷
+    "118B1         ; NFKC_CF; 118D1          # L&       WARANG CITI CAPITAL LETTER ODD" ∷
+    "118B2         ; NFKC_CF; 118D2          # L&       WARANG CITI CAPITAL LETTER TTE" ∷
+    "118B3         ; NFKC_CF; 118D3          # L&       WARANG CITI CAPITAL LETTER NUNG" ∷
+    "118B4         ; NFKC_CF; 118D4          # L&       WARANG CITI CAPITAL LETTER DA" ∷
+    "118B5         ; NFKC_CF; 118D5          # L&       WARANG CITI CAPITAL LETTER AT" ∷
+    "118B6         ; NFKC_CF; 118D6          # L&       WARANG CITI CAPITAL LETTER AM" ∷
+    "118B7         ; NFKC_CF; 118D7          # L&       WARANG CITI CAPITAL LETTER BU" ∷
+    "118B8         ; NFKC_CF; 118D8          # L&       WARANG CITI CAPITAL LETTER PU" ∷
+    "118B9         ; NFKC_CF; 118D9          # L&       WARANG CITI CAPITAL LETTER HIYO" ∷
+    "118BA         ; NFKC_CF; 118DA          # L&       WARANG CITI CAPITAL LETTER HOLO" ∷
+    "118BB         ; NFKC_CF; 118DB          # L&       WARANG CITI CAPITAL LETTER HORR" ∷
+    "118BC         ; NFKC_CF; 118DC          # L&       WARANG CITI CAPITAL LETTER HAR" ∷
+    "118BD         ; NFKC_CF; 118DD          # L&       WARANG CITI CAPITAL LETTER SSUU" ∷
+    "118BE         ; NFKC_CF; 118DE          # L&       WARANG CITI CAPITAL LETTER SII" ∷
+    "118BF         ; NFKC_CF; 118DF          # L&       WARANG CITI CAPITAL LETTER VIYO" ∷
+    "16E40         ; NFKC_CF; 16E60          # L&       MEDEFAIDRIN CAPITAL LETTER M" ∷
+    "16E41         ; NFKC_CF; 16E61          # L&       MEDEFAIDRIN CAPITAL LETTER S" ∷
+    "16E42         ; NFKC_CF; 16E62          # L&       MEDEFAIDRIN CAPITAL LETTER V" ∷
+    "16E43         ; NFKC_CF; 16E63          # L&       MEDEFAIDRIN CAPITAL LETTER W" ∷
+    "16E44         ; NFKC_CF; 16E64          # L&       MEDEFAIDRIN CAPITAL LETTER ATIU" ∷
+    "16E45         ; NFKC_CF; 16E65          # L&       MEDEFAIDRIN CAPITAL LETTER Z" ∷
+    "16E46         ; NFKC_CF; 16E66          # L&       MEDEFAIDRIN CAPITAL LETTER KP" ∷
+    "16E47         ; NFKC_CF; 16E67          # L&       MEDEFAIDRIN CAPITAL LETTER P" ∷
+    "16E48         ; NFKC_CF; 16E68          # L&       MEDEFAIDRIN CAPITAL LETTER T" ∷
+    "16E49         ; NFKC_CF; 16E69          # L&       MEDEFAIDRIN CAPITAL LETTER G" ∷
+    "16E4A         ; NFKC_CF; 16E6A          # L&       MEDEFAIDRIN CAPITAL LETTER F" ∷
+    "16E4B         ; NFKC_CF; 16E6B          # L&       MEDEFAIDRIN CAPITAL LETTER I" ∷
+    "16E4C         ; NFKC_CF; 16E6C          # L&       MEDEFAIDRIN CAPITAL LETTER K" ∷
+    "16E4D         ; NFKC_CF; 16E6D          # L&       MEDEFAIDRIN CAPITAL LETTER A" ∷
+    "16E4E         ; NFKC_CF; 16E6E          # L&       MEDEFAIDRIN CAPITAL LETTER J" ∷
+    "16E4F         ; NFKC_CF; 16E6F          # L&       MEDEFAIDRIN CAPITAL LETTER E" ∷
+    "16E50         ; NFKC_CF; 16E70          # L&       MEDEFAIDRIN CAPITAL LETTER B" ∷
+    "16E51         ; NFKC_CF; 16E71          # L&       MEDEFAIDRIN CAPITAL LETTER C" ∷
+    "16E52         ; NFKC_CF; 16E72          # L&       MEDEFAIDRIN CAPITAL LETTER U" ∷
+    "16E53         ; NFKC_CF; 16E73          # L&       MEDEFAIDRIN CAPITAL LETTER YU" ∷
+    "16E54         ; NFKC_CF; 16E74          # L&       MEDEFAIDRIN CAPITAL LETTER L" ∷
+    "16E55         ; NFKC_CF; 16E75          # L&       MEDEFAIDRIN CAPITAL LETTER Q" ∷
+    "16E56         ; NFKC_CF; 16E76          # L&       MEDEFAIDRIN CAPITAL LETTER HP" ∷
+    "16E57         ; NFKC_CF; 16E77          # L&       MEDEFAIDRIN CAPITAL LETTER NY" ∷
+    "16E58         ; NFKC_CF; 16E78          # L&       MEDEFAIDRIN CAPITAL LETTER X" ∷
+    "16E59         ; NFKC_CF; 16E79          # L&       MEDEFAIDRIN CAPITAL LETTER D" ∷
+    "16E5A         ; NFKC_CF; 16E7A          # L&       MEDEFAIDRIN CAPITAL LETTER OE" ∷
+    "16E5B         ; NFKC_CF; 16E7B          # L&       MEDEFAIDRIN CAPITAL LETTER N" ∷
+    "16E5C         ; NFKC_CF; 16E7C          # L&       MEDEFAIDRIN CAPITAL LETTER R" ∷
+    "16E5D         ; NFKC_CF; 16E7D          # L&       MEDEFAIDRIN CAPITAL LETTER O" ∷
+    "16E5E         ; NFKC_CF; 16E7E          # L&       MEDEFAIDRIN CAPITAL LETTER AI" ∷
+    "16E5F         ; NFKC_CF; 16E7F          # L&       MEDEFAIDRIN CAPITAL LETTER Y" ∷
+    "16EA0         ; NFKC_CF; 16EBB          # L&       BERIA ERFE CAPITAL LETTER ARKAB" ∷
+    "16EA1         ; NFKC_CF; 16EBC          # L&       BERIA ERFE CAPITAL LETTER BASIGNA" ∷
+    "16EA2         ; NFKC_CF; 16EBD          # L&       BERIA ERFE CAPITAL LETTER DARBAI" ∷
+    "16EA3         ; NFKC_CF; 16EBE          # L&       BERIA ERFE CAPITAL LETTER EH" ∷
+    "16EA4         ; NFKC_CF; 16EBF          # L&       BERIA ERFE CAPITAL LETTER FITKO" ∷
+    "16EA5         ; NFKC_CF; 16EC0          # L&       BERIA ERFE CAPITAL LETTER GOWAY" ∷
+    "16EA6         ; NFKC_CF; 16EC1          # L&       BERIA ERFE CAPITAL LETTER HIRDEABO" ∷
+    "16EA7         ; NFKC_CF; 16EC2          # L&       BERIA ERFE CAPITAL LETTER I" ∷
+    "16EA8         ; NFKC_CF; 16EC3          # L&       BERIA ERFE CAPITAL LETTER DJAI" ∷
+    "16EA9         ; NFKC_CF; 16EC4          # L&       BERIA ERFE CAPITAL LETTER KOBO" ∷
+    "16EAA         ; NFKC_CF; 16EC5          # L&       BERIA ERFE CAPITAL LETTER LAKKO" ∷
+    "16EAB         ; NFKC_CF; 16EC6          # L&       BERIA ERFE CAPITAL LETTER MERI" ∷
+    "16EAC         ; NFKC_CF; 16EC7          # L&       BERIA ERFE CAPITAL LETTER NINI" ∷
+    "16EAD         ; NFKC_CF; 16EC8          # L&       BERIA ERFE CAPITAL LETTER GNA" ∷
+    "16EAE         ; NFKC_CF; 16EC9          # L&       BERIA ERFE CAPITAL LETTER NGAY" ∷
+    "16EAF         ; NFKC_CF; 16ECA          # L&       BERIA ERFE CAPITAL LETTER OI" ∷
+    "16EB0         ; NFKC_CF; 16ECB          # L&       BERIA ERFE CAPITAL LETTER PI" ∷
+    "16EB1         ; NFKC_CF; 16ECC          # L&       BERIA ERFE CAPITAL LETTER ERIGO" ∷
+    "16EB2         ; NFKC_CF; 16ECD          # L&       BERIA ERFE CAPITAL LETTER ERIGO TAMURA" ∷
+    "16EB3         ; NFKC_CF; 16ECE          # L&       BERIA ERFE CAPITAL LETTER SERI" ∷
+    "16EB4         ; NFKC_CF; 16ECF          # L&       BERIA ERFE CAPITAL LETTER SHEP" ∷
+    "16EB5         ; NFKC_CF; 16ED0          # L&       BERIA ERFE CAPITAL LETTER TATASOUE" ∷
+    "16EB6         ; NFKC_CF; 16ED1          # L&       BERIA ERFE CAPITAL LETTER UI" ∷
+    "16EB7         ; NFKC_CF; 16ED2          # L&       BERIA ERFE CAPITAL LETTER WASSE" ∷
+    "16EB8         ; NFKC_CF; 16ED3          # L&       BERIA ERFE CAPITAL LETTER AY" ∷
+    "1B123         ; NFKC_CF; 3053 3068      # Lo       HIRAGANA DIGRAPH KOTO" ∷
+    "1B124         ; NFKC_CF; 30C8 30AD      # Lo       KATAKANA DIGRAPH TOKI" ∷
+    "1B125         ; NFKC_CF; 30C8 30C6      # Lo       KATAKANA DIGRAPH TOTE" ∷
+    "1B126         ; NFKC_CF; 30E8 30EA      # Lo       KATAKANA DIGRAPH YORI" ∷
+    "1BCA0..1BCA3  ; NFKC_CF;                # Cf   [4] SHORTHAND FORMAT LETTER OVERLAP..SHORTHAND FORMAT UP STEP" ∷
+    "1CCD6         ; NFKC_CF; 0061           # So       OUTLINED LATIN CAPITAL LETTER A" ∷
+    "1CCD7         ; NFKC_CF; 0062           # So       OUTLINED LATIN CAPITAL LETTER B" ∷
+    "1CCD8         ; NFKC_CF; 0063           # So       OUTLINED LATIN CAPITAL LETTER C" ∷
+    "1CCD9         ; NFKC_CF; 0064           # So       OUTLINED LATIN CAPITAL LETTER D" ∷
+    "1CCDA         ; NFKC_CF; 0065           # So       OUTLINED LATIN CAPITAL LETTER E" ∷
+    "1CCDB         ; NFKC_CF; 0066           # So       OUTLINED LATIN CAPITAL LETTER F" ∷
+    "1CCDC         ; NFKC_CF; 0067           # So       OUTLINED LATIN CAPITAL LETTER G" ∷
+    "1CCDD         ; NFKC_CF; 0068           # So       OUTLINED LATIN CAPITAL LETTER H" ∷
+    "1CCDE         ; NFKC_CF; 0069           # So       OUTLINED LATIN CAPITAL LETTER I" ∷
+    "1CCDF         ; NFKC_CF; 006A           # So       OUTLINED LATIN CAPITAL LETTER J" ∷
+    "1CCE0         ; NFKC_CF; 006B           # So       OUTLINED LATIN CAPITAL LETTER K" ∷
+    "1CCE1         ; NFKC_CF; 006C           # So       OUTLINED LATIN CAPITAL LETTER L" ∷
+    "1CCE2         ; NFKC_CF; 006D           # So       OUTLINED LATIN CAPITAL LETTER M" ∷
+    "1CCE3         ; NFKC_CF; 006E           # So       OUTLINED LATIN CAPITAL LETTER N" ∷
+    "1CCE4         ; NFKC_CF; 006F           # So       OUTLINED LATIN CAPITAL LETTER O" ∷
+    "1CCE5         ; NFKC_CF; 0070           # So       OUTLINED LATIN CAPITAL LETTER P" ∷
+    "1CCE6         ; NFKC_CF; 0071           # So       OUTLINED LATIN CAPITAL LETTER Q" ∷
+    "1CCE7         ; NFKC_CF; 0072           # So       OUTLINED LATIN CAPITAL LETTER R" ∷
+    "1CCE8         ; NFKC_CF; 0073           # So       OUTLINED LATIN CAPITAL LETTER S" ∷
+    "1CCE9         ; NFKC_CF; 0074           # So       OUTLINED LATIN CAPITAL LETTER T" ∷
+    "1CCEA         ; NFKC_CF; 0075           # So       OUTLINED LATIN CAPITAL LETTER U" ∷
+    "1CCEB         ; NFKC_CF; 0076           # So       OUTLINED LATIN CAPITAL LETTER V" ∷
+    "1CCEC         ; NFKC_CF; 0077           # So       OUTLINED LATIN CAPITAL LETTER W" ∷
+    "1CCED         ; NFKC_CF; 0078           # So       OUTLINED LATIN CAPITAL LETTER X" ∷
+    "1CCEE         ; NFKC_CF; 0079           # So       OUTLINED LATIN CAPITAL LETTER Y" ∷
+    "1CCEF         ; NFKC_CF; 007A           # So       OUTLINED LATIN CAPITAL LETTER Z" ∷
+    "1CCF0         ; NFKC_CF; 0030           # Nd       OUTLINED DIGIT ZERO" ∷
+    "1CCF1         ; NFKC_CF; 0031           # Nd       OUTLINED DIGIT ONE" ∷
+    "1CCF2         ; NFKC_CF; 0032           # Nd       OUTLINED DIGIT TWO" ∷
+    "1CCF3         ; NFKC_CF; 0033           # Nd       OUTLINED DIGIT THREE" ∷
+    "1CCF4         ; NFKC_CF; 0034           # Nd       OUTLINED DIGIT FOUR" ∷
+    "1CCF5         ; NFKC_CF; 0035           # Nd       OUTLINED DIGIT FIVE" ∷
+    "1CCF6         ; NFKC_CF; 0036           # Nd       OUTLINED DIGIT SIX" ∷
+    "1CCF7         ; NFKC_CF; 0037           # Nd       OUTLINED DIGIT SEVEN" ∷
+    "1CCF8         ; NFKC_CF; 0038           # Nd       OUTLINED DIGIT EIGHT" ∷
+    "1CCF9         ; NFKC_CF; 0039           # Nd       OUTLINED DIGIT NINE" ∷
+    "1D15E         ; NFKC_CF; 1D157 1D165    # So       MUSICAL SYMBOL HALF NOTE" ∷
+    "1D15F         ; NFKC_CF; 1D158 1D165    # So       MUSICAL SYMBOL QUARTER NOTE" ∷
+    "1D160         ; NFKC_CF; 1D158 1D165 1D16E #So     MUSICAL SYMBOL EIGHTH NOTE" ∷
+    "1D161         ; NFKC_CF; 1D158 1D165 1D16F #So     MUSICAL SYMBOL SIXTEENTH NOTE" ∷
+    "1D162         ; NFKC_CF; 1D158 1D165 1D170 #So     MUSICAL SYMBOL THIRTY-SECOND NOTE" ∷
+    "1D163         ; NFKC_CF; 1D158 1D165 1D171 #So     MUSICAL SYMBOL SIXTY-FOURTH NOTE" ∷
+    "1D164         ; NFKC_CF; 1D158 1D165 1D172 #So     MUSICAL SYMBOL ONE HUNDRED TWENTY-EIGHTH NOTE" ∷
+    "1D173..1D17A  ; NFKC_CF;                # Cf   [8] MUSICAL SYMBOL BEGIN BEAM..MUSICAL SYMBOL END PHRASE" ∷
+    "1D1BB         ; NFKC_CF; 1D1B9 1D165    # So       MUSICAL SYMBOL MINIMA" ∷
+    "1D1BC         ; NFKC_CF; 1D1BA 1D165    # So       MUSICAL SYMBOL MINIMA BLACK" ∷
+    "1D1BD         ; NFKC_CF; 1D1B9 1D165 1D16E #So     MUSICAL SYMBOL SEMIMINIMA WHITE" ∷
+    "1D1BE         ; NFKC_CF; 1D1BA 1D165 1D16E #So     MUSICAL SYMBOL SEMIMINIMA BLACK" ∷
+    "1D1BF         ; NFKC_CF; 1D1B9 1D165 1D16F #So     MUSICAL SYMBOL FUSA WHITE" ∷
+    "1D1C0         ; NFKC_CF; 1D1BA 1D165 1D16F #So     MUSICAL SYMBOL FUSA BLACK" ∷
+    "1D400         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD CAPITAL A" ∷
+    "1D401         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD CAPITAL B" ∷
+    "1D402         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD CAPITAL C" ∷
+    "1D403         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD CAPITAL D" ∷
+    "1D404         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD CAPITAL E" ∷
+    "1D405         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD CAPITAL F" ∷
+    "1D406         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD CAPITAL G" ∷
+    "1D407         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD CAPITAL H" ∷
+    "1D408         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD CAPITAL I" ∷
+    "1D409         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD CAPITAL J" ∷
+    "1D40A         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD CAPITAL K" ∷
+    "1D40B         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD CAPITAL L" ∷
+    "1D40C         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD CAPITAL M" ∷
+    "1D40D         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD CAPITAL N" ∷
+    "1D40E         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD CAPITAL O" ∷
+    "1D40F         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD CAPITAL P" ∷
+    "1D410         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD CAPITAL Q" ∷
+    "1D411         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD CAPITAL R" ∷
+    "1D412         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD CAPITAL S" ∷
+    "1D413         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD CAPITAL T" ∷
+    "1D414         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD CAPITAL U" ∷
+    "1D415         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD CAPITAL V" ∷
+    "1D416         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD CAPITAL W" ∷
+    "1D417         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD CAPITAL X" ∷
+    "1D418         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD CAPITAL Y" ∷
+    "1D419         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD CAPITAL Z" ∷
+    "1D41A         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD SMALL A" ∷
+    "1D41B         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD SMALL B" ∷
+    "1D41C         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD SMALL C" ∷
+    "1D41D         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD SMALL D" ∷
+    "1D41E         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD SMALL E" ∷
+    "1D41F         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD SMALL F" ∷
+    "1D420         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD SMALL G" ∷
+    "1D421         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD SMALL H" ∷
+    "1D422         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD SMALL I" ∷
+    "1D423         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD SMALL J" ∷
+    "1D424         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD SMALL K" ∷
+    "1D425         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD SMALL L" ∷
+    "1D426         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD SMALL M" ∷
+    "1D427         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD SMALL N" ∷
+    "1D428         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD SMALL O" ∷
+    "1D429         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD SMALL P" ∷
+    "1D42A         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD SMALL Q" ∷
+    "1D42B         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD SMALL R" ∷
+    "1D42C         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD SMALL S" ∷
+    "1D42D         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD SMALL T" ∷
+    "1D42E         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD SMALL U" ∷
+    "1D42F         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD SMALL V" ∷
+    "1D430         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD SMALL W" ∷
+    "1D431         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD SMALL X" ∷
+    "1D432         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD SMALL Y" ∷
+    "1D433         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD SMALL Z" ∷
+    "1D434         ; NFKC_CF; 0061           # L&       MATHEMATICAL ITALIC CAPITAL A" ∷
+    "1D435         ; NFKC_CF; 0062           # L&       MATHEMATICAL ITALIC CAPITAL B" ∷
+    "1D436         ; NFKC_CF; 0063           # L&       MATHEMATICAL ITALIC CAPITAL C" ∷
+    "1D437         ; NFKC_CF; 0064           # L&       MATHEMATICAL ITALIC CAPITAL D" ∷
+    "1D438         ; NFKC_CF; 0065           # L&       MATHEMATICAL ITALIC CAPITAL E" ∷
+    "1D439         ; NFKC_CF; 0066           # L&       MATHEMATICAL ITALIC CAPITAL F" ∷
+    "1D43A         ; NFKC_CF; 0067           # L&       MATHEMATICAL ITALIC CAPITAL G" ∷
+    "1D43B         ; NFKC_CF; 0068           # L&       MATHEMATICAL ITALIC CAPITAL H" ∷
+    "1D43C         ; NFKC_CF; 0069           # L&       MATHEMATICAL ITALIC CAPITAL I" ∷
+    "1D43D         ; NFKC_CF; 006A           # L&       MATHEMATICAL ITALIC CAPITAL J" ∷
+    "1D43E         ; NFKC_CF; 006B           # L&       MATHEMATICAL ITALIC CAPITAL K" ∷
+    "1D43F         ; NFKC_CF; 006C           # L&       MATHEMATICAL ITALIC CAPITAL L" ∷
+    "1D440         ; NFKC_CF; 006D           # L&       MATHEMATICAL ITALIC CAPITAL M" ∷
+    "1D441         ; NFKC_CF; 006E           # L&       MATHEMATICAL ITALIC CAPITAL N" ∷
+    "1D442         ; NFKC_CF; 006F           # L&       MATHEMATICAL ITALIC CAPITAL O" ∷
+    "1D443         ; NFKC_CF; 0070           # L&       MATHEMATICAL ITALIC CAPITAL P" ∷
+    "1D444         ; NFKC_CF; 0071           # L&       MATHEMATICAL ITALIC CAPITAL Q" ∷
+    "1D445         ; NFKC_CF; 0072           # L&       MATHEMATICAL ITALIC CAPITAL R" ∷
+    "1D446         ; NFKC_CF; 0073           # L&       MATHEMATICAL ITALIC CAPITAL S" ∷
+    "1D447         ; NFKC_CF; 0074           # L&       MATHEMATICAL ITALIC CAPITAL T" ∷
+    "1D448         ; NFKC_CF; 0075           # L&       MATHEMATICAL ITALIC CAPITAL U" ∷
+    "1D449         ; NFKC_CF; 0076           # L&       MATHEMATICAL ITALIC CAPITAL V" ∷
+    "1D44A         ; NFKC_CF; 0077           # L&       MATHEMATICAL ITALIC CAPITAL W" ∷
+    "1D44B         ; NFKC_CF; 0078           # L&       MATHEMATICAL ITALIC CAPITAL X" ∷
+    "1D44C         ; NFKC_CF; 0079           # L&       MATHEMATICAL ITALIC CAPITAL Y" ∷
+    "1D44D         ; NFKC_CF; 007A           # L&       MATHEMATICAL ITALIC CAPITAL Z" ∷
+    "1D44E         ; NFKC_CF; 0061           # L&       MATHEMATICAL ITALIC SMALL A" ∷
+    "1D44F         ; NFKC_CF; 0062           # L&       MATHEMATICAL ITALIC SMALL B" ∷
+    "1D450         ; NFKC_CF; 0063           # L&       MATHEMATICAL ITALIC SMALL C" ∷
+    "1D451         ; NFKC_CF; 0064           # L&       MATHEMATICAL ITALIC SMALL D" ∷
+    "1D452         ; NFKC_CF; 0065           # L&       MATHEMATICAL ITALIC SMALL E" ∷
+    "1D453         ; NFKC_CF; 0066           # L&       MATHEMATICAL ITALIC SMALL F" ∷
+    "1D454         ; NFKC_CF; 0067           # L&       MATHEMATICAL ITALIC SMALL G" ∷
+    "1D456         ; NFKC_CF; 0069           # L&       MATHEMATICAL ITALIC SMALL I" ∷
+    "1D457         ; NFKC_CF; 006A           # L&       MATHEMATICAL ITALIC SMALL J" ∷
+    "1D458         ; NFKC_CF; 006B           # L&       MATHEMATICAL ITALIC SMALL K" ∷
+    "1D459         ; NFKC_CF; 006C           # L&       MATHEMATICAL ITALIC SMALL L" ∷
+    "1D45A         ; NFKC_CF; 006D           # L&       MATHEMATICAL ITALIC SMALL M" ∷
+    "1D45B         ; NFKC_CF; 006E           # L&       MATHEMATICAL ITALIC SMALL N" ∷
+    "1D45C         ; NFKC_CF; 006F           # L&       MATHEMATICAL ITALIC SMALL O" ∷
+    "1D45D         ; NFKC_CF; 0070           # L&       MATHEMATICAL ITALIC SMALL P" ∷
+    "1D45E         ; NFKC_CF; 0071           # L&       MATHEMATICAL ITALIC SMALL Q" ∷
+    "1D45F         ; NFKC_CF; 0072           # L&       MATHEMATICAL ITALIC SMALL R" ∷
+    "1D460         ; NFKC_CF; 0073           # L&       MATHEMATICAL ITALIC SMALL S" ∷
+    "1D461         ; NFKC_CF; 0074           # L&       MATHEMATICAL ITALIC SMALL T" ∷
+    "1D462         ; NFKC_CF; 0075           # L&       MATHEMATICAL ITALIC SMALL U" ∷
+    "1D463         ; NFKC_CF; 0076           # L&       MATHEMATICAL ITALIC SMALL V" ∷
+    "1D464         ; NFKC_CF; 0077           # L&       MATHEMATICAL ITALIC SMALL W" ∷
+    "1D465         ; NFKC_CF; 0078           # L&       MATHEMATICAL ITALIC SMALL X" ∷
+    "1D466         ; NFKC_CF; 0079           # L&       MATHEMATICAL ITALIC SMALL Y" ∷
+    "1D467         ; NFKC_CF; 007A           # L&       MATHEMATICAL ITALIC SMALL Z" ∷
+    "1D468         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD ITALIC CAPITAL A" ∷
+    "1D469         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD ITALIC CAPITAL B" ∷
+    "1D46A         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD ITALIC CAPITAL C" ∷
+    "1D46B         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD ITALIC CAPITAL D" ∷
+    "1D46C         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD ITALIC CAPITAL E" ∷
+    "1D46D         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD ITALIC CAPITAL F" ∷
+    "1D46E         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD ITALIC CAPITAL G" ∷
+    "1D46F         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD ITALIC CAPITAL H" ∷
+    "1D470         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD ITALIC CAPITAL I" ∷
+    "1D471         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD ITALIC CAPITAL J" ∷
+    "1D472         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD ITALIC CAPITAL K" ∷
+    "1D473         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD ITALIC CAPITAL L" ∷
+    "1D474         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD ITALIC CAPITAL M" ∷
+    "1D475         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD ITALIC CAPITAL N" ∷
+    "1D476         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD ITALIC CAPITAL O" ∷
+    "1D477         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD ITALIC CAPITAL P" ∷
+    "1D478         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD ITALIC CAPITAL Q" ∷
+    "1D479         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD ITALIC CAPITAL R" ∷
+    "1D47A         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD ITALIC CAPITAL S" ∷
+    "1D47B         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD ITALIC CAPITAL T" ∷
+    "1D47C         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD ITALIC CAPITAL U" ∷
+    "1D47D         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD ITALIC CAPITAL V" ∷
+    "1D47E         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD ITALIC CAPITAL W" ∷
+    "1D47F         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD ITALIC CAPITAL X" ∷
+    "1D480         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD ITALIC CAPITAL Y" ∷
+    "1D481         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD ITALIC CAPITAL Z" ∷
+    "1D482         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD ITALIC SMALL A" ∷
+    "1D483         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD ITALIC SMALL B" ∷
+    "1D484         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD ITALIC SMALL C" ∷
+    "1D485         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD ITALIC SMALL D" ∷
+    "1D486         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD ITALIC SMALL E" ∷
+    "1D487         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD ITALIC SMALL F" ∷
+    "1D488         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD ITALIC SMALL G" ∷
+    "1D489         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD ITALIC SMALL H" ∷
+    "1D48A         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD ITALIC SMALL I" ∷
+    "1D48B         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD ITALIC SMALL J" ∷
+    "1D48C         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD ITALIC SMALL K" ∷
+    "1D48D         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD ITALIC SMALL L" ∷
+    "1D48E         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD ITALIC SMALL M" ∷
+    "1D48F         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD ITALIC SMALL N" ∷
+    "1D490         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD ITALIC SMALL O" ∷
+    "1D491         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD ITALIC SMALL P" ∷
+    "1D492         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD ITALIC SMALL Q" ∷
+    "1D493         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD ITALIC SMALL R" ∷
+    "1D494         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD ITALIC SMALL S" ∷
+    "1D495         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD ITALIC SMALL T" ∷
+    "1D496         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD ITALIC SMALL U" ∷
+    "1D497         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD ITALIC SMALL V" ∷
+    "1D498         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD ITALIC SMALL W" ∷
+    "1D499         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD ITALIC SMALL X" ∷
+    "1D49A         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD ITALIC SMALL Y" ∷
+    "1D49B         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD ITALIC SMALL Z" ∷
+    "1D49C         ; NFKC_CF; 0061           # L&       MATHEMATICAL SCRIPT CAPITAL A" ∷
+    "1D49E         ; NFKC_CF; 0063           # L&       MATHEMATICAL SCRIPT CAPITAL C" ∷
+    "1D49F         ; NFKC_CF; 0064           # L&       MATHEMATICAL SCRIPT CAPITAL D" ∷
+    "1D4A2         ; NFKC_CF; 0067           # L&       MATHEMATICAL SCRIPT CAPITAL G" ∷
+    "1D4A5         ; NFKC_CF; 006A           # L&       MATHEMATICAL SCRIPT CAPITAL J" ∷
+    "1D4A6         ; NFKC_CF; 006B           # L&       MATHEMATICAL SCRIPT CAPITAL K" ∷
+    "1D4A9         ; NFKC_CF; 006E           # L&       MATHEMATICAL SCRIPT CAPITAL N" ∷
+    "1D4AA         ; NFKC_CF; 006F           # L&       MATHEMATICAL SCRIPT CAPITAL O" ∷
+    "1D4AB         ; NFKC_CF; 0070           # L&       MATHEMATICAL SCRIPT CAPITAL P" ∷
+    "1D4AC         ; NFKC_CF; 0071           # L&       MATHEMATICAL SCRIPT CAPITAL Q" ∷
+    "1D4AE         ; NFKC_CF; 0073           # L&       MATHEMATICAL SCRIPT CAPITAL S" ∷
+    "1D4AF         ; NFKC_CF; 0074           # L&       MATHEMATICAL SCRIPT CAPITAL T" ∷
+    "1D4B0         ; NFKC_CF; 0075           # L&       MATHEMATICAL SCRIPT CAPITAL U" ∷
+    "1D4B1         ; NFKC_CF; 0076           # L&       MATHEMATICAL SCRIPT CAPITAL V" ∷
+    "1D4B2         ; NFKC_CF; 0077           # L&       MATHEMATICAL SCRIPT CAPITAL W" ∷
+    "1D4B3         ; NFKC_CF; 0078           # L&       MATHEMATICAL SCRIPT CAPITAL X" ∷
+    "1D4B4         ; NFKC_CF; 0079           # L&       MATHEMATICAL SCRIPT CAPITAL Y" ∷
+    "1D4B5         ; NFKC_CF; 007A           # L&       MATHEMATICAL SCRIPT CAPITAL Z" ∷
+    "1D4B6         ; NFKC_CF; 0061           # L&       MATHEMATICAL SCRIPT SMALL A" ∷
+    "1D4B7         ; NFKC_CF; 0062           # L&       MATHEMATICAL SCRIPT SMALL B" ∷
+    "1D4B8         ; NFKC_CF; 0063           # L&       MATHEMATICAL SCRIPT SMALL C" ∷
+    "1D4B9         ; NFKC_CF; 0064           # L&       MATHEMATICAL SCRIPT SMALL D" ∷
+    "1D4BB         ; NFKC_CF; 0066           # L&       MATHEMATICAL SCRIPT SMALL F" ∷
+    "1D4BD         ; NFKC_CF; 0068           # L&       MATHEMATICAL SCRIPT SMALL H" ∷
+    "1D4BE         ; NFKC_CF; 0069           # L&       MATHEMATICAL SCRIPT SMALL I" ∷
+    "1D4BF         ; NFKC_CF; 006A           # L&       MATHEMATICAL SCRIPT SMALL J" ∷
+    "1D4C0         ; NFKC_CF; 006B           # L&       MATHEMATICAL SCRIPT SMALL K" ∷
+    "1D4C1         ; NFKC_CF; 006C           # L&       MATHEMATICAL SCRIPT SMALL L" ∷
+    "1D4C2         ; NFKC_CF; 006D           # L&       MATHEMATICAL SCRIPT SMALL M" ∷
+    "1D4C3         ; NFKC_CF; 006E           # L&       MATHEMATICAL SCRIPT SMALL N" ∷
+    "1D4C5         ; NFKC_CF; 0070           # L&       MATHEMATICAL SCRIPT SMALL P" ∷
+    "1D4C6         ; NFKC_CF; 0071           # L&       MATHEMATICAL SCRIPT SMALL Q" ∷
+    "1D4C7         ; NFKC_CF; 0072           # L&       MATHEMATICAL SCRIPT SMALL R" ∷
+    "1D4C8         ; NFKC_CF; 0073           # L&       MATHEMATICAL SCRIPT SMALL S" ∷
+    "1D4C9         ; NFKC_CF; 0074           # L&       MATHEMATICAL SCRIPT SMALL T" ∷
+    "1D4CA         ; NFKC_CF; 0075           # L&       MATHEMATICAL SCRIPT SMALL U" ∷
+    "1D4CB         ; NFKC_CF; 0076           # L&       MATHEMATICAL SCRIPT SMALL V" ∷
+    "1D4CC         ; NFKC_CF; 0077           # L&       MATHEMATICAL SCRIPT SMALL W" ∷
+    "1D4CD         ; NFKC_CF; 0078           # L&       MATHEMATICAL SCRIPT SMALL X" ∷
+    "1D4CE         ; NFKC_CF; 0079           # L&       MATHEMATICAL SCRIPT SMALL Y" ∷
+    "1D4CF         ; NFKC_CF; 007A           # L&       MATHEMATICAL SCRIPT SMALL Z" ∷
+    "1D4D0         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL A" ∷
+    "1D4D1         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL B" ∷
+    "1D4D2         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL C" ∷
+    "1D4D3         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL D" ∷
+    "1D4D4         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL E" ∷
+    "1D4D5         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL F" ∷
+    "1D4D6         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL G" ∷
+    "1D4D7         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL H" ∷
+    "1D4D8         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL I" ∷
+    "1D4D9         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL J" ∷
+    "1D4DA         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL K" ∷
+    "1D4DB         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL L" ∷
+    "1D4DC         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL M" ∷
+    "1D4DD         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL N" ∷
+    "1D4DE         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL O" ∷
+    "1D4DF         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL P" ∷
+    "1D4E0         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL Q" ∷
+    "1D4E1         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL R" ∷
+    "1D4E2         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL S" ∷
+    "1D4E3         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL T" ∷
+    "1D4E4         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL U" ∷
+    "1D4E5         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL V" ∷
+    "1D4E6         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL W" ∷
+    "1D4E7         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL X" ∷
+    "1D4E8         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL Y" ∷
+    "1D4E9         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD SCRIPT CAPITAL Z" ∷
+    "1D4EA         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD SCRIPT SMALL A" ∷
+    "1D4EB         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD SCRIPT SMALL B" ∷
+    "1D4EC         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD SCRIPT SMALL C" ∷
+    "1D4ED         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD SCRIPT SMALL D" ∷
+    "1D4EE         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD SCRIPT SMALL E" ∷
+    "1D4EF         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD SCRIPT SMALL F" ∷
+    "1D4F0         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD SCRIPT SMALL G" ∷
+    "1D4F1         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD SCRIPT SMALL H" ∷
+    "1D4F2         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD SCRIPT SMALL I" ∷
+    "1D4F3         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD SCRIPT SMALL J" ∷
+    "1D4F4         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD SCRIPT SMALL K" ∷
+    "1D4F5         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD SCRIPT SMALL L" ∷
+    "1D4F6         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD SCRIPT SMALL M" ∷
+    "1D4F7         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD SCRIPT SMALL N" ∷
+    "1D4F8         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD SCRIPT SMALL O" ∷
+    "1D4F9         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD SCRIPT SMALL P" ∷
+    "1D4FA         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD SCRIPT SMALL Q" ∷
+    "1D4FB         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD SCRIPT SMALL R" ∷
+    "1D4FC         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD SCRIPT SMALL S" ∷
+    "1D4FD         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD SCRIPT SMALL T" ∷
+    "1D4FE         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD SCRIPT SMALL U" ∷
+    "1D4FF         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD SCRIPT SMALL V" ∷
+    "1D500         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD SCRIPT SMALL W" ∷
+    "1D501         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD SCRIPT SMALL X" ∷
+    "1D502         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD SCRIPT SMALL Y" ∷
+    "1D503         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD SCRIPT SMALL Z" ∷
+    "1D504         ; NFKC_CF; 0061           # L&       MATHEMATICAL FRAKTUR CAPITAL A" ∷
+    "1D505         ; NFKC_CF; 0062           # L&       MATHEMATICAL FRAKTUR CAPITAL B" ∷
+    "1D507         ; NFKC_CF; 0064           # L&       MATHEMATICAL FRAKTUR CAPITAL D" ∷
+    "1D508         ; NFKC_CF; 0065           # L&       MATHEMATICAL FRAKTUR CAPITAL E" ∷
+    "1D509         ; NFKC_CF; 0066           # L&       MATHEMATICAL FRAKTUR CAPITAL F" ∷
+    "1D50A         ; NFKC_CF; 0067           # L&       MATHEMATICAL FRAKTUR CAPITAL G" ∷
+    "1D50D         ; NFKC_CF; 006A           # L&       MATHEMATICAL FRAKTUR CAPITAL J" ∷
+    "1D50E         ; NFKC_CF; 006B           # L&       MATHEMATICAL FRAKTUR CAPITAL K" ∷
+    "1D50F         ; NFKC_CF; 006C           # L&       MATHEMATICAL FRAKTUR CAPITAL L" ∷
+    "1D510         ; NFKC_CF; 006D           # L&       MATHEMATICAL FRAKTUR CAPITAL M" ∷
+    "1D511         ; NFKC_CF; 006E           # L&       MATHEMATICAL FRAKTUR CAPITAL N" ∷
+    "1D512         ; NFKC_CF; 006F           # L&       MATHEMATICAL FRAKTUR CAPITAL O" ∷
+    "1D513         ; NFKC_CF; 0070           # L&       MATHEMATICAL FRAKTUR CAPITAL P" ∷
+    "1D514         ; NFKC_CF; 0071           # L&       MATHEMATICAL FRAKTUR CAPITAL Q" ∷
+    "1D516         ; NFKC_CF; 0073           # L&       MATHEMATICAL FRAKTUR CAPITAL S" ∷
+    "1D517         ; NFKC_CF; 0074           # L&       MATHEMATICAL FRAKTUR CAPITAL T" ∷
+    "1D518         ; NFKC_CF; 0075           # L&       MATHEMATICAL FRAKTUR CAPITAL U" ∷
+    "1D519         ; NFKC_CF; 0076           # L&       MATHEMATICAL FRAKTUR CAPITAL V" ∷
+    "1D51A         ; NFKC_CF; 0077           # L&       MATHEMATICAL FRAKTUR CAPITAL W" ∷
+    "1D51B         ; NFKC_CF; 0078           # L&       MATHEMATICAL FRAKTUR CAPITAL X" ∷
+    "1D51C         ; NFKC_CF; 0079           # L&       MATHEMATICAL FRAKTUR CAPITAL Y" ∷
+    "1D51E         ; NFKC_CF; 0061           # L&       MATHEMATICAL FRAKTUR SMALL A" ∷
+    "1D51F         ; NFKC_CF; 0062           # L&       MATHEMATICAL FRAKTUR SMALL B" ∷
+    "1D520         ; NFKC_CF; 0063           # L&       MATHEMATICAL FRAKTUR SMALL C" ∷
+    "1D521         ; NFKC_CF; 0064           # L&       MATHEMATICAL FRAKTUR SMALL D" ∷
+    "1D522         ; NFKC_CF; 0065           # L&       MATHEMATICAL FRAKTUR SMALL E" ∷
+    "1D523         ; NFKC_CF; 0066           # L&       MATHEMATICAL FRAKTUR SMALL F" ∷
+    "1D524         ; NFKC_CF; 0067           # L&       MATHEMATICAL FRAKTUR SMALL G" ∷
+    "1D525         ; NFKC_CF; 0068           # L&       MATHEMATICAL FRAKTUR SMALL H" ∷
+    "1D526         ; NFKC_CF; 0069           # L&       MATHEMATICAL FRAKTUR SMALL I" ∷
+    "1D527         ; NFKC_CF; 006A           # L&       MATHEMATICAL FRAKTUR SMALL J" ∷
+    "1D528         ; NFKC_CF; 006B           # L&       MATHEMATICAL FRAKTUR SMALL K" ∷
+    "1D529         ; NFKC_CF; 006C           # L&       MATHEMATICAL FRAKTUR SMALL L" ∷
+    "1D52A         ; NFKC_CF; 006D           # L&       MATHEMATICAL FRAKTUR SMALL M" ∷
+    "1D52B         ; NFKC_CF; 006E           # L&       MATHEMATICAL FRAKTUR SMALL N" ∷
+    "1D52C         ; NFKC_CF; 006F           # L&       MATHEMATICAL FRAKTUR SMALL O" ∷
+    "1D52D         ; NFKC_CF; 0070           # L&       MATHEMATICAL FRAKTUR SMALL P" ∷
+    "1D52E         ; NFKC_CF; 0071           # L&       MATHEMATICAL FRAKTUR SMALL Q" ∷
+    "1D52F         ; NFKC_CF; 0072           # L&       MATHEMATICAL FRAKTUR SMALL R" ∷
+    "1D530         ; NFKC_CF; 0073           # L&       MATHEMATICAL FRAKTUR SMALL S" ∷
+    "1D531         ; NFKC_CF; 0074           # L&       MATHEMATICAL FRAKTUR SMALL T" ∷
+    "1D532         ; NFKC_CF; 0075           # L&       MATHEMATICAL FRAKTUR SMALL U" ∷
+    "1D533         ; NFKC_CF; 0076           # L&       MATHEMATICAL FRAKTUR SMALL V" ∷
+    "1D534         ; NFKC_CF; 0077           # L&       MATHEMATICAL FRAKTUR SMALL W" ∷
+    "1D535         ; NFKC_CF; 0078           # L&       MATHEMATICAL FRAKTUR SMALL X" ∷
+    "1D536         ; NFKC_CF; 0079           # L&       MATHEMATICAL FRAKTUR SMALL Y" ∷
+    "1D537         ; NFKC_CF; 007A           # L&       MATHEMATICAL FRAKTUR SMALL Z" ∷
+    "1D538         ; NFKC_CF; 0061           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL A" ∷
+    "1D539         ; NFKC_CF; 0062           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL B" ∷
+    "1D53B         ; NFKC_CF; 0064           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL D" ∷
+    "1D53C         ; NFKC_CF; 0065           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL E" ∷
+    "1D53D         ; NFKC_CF; 0066           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL F" ∷
+    "1D53E         ; NFKC_CF; 0067           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL G" ∷
+    "1D540         ; NFKC_CF; 0069           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL I" ∷
+    "1D541         ; NFKC_CF; 006A           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL J" ∷
+    "1D542         ; NFKC_CF; 006B           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL K" ∷
+    "1D543         ; NFKC_CF; 006C           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL L" ∷
+    "1D544         ; NFKC_CF; 006D           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL M" ∷
+    "1D546         ; NFKC_CF; 006F           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL O" ∷
+    "1D54A         ; NFKC_CF; 0073           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL S" ∷
+    "1D54B         ; NFKC_CF; 0074           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL T" ∷
+    "1D54C         ; NFKC_CF; 0075           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL U" ∷
+    "1D54D         ; NFKC_CF; 0076           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL V" ∷
+    "1D54E         ; NFKC_CF; 0077           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL W" ∷
+    "1D54F         ; NFKC_CF; 0078           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL X" ∷
+    "1D550         ; NFKC_CF; 0079           # L&       MATHEMATICAL DOUBLE-STRUCK CAPITAL Y" ∷
+    "1D552         ; NFKC_CF; 0061           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL A" ∷
+    "1D553         ; NFKC_CF; 0062           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL B" ∷
+    "1D554         ; NFKC_CF; 0063           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL C" ∷
+    "1D555         ; NFKC_CF; 0064           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL D" ∷
+    "1D556         ; NFKC_CF; 0065           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL E" ∷
+    "1D557         ; NFKC_CF; 0066           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL F" ∷
+    "1D558         ; NFKC_CF; 0067           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL G" ∷
+    "1D559         ; NFKC_CF; 0068           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL H" ∷
+    "1D55A         ; NFKC_CF; 0069           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL I" ∷
+    "1D55B         ; NFKC_CF; 006A           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL J" ∷
+    "1D55C         ; NFKC_CF; 006B           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL K" ∷
+    "1D55D         ; NFKC_CF; 006C           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL L" ∷
+    "1D55E         ; NFKC_CF; 006D           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL M" ∷
+    "1D55F         ; NFKC_CF; 006E           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL N" ∷
+    "1D560         ; NFKC_CF; 006F           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL O" ∷
+    "1D561         ; NFKC_CF; 0070           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL P" ∷
+    "1D562         ; NFKC_CF; 0071           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL Q" ∷
+    "1D563         ; NFKC_CF; 0072           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL R" ∷
+    "1D564         ; NFKC_CF; 0073           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL S" ∷
+    "1D565         ; NFKC_CF; 0074           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL T" ∷
+    "1D566         ; NFKC_CF; 0075           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL U" ∷
+    "1D567         ; NFKC_CF; 0076           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL V" ∷
+    "1D568         ; NFKC_CF; 0077           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL W" ∷
+    "1D569         ; NFKC_CF; 0078           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL X" ∷
+    "1D56A         ; NFKC_CF; 0079           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL Y" ∷
+    "1D56B         ; NFKC_CF; 007A           # L&       MATHEMATICAL DOUBLE-STRUCK SMALL Z" ∷
+    "1D56C         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL A" ∷
+    "1D56D         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL B" ∷
+    "1D56E         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL C" ∷
+    "1D56F         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL D" ∷
+    "1D570         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL E" ∷
+    "1D571         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL F" ∷
+    "1D572         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL G" ∷
+    "1D573         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL H" ∷
+    "1D574         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL I" ∷
+    "1D575         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL J" ∷
+    "1D576         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL K" ∷
+    "1D577         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL L" ∷
+    "1D578         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL M" ∷
+    "1D579         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL N" ∷
+    "1D57A         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL O" ∷
+    "1D57B         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL P" ∷
+    "1D57C         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL Q" ∷
+    "1D57D         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL R" ∷
+    "1D57E         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL S" ∷
+    "1D57F         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL T" ∷
+    "1D580         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL U" ∷
+    "1D581         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL V" ∷
+    "1D582         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL W" ∷
+    "1D583         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL X" ∷
+    "1D584         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL Y" ∷
+    "1D585         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD FRAKTUR CAPITAL Z" ∷
+    "1D586         ; NFKC_CF; 0061           # L&       MATHEMATICAL BOLD FRAKTUR SMALL A" ∷
+    "1D587         ; NFKC_CF; 0062           # L&       MATHEMATICAL BOLD FRAKTUR SMALL B" ∷
+    "1D588         ; NFKC_CF; 0063           # L&       MATHEMATICAL BOLD FRAKTUR SMALL C" ∷
+    "1D589         ; NFKC_CF; 0064           # L&       MATHEMATICAL BOLD FRAKTUR SMALL D" ∷
+    "1D58A         ; NFKC_CF; 0065           # L&       MATHEMATICAL BOLD FRAKTUR SMALL E" ∷
+    "1D58B         ; NFKC_CF; 0066           # L&       MATHEMATICAL BOLD FRAKTUR SMALL F" ∷
+    "1D58C         ; NFKC_CF; 0067           # L&       MATHEMATICAL BOLD FRAKTUR SMALL G" ∷
+    "1D58D         ; NFKC_CF; 0068           # L&       MATHEMATICAL BOLD FRAKTUR SMALL H" ∷
+    "1D58E         ; NFKC_CF; 0069           # L&       MATHEMATICAL BOLD FRAKTUR SMALL I" ∷
+    "1D58F         ; NFKC_CF; 006A           # L&       MATHEMATICAL BOLD FRAKTUR SMALL J" ∷
+    "1D590         ; NFKC_CF; 006B           # L&       MATHEMATICAL BOLD FRAKTUR SMALL K" ∷
+    "1D591         ; NFKC_CF; 006C           # L&       MATHEMATICAL BOLD FRAKTUR SMALL L" ∷
+    "1D592         ; NFKC_CF; 006D           # L&       MATHEMATICAL BOLD FRAKTUR SMALL M" ∷
+    "1D593         ; NFKC_CF; 006E           # L&       MATHEMATICAL BOLD FRAKTUR SMALL N" ∷
+    "1D594         ; NFKC_CF; 006F           # L&       MATHEMATICAL BOLD FRAKTUR SMALL O" ∷
+    "1D595         ; NFKC_CF; 0070           # L&       MATHEMATICAL BOLD FRAKTUR SMALL P" ∷
+    "1D596         ; NFKC_CF; 0071           # L&       MATHEMATICAL BOLD FRAKTUR SMALL Q" ∷
+    "1D597         ; NFKC_CF; 0072           # L&       MATHEMATICAL BOLD FRAKTUR SMALL R" ∷
+    "1D598         ; NFKC_CF; 0073           # L&       MATHEMATICAL BOLD FRAKTUR SMALL S" ∷
+    "1D599         ; NFKC_CF; 0074           # L&       MATHEMATICAL BOLD FRAKTUR SMALL T" ∷
+    "1D59A         ; NFKC_CF; 0075           # L&       MATHEMATICAL BOLD FRAKTUR SMALL U" ∷
+    "1D59B         ; NFKC_CF; 0076           # L&       MATHEMATICAL BOLD FRAKTUR SMALL V" ∷
+    "1D59C         ; NFKC_CF; 0077           # L&       MATHEMATICAL BOLD FRAKTUR SMALL W" ∷
+    "1D59D         ; NFKC_CF; 0078           # L&       MATHEMATICAL BOLD FRAKTUR SMALL X" ∷
+    "1D59E         ; NFKC_CF; 0079           # L&       MATHEMATICAL BOLD FRAKTUR SMALL Y" ∷
+    "1D59F         ; NFKC_CF; 007A           # L&       MATHEMATICAL BOLD FRAKTUR SMALL Z" ∷
+    "1D5A0         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF CAPITAL A" ∷
+    "1D5A1         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF CAPITAL B" ∷
+    "1D5A2         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF CAPITAL C" ∷
+    "1D5A3         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF CAPITAL D" ∷
+    "1D5A4         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF CAPITAL E" ∷
+    "1D5A5         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF CAPITAL F" ∷
+    "1D5A6         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF CAPITAL G" ∷
+    "1D5A7         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF CAPITAL H" ∷
+    "1D5A8         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF CAPITAL I" ∷
+    "1D5A9         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF CAPITAL J" ∷
+    "1D5AA         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF CAPITAL K" ∷
+    "1D5AB         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF CAPITAL L" ∷
+    "1D5AC         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF CAPITAL M" ∷
+    "1D5AD         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF CAPITAL N" ∷
+    "1D5AE         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF CAPITAL O" ∷
+    "1D5AF         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF CAPITAL P" ∷
+    "1D5B0         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF CAPITAL Q" ∷
+    "1D5B1         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF CAPITAL R" ∷
+    "1D5B2         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF CAPITAL S" ∷
+    "1D5B3         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF CAPITAL T" ∷
+    "1D5B4         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF CAPITAL U" ∷
+    "1D5B5         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF CAPITAL V" ∷
+    "1D5B6         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF CAPITAL W" ∷
+    "1D5B7         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF CAPITAL X" ∷
+    "1D5B8         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF CAPITAL Y" ∷
+    "1D5B9         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF CAPITAL Z" ∷
+    "1D5BA         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF SMALL A" ∷
+    "1D5BB         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF SMALL B" ∷
+    "1D5BC         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF SMALL C" ∷
+    "1D5BD         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF SMALL D" ∷
+    "1D5BE         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF SMALL E" ∷
+    "1D5BF         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF SMALL F" ∷
+    "1D5C0         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF SMALL G" ∷
+    "1D5C1         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF SMALL H" ∷
+    "1D5C2         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF SMALL I" ∷
+    "1D5C3         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF SMALL J" ∷
+    "1D5C4         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF SMALL K" ∷
+    "1D5C5         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF SMALL L" ∷
+    "1D5C6         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF SMALL M" ∷
+    "1D5C7         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF SMALL N" ∷
+    "1D5C8         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF SMALL O" ∷
+    "1D5C9         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF SMALL P" ∷
+    "1D5CA         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF SMALL Q" ∷
+    "1D5CB         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF SMALL R" ∷
+    "1D5CC         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF SMALL S" ∷
+    "1D5CD         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF SMALL T" ∷
+    "1D5CE         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF SMALL U" ∷
+    "1D5CF         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF SMALL V" ∷
+    "1D5D0         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF SMALL W" ∷
+    "1D5D1         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF SMALL X" ∷
+    "1D5D2         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF SMALL Y" ∷
+    "1D5D3         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF SMALL Z" ∷
+    "1D5D4         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL A" ∷
+    "1D5D5         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL B" ∷
+    "1D5D6         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL C" ∷
+    "1D5D7         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL D" ∷
+    "1D5D8         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL E" ∷
+    "1D5D9         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL F" ∷
+    "1D5DA         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL G" ∷
+    "1D5DB         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL H" ∷
+    "1D5DC         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL I" ∷
+    "1D5DD         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL J" ∷
+    "1D5DE         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL K" ∷
+    "1D5DF         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL L" ∷
+    "1D5E0         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL M" ∷
+    "1D5E1         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL N" ∷
+    "1D5E2         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL O" ∷
+    "1D5E3         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL P" ∷
+    "1D5E4         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL Q" ∷
+    "1D5E5         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL R" ∷
+    "1D5E6         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL S" ∷
+    "1D5E7         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL T" ∷
+    "1D5E8         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL U" ∷
+    "1D5E9         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL V" ∷
+    "1D5EA         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL W" ∷
+    "1D5EB         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL X" ∷
+    "1D5EC         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL Y" ∷
+    "1D5ED         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF BOLD CAPITAL Z" ∷
+    "1D5EE         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL A" ∷
+    "1D5EF         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL B" ∷
+    "1D5F0         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL C" ∷
+    "1D5F1         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL D" ∷
+    "1D5F2         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL E" ∷
+    "1D5F3         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL F" ∷
+    "1D5F4         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL G" ∷
+    "1D5F5         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL H" ∷
+    "1D5F6         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL I" ∷
+    "1D5F7         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL J" ∷
+    "1D5F8         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL K" ∷
+    "1D5F9         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL L" ∷
+    "1D5FA         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL M" ∷
+    "1D5FB         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL N" ∷
+    "1D5FC         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL O" ∷
+    "1D5FD         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL P" ∷
+    "1D5FE         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL Q" ∷
+    "1D5FF         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL R" ∷
+    "1D600         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL S" ∷
+    "1D601         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL T" ∷
+    "1D602         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL U" ∷
+    "1D603         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL V" ∷
+    "1D604         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL W" ∷
+    "1D605         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL X" ∷
+    "1D606         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL Y" ∷
+    "1D607         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF BOLD SMALL Z" ∷
+    "1D608         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL A" ∷
+    "1D609         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL B" ∷
+    "1D60A         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL C" ∷
+    "1D60B         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL D" ∷
+    "1D60C         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL E" ∷
+    "1D60D         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL F" ∷
+    "1D60E         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL G" ∷
+    "1D60F         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL H" ∷
+    "1D610         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL I" ∷
+    "1D611         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL J" ∷
+    "1D612         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL K" ∷
+    "1D613         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL L" ∷
+    "1D614         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL M" ∷
+    "1D615         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL N" ∷
+    "1D616         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL O" ∷
+    "1D617         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL P" ∷
+    "1D618         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL Q" ∷
+    "1D619         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL R" ∷
+    "1D61A         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL S" ∷
+    "1D61B         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL T" ∷
+    "1D61C         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL U" ∷
+    "1D61D         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL V" ∷
+    "1D61E         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL W" ∷
+    "1D61F         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL X" ∷
+    "1D620         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL Y" ∷
+    "1D621         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF ITALIC CAPITAL Z" ∷
+    "1D622         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL A" ∷
+    "1D623         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL B" ∷
+    "1D624         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL C" ∷
+    "1D625         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL D" ∷
+    "1D626         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL E" ∷
+    "1D627         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL F" ∷
+    "1D628         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL G" ∷
+    "1D629         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL H" ∷
+    "1D62A         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL I" ∷
+    "1D62B         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL J" ∷
+    "1D62C         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL K" ∷
+    "1D62D         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL L" ∷
+    "1D62E         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL M" ∷
+    "1D62F         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL N" ∷
+    "1D630         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL O" ∷
+    "1D631         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL P" ∷
+    "1D632         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL Q" ∷
+    "1D633         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL R" ∷
+    "1D634         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL S" ∷
+    "1D635         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL T" ∷
+    "1D636         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL U" ∷
+    "1D637         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL V" ∷
+    "1D638         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL W" ∷
+    "1D639         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL X" ∷
+    "1D63A         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL Y" ∷
+    "1D63B         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF ITALIC SMALL Z" ∷
+    "1D63C         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL A" ∷
+    "1D63D         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL B" ∷
+    "1D63E         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL C" ∷
+    "1D63F         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL D" ∷
+    "1D640         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL E" ∷
+    "1D641         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL F" ∷
+    "1D642         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL G" ∷
+    "1D643         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL H" ∷
+    "1D644         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL I" ∷
+    "1D645         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL J" ∷
+    "1D646         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL K" ∷
+    "1D647         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL L" ∷
+    "1D648         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL M" ∷
+    "1D649         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL N" ∷
+    "1D64A         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL O" ∷
+    "1D64B         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL P" ∷
+    "1D64C         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL Q" ∷
+    "1D64D         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL R" ∷
+    "1D64E         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL S" ∷
+    "1D64F         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL T" ∷
+    "1D650         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL U" ∷
+    "1D651         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL V" ∷
+    "1D652         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL W" ∷
+    "1D653         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL X" ∷
+    "1D654         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL Y" ∷
+    "1D655         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC CAPITAL Z" ∷
+    "1D656         ; NFKC_CF; 0061           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL A" ∷
+    "1D657         ; NFKC_CF; 0062           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL B" ∷
+    "1D658         ; NFKC_CF; 0063           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL C" ∷
+    "1D659         ; NFKC_CF; 0064           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL D" ∷
+    "1D65A         ; NFKC_CF; 0065           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL E" ∷
+    "1D65B         ; NFKC_CF; 0066           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL F" ∷
+    "1D65C         ; NFKC_CF; 0067           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL G" ∷
+    "1D65D         ; NFKC_CF; 0068           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL H" ∷
+    "1D65E         ; NFKC_CF; 0069           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL I" ∷
+    "1D65F         ; NFKC_CF; 006A           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL J" ∷
+    "1D660         ; NFKC_CF; 006B           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL K" ∷
+    "1D661         ; NFKC_CF; 006C           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL L" ∷
+    "1D662         ; NFKC_CF; 006D           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL M" ∷
+    "1D663         ; NFKC_CF; 006E           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL N" ∷
+    "1D664         ; NFKC_CF; 006F           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL O" ∷
+    "1D665         ; NFKC_CF; 0070           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL P" ∷
+    "1D666         ; NFKC_CF; 0071           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL Q" ∷
+    "1D667         ; NFKC_CF; 0072           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL R" ∷
+    "1D668         ; NFKC_CF; 0073           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL S" ∷
+    "1D669         ; NFKC_CF; 0074           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL T" ∷
+    "1D66A         ; NFKC_CF; 0075           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL U" ∷
+    "1D66B         ; NFKC_CF; 0076           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL V" ∷
+    "1D66C         ; NFKC_CF; 0077           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL W" ∷
+    "1D66D         ; NFKC_CF; 0078           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL X" ∷
+    "1D66E         ; NFKC_CF; 0079           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL Y" ∷
+    "1D66F         ; NFKC_CF; 007A           # L&       MATHEMATICAL SANS-SERIF BOLD ITALIC SMALL Z" ∷
+    "1D670         ; NFKC_CF; 0061           # L&       MATHEMATICAL MONOSPACE CAPITAL A" ∷
+    "1D671         ; NFKC_CF; 0062           # L&       MATHEMATICAL MONOSPACE CAPITAL B" ∷
+    "1D672         ; NFKC_CF; 0063           # L&       MATHEMATICAL MONOSPACE CAPITAL C" ∷
+    "1D673         ; NFKC_CF; 0064           # L&       MATHEMATICAL MONOSPACE CAPITAL D" ∷
+    "1D674         ; NFKC_CF; 0065           # L&       MATHEMATICAL MONOSPACE CAPITAL E" ∷
+    "1D675         ; NFKC_CF; 0066           # L&       MATHEMATICAL MONOSPACE CAPITAL F" ∷
+    "1D676         ; NFKC_CF; 0067           # L&       MATHEMATICAL MONOSPACE CAPITAL G" ∷
+    "1D677         ; NFKC_CF; 0068           # L&       MATHEMATICAL MONOSPACE CAPITAL H" ∷
+    "1D678         ; NFKC_CF; 0069           # L&       MATHEMATICAL MONOSPACE CAPITAL I" ∷
+    "1D679         ; NFKC_CF; 006A           # L&       MATHEMATICAL MONOSPACE CAPITAL J" ∷
+    "1D67A         ; NFKC_CF; 006B           # L&       MATHEMATICAL MONOSPACE CAPITAL K" ∷
+    "1D67B         ; NFKC_CF; 006C           # L&       MATHEMATICAL MONOSPACE CAPITAL L" ∷
+    "1D67C         ; NFKC_CF; 006D           # L&       MATHEMATICAL MONOSPACE CAPITAL M" ∷
+    "1D67D         ; NFKC_CF; 006E           # L&       MATHEMATICAL MONOSPACE CAPITAL N" ∷
+    "1D67E         ; NFKC_CF; 006F           # L&       MATHEMATICAL MONOSPACE CAPITAL O" ∷
+    "1D67F         ; NFKC_CF; 0070           # L&       MATHEMATICAL MONOSPACE CAPITAL P" ∷
+    "1D680         ; NFKC_CF; 0071           # L&       MATHEMATICAL MONOSPACE CAPITAL Q" ∷
+    "1D681         ; NFKC_CF; 0072           # L&       MATHEMATICAL MONOSPACE CAPITAL R" ∷
+    "1D682         ; NFKC_CF; 0073           # L&       MATHEMATICAL MONOSPACE CAPITAL S" ∷
+    "1D683         ; NFKC_CF; 0074           # L&       MATHEMATICAL MONOSPACE CAPITAL T" ∷
+    "1D684         ; NFKC_CF; 0075           # L&       MATHEMATICAL MONOSPACE CAPITAL U" ∷
+    "1D685         ; NFKC_CF; 0076           # L&       MATHEMATICAL MONOSPACE CAPITAL V" ∷
+    "1D686         ; NFKC_CF; 0077           # L&       MATHEMATICAL MONOSPACE CAPITAL W" ∷
+    "1D687         ; NFKC_CF; 0078           # L&       MATHEMATICAL MONOSPACE CAPITAL X" ∷
+    "1D688         ; NFKC_CF; 0079           # L&       MATHEMATICAL MONOSPACE CAPITAL Y" ∷
+    "1D689         ; NFKC_CF; 007A           # L&       MATHEMATICAL MONOSPACE CAPITAL Z" ∷
+    "1D68A         ; NFKC_CF; 0061           # L&       MATHEMATICAL MONOSPACE SMALL A" ∷
+    "1D68B         ; NFKC_CF; 0062           # L&       MATHEMATICAL MONOSPACE SMALL B" ∷
+    "1D68C         ; NFKC_CF; 0063           # L&       MATHEMATICAL MONOSPACE SMALL C" ∷
+    "1D68D         ; NFKC_CF; 0064           # L&       MATHEMATICAL MONOSPACE SMALL D" ∷
+    "1D68E         ; NFKC_CF; 0065           # L&       MATHEMATICAL MONOSPACE SMALL E" ∷
+    "1D68F         ; NFKC_CF; 0066           # L&       MATHEMATICAL MONOSPACE SMALL F" ∷
+    "1D690         ; NFKC_CF; 0067           # L&       MATHEMATICAL MONOSPACE SMALL G" ∷
+    "1D691         ; NFKC_CF; 0068           # L&       MATHEMATICAL MONOSPACE SMALL H" ∷
+    "1D692         ; NFKC_CF; 0069           # L&       MATHEMATICAL MONOSPACE SMALL I" ∷
+    "1D693         ; NFKC_CF; 006A           # L&       MATHEMATICAL MONOSPACE SMALL J" ∷
+    "1D694         ; NFKC_CF; 006B           # L&       MATHEMATICAL MONOSPACE SMALL K" ∷
+    "1D695         ; NFKC_CF; 006C           # L&       MATHEMATICAL MONOSPACE SMALL L" ∷
+    "1D696         ; NFKC_CF; 006D           # L&       MATHEMATICAL MONOSPACE SMALL M" ∷
+    "1D697         ; NFKC_CF; 006E           # L&       MATHEMATICAL MONOSPACE SMALL N" ∷
+    "1D698         ; NFKC_CF; 006F           # L&       MATHEMATICAL MONOSPACE SMALL O" ∷
+    "1D699         ; NFKC_CF; 0070           # L&       MATHEMATICAL MONOSPACE SMALL P" ∷
+    "1D69A         ; NFKC_CF; 0071           # L&       MATHEMATICAL MONOSPACE SMALL Q" ∷
+    "1D69B         ; NFKC_CF; 0072           # L&       MATHEMATICAL MONOSPACE SMALL R" ∷
+    "1D69C         ; NFKC_CF; 0073           # L&       MATHEMATICAL MONOSPACE SMALL S" ∷
+    "1D69D         ; NFKC_CF; 0074           # L&       MATHEMATICAL MONOSPACE SMALL T" ∷
+    "1D69E         ; NFKC_CF; 0075           # L&       MATHEMATICAL MONOSPACE SMALL U" ∷
+    "1D69F         ; NFKC_CF; 0076           # L&       MATHEMATICAL MONOSPACE SMALL V" ∷
+    "1D6A0         ; NFKC_CF; 0077           # L&       MATHEMATICAL MONOSPACE SMALL W" ∷
+    "1D6A1         ; NFKC_CF; 0078           # L&       MATHEMATICAL MONOSPACE SMALL X" ∷
+    "1D6A2         ; NFKC_CF; 0079           # L&       MATHEMATICAL MONOSPACE SMALL Y" ∷
+    "1D6A3         ; NFKC_CF; 007A           # L&       MATHEMATICAL MONOSPACE SMALL Z" ∷
+    "1D6A4         ; NFKC_CF; 0131           # L&       MATHEMATICAL ITALIC SMALL DOTLESS I" ∷
+    "1D6A5         ; NFKC_CF; 0237           # L&       MATHEMATICAL ITALIC SMALL DOTLESS J" ∷
+    "1D6A6         ; NFKC_CF; 0073 0073      # L&       MATHEMATICAL ITALIC SMALL LIGATURE LONG S WITH DESCENDER S" ∷
+    "1D6A8         ; NFKC_CF; 03B1           # L&       MATHEMATICAL BOLD CAPITAL ALPHA" ∷
+    "1D6A9         ; NFKC_CF; 03B2           # L&       MATHEMATICAL BOLD CAPITAL BETA" ∷
+    "1D6AA         ; NFKC_CF; 03B3           # L&       MATHEMATICAL BOLD CAPITAL GAMMA" ∷
+    "1D6AB         ; NFKC_CF; 03B4           # L&       MATHEMATICAL BOLD CAPITAL DELTA" ∷
+    "1D6AC         ; NFKC_CF; 03B5           # L&       MATHEMATICAL BOLD CAPITAL EPSILON" ∷
+    "1D6AD         ; NFKC_CF; 03B6           # L&       MATHEMATICAL BOLD CAPITAL ZETA" ∷
+    "1D6AE         ; NFKC_CF; 03B7           # L&       MATHEMATICAL BOLD CAPITAL ETA" ∷
+    "1D6AF         ; NFKC_CF; 03B8           # L&       MATHEMATICAL BOLD CAPITAL THETA" ∷
+    "1D6B0         ; NFKC_CF; 03B9           # L&       MATHEMATICAL BOLD CAPITAL IOTA" ∷
+    "1D6B1         ; NFKC_CF; 03BA           # L&       MATHEMATICAL BOLD CAPITAL KAPPA" ∷
+    "1D6B2         ; NFKC_CF; 03BB           # L&       MATHEMATICAL BOLD CAPITAL LAMDA" ∷
+    "1D6B3         ; NFKC_CF; 03BC           # L&       MATHEMATICAL BOLD CAPITAL MU" ∷
+    "1D6B4         ; NFKC_CF; 03BD           # L&       MATHEMATICAL BOLD CAPITAL NU" ∷
+    "1D6B5         ; NFKC_CF; 03BE           # L&       MATHEMATICAL BOLD CAPITAL XI" ∷
+    "1D6B6         ; NFKC_CF; 03BF           # L&       MATHEMATICAL BOLD CAPITAL OMICRON" ∷
+    "1D6B7         ; NFKC_CF; 03C0           # L&       MATHEMATICAL BOLD CAPITAL PI" ∷
+    "1D6B8         ; NFKC_CF; 03C1           # L&       MATHEMATICAL BOLD CAPITAL RHO" ∷
+    "1D6B9         ; NFKC_CF; 03B8           # L&       MATHEMATICAL BOLD CAPITAL THETA SYMBOL" ∷
+    "1D6BA         ; NFKC_CF; 03C3           # L&       MATHEMATICAL BOLD CAPITAL SIGMA" ∷
+    "1D6BB         ; NFKC_CF; 03C4           # L&       MATHEMATICAL BOLD CAPITAL TAU" ∷
+    "1D6BC         ; NFKC_CF; 03C5           # L&       MATHEMATICAL BOLD CAPITAL UPSILON" ∷
+    "1D6BD         ; NFKC_CF; 03C6           # L&       MATHEMATICAL BOLD CAPITAL PHI" ∷
+    "1D6BE         ; NFKC_CF; 03C7           # L&       MATHEMATICAL BOLD CAPITAL CHI" ∷
+    "1D6BF         ; NFKC_CF; 03C8           # L&       MATHEMATICAL BOLD CAPITAL PSI" ∷
+    "1D6C0         ; NFKC_CF; 03C9           # L&       MATHEMATICAL BOLD CAPITAL OMEGA" ∷
+    "1D6C1         ; NFKC_CF; 2207           # Sm       MATHEMATICAL BOLD NABLA" ∷
+    "1D6C2         ; NFKC_CF; 03B1           # L&       MATHEMATICAL BOLD SMALL ALPHA" ∷
+    "1D6C3         ; NFKC_CF; 03B2           # L&       MATHEMATICAL BOLD SMALL BETA" ∷
+    "1D6C4         ; NFKC_CF; 03B3           # L&       MATHEMATICAL BOLD SMALL GAMMA" ∷
+    "1D6C5         ; NFKC_CF; 03B4           # L&       MATHEMATICAL BOLD SMALL DELTA" ∷
+    "1D6C6         ; NFKC_CF; 03B5           # L&       MATHEMATICAL BOLD SMALL EPSILON" ∷
+    "1D6C7         ; NFKC_CF; 03B6           # L&       MATHEMATICAL BOLD SMALL ZETA" ∷
+    "1D6C8         ; NFKC_CF; 03B7           # L&       MATHEMATICAL BOLD SMALL ETA" ∷
+    "1D6C9         ; NFKC_CF; 03B8           # L&       MATHEMATICAL BOLD SMALL THETA" ∷
+    "1D6CA         ; NFKC_CF; 03B9           # L&       MATHEMATICAL BOLD SMALL IOTA" ∷
+    "1D6CB         ; NFKC_CF; 03BA           # L&       MATHEMATICAL BOLD SMALL KAPPA" ∷
+    "1D6CC         ; NFKC_CF; 03BB           # L&       MATHEMATICAL BOLD SMALL LAMDA" ∷
+    "1D6CD         ; NFKC_CF; 03BC           # L&       MATHEMATICAL BOLD SMALL MU" ∷
+    "1D6CE         ; NFKC_CF; 03BD           # L&       MATHEMATICAL BOLD SMALL NU" ∷
+    "1D6CF         ; NFKC_CF; 03BE           # L&       MATHEMATICAL BOLD SMALL XI" ∷
+    "1D6D0         ; NFKC_CF; 03BF           # L&       MATHEMATICAL BOLD SMALL OMICRON" ∷
+    "1D6D1         ; NFKC_CF; 03C0           # L&       MATHEMATICAL BOLD SMALL PI" ∷
+    "1D6D2         ; NFKC_CF; 03C1           # L&       MATHEMATICAL BOLD SMALL RHO" ∷
+    "1D6D3..1D6D4  ; NFKC_CF; 03C3           # L&   [2] MATHEMATICAL BOLD SMALL FINAL SIGMA..MATHEMATICAL BOLD SMALL SIGMA" ∷
+    "1D6D5         ; NFKC_CF; 03C4           # L&       MATHEMATICAL BOLD SMALL TAU" ∷
+    "1D6D6         ; NFKC_CF; 03C5           # L&       MATHEMATICAL BOLD SMALL UPSILON" ∷
+    "1D6D7         ; NFKC_CF; 03C6           # L&       MATHEMATICAL BOLD SMALL PHI" ∷
+    "1D6D8         ; NFKC_CF; 03C7           # L&       MATHEMATICAL BOLD SMALL CHI" ∷
+    "1D6D9         ; NFKC_CF; 03C8           # L&       MATHEMATICAL BOLD SMALL PSI" ∷
+    "1D6DA         ; NFKC_CF; 03C9           # L&       MATHEMATICAL BOLD SMALL OMEGA" ∷
+    "1D6DB         ; NFKC_CF; 2202           # Sm       MATHEMATICAL BOLD PARTIAL DIFFERENTIAL" ∷
+    "1D6DC         ; NFKC_CF; 03B5           # L&       MATHEMATICAL BOLD EPSILON SYMBOL" ∷
+    "1D6DD         ; NFKC_CF; 03B8           # L&       MATHEMATICAL BOLD THETA SYMBOL" ∷
+    "1D6DE         ; NFKC_CF; 03BA           # L&       MATHEMATICAL BOLD KAPPA SYMBOL" ∷
+    "1D6DF         ; NFKC_CF; 03C6           # L&       MATHEMATICAL BOLD PHI SYMBOL" ∷
+    []

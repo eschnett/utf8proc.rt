@@ -1,6 +1,7 @@
 -- What `map` does, step by step. Where Unicode has a definition, a step uses it. The others are utf8proc's, from its header, from
 -- lump.md and, for the order of the steps, from what it does.
 pub mod Lemmas
+pub mod Standard
 from Prim.Native.Nat use ℕ
 from Rattle.casing.specs use case_fold
 from Rattle.core.specs.Text.Str use in_lowercase

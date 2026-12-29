@@ -1,5 +1,6 @@
 -- The canonical ordering and the normalization forms NFD and NFKD, from section 3.11 of the Unicode Standard.
 pub mod Lemmas
+pub mod Standard
 from Prim.Native.Nat use ℕ, max, suc, zero, ◌+◌, ◌<◌, ◌≤◌
 from Rattle.composition.specs use IsComposite
 from Rattle.decomposition.specs use Decomposes

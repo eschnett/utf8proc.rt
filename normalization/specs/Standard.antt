@@ -1,0 +1,56 @@
+-- What the standard says of equivalent texts and of composites, and theorems that connect it with the definitions in Lib.antt.
+-- normalization/lemmas has the proofs.
+from Prim.Native.Nat use ℕ
+from Rattle.composition.specs use IsComposite
+from Rattle.decomposition.specs use is_syllable
+from Rattle.normalization.specs use Composes, IsComposed, IsDecomposed, IsOpen
+from Rattle.unicode.specs.Properties use combining_class, has_compatibility_mapping, is_composition_exclusion, mapping
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- D70: "Two character sequences are said to be canonical equivalents if their full canonical decompositions are identical."
+abbrev pub AreEquivalent : List ℕ → List ℕ → Type 0
+AreEquivalent a b = (full : List ℕ) × IsDecomposed false a full × IsDecomposed false b full
+
+-- D114: a primary composite is a canonical decomposable character that isn't a full composition exclusion. Those are, by D113, the
+-- characters in CompositionExclusions.txt, those with a mapping to one character, and those whose mapping or which themselves begin
+-- with a non-starter.
+abbrev pub IsPrimary : ℕ → Type 0
+IsPrimary p =
+    (is_syllable p ≡ true)
+    ⊎ ((has_compatibility_mapping p ≡ false) × (is_composition_exclusion p ≡ false) × (combining_class p ≡ 0)
+      × ((l : ℕ) × (c : ℕ) × (mapping p ≡ l ∷ c ∷ []) × (combining_class l ≡ 0)))
+
+-- D117, R2: "If C is not blocked from L, and there is a Primary Composite P that is canonically equivalent to <L, C>"
+abbrev pub IsEquivalentComposite : (p l c : ℕ) → Type 0
+IsEquivalentComposite p l c = IsPrimary p × AreEquivalent (p ∷ []) (l ∷ c ∷ [])
+
+abbrev pub HasNoComposite : (done : List ℕ) (c : ℕ) → Type 0
+HasNoComposite done c =
+    (before between : List ℕ) (l p : ℕ) → done ≡ before ++ (l ∷ between) → combining_class l ≡ 0 → IsOpen c between
+    → IsEquivalentComposite p l c → ⊥
+
+-- `Composes`, but with the composites of D117 instead of those that have the mapping <l, c>
+pub data ComposesByEquivalence : (done rest result : List ℕ) → Type 0 where
+  finished : (done : List ℕ) → ComposesByEquivalence done [] done
+  joins : (before between rest result : List ℕ) (l c p : ℕ) → combining_class l ≡ 0 → IsOpen c between → IsEquivalentComposite p l c
+      → ComposesByEquivalence (before ++ (p ∷ between)) rest result → ComposesByEquivalence (before ++ (l ∷ between)) (c ∷ rest) result
+  stays : (done rest result : List ℕ) (c : ℕ) → HasNoComposite done c → ComposesByEquivalence (done ++ (c ∷ [])) rest result
+      → ComposesByEquivalence done (c ∷ rest) result
+
+-- ---- The theorems
+
+-- In a text that is decomposed and ordered, both find the same composites.
+abbrev pub ComposesAsD117 : Type 0
+ComposesAsD117 =
+    (k : Bool) (codes decomposed result : List ℕ) → IsDecomposed k codes decomposed
+    → (Composes [] decomposed result → ComposesByEquivalence [] decomposed result)
+    × (ComposesByEquivalence [] decomposed result → Composes [] decomposed result)
+
+-- Equivalent texts have the same normalization forms, those for compatibility too.
+abbrev pub EquivalentHaveSameForms : Type 0
+EquivalentHaveSameForms =
+    (k : Bool) (codes others a b : List ℕ) → AreEquivalent codes others
+    → (IsDecomposed k codes a → IsDecomposed k others b → a ≡ b) × (IsComposed k codes a → IsComposed k others b → a ≡ b)

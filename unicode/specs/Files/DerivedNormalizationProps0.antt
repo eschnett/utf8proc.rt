@@ -1,0 +1,1007 @@
+-- DerivedNormalizationProps.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "0041          ; NFKC_CF; 0061           # L&       LATIN CAPITAL LETTER A" ∷
+    "0042          ; NFKC_CF; 0062           # L&       LATIN CAPITAL LETTER B" ∷
+    "0043          ; NFKC_CF; 0063           # L&       LATIN CAPITAL LETTER C" ∷
+    "0044          ; NFKC_CF; 0064           # L&       LATIN CAPITAL LETTER D" ∷
+    "0045          ; NFKC_CF; 0065           # L&       LATIN CAPITAL LETTER E" ∷
+    "0046          ; NFKC_CF; 0066           # L&       LATIN CAPITAL LETTER F" ∷
+    "0047          ; NFKC_CF; 0067           # L&       LATIN CAPITAL LETTER G" ∷
+    "0048          ; NFKC_CF; 0068           # L&       LATIN CAPITAL LETTER H" ∷
+    "0049          ; NFKC_CF; 0069           # L&       LATIN CAPITAL LETTER I" ∷
+    "004A          ; NFKC_CF; 006A           # L&       LATIN CAPITAL LETTER J" ∷
+    "004B          ; NFKC_CF; 006B           # L&       LATIN CAPITAL LETTER K" ∷
+    "004C          ; NFKC_CF; 006C           # L&       LATIN CAPITAL LETTER L" ∷
+    "004D          ; NFKC_CF; 006D           # L&       LATIN CAPITAL LETTER M" ∷
+    "004E          ; NFKC_CF; 006E           # L&       LATIN CAPITAL LETTER N" ∷
+    "004F          ; NFKC_CF; 006F           # L&       LATIN CAPITAL LETTER O" ∷
+    "0050          ; NFKC_CF; 0070           # L&       LATIN CAPITAL LETTER P" ∷
+    "0051          ; NFKC_CF; 0071           # L&       LATIN CAPITAL LETTER Q" ∷
+    "0052          ; NFKC_CF; 0072           # L&       LATIN CAPITAL LETTER R" ∷
+    "0053          ; NFKC_CF; 0073           # L&       LATIN CAPITAL LETTER S" ∷
+    "0054          ; NFKC_CF; 0074           # L&       LATIN CAPITAL LETTER T" ∷
+    "0055          ; NFKC_CF; 0075           # L&       LATIN CAPITAL LETTER U" ∷
+    "0056          ; NFKC_CF; 0076           # L&       LATIN CAPITAL LETTER V" ∷
+    "0057          ; NFKC_CF; 0077           # L&       LATIN CAPITAL LETTER W" ∷
+    "0058          ; NFKC_CF; 0078           # L&       LATIN CAPITAL LETTER X" ∷
+    "0059          ; NFKC_CF; 0079           # L&       LATIN CAPITAL LETTER Y" ∷
+    "005A          ; NFKC_CF; 007A           # L&       LATIN CAPITAL LETTER Z" ∷
+    "00A0          ; NFKC_CF; 0020           # Zs       NO-BREAK SPACE" ∷
+    "00A8          ; NFKC_CF; 0020 0308      # Sk       DIAERESIS" ∷
+    "00AA          ; NFKC_CF; 0061           # Lo       FEMININE ORDINAL INDICATOR" ∷
+    "00AD          ; NFKC_CF;                # Cf       SOFT HYPHEN" ∷
+    "00AF          ; NFKC_CF; 0020 0304      # Sk       MACRON" ∷
+    "00B2          ; NFKC_CF; 0032           # No       SUPERSCRIPT TWO" ∷
+    "00B3          ; NFKC_CF; 0033           # No       SUPERSCRIPT THREE" ∷
+    "00B4          ; NFKC_CF; 0020 0301      # Sk       ACUTE ACCENT" ∷
+    "00B5          ; NFKC_CF; 03BC           # L&       MICRO SIGN" ∷
+    "00B8          ; NFKC_CF; 0020 0327      # Sk       CEDILLA" ∷
+    "00B9          ; NFKC_CF; 0031           # No       SUPERSCRIPT ONE" ∷
+    "00BA          ; NFKC_CF; 006F           # Lo       MASCULINE ORDINAL INDICATOR" ∷
+    "00BC          ; NFKC_CF; 0031 2044 0034 # No       VULGAR FRACTION ONE QUARTER" ∷
+    "00BD          ; NFKC_CF; 0031 2044 0032 # No       VULGAR FRACTION ONE HALF" ∷
+    "00BE          ; NFKC_CF; 0033 2044 0034 # No       VULGAR FRACTION THREE QUARTERS" ∷
+    "00C0          ; NFKC_CF; 00E0           # L&       LATIN CAPITAL LETTER A WITH GRAVE" ∷
+    "00C1          ; NFKC_CF; 00E1           # L&       LATIN CAPITAL LETTER A WITH ACUTE" ∷
+    "00C2          ; NFKC_CF; 00E2           # L&       LATIN CAPITAL LETTER A WITH CIRCUMFLEX" ∷
+    "00C3          ; NFKC_CF; 00E3           # L&       LATIN CAPITAL LETTER A WITH TILDE" ∷
+    "00C4          ; NFKC_CF; 00E4           # L&       LATIN CAPITAL LETTER A WITH DIAERESIS" ∷
+    "00C5          ; NFKC_CF; 00E5           # L&       LATIN CAPITAL LETTER A WITH RING ABOVE" ∷
+    "00C6          ; NFKC_CF; 00E6           # L&       LATIN CAPITAL LETTER AE" ∷
+    "00C7          ; NFKC_CF; 00E7           # L&       LATIN CAPITAL LETTER C WITH CEDILLA" ∷
+    "00C8          ; NFKC_CF; 00E8           # L&       LATIN CAPITAL LETTER E WITH GRAVE" ∷
+    "00C9          ; NFKC_CF; 00E9           # L&       LATIN CAPITAL LETTER E WITH ACUTE" ∷
+    "00CA          ; NFKC_CF; 00EA           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX" ∷
+    "00CB          ; NFKC_CF; 00EB           # L&       LATIN CAPITAL LETTER E WITH DIAERESIS" ∷
+    "00CC          ; NFKC_CF; 00EC           # L&       LATIN CAPITAL LETTER I WITH GRAVE" ∷
+    "00CD          ; NFKC_CF; 00ED           # L&       LATIN CAPITAL LETTER I WITH ACUTE" ∷
+    "00CE          ; NFKC_CF; 00EE           # L&       LATIN CAPITAL LETTER I WITH CIRCUMFLEX" ∷
+    "00CF          ; NFKC_CF; 00EF           # L&       LATIN CAPITAL LETTER I WITH DIAERESIS" ∷
+    "00D0          ; NFKC_CF; 00F0           # L&       LATIN CAPITAL LETTER ETH" ∷
+    "00D1          ; NFKC_CF; 00F1           # L&       LATIN CAPITAL LETTER N WITH TILDE" ∷
+    "00D2          ; NFKC_CF; 00F2           # L&       LATIN CAPITAL LETTER O WITH GRAVE" ∷
+    "00D3          ; NFKC_CF; 00F3           # L&       LATIN CAPITAL LETTER O WITH ACUTE" ∷
+    "00D4          ; NFKC_CF; 00F4           # L&       LATIN CAPITAL LETTER O WITH CIRCUMFLEX" ∷
+    "00D5          ; NFKC_CF; 00F5           # L&       LATIN CAPITAL LETTER O WITH TILDE" ∷
+    "00D6          ; NFKC_CF; 00F6           # L&       LATIN CAPITAL LETTER O WITH DIAERESIS" ∷
+    "00D8          ; NFKC_CF; 00F8           # L&       LATIN CAPITAL LETTER O WITH STROKE" ∷
+    "00D9          ; NFKC_CF; 00F9           # L&       LATIN CAPITAL LETTER U WITH GRAVE" ∷
+    "00DA          ; NFKC_CF; 00FA           # L&       LATIN CAPITAL LETTER U WITH ACUTE" ∷
+    "00DB          ; NFKC_CF; 00FB           # L&       LATIN CAPITAL LETTER U WITH CIRCUMFLEX" ∷
+    "00DC          ; NFKC_CF; 00FC           # L&       LATIN CAPITAL LETTER U WITH DIAERESIS" ∷
+    "00DD          ; NFKC_CF; 00FD           # L&       LATIN CAPITAL LETTER Y WITH ACUTE" ∷
+    "00DE          ; NFKC_CF; 00FE           # L&       LATIN CAPITAL LETTER THORN" ∷
+    "00DF          ; NFKC_CF; 0073 0073      # L&       LATIN SMALL LETTER SHARP S" ∷
+    "0100          ; NFKC_CF; 0101           # L&       LATIN CAPITAL LETTER A WITH MACRON" ∷
+    "0102          ; NFKC_CF; 0103           # L&       LATIN CAPITAL LETTER A WITH BREVE" ∷
+    "0104          ; NFKC_CF; 0105           # L&       LATIN CAPITAL LETTER A WITH OGONEK" ∷
+    "0106          ; NFKC_CF; 0107           # L&       LATIN CAPITAL LETTER C WITH ACUTE" ∷
+    "0108          ; NFKC_CF; 0109           # L&       LATIN CAPITAL LETTER C WITH CIRCUMFLEX" ∷
+    "010A          ; NFKC_CF; 010B           # L&       LATIN CAPITAL LETTER C WITH DOT ABOVE" ∷
+    "010C          ; NFKC_CF; 010D           # L&       LATIN CAPITAL LETTER C WITH CARON" ∷
+    "010E          ; NFKC_CF; 010F           # L&       LATIN CAPITAL LETTER D WITH CARON" ∷
+    "0110          ; NFKC_CF; 0111           # L&       LATIN CAPITAL LETTER D WITH STROKE" ∷
+    "0112          ; NFKC_CF; 0113           # L&       LATIN CAPITAL LETTER E WITH MACRON" ∷
+    "0114          ; NFKC_CF; 0115           # L&       LATIN CAPITAL LETTER E WITH BREVE" ∷
+    "0116          ; NFKC_CF; 0117           # L&       LATIN CAPITAL LETTER E WITH DOT ABOVE" ∷
+    "0118          ; NFKC_CF; 0119           # L&       LATIN CAPITAL LETTER E WITH OGONEK" ∷
+    "011A          ; NFKC_CF; 011B           # L&       LATIN CAPITAL LETTER E WITH CARON" ∷
+    "011C          ; NFKC_CF; 011D           # L&       LATIN CAPITAL LETTER G WITH CIRCUMFLEX" ∷
+    "011E          ; NFKC_CF; 011F           # L&       LATIN CAPITAL LETTER G WITH BREVE" ∷
+    "0120          ; NFKC_CF; 0121           # L&       LATIN CAPITAL LETTER G WITH DOT ABOVE" ∷
+    "0122          ; NFKC_CF; 0123           # L&       LATIN CAPITAL LETTER G WITH CEDILLA" ∷
+    "0124          ; NFKC_CF; 0125           # L&       LATIN CAPITAL LETTER H WITH CIRCUMFLEX" ∷
+    "0126          ; NFKC_CF; 0127           # L&       LATIN CAPITAL LETTER H WITH STROKE" ∷
+    "0128          ; NFKC_CF; 0129           # L&       LATIN CAPITAL LETTER I WITH TILDE" ∷
+    "012A          ; NFKC_CF; 012B           # L&       LATIN CAPITAL LETTER I WITH MACRON" ∷
+    "012C          ; NFKC_CF; 012D           # L&       LATIN CAPITAL LETTER I WITH BREVE" ∷
+    "012E          ; NFKC_CF; 012F           # L&       LATIN CAPITAL LETTER I WITH OGONEK" ∷
+    "0130          ; NFKC_CF; 0069 0307      # L&       LATIN CAPITAL LETTER I WITH DOT ABOVE" ∷
+    "0132..0133    ; NFKC_CF; 0069 006A      # L&   [2] LATIN CAPITAL LIGATURE IJ..LATIN SMALL LIGATURE IJ" ∷
+    "0134          ; NFKC_CF; 0135           # L&       LATIN CAPITAL LETTER J WITH CIRCUMFLEX" ∷
+    "0136          ; NFKC_CF; 0137           # L&       LATIN CAPITAL LETTER K WITH CEDILLA" ∷
+    "0139          ; NFKC_CF; 013A           # L&       LATIN CAPITAL LETTER L WITH ACUTE" ∷
+    "013B          ; NFKC_CF; 013C           # L&       LATIN CAPITAL LETTER L WITH CEDILLA" ∷
+    "013D          ; NFKC_CF; 013E           # L&       LATIN CAPITAL LETTER L WITH CARON" ∷
+    "013F..0140    ; NFKC_CF; 006C 00B7      # L&   [2] LATIN CAPITAL LETTER L WITH MIDDLE DOT..LATIN SMALL LETTER L WITH MIDDLE DOT" ∷
+    "0141          ; NFKC_CF; 0142           # L&       LATIN CAPITAL LETTER L WITH STROKE" ∷
+    "0143          ; NFKC_CF; 0144           # L&       LATIN CAPITAL LETTER N WITH ACUTE" ∷
+    "0145          ; NFKC_CF; 0146           # L&       LATIN CAPITAL LETTER N WITH CEDILLA" ∷
+    "0147          ; NFKC_CF; 0148           # L&       LATIN CAPITAL LETTER N WITH CARON" ∷
+    "0149          ; NFKC_CF; 02BC 006E      # L&       LATIN SMALL LETTER N PRECEDED BY APOSTROPHE" ∷
+    "014A          ; NFKC_CF; 014B           # L&       LATIN CAPITAL LETTER ENG" ∷
+    "014C          ; NFKC_CF; 014D           # L&       LATIN CAPITAL LETTER O WITH MACRON" ∷
+    "014E          ; NFKC_CF; 014F           # L&       LATIN CAPITAL LETTER O WITH BREVE" ∷
+    "0150          ; NFKC_CF; 0151           # L&       LATIN CAPITAL LETTER O WITH DOUBLE ACUTE" ∷
+    "0152          ; NFKC_CF; 0153           # L&       LATIN CAPITAL LIGATURE OE" ∷
+    "0154          ; NFKC_CF; 0155           # L&       LATIN CAPITAL LETTER R WITH ACUTE" ∷
+    "0156          ; NFKC_CF; 0157           # L&       LATIN CAPITAL LETTER R WITH CEDILLA" ∷
+    "0158          ; NFKC_CF; 0159           # L&       LATIN CAPITAL LETTER R WITH CARON" ∷
+    "015A          ; NFKC_CF; 015B           # L&       LATIN CAPITAL LETTER S WITH ACUTE" ∷
+    "015C          ; NFKC_CF; 015D           # L&       LATIN CAPITAL LETTER S WITH CIRCUMFLEX" ∷
+    "015E          ; NFKC_CF; 015F           # L&       LATIN CAPITAL LETTER S WITH CEDILLA" ∷
+    "0160          ; NFKC_CF; 0161           # L&       LATIN CAPITAL LETTER S WITH CARON" ∷
+    "0162          ; NFKC_CF; 0163           # L&       LATIN CAPITAL LETTER T WITH CEDILLA" ∷
+    "0164          ; NFKC_CF; 0165           # L&       LATIN CAPITAL LETTER T WITH CARON" ∷
+    "0166          ; NFKC_CF; 0167           # L&       LATIN CAPITAL LETTER T WITH STROKE" ∷
+    "0168          ; NFKC_CF; 0169           # L&       LATIN CAPITAL LETTER U WITH TILDE" ∷
+    "016A          ; NFKC_CF; 016B           # L&       LATIN CAPITAL LETTER U WITH MACRON" ∷
+    "016C          ; NFKC_CF; 016D           # L&       LATIN CAPITAL LETTER U WITH BREVE" ∷
+    "016E          ; NFKC_CF; 016F           # L&       LATIN CAPITAL LETTER U WITH RING ABOVE" ∷
+    "0170          ; NFKC_CF; 0171           # L&       LATIN CAPITAL LETTER U WITH DOUBLE ACUTE" ∷
+    "0172          ; NFKC_CF; 0173           # L&       LATIN CAPITAL LETTER U WITH OGONEK" ∷
+    "0174          ; NFKC_CF; 0175           # L&       LATIN CAPITAL LETTER W WITH CIRCUMFLEX" ∷
+    "0176          ; NFKC_CF; 0177           # L&       LATIN CAPITAL LETTER Y WITH CIRCUMFLEX" ∷
+    "0178          ; NFKC_CF; 00FF           # L&       LATIN CAPITAL LETTER Y WITH DIAERESIS" ∷
+    "0179          ; NFKC_CF; 017A           # L&       LATIN CAPITAL LETTER Z WITH ACUTE" ∷
+    "017B          ; NFKC_CF; 017C           # L&       LATIN CAPITAL LETTER Z WITH DOT ABOVE" ∷
+    "017D          ; NFKC_CF; 017E           # L&       LATIN CAPITAL LETTER Z WITH CARON" ∷
+    "017F          ; NFKC_CF; 0073           # L&       LATIN SMALL LETTER LONG S" ∷
+    "0181          ; NFKC_CF; 0253           # L&       LATIN CAPITAL LETTER B WITH HOOK" ∷
+    "0182          ; NFKC_CF; 0183           # L&       LATIN CAPITAL LETTER B WITH TOPBAR" ∷
+    "0184          ; NFKC_CF; 0185           # L&       LATIN CAPITAL LETTER TONE SIX" ∷
+    "0186          ; NFKC_CF; 0254           # L&       LATIN CAPITAL LETTER OPEN O" ∷
+    "0187          ; NFKC_CF; 0188           # L&       LATIN CAPITAL LETTER C WITH HOOK" ∷
+    "0189          ; NFKC_CF; 0256           # L&       LATIN CAPITAL LETTER AFRICAN D" ∷
+    "018A          ; NFKC_CF; 0257           # L&       LATIN CAPITAL LETTER D WITH HOOK" ∷
+    "018B          ; NFKC_CF; 018C           # L&       LATIN CAPITAL LETTER D WITH TOPBAR" ∷
+    "018E          ; NFKC_CF; 01DD           # L&       LATIN CAPITAL LETTER REVERSED E" ∷
+    "018F          ; NFKC_CF; 0259           # L&       LATIN CAPITAL LETTER SCHWA" ∷
+    "0190          ; NFKC_CF; 025B           # L&       LATIN CAPITAL LETTER OPEN E" ∷
+    "0191          ; NFKC_CF; 0192           # L&       LATIN CAPITAL LETTER F WITH HOOK" ∷
+    "0193          ; NFKC_CF; 0260           # L&       LATIN CAPITAL LETTER G WITH HOOK" ∷
+    "0194          ; NFKC_CF; 0263           # L&       LATIN CAPITAL LETTER GAMMA" ∷
+    "0196          ; NFKC_CF; 0269           # L&       LATIN CAPITAL LETTER IOTA" ∷
+    "0197          ; NFKC_CF; 0268           # L&       LATIN CAPITAL LETTER I WITH STROKE" ∷
+    "0198          ; NFKC_CF; 0199           # L&       LATIN CAPITAL LETTER K WITH HOOK" ∷
+    "019C          ; NFKC_CF; 026F           # L&       LATIN CAPITAL LETTER TURNED M" ∷
+    "019D          ; NFKC_CF; 0272           # L&       LATIN CAPITAL LETTER N WITH LEFT HOOK" ∷
+    "019F          ; NFKC_CF; 0275           # L&       LATIN CAPITAL LETTER O WITH MIDDLE TILDE" ∷
+    "01A0          ; NFKC_CF; 01A1           # L&       LATIN CAPITAL LETTER O WITH HORN" ∷
+    "01A2          ; NFKC_CF; 01A3           # L&       LATIN CAPITAL LETTER OI" ∷
+    "01A4          ; NFKC_CF; 01A5           # L&       LATIN CAPITAL LETTER P WITH HOOK" ∷
+    "01A6          ; NFKC_CF; 0280           # L&       LATIN LETTER YR" ∷
+    "01A7          ; NFKC_CF; 01A8           # L&       LATIN CAPITAL LETTER TONE TWO" ∷
+    "01A9          ; NFKC_CF; 0283           # L&       LATIN CAPITAL LETTER ESH" ∷
+    "01AC          ; NFKC_CF; 01AD           # L&       LATIN CAPITAL LETTER T WITH HOOK" ∷
+    "01AE          ; NFKC_CF; 0288           # L&       LATIN CAPITAL LETTER T WITH RETROFLEX HOOK" ∷
+    "01AF          ; NFKC_CF; 01B0           # L&       LATIN CAPITAL LETTER U WITH HORN" ∷
+    "01B1          ; NFKC_CF; 028A           # L&       LATIN CAPITAL LETTER UPSILON" ∷
+    "01B2          ; NFKC_CF; 028B           # L&       LATIN CAPITAL LETTER V WITH HOOK" ∷
+    "01B3          ; NFKC_CF; 01B4           # L&       LATIN CAPITAL LETTER Y WITH HOOK" ∷
+    "01B5          ; NFKC_CF; 01B6           # L&       LATIN CAPITAL LETTER Z WITH STROKE" ∷
+    "01B7          ; NFKC_CF; 0292           # L&       LATIN CAPITAL LETTER EZH" ∷
+    "01B8          ; NFKC_CF; 01B9           # L&       LATIN CAPITAL LETTER EZH REVERSED" ∷
+    "01BC          ; NFKC_CF; 01BD           # L&       LATIN CAPITAL LETTER TONE FIVE" ∷
+    "01C4..01C6    ; NFKC_CF; 0064 017E      # L&   [3] LATIN CAPITAL LETTER DZ WITH CARON..LATIN SMALL LETTER DZ WITH CARON" ∷
+    "01C7..01C9    ; NFKC_CF; 006C 006A      # L&   [3] LATIN CAPITAL LETTER LJ..LATIN SMALL LETTER LJ" ∷
+    "01CA..01CC    ; NFKC_CF; 006E 006A      # L&   [3] LATIN CAPITAL LETTER NJ..LATIN SMALL LETTER NJ" ∷
+    "01CD          ; NFKC_CF; 01CE           # L&       LATIN CAPITAL LETTER A WITH CARON" ∷
+    "01CF          ; NFKC_CF; 01D0           # L&       LATIN CAPITAL LETTER I WITH CARON" ∷
+    "01D1          ; NFKC_CF; 01D2           # L&       LATIN CAPITAL LETTER O WITH CARON" ∷
+    "01D3          ; NFKC_CF; 01D4           # L&       LATIN CAPITAL LETTER U WITH CARON" ∷
+    "01D5          ; NFKC_CF; 01D6           # L&       LATIN CAPITAL LETTER U WITH DIAERESIS AND MACRON" ∷
+    "01D7          ; NFKC_CF; 01D8           # L&       LATIN CAPITAL LETTER U WITH DIAERESIS AND ACUTE" ∷
+    "01D9          ; NFKC_CF; 01DA           # L&       LATIN CAPITAL LETTER U WITH DIAERESIS AND CARON" ∷
+    "01DB          ; NFKC_CF; 01DC           # L&       LATIN CAPITAL LETTER U WITH DIAERESIS AND GRAVE" ∷
+    "01DE          ; NFKC_CF; 01DF           # L&       LATIN CAPITAL LETTER A WITH DIAERESIS AND MACRON" ∷
+    "01E0          ; NFKC_CF; 01E1           # L&       LATIN CAPITAL LETTER A WITH DOT ABOVE AND MACRON" ∷
+    "01E2          ; NFKC_CF; 01E3           # L&       LATIN CAPITAL LETTER AE WITH MACRON" ∷
+    "01E4          ; NFKC_CF; 01E5           # L&       LATIN CAPITAL LETTER G WITH STROKE" ∷
+    "01E6          ; NFKC_CF; 01E7           # L&       LATIN CAPITAL LETTER G WITH CARON" ∷
+    "01E8          ; NFKC_CF; 01E9           # L&       LATIN CAPITAL LETTER K WITH CARON" ∷
+    "01EA          ; NFKC_CF; 01EB           # L&       LATIN CAPITAL LETTER O WITH OGONEK" ∷
+    "01EC          ; NFKC_CF; 01ED           # L&       LATIN CAPITAL LETTER O WITH OGONEK AND MACRON" ∷
+    "01EE          ; NFKC_CF; 01EF           # L&       LATIN CAPITAL LETTER EZH WITH CARON" ∷
+    "01F1..01F3    ; NFKC_CF; 0064 007A      # L&   [3] LATIN CAPITAL LETTER DZ..LATIN SMALL LETTER DZ" ∷
+    "01F4          ; NFKC_CF; 01F5           # L&       LATIN CAPITAL LETTER G WITH ACUTE" ∷
+    "01F6          ; NFKC_CF; 0195           # L&       LATIN CAPITAL LETTER HWAIR" ∷
+    "01F7          ; NFKC_CF; 01BF           # L&       LATIN CAPITAL LETTER WYNN" ∷
+    "01F8          ; NFKC_CF; 01F9           # L&       LATIN CAPITAL LETTER N WITH GRAVE" ∷
+    "01FA          ; NFKC_CF; 01FB           # L&       LATIN CAPITAL LETTER A WITH RING ABOVE AND ACUTE" ∷
+    "01FC          ; NFKC_CF; 01FD           # L&       LATIN CAPITAL LETTER AE WITH ACUTE" ∷
+    "01FE          ; NFKC_CF; 01FF           # L&       LATIN CAPITAL LETTER O WITH STROKE AND ACUTE" ∷
+    "0200          ; NFKC_CF; 0201           # L&       LATIN CAPITAL LETTER A WITH DOUBLE GRAVE" ∷
+    "0202          ; NFKC_CF; 0203           # L&       LATIN CAPITAL LETTER A WITH INVERTED BREVE" ∷
+    "0204          ; NFKC_CF; 0205           # L&       LATIN CAPITAL LETTER E WITH DOUBLE GRAVE" ∷
+    "0206          ; NFKC_CF; 0207           # L&       LATIN CAPITAL LETTER E WITH INVERTED BREVE" ∷
+    "0208          ; NFKC_CF; 0209           # L&       LATIN CAPITAL LETTER I WITH DOUBLE GRAVE" ∷
+    "020A          ; NFKC_CF; 020B           # L&       LATIN CAPITAL LETTER I WITH INVERTED BREVE" ∷
+    "020C          ; NFKC_CF; 020D           # L&       LATIN CAPITAL LETTER O WITH DOUBLE GRAVE" ∷
+    "020E          ; NFKC_CF; 020F           # L&       LATIN CAPITAL LETTER O WITH INVERTED BREVE" ∷
+    "0210          ; NFKC_CF; 0211           # L&       LATIN CAPITAL LETTER R WITH DOUBLE GRAVE" ∷
+    "0212          ; NFKC_CF; 0213           # L&       LATIN CAPITAL LETTER R WITH INVERTED BREVE" ∷
+    "0214          ; NFKC_CF; 0215           # L&       LATIN CAPITAL LETTER U WITH DOUBLE GRAVE" ∷
+    "0216          ; NFKC_CF; 0217           # L&       LATIN CAPITAL LETTER U WITH INVERTED BREVE" ∷
+    "0218          ; NFKC_CF; 0219           # L&       LATIN CAPITAL LETTER S WITH COMMA BELOW" ∷
+    "021A          ; NFKC_CF; 021B           # L&       LATIN CAPITAL LETTER T WITH COMMA BELOW" ∷
+    "021C          ; NFKC_CF; 021D           # L&       LATIN CAPITAL LETTER YOGH" ∷
+    "021E          ; NFKC_CF; 021F           # L&       LATIN CAPITAL LETTER H WITH CARON" ∷
+    "0220          ; NFKC_CF; 019E           # L&       LATIN CAPITAL LETTER N WITH LONG RIGHT LEG" ∷
+    "0222          ; NFKC_CF; 0223           # L&       LATIN CAPITAL LETTER OU" ∷
+    "0224          ; NFKC_CF; 0225           # L&       LATIN CAPITAL LETTER Z WITH HOOK" ∷
+    "0226          ; NFKC_CF; 0227           # L&       LATIN CAPITAL LETTER A WITH DOT ABOVE" ∷
+    "0228          ; NFKC_CF; 0229           # L&       LATIN CAPITAL LETTER E WITH CEDILLA" ∷
+    "022A          ; NFKC_CF; 022B           # L&       LATIN CAPITAL LETTER O WITH DIAERESIS AND MACRON" ∷
+    "022C          ; NFKC_CF; 022D           # L&       LATIN CAPITAL LETTER O WITH TILDE AND MACRON" ∷
+    "022E          ; NFKC_CF; 022F           # L&       LATIN CAPITAL LETTER O WITH DOT ABOVE" ∷
+    "0230          ; NFKC_CF; 0231           # L&       LATIN CAPITAL LETTER O WITH DOT ABOVE AND MACRON" ∷
+    "0232          ; NFKC_CF; 0233           # L&       LATIN CAPITAL LETTER Y WITH MACRON" ∷
+    "023A          ; NFKC_CF; 2C65           # L&       LATIN CAPITAL LETTER A WITH STROKE" ∷
+    "023B          ; NFKC_CF; 023C           # L&       LATIN CAPITAL LETTER C WITH STROKE" ∷
+    "023D          ; NFKC_CF; 019A           # L&       LATIN CAPITAL LETTER L WITH BAR" ∷
+    "023E          ; NFKC_CF; 2C66           # L&       LATIN CAPITAL LETTER T WITH DIAGONAL STROKE" ∷
+    "0241          ; NFKC_CF; 0242           # L&       LATIN CAPITAL LETTER GLOTTAL STOP" ∷
+    "0243          ; NFKC_CF; 0180           # L&       LATIN CAPITAL LETTER B WITH STROKE" ∷
+    "0244          ; NFKC_CF; 0289           # L&       LATIN CAPITAL LETTER U BAR" ∷
+    "0245          ; NFKC_CF; 028C           # L&       LATIN CAPITAL LETTER TURNED V" ∷
+    "0246          ; NFKC_CF; 0247           # L&       LATIN CAPITAL LETTER E WITH STROKE" ∷
+    "0248          ; NFKC_CF; 0249           # L&       LATIN CAPITAL LETTER J WITH STROKE" ∷
+    "024A          ; NFKC_CF; 024B           # L&       LATIN CAPITAL LETTER SMALL Q WITH HOOK TAIL" ∷
+    "024C          ; NFKC_CF; 024D           # L&       LATIN CAPITAL LETTER R WITH STROKE" ∷
+    "024E          ; NFKC_CF; 024F           # L&       LATIN CAPITAL LETTER Y WITH STROKE" ∷
+    "02B0          ; NFKC_CF; 0068           # Lm       MODIFIER LETTER SMALL H" ∷
+    "02B1          ; NFKC_CF; 0266           # Lm       MODIFIER LETTER SMALL H WITH HOOK" ∷
+    "02B2          ; NFKC_CF; 006A           # Lm       MODIFIER LETTER SMALL J" ∷
+    "02B3          ; NFKC_CF; 0072           # Lm       MODIFIER LETTER SMALL R" ∷
+    "02B4          ; NFKC_CF; 0279           # Lm       MODIFIER LETTER SMALL TURNED R" ∷
+    "02B5          ; NFKC_CF; 027B           # Lm       MODIFIER LETTER SMALL TURNED R WITH HOOK" ∷
+    "02B6          ; NFKC_CF; 0281           # Lm       MODIFIER LETTER SMALL CAPITAL INVERTED R" ∷
+    "02B7          ; NFKC_CF; 0077           # Lm       MODIFIER LETTER SMALL W" ∷
+    "02B8          ; NFKC_CF; 0079           # Lm       MODIFIER LETTER SMALL Y" ∷
+    "02D8          ; NFKC_CF; 0020 0306      # Sk       BREVE" ∷
+    "02D9          ; NFKC_CF; 0020 0307      # Sk       DOT ABOVE" ∷
+    "02DA          ; NFKC_CF; 0020 030A      # Sk       RING ABOVE" ∷
+    "02DB          ; NFKC_CF; 0020 0328      # Sk       OGONEK" ∷
+    "02DC          ; NFKC_CF; 0020 0303      # Sk       SMALL TILDE" ∷
+    "02DD          ; NFKC_CF; 0020 030B      # Sk       DOUBLE ACUTE ACCENT" ∷
+    "02E0          ; NFKC_CF; 0263           # Lm       MODIFIER LETTER SMALL GAMMA" ∷
+    "02E1          ; NFKC_CF; 006C           # Lm       MODIFIER LETTER SMALL L" ∷
+    "02E2          ; NFKC_CF; 0073           # Lm       MODIFIER LETTER SMALL S" ∷
+    "02E3          ; NFKC_CF; 0078           # Lm       MODIFIER LETTER SMALL X" ∷
+    "02E4          ; NFKC_CF; 0295           # Lm       MODIFIER LETTER SMALL REVERSED GLOTTAL STOP" ∷
+    "0340          ; NFKC_CF; 0300           # Mn       COMBINING GRAVE TONE MARK" ∷
+    "0341          ; NFKC_CF; 0301           # Mn       COMBINING ACUTE TONE MARK" ∷
+    "0343          ; NFKC_CF; 0313           # Mn       COMBINING GREEK KORONIS" ∷
+    "0344          ; NFKC_CF; 0308 0301      # Mn       COMBINING GREEK DIALYTIKA TONOS" ∷
+    "0345          ; NFKC_CF; 03B9           # Mn       COMBINING GREEK YPOGEGRAMMENI" ∷
+    "034F          ; NFKC_CF;                # Mn       COMBINING GRAPHEME JOINER" ∷
+    "0370          ; NFKC_CF; 0371           # L&       GREEK CAPITAL LETTER HETA" ∷
+    "0372          ; NFKC_CF; 0373           # L&       GREEK CAPITAL LETTER ARCHAIC SAMPI" ∷
+    "0374          ; NFKC_CF; 02B9           # Lm       GREEK NUMERAL SIGN" ∷
+    "0376          ; NFKC_CF; 0377           # L&       GREEK CAPITAL LETTER PAMPHYLIAN DIGAMMA" ∷
+    "037A          ; NFKC_CF; 0020 03B9      # Lm       GREEK YPOGEGRAMMENI" ∷
+    "037E          ; NFKC_CF; 003B           # Po       GREEK QUESTION MARK" ∷
+    "037F          ; NFKC_CF; 03F3           # L&       GREEK CAPITAL LETTER YOT" ∷
+    "0384          ; NFKC_CF; 0020 0301      # Sk       GREEK TONOS" ∷
+    "0385          ; NFKC_CF; 0020 0308 0301 # Sk       GREEK DIALYTIKA TONOS" ∷
+    "0386          ; NFKC_CF; 03AC           # L&       GREEK CAPITAL LETTER ALPHA WITH TONOS" ∷
+    "0387          ; NFKC_CF; 00B7           # Po       GREEK ANO TELEIA" ∷
+    "0388          ; NFKC_CF; 03AD           # L&       GREEK CAPITAL LETTER EPSILON WITH TONOS" ∷
+    "0389          ; NFKC_CF; 03AE           # L&       GREEK CAPITAL LETTER ETA WITH TONOS" ∷
+    "038A          ; NFKC_CF; 03AF           # L&       GREEK CAPITAL LETTER IOTA WITH TONOS" ∷
+    "038C          ; NFKC_CF; 03CC           # L&       GREEK CAPITAL LETTER OMICRON WITH TONOS" ∷
+    "038E          ; NFKC_CF; 03CD           # L&       GREEK CAPITAL LETTER UPSILON WITH TONOS" ∷
+    "038F          ; NFKC_CF; 03CE           # L&       GREEK CAPITAL LETTER OMEGA WITH TONOS" ∷
+    "0391          ; NFKC_CF; 03B1           # L&       GREEK CAPITAL LETTER ALPHA" ∷
+    "0392          ; NFKC_CF; 03B2           # L&       GREEK CAPITAL LETTER BETA" ∷
+    "0393          ; NFKC_CF; 03B3           # L&       GREEK CAPITAL LETTER GAMMA" ∷
+    "0394          ; NFKC_CF; 03B4           # L&       GREEK CAPITAL LETTER DELTA" ∷
+    "0395          ; NFKC_CF; 03B5           # L&       GREEK CAPITAL LETTER EPSILON" ∷
+    "0396          ; NFKC_CF; 03B6           # L&       GREEK CAPITAL LETTER ZETA" ∷
+    "0397          ; NFKC_CF; 03B7           # L&       GREEK CAPITAL LETTER ETA" ∷
+    "0398          ; NFKC_CF; 03B8           # L&       GREEK CAPITAL LETTER THETA" ∷
+    "0399          ; NFKC_CF; 03B9           # L&       GREEK CAPITAL LETTER IOTA" ∷
+    "039A          ; NFKC_CF; 03BA           # L&       GREEK CAPITAL LETTER KAPPA" ∷
+    "039B          ; NFKC_CF; 03BB           # L&       GREEK CAPITAL LETTER LAMDA" ∷
+    "039C          ; NFKC_CF; 03BC           # L&       GREEK CAPITAL LETTER MU" ∷
+    "039D          ; NFKC_CF; 03BD           # L&       GREEK CAPITAL LETTER NU" ∷
+    "039E          ; NFKC_CF; 03BE           # L&       GREEK CAPITAL LETTER XI" ∷
+    "039F          ; NFKC_CF; 03BF           # L&       GREEK CAPITAL LETTER OMICRON" ∷
+    "03A0          ; NFKC_CF; 03C0           # L&       GREEK CAPITAL LETTER PI" ∷
+    "03A1          ; NFKC_CF; 03C1           # L&       GREEK CAPITAL LETTER RHO" ∷
+    "03A3          ; NFKC_CF; 03C3           # L&       GREEK CAPITAL LETTER SIGMA" ∷
+    "03A4          ; NFKC_CF; 03C4           # L&       GREEK CAPITAL LETTER TAU" ∷
+    "03A5          ; NFKC_CF; 03C5           # L&       GREEK CAPITAL LETTER UPSILON" ∷
+    "03A6          ; NFKC_CF; 03C6           # L&       GREEK CAPITAL LETTER PHI" ∷
+    "03A7          ; NFKC_CF; 03C7           # L&       GREEK CAPITAL LETTER CHI" ∷
+    "03A8          ; NFKC_CF; 03C8           # L&       GREEK CAPITAL LETTER PSI" ∷
+    "03A9          ; NFKC_CF; 03C9           # L&       GREEK CAPITAL LETTER OMEGA" ∷
+    "03AA          ; NFKC_CF; 03CA           # L&       GREEK CAPITAL LETTER IOTA WITH DIALYTIKA" ∷
+    "03AB          ; NFKC_CF; 03CB           # L&       GREEK CAPITAL LETTER UPSILON WITH DIALYTIKA" ∷
+    "03C2          ; NFKC_CF; 03C3           # L&       GREEK SMALL LETTER FINAL SIGMA" ∷
+    "03CF          ; NFKC_CF; 03D7           # L&       GREEK CAPITAL KAI SYMBOL" ∷
+    "03D0          ; NFKC_CF; 03B2           # L&       GREEK BETA SYMBOL" ∷
+    "03D1          ; NFKC_CF; 03B8           # L&       GREEK THETA SYMBOL" ∷
+    "03D2          ; NFKC_CF; 03C5           # L&       GREEK UPSILON WITH HOOK SYMBOL" ∷
+    "03D3          ; NFKC_CF; 03CD           # L&       GREEK UPSILON WITH ACUTE AND HOOK SYMBOL" ∷
+    "03D4          ; NFKC_CF; 03CB           # L&       GREEK UPSILON WITH DIAERESIS AND HOOK SYMBOL" ∷
+    "03D5          ; NFKC_CF; 03C6           # L&       GREEK PHI SYMBOL" ∷
+    "03D6          ; NFKC_CF; 03C0           # L&       GREEK PI SYMBOL" ∷
+    "03D8          ; NFKC_CF; 03D9           # L&       GREEK LETTER ARCHAIC KOPPA" ∷
+    "03DA          ; NFKC_CF; 03DB           # L&       GREEK LETTER STIGMA" ∷
+    "03DC          ; NFKC_CF; 03DD           # L&       GREEK LETTER DIGAMMA" ∷
+    "03DE          ; NFKC_CF; 03DF           # L&       GREEK LETTER KOPPA" ∷
+    "03E0          ; NFKC_CF; 03E1           # L&       GREEK LETTER SAMPI" ∷
+    "03E2          ; NFKC_CF; 03E3           # L&       COPTIC CAPITAL LETTER SHEI" ∷
+    "03E4          ; NFKC_CF; 03E5           # L&       COPTIC CAPITAL LETTER FEI" ∷
+    "03E6          ; NFKC_CF; 03E7           # L&       COPTIC CAPITAL LETTER KHEI" ∷
+    "03E8          ; NFKC_CF; 03E9           # L&       COPTIC CAPITAL LETTER HORI" ∷
+    "03EA          ; NFKC_CF; 03EB           # L&       COPTIC CAPITAL LETTER GANGIA" ∷
+    "03EC          ; NFKC_CF; 03ED           # L&       COPTIC CAPITAL LETTER SHIMA" ∷
+    "03EE          ; NFKC_CF; 03EF           # L&       COPTIC CAPITAL LETTER DEI" ∷
+    "03F0          ; NFKC_CF; 03BA           # L&       GREEK KAPPA SYMBOL" ∷
+    "03F1          ; NFKC_CF; 03C1           # L&       GREEK RHO SYMBOL" ∷
+    "03F2          ; NFKC_CF; 03C3           # L&       GREEK LUNATE SIGMA SYMBOL" ∷
+    "03F4          ; NFKC_CF; 03B8           # L&       GREEK CAPITAL THETA SYMBOL" ∷
+    "03F5          ; NFKC_CF; 03B5           # L&       GREEK LUNATE EPSILON SYMBOL" ∷
+    "03F7          ; NFKC_CF; 03F8           # L&       GREEK CAPITAL LETTER SHO" ∷
+    "03F9          ; NFKC_CF; 03C3           # L&       GREEK CAPITAL LUNATE SIGMA SYMBOL" ∷
+    "03FA          ; NFKC_CF; 03FB           # L&       GREEK CAPITAL LETTER SAN" ∷
+    "03FD          ; NFKC_CF; 037B           # L&       GREEK CAPITAL REVERSED LUNATE SIGMA SYMBOL" ∷
+    "03FE          ; NFKC_CF; 037C           # L&       GREEK CAPITAL DOTTED LUNATE SIGMA SYMBOL" ∷
+    "03FF          ; NFKC_CF; 037D           # L&       GREEK CAPITAL REVERSED DOTTED LUNATE SIGMA SYMBOL" ∷
+    "0400          ; NFKC_CF; 0450           # L&       CYRILLIC CAPITAL LETTER IE WITH GRAVE" ∷
+    "0401          ; NFKC_CF; 0451           # L&       CYRILLIC CAPITAL LETTER IO" ∷
+    "0402          ; NFKC_CF; 0452           # L&       CYRILLIC CAPITAL LETTER DJE" ∷
+    "0403          ; NFKC_CF; 0453           # L&       CYRILLIC CAPITAL LETTER GJE" ∷
+    "0404          ; NFKC_CF; 0454           # L&       CYRILLIC CAPITAL LETTER UKRAINIAN IE" ∷
+    "0405          ; NFKC_CF; 0455           # L&       CYRILLIC CAPITAL LETTER DZE" ∷
+    "0406          ; NFKC_CF; 0456           # L&       CYRILLIC CAPITAL LETTER BYELORUSSIAN-UKRAINIAN I" ∷
+    "0407          ; NFKC_CF; 0457           # L&       CYRILLIC CAPITAL LETTER YI" ∷
+    "0408          ; NFKC_CF; 0458           # L&       CYRILLIC CAPITAL LETTER JE" ∷
+    "0409          ; NFKC_CF; 0459           # L&       CYRILLIC CAPITAL LETTER LJE" ∷
+    "040A          ; NFKC_CF; 045A           # L&       CYRILLIC CAPITAL LETTER NJE" ∷
+    "040B          ; NFKC_CF; 045B           # L&       CYRILLIC CAPITAL LETTER TSHE" ∷
+    "040C          ; NFKC_CF; 045C           # L&       CYRILLIC CAPITAL LETTER KJE" ∷
+    "040D          ; NFKC_CF; 045D           # L&       CYRILLIC CAPITAL LETTER I WITH GRAVE" ∷
+    "040E          ; NFKC_CF; 045E           # L&       CYRILLIC CAPITAL LETTER SHORT U" ∷
+    "040F          ; NFKC_CF; 045F           # L&       CYRILLIC CAPITAL LETTER DZHE" ∷
+    "0410          ; NFKC_CF; 0430           # L&       CYRILLIC CAPITAL LETTER A" ∷
+    "0411          ; NFKC_CF; 0431           # L&       CYRILLIC CAPITAL LETTER BE" ∷
+    "0412          ; NFKC_CF; 0432           # L&       CYRILLIC CAPITAL LETTER VE" ∷
+    "0413          ; NFKC_CF; 0433           # L&       CYRILLIC CAPITAL LETTER GHE" ∷
+    "0414          ; NFKC_CF; 0434           # L&       CYRILLIC CAPITAL LETTER DE" ∷
+    "0415          ; NFKC_CF; 0435           # L&       CYRILLIC CAPITAL LETTER IE" ∷
+    "0416          ; NFKC_CF; 0436           # L&       CYRILLIC CAPITAL LETTER ZHE" ∷
+    "0417          ; NFKC_CF; 0437           # L&       CYRILLIC CAPITAL LETTER ZE" ∷
+    "0418          ; NFKC_CF; 0438           # L&       CYRILLIC CAPITAL LETTER I" ∷
+    "0419          ; NFKC_CF; 0439           # L&       CYRILLIC CAPITAL LETTER SHORT I" ∷
+    "041A          ; NFKC_CF; 043A           # L&       CYRILLIC CAPITAL LETTER KA" ∷
+    "041B          ; NFKC_CF; 043B           # L&       CYRILLIC CAPITAL LETTER EL" ∷
+    "041C          ; NFKC_CF; 043C           # L&       CYRILLIC CAPITAL LETTER EM" ∷
+    "041D          ; NFKC_CF; 043D           # L&       CYRILLIC CAPITAL LETTER EN" ∷
+    "041E          ; NFKC_CF; 043E           # L&       CYRILLIC CAPITAL LETTER O" ∷
+    "041F          ; NFKC_CF; 043F           # L&       CYRILLIC CAPITAL LETTER PE" ∷
+    "0420          ; NFKC_CF; 0440           # L&       CYRILLIC CAPITAL LETTER ER" ∷
+    "0421          ; NFKC_CF; 0441           # L&       CYRILLIC CAPITAL LETTER ES" ∷
+    "0422          ; NFKC_CF; 0442           # L&       CYRILLIC CAPITAL LETTER TE" ∷
+    "0423          ; NFKC_CF; 0443           # L&       CYRILLIC CAPITAL LETTER U" ∷
+    "0424          ; NFKC_CF; 0444           # L&       CYRILLIC CAPITAL LETTER EF" ∷
+    "0425          ; NFKC_CF; 0445           # L&       CYRILLIC CAPITAL LETTER HA" ∷
+    "0426          ; NFKC_CF; 0446           # L&       CYRILLIC CAPITAL LETTER TSE" ∷
+    "0427          ; NFKC_CF; 0447           # L&       CYRILLIC CAPITAL LETTER CHE" ∷
+    "0428          ; NFKC_CF; 0448           # L&       CYRILLIC CAPITAL LETTER SHA" ∷
+    "0429          ; NFKC_CF; 0449           # L&       CYRILLIC CAPITAL LETTER SHCHA" ∷
+    "042A          ; NFKC_CF; 044A           # L&       CYRILLIC CAPITAL LETTER HARD SIGN" ∷
+    "042B          ; NFKC_CF; 044B           # L&       CYRILLIC CAPITAL LETTER YERU" ∷
+    "042C          ; NFKC_CF; 044C           # L&       CYRILLIC CAPITAL LETTER SOFT SIGN" ∷
+    "042D          ; NFKC_CF; 044D           # L&       CYRILLIC CAPITAL LETTER E" ∷
+    "042E          ; NFKC_CF; 044E           # L&       CYRILLIC CAPITAL LETTER YU" ∷
+    "042F          ; NFKC_CF; 044F           # L&       CYRILLIC CAPITAL LETTER YA" ∷
+    "0460          ; NFKC_CF; 0461           # L&       CYRILLIC CAPITAL LETTER OMEGA" ∷
+    "0462          ; NFKC_CF; 0463           # L&       CYRILLIC CAPITAL LETTER YAT" ∷
+    "0464          ; NFKC_CF; 0465           # L&       CYRILLIC CAPITAL LETTER IOTIFIED E" ∷
+    "0466          ; NFKC_CF; 0467           # L&       CYRILLIC CAPITAL LETTER LITTLE YUS" ∷
+    "0468          ; NFKC_CF; 0469           # L&       CYRILLIC CAPITAL LETTER IOTIFIED LITTLE YUS" ∷
+    "046A          ; NFKC_CF; 046B           # L&       CYRILLIC CAPITAL LETTER BIG YUS" ∷
+    "046C          ; NFKC_CF; 046D           # L&       CYRILLIC CAPITAL LETTER IOTIFIED BIG YUS" ∷
+    "046E          ; NFKC_CF; 046F           # L&       CYRILLIC CAPITAL LETTER KSI" ∷
+    "0470          ; NFKC_CF; 0471           # L&       CYRILLIC CAPITAL LETTER PSI" ∷
+    "0472          ; NFKC_CF; 0473           # L&       CYRILLIC CAPITAL LETTER FITA" ∷
+    "0474          ; NFKC_CF; 0475           # L&       CYRILLIC CAPITAL LETTER IZHITSA" ∷
+    "0476          ; NFKC_CF; 0477           # L&       CYRILLIC CAPITAL LETTER IZHITSA WITH DOUBLE GRAVE ACCENT" ∷
+    "0478          ; NFKC_CF; 0479           # L&       CYRILLIC CAPITAL LETTER UK" ∷
+    "047A          ; NFKC_CF; 047B           # L&       CYRILLIC CAPITAL LETTER ROUND OMEGA" ∷
+    "047C          ; NFKC_CF; 047D           # L&       CYRILLIC CAPITAL LETTER OMEGA WITH TITLO" ∷
+    "047E          ; NFKC_CF; 047F           # L&       CYRILLIC CAPITAL LETTER OT" ∷
+    "0480          ; NFKC_CF; 0481           # L&       CYRILLIC CAPITAL LETTER KOPPA" ∷
+    "048A          ; NFKC_CF; 048B           # L&       CYRILLIC CAPITAL LETTER SHORT I WITH TAIL" ∷
+    "048C          ; NFKC_CF; 048D           # L&       CYRILLIC CAPITAL LETTER SEMISOFT SIGN" ∷
+    "048E          ; NFKC_CF; 048F           # L&       CYRILLIC CAPITAL LETTER ER WITH TICK" ∷
+    "0490          ; NFKC_CF; 0491           # L&       CYRILLIC CAPITAL LETTER GHE WITH UPTURN" ∷
+    "0492          ; NFKC_CF; 0493           # L&       CYRILLIC CAPITAL LETTER GHE WITH STROKE" ∷
+    "0494          ; NFKC_CF; 0495           # L&       CYRILLIC CAPITAL LETTER GHE WITH MIDDLE HOOK" ∷
+    "0496          ; NFKC_CF; 0497           # L&       CYRILLIC CAPITAL LETTER ZHE WITH DESCENDER" ∷
+    "0498          ; NFKC_CF; 0499           # L&       CYRILLIC CAPITAL LETTER ZE WITH DESCENDER" ∷
+    "049A          ; NFKC_CF; 049B           # L&       CYRILLIC CAPITAL LETTER KA WITH DESCENDER" ∷
+    "049C          ; NFKC_CF; 049D           # L&       CYRILLIC CAPITAL LETTER KA WITH VERTICAL STROKE" ∷
+    "049E          ; NFKC_CF; 049F           # L&       CYRILLIC CAPITAL LETTER KA WITH STROKE" ∷
+    "04A0          ; NFKC_CF; 04A1           # L&       CYRILLIC CAPITAL LETTER BASHKIR KA" ∷
+    "04A2          ; NFKC_CF; 04A3           # L&       CYRILLIC CAPITAL LETTER EN WITH DESCENDER" ∷
+    "04A4          ; NFKC_CF; 04A5           # L&       CYRILLIC CAPITAL LIGATURE EN GHE" ∷
+    "04A6          ; NFKC_CF; 04A7           # L&       CYRILLIC CAPITAL LETTER PE WITH MIDDLE HOOK" ∷
+    "04A8          ; NFKC_CF; 04A9           # L&       CYRILLIC CAPITAL LETTER ABKHASIAN HA" ∷
+    "04AA          ; NFKC_CF; 04AB           # L&       CYRILLIC CAPITAL LETTER ES WITH DESCENDER" ∷
+    "04AC          ; NFKC_CF; 04AD           # L&       CYRILLIC CAPITAL LETTER TE WITH DESCENDER" ∷
+    "04AE          ; NFKC_CF; 04AF           # L&       CYRILLIC CAPITAL LETTER STRAIGHT U" ∷
+    "04B0          ; NFKC_CF; 04B1           # L&       CYRILLIC CAPITAL LETTER STRAIGHT U WITH STROKE" ∷
+    "04B2          ; NFKC_CF; 04B3           # L&       CYRILLIC CAPITAL LETTER HA WITH DESCENDER" ∷
+    "04B4          ; NFKC_CF; 04B5           # L&       CYRILLIC CAPITAL LIGATURE TE TSE" ∷
+    "04B6          ; NFKC_CF; 04B7           # L&       CYRILLIC CAPITAL LETTER CHE WITH DESCENDER" ∷
+    "04B8          ; NFKC_CF; 04B9           # L&       CYRILLIC CAPITAL LETTER CHE WITH VERTICAL STROKE" ∷
+    "04BA          ; NFKC_CF; 04BB           # L&       CYRILLIC CAPITAL LETTER SHHA" ∷
+    "04BC          ; NFKC_CF; 04BD           # L&       CYRILLIC CAPITAL LETTER ABKHASIAN CHE" ∷
+    "04BE          ; NFKC_CF; 04BF           # L&       CYRILLIC CAPITAL LETTER ABKHASIAN CHE WITH DESCENDER" ∷
+    "04C0          ; NFKC_CF; 04CF           # L&       CYRILLIC LETTER PALOCHKA" ∷
+    "04C1          ; NFKC_CF; 04C2           # L&       CYRILLIC CAPITAL LETTER ZHE WITH BREVE" ∷
+    "04C3          ; NFKC_CF; 04C4           # L&       CYRILLIC CAPITAL LETTER KA WITH HOOK" ∷
+    "04C5          ; NFKC_CF; 04C6           # L&       CYRILLIC CAPITAL LETTER EL WITH TAIL" ∷
+    "04C7          ; NFKC_CF; 04C8           # L&       CYRILLIC CAPITAL LETTER EN WITH HOOK" ∷
+    "04C9          ; NFKC_CF; 04CA           # L&       CYRILLIC CAPITAL LETTER EN WITH TAIL" ∷
+    "04CB          ; NFKC_CF; 04CC           # L&       CYRILLIC CAPITAL LETTER KHAKASSIAN CHE" ∷
+    "04CD          ; NFKC_CF; 04CE           # L&       CYRILLIC CAPITAL LETTER EM WITH TAIL" ∷
+    "04D0          ; NFKC_CF; 04D1           # L&       CYRILLIC CAPITAL LETTER A WITH BREVE" ∷
+    "04D2          ; NFKC_CF; 04D3           # L&       CYRILLIC CAPITAL LETTER A WITH DIAERESIS" ∷
+    "04D4          ; NFKC_CF; 04D5           # L&       CYRILLIC CAPITAL LIGATURE A IE" ∷
+    "04D6          ; NFKC_CF; 04D7           # L&       CYRILLIC CAPITAL LETTER IE WITH BREVE" ∷
+    "04D8          ; NFKC_CF; 04D9           # L&       CYRILLIC CAPITAL LETTER SCHWA" ∷
+    "04DA          ; NFKC_CF; 04DB           # L&       CYRILLIC CAPITAL LETTER SCHWA WITH DIAERESIS" ∷
+    "04DC          ; NFKC_CF; 04DD           # L&       CYRILLIC CAPITAL LETTER ZHE WITH DIAERESIS" ∷
+    "04DE          ; NFKC_CF; 04DF           # L&       CYRILLIC CAPITAL LETTER ZE WITH DIAERESIS" ∷
+    "04E0          ; NFKC_CF; 04E1           # L&       CYRILLIC CAPITAL LETTER ABKHASIAN DZE" ∷
+    "04E2          ; NFKC_CF; 04E3           # L&       CYRILLIC CAPITAL LETTER I WITH MACRON" ∷
+    "04E4          ; NFKC_CF; 04E5           # L&       CYRILLIC CAPITAL LETTER I WITH DIAERESIS" ∷
+    "04E6          ; NFKC_CF; 04E7           # L&       CYRILLIC CAPITAL LETTER O WITH DIAERESIS" ∷
+    "04E8          ; NFKC_CF; 04E9           # L&       CYRILLIC CAPITAL LETTER BARRED O" ∷
+    "04EA          ; NFKC_CF; 04EB           # L&       CYRILLIC CAPITAL LETTER BARRED O WITH DIAERESIS" ∷
+    "04EC          ; NFKC_CF; 04ED           # L&       CYRILLIC CAPITAL LETTER E WITH DIAERESIS" ∷
+    "04EE          ; NFKC_CF; 04EF           # L&       CYRILLIC CAPITAL LETTER U WITH MACRON" ∷
+    "04F0          ; NFKC_CF; 04F1           # L&       CYRILLIC CAPITAL LETTER U WITH DIAERESIS" ∷
+    "04F2          ; NFKC_CF; 04F3           # L&       CYRILLIC CAPITAL LETTER U WITH DOUBLE ACUTE" ∷
+    "04F4          ; NFKC_CF; 04F5           # L&       CYRILLIC CAPITAL LETTER CHE WITH DIAERESIS" ∷
+    "04F6          ; NFKC_CF; 04F7           # L&       CYRILLIC CAPITAL LETTER GHE WITH DESCENDER" ∷
+    "04F8          ; NFKC_CF; 04F9           # L&       CYRILLIC CAPITAL LETTER YERU WITH DIAERESIS" ∷
+    "04FA          ; NFKC_CF; 04FB           # L&       CYRILLIC CAPITAL LETTER GHE WITH STROKE AND HOOK" ∷
+    "04FC          ; NFKC_CF; 04FD           # L&       CYRILLIC CAPITAL LETTER HA WITH HOOK" ∷
+    "04FE          ; NFKC_CF; 04FF           # L&       CYRILLIC CAPITAL LETTER HA WITH STROKE" ∷
+    "0500          ; NFKC_CF; 0501           # L&       CYRILLIC CAPITAL LETTER KOMI DE" ∷
+    "0502          ; NFKC_CF; 0503           # L&       CYRILLIC CAPITAL LETTER KOMI DJE" ∷
+    "0504          ; NFKC_CF; 0505           # L&       CYRILLIC CAPITAL LETTER KOMI ZJE" ∷
+    "0506          ; NFKC_CF; 0507           # L&       CYRILLIC CAPITAL LETTER KOMI DZJE" ∷
+    "0508          ; NFKC_CF; 0509           # L&       CYRILLIC CAPITAL LETTER KOMI LJE" ∷
+    "050A          ; NFKC_CF; 050B           # L&       CYRILLIC CAPITAL LETTER KOMI NJE" ∷
+    "050C          ; NFKC_CF; 050D           # L&       CYRILLIC CAPITAL LETTER KOMI SJE" ∷
+    "050E          ; NFKC_CF; 050F           # L&       CYRILLIC CAPITAL LETTER KOMI TJE" ∷
+    "0510          ; NFKC_CF; 0511           # L&       CYRILLIC CAPITAL LETTER REVERSED ZE" ∷
+    "0512          ; NFKC_CF; 0513           # L&       CYRILLIC CAPITAL LETTER EL WITH HOOK" ∷
+    "0514          ; NFKC_CF; 0515           # L&       CYRILLIC CAPITAL LETTER LHA" ∷
+    "0516          ; NFKC_CF; 0517           # L&       CYRILLIC CAPITAL LETTER RHA" ∷
+    "0518          ; NFKC_CF; 0519           # L&       CYRILLIC CAPITAL LETTER YAE" ∷
+    "051A          ; NFKC_CF; 051B           # L&       CYRILLIC CAPITAL LETTER QA" ∷
+    "051C          ; NFKC_CF; 051D           # L&       CYRILLIC CAPITAL LETTER WE" ∷
+    "051E          ; NFKC_CF; 051F           # L&       CYRILLIC CAPITAL LETTER ALEUT KA" ∷
+    "0520          ; NFKC_CF; 0521           # L&       CYRILLIC CAPITAL LETTER EL WITH MIDDLE HOOK" ∷
+    "0522          ; NFKC_CF; 0523           # L&       CYRILLIC CAPITAL LETTER EN WITH MIDDLE HOOK" ∷
+    "0524          ; NFKC_CF; 0525           # L&       CYRILLIC CAPITAL LETTER PE WITH DESCENDER" ∷
+    "0526          ; NFKC_CF; 0527           # L&       CYRILLIC CAPITAL LETTER SHHA WITH DESCENDER" ∷
+    "0528          ; NFKC_CF; 0529           # L&       CYRILLIC CAPITAL LETTER EN WITH LEFT HOOK" ∷
+    "052A          ; NFKC_CF; 052B           # L&       CYRILLIC CAPITAL LETTER DZZHE" ∷
+    "052C          ; NFKC_CF; 052D           # L&       CYRILLIC CAPITAL LETTER DCHE" ∷
+    "052E          ; NFKC_CF; 052F           # L&       CYRILLIC CAPITAL LETTER EL WITH DESCENDER" ∷
+    "0531          ; NFKC_CF; 0561           # L&       ARMENIAN CAPITAL LETTER AYB" ∷
+    "0532          ; NFKC_CF; 0562           # L&       ARMENIAN CAPITAL LETTER BEN" ∷
+    "0533          ; NFKC_CF; 0563           # L&       ARMENIAN CAPITAL LETTER GIM" ∷
+    "0534          ; NFKC_CF; 0564           # L&       ARMENIAN CAPITAL LETTER DA" ∷
+    "0535          ; NFKC_CF; 0565           # L&       ARMENIAN CAPITAL LETTER ECH" ∷
+    "0536          ; NFKC_CF; 0566           # L&       ARMENIAN CAPITAL LETTER ZA" ∷
+    "0537          ; NFKC_CF; 0567           # L&       ARMENIAN CAPITAL LETTER EH" ∷
+    "0538          ; NFKC_CF; 0568           # L&       ARMENIAN CAPITAL LETTER ET" ∷
+    "0539          ; NFKC_CF; 0569           # L&       ARMENIAN CAPITAL LETTER TO" ∷
+    "053A          ; NFKC_CF; 056A           # L&       ARMENIAN CAPITAL LETTER ZHE" ∷
+    "053B          ; NFKC_CF; 056B           # L&       ARMENIAN CAPITAL LETTER INI" ∷
+    "053C          ; NFKC_CF; 056C           # L&       ARMENIAN CAPITAL LETTER LIWN" ∷
+    "053D          ; NFKC_CF; 056D           # L&       ARMENIAN CAPITAL LETTER XEH" ∷
+    "053E          ; NFKC_CF; 056E           # L&       ARMENIAN CAPITAL LETTER CA" ∷
+    "053F          ; NFKC_CF; 056F           # L&       ARMENIAN CAPITAL LETTER KEN" ∷
+    "0540          ; NFKC_CF; 0570           # L&       ARMENIAN CAPITAL LETTER HO" ∷
+    "0541          ; NFKC_CF; 0571           # L&       ARMENIAN CAPITAL LETTER JA" ∷
+    "0542          ; NFKC_CF; 0572           # L&       ARMENIAN CAPITAL LETTER GHAD" ∷
+    "0543          ; NFKC_CF; 0573           # L&       ARMENIAN CAPITAL LETTER CHEH" ∷
+    "0544          ; NFKC_CF; 0574           # L&       ARMENIAN CAPITAL LETTER MEN" ∷
+    "0545          ; NFKC_CF; 0575           # L&       ARMENIAN CAPITAL LETTER YI" ∷
+    "0546          ; NFKC_CF; 0576           # L&       ARMENIAN CAPITAL LETTER NOW" ∷
+    "0547          ; NFKC_CF; 0577           # L&       ARMENIAN CAPITAL LETTER SHA" ∷
+    "0548          ; NFKC_CF; 0578           # L&       ARMENIAN CAPITAL LETTER VO" ∷
+    "0549          ; NFKC_CF; 0579           # L&       ARMENIAN CAPITAL LETTER CHA" ∷
+    "054A          ; NFKC_CF; 057A           # L&       ARMENIAN CAPITAL LETTER PEH" ∷
+    "054B          ; NFKC_CF; 057B           # L&       ARMENIAN CAPITAL LETTER JHEH" ∷
+    "054C          ; NFKC_CF; 057C           # L&       ARMENIAN CAPITAL LETTER RA" ∷
+    "054D          ; NFKC_CF; 057D           # L&       ARMENIAN CAPITAL LETTER SEH" ∷
+    "054E          ; NFKC_CF; 057E           # L&       ARMENIAN CAPITAL LETTER VEW" ∷
+    "054F          ; NFKC_CF; 057F           # L&       ARMENIAN CAPITAL LETTER TIWN" ∷
+    "0550          ; NFKC_CF; 0580           # L&       ARMENIAN CAPITAL LETTER REH" ∷
+    "0551          ; NFKC_CF; 0581           # L&       ARMENIAN CAPITAL LETTER CO" ∷
+    "0552          ; NFKC_CF; 0582           # L&       ARMENIAN CAPITAL LETTER YIWN" ∷
+    "0553          ; NFKC_CF; 0583           # L&       ARMENIAN CAPITAL LETTER PIWR" ∷
+    "0554          ; NFKC_CF; 0584           # L&       ARMENIAN CAPITAL LETTER KEH" ∷
+    "0555          ; NFKC_CF; 0585           # L&       ARMENIAN CAPITAL LETTER OH" ∷
+    "0556          ; NFKC_CF; 0586           # L&       ARMENIAN CAPITAL LETTER FEH" ∷
+    "0558          ; NFKC_CF; 0567           # Lm       MODIFIER LETTER ARMENIAN SMALL EH" ∷
+    "0587          ; NFKC_CF; 0565 0582      # L&       ARMENIAN SMALL LIGATURE ECH YIWN" ∷
+    "058B          ; NFKC_CF; 056B           # Lm       MODIFIER LETTER ARMENIAN SMALL INI" ∷
+    "058C          ; NFKC_CF; 0575           # Lm       MODIFIER LETTER ARMENIAN SMALL YI" ∷
+    "061C          ; NFKC_CF;                # Cf       ARABIC LETTER MARK" ∷
+    "0675          ; NFKC_CF; 0627 0674      # Lo       ARABIC LETTER HIGH HAMZA ALEF" ∷
+    "0676          ; NFKC_CF; 0648 0674      # Lo       ARABIC LETTER HIGH HAMZA WAW" ∷
+    "0677          ; NFKC_CF; 06C7 0674      # Lo       ARABIC LETTER U WITH HAMZA ABOVE" ∷
+    "0678          ; NFKC_CF; 064A 0674      # Lo       ARABIC LETTER HIGH HAMZA YEH" ∷
+    "0958          ; NFKC_CF; 0915 093C      # Lo       DEVANAGARI LETTER QA" ∷
+    "0959          ; NFKC_CF; 0916 093C      # Lo       DEVANAGARI LETTER KHHA" ∷
+    "095A          ; NFKC_CF; 0917 093C      # Lo       DEVANAGARI LETTER GHHA" ∷
+    "095B          ; NFKC_CF; 091C 093C      # Lo       DEVANAGARI LETTER ZA" ∷
+    "095C          ; NFKC_CF; 0921 093C      # Lo       DEVANAGARI LETTER DDDHA" ∷
+    "095D          ; NFKC_CF; 0922 093C      # Lo       DEVANAGARI LETTER RHA" ∷
+    "095E          ; NFKC_CF; 092B 093C      # Lo       DEVANAGARI LETTER FA" ∷
+    "095F          ; NFKC_CF; 092F 093C      # Lo       DEVANAGARI LETTER YYA" ∷
+    "09DC          ; NFKC_CF; 09A1 09BC      # Lo       BENGALI LETTER RRA" ∷
+    "09DD          ; NFKC_CF; 09A2 09BC      # Lo       BENGALI LETTER RHA" ∷
+    "09DF          ; NFKC_CF; 09AF 09BC      # Lo       BENGALI LETTER YYA" ∷
+    "0A33          ; NFKC_CF; 0A32 0A3C      # Lo       GURMUKHI LETTER LLA" ∷
+    "0A36          ; NFKC_CF; 0A38 0A3C      # Lo       GURMUKHI LETTER SHA" ∷
+    "0A59          ; NFKC_CF; 0A16 0A3C      # Lo       GURMUKHI LETTER KHHA" ∷
+    "0A5A          ; NFKC_CF; 0A17 0A3C      # Lo       GURMUKHI LETTER GHHA" ∷
+    "0A5B          ; NFKC_CF; 0A1C 0A3C      # Lo       GURMUKHI LETTER ZA" ∷
+    "0A5E          ; NFKC_CF; 0A2B 0A3C      # Lo       GURMUKHI LETTER FA" ∷
+    "0B5C          ; NFKC_CF; 0B21 0B3C      # Lo       ORIYA LETTER RRA" ∷
+    "0B5D          ; NFKC_CF; 0B22 0B3C      # Lo       ORIYA LETTER RHA" ∷
+    "0E33          ; NFKC_CF; 0E4D 0E32      # Lo       THAI CHARACTER SARA AM" ∷
+    "0EB3          ; NFKC_CF; 0ECD 0EB2      # Lo       LAO VOWEL SIGN AM" ∷
+    "0EDC          ; NFKC_CF; 0EAB 0E99      # Lo       LAO HO NO" ∷
+    "0EDD          ; NFKC_CF; 0EAB 0EA1      # Lo       LAO HO MO" ∷
+    "0F0C          ; NFKC_CF; 0F0B           # Po       TIBETAN MARK DELIMITER TSHEG BSTAR" ∷
+    "0F43          ; NFKC_CF; 0F42 0FB7      # Lo       TIBETAN LETTER GHA" ∷
+    "0F4D          ; NFKC_CF; 0F4C 0FB7      # Lo       TIBETAN LETTER DDHA" ∷
+    "0F52          ; NFKC_CF; 0F51 0FB7      # Lo       TIBETAN LETTER DHA" ∷
+    "0F57          ; NFKC_CF; 0F56 0FB7      # Lo       TIBETAN LETTER BHA" ∷
+    "0F5C          ; NFKC_CF; 0F5B 0FB7      # Lo       TIBETAN LETTER DZHA" ∷
+    "0F69          ; NFKC_CF; 0F40 0FB5      # Lo       TIBETAN LETTER KSSA" ∷
+    "0F73          ; NFKC_CF; 0F71 0F72      # Mn       TIBETAN VOWEL SIGN II" ∷
+    "0F75          ; NFKC_CF; 0F71 0F74      # Mn       TIBETAN VOWEL SIGN UU" ∷
+    "0F76          ; NFKC_CF; 0FB2 0F80      # Mn       TIBETAN VOWEL SIGN VOCALIC R" ∷
+    "0F77          ; NFKC_CF; 0FB2 0F71 0F80 # Mn       TIBETAN VOWEL SIGN VOCALIC RR" ∷
+    "0F78          ; NFKC_CF; 0FB3 0F80      # Mn       TIBETAN VOWEL SIGN VOCALIC L" ∷
+    "0F79          ; NFKC_CF; 0FB3 0F71 0F80 # Mn       TIBETAN VOWEL SIGN VOCALIC LL" ∷
+    "0F81          ; NFKC_CF; 0F71 0F80      # Mn       TIBETAN VOWEL SIGN REVERSED II" ∷
+    "0F93          ; NFKC_CF; 0F92 0FB7      # Mn       TIBETAN SUBJOINED LETTER GHA" ∷
+    "0F9D          ; NFKC_CF; 0F9C 0FB7      # Mn       TIBETAN SUBJOINED LETTER DDHA" ∷
+    "0FA2          ; NFKC_CF; 0FA1 0FB7      # Mn       TIBETAN SUBJOINED LETTER DHA" ∷
+    "0FA7          ; NFKC_CF; 0FA6 0FB7      # Mn       TIBETAN SUBJOINED LETTER BHA" ∷
+    "0FAC          ; NFKC_CF; 0FAB 0FB7      # Mn       TIBETAN SUBJOINED LETTER DZHA" ∷
+    "0FB9          ; NFKC_CF; 0F90 0FB5      # Mn       TIBETAN SUBJOINED LETTER KSSA" ∷
+    "10A0          ; NFKC_CF; 2D00           # L&       GEORGIAN CAPITAL LETTER AN" ∷
+    "10A1          ; NFKC_CF; 2D01           # L&       GEORGIAN CAPITAL LETTER BAN" ∷
+    "10A2          ; NFKC_CF; 2D02           # L&       GEORGIAN CAPITAL LETTER GAN" ∷
+    "10A3          ; NFKC_CF; 2D03           # L&       GEORGIAN CAPITAL LETTER DON" ∷
+    "10A4          ; NFKC_CF; 2D04           # L&       GEORGIAN CAPITAL LETTER EN" ∷
+    "10A5          ; NFKC_CF; 2D05           # L&       GEORGIAN CAPITAL LETTER VIN" ∷
+    "10A6          ; NFKC_CF; 2D06           # L&       GEORGIAN CAPITAL LETTER ZEN" ∷
+    "10A7          ; NFKC_CF; 2D07           # L&       GEORGIAN CAPITAL LETTER TAN" ∷
+    "10A8          ; NFKC_CF; 2D08           # L&       GEORGIAN CAPITAL LETTER IN" ∷
+    "10A9          ; NFKC_CF; 2D09           # L&       GEORGIAN CAPITAL LETTER KAN" ∷
+    "10AA          ; NFKC_CF; 2D0A           # L&       GEORGIAN CAPITAL LETTER LAS" ∷
+    "10AB          ; NFKC_CF; 2D0B           # L&       GEORGIAN CAPITAL LETTER MAN" ∷
+    "10AC          ; NFKC_CF; 2D0C           # L&       GEORGIAN CAPITAL LETTER NAR" ∷
+    "10AD          ; NFKC_CF; 2D0D           # L&       GEORGIAN CAPITAL LETTER ON" ∷
+    "10AE          ; NFKC_CF; 2D0E           # L&       GEORGIAN CAPITAL LETTER PAR" ∷
+    "10AF          ; NFKC_CF; 2D0F           # L&       GEORGIAN CAPITAL LETTER ZHAR" ∷
+    "10B0          ; NFKC_CF; 2D10           # L&       GEORGIAN CAPITAL LETTER RAE" ∷
+    "10B1          ; NFKC_CF; 2D11           # L&       GEORGIAN CAPITAL LETTER SAN" ∷
+    "10B2          ; NFKC_CF; 2D12           # L&       GEORGIAN CAPITAL LETTER TAR" ∷
+    "10B3          ; NFKC_CF; 2D13           # L&       GEORGIAN CAPITAL LETTER UN" ∷
+    "10B4          ; NFKC_CF; 2D14           # L&       GEORGIAN CAPITAL LETTER PHAR" ∷
+    "10B5          ; NFKC_CF; 2D15           # L&       GEORGIAN CAPITAL LETTER KHAR" ∷
+    "10B6          ; NFKC_CF; 2D16           # L&       GEORGIAN CAPITAL LETTER GHAN" ∷
+    "10B7          ; NFKC_CF; 2D17           # L&       GEORGIAN CAPITAL LETTER QAR" ∷
+    "10B8          ; NFKC_CF; 2D18           # L&       GEORGIAN CAPITAL LETTER SHIN" ∷
+    "10B9          ; NFKC_CF; 2D19           # L&       GEORGIAN CAPITAL LETTER CHIN" ∷
+    "10BA          ; NFKC_CF; 2D1A           # L&       GEORGIAN CAPITAL LETTER CAN" ∷
+    "10BB          ; NFKC_CF; 2D1B           # L&       GEORGIAN CAPITAL LETTER JIL" ∷
+    "10BC          ; NFKC_CF; 2D1C           # L&       GEORGIAN CAPITAL LETTER CIL" ∷
+    "10BD          ; NFKC_CF; 2D1D           # L&       GEORGIAN CAPITAL LETTER CHAR" ∷
+    "10BE          ; NFKC_CF; 2D1E           # L&       GEORGIAN CAPITAL LETTER XAN" ∷
+    "10BF          ; NFKC_CF; 2D1F           # L&       GEORGIAN CAPITAL LETTER JHAN" ∷
+    "10C0          ; NFKC_CF; 2D20           # L&       GEORGIAN CAPITAL LETTER HAE" ∷
+    "10C1          ; NFKC_CF; 2D21           # L&       GEORGIAN CAPITAL LETTER HE" ∷
+    "10C2          ; NFKC_CF; 2D22           # L&       GEORGIAN CAPITAL LETTER HIE" ∷
+    "10C3          ; NFKC_CF; 2D23           # L&       GEORGIAN CAPITAL LETTER WE" ∷
+    "10C4          ; NFKC_CF; 2D24           # L&       GEORGIAN CAPITAL LETTER HAR" ∷
+    "10C5          ; NFKC_CF; 2D25           # L&       GEORGIAN CAPITAL LETTER HOE" ∷
+    "10C7          ; NFKC_CF; 2D27           # L&       GEORGIAN CAPITAL LETTER YN" ∷
+    "10CD          ; NFKC_CF; 2D2D           # L&       GEORGIAN CAPITAL LETTER AEN" ∷
+    "10FC          ; NFKC_CF; 10DC           # Lm       MODIFIER LETTER GEORGIAN NAR" ∷
+    "115F..1160    ; NFKC_CF;                # Lo   [2] HANGUL CHOSEONG FILLER..HANGUL JUNGSEONG FILLER" ∷
+    "13F8          ; NFKC_CF; 13F0           # L&       CHEROKEE SMALL LETTER YE" ∷
+    "13F9          ; NFKC_CF; 13F1           # L&       CHEROKEE SMALL LETTER YI" ∷
+    "13FA          ; NFKC_CF; 13F2           # L&       CHEROKEE SMALL LETTER YO" ∷
+    "13FB          ; NFKC_CF; 13F3           # L&       CHEROKEE SMALL LETTER YU" ∷
+    "13FC          ; NFKC_CF; 13F4           # L&       CHEROKEE SMALL LETTER YV" ∷
+    "13FD          ; NFKC_CF; 13F5           # L&       CHEROKEE SMALL LETTER MV" ∷
+    "17B4..17B5    ; NFKC_CF;                # Mn   [2] KHMER VOWEL INHERENT AQ..KHMER VOWEL INHERENT AA" ∷
+    "180B..180D    ; NFKC_CF;                # Mn   [3] MONGOLIAN FREE VARIATION SELECTOR ONE..MONGOLIAN FREE VARIATION SELECTOR THREE" ∷
+    "180E          ; NFKC_CF;                # Cf       MONGOLIAN VOWEL SEPARATOR" ∷
+    "180F          ; NFKC_CF;                # Mn       MONGOLIAN FREE VARIATION SELECTOR FOUR" ∷
+    "1C80          ; NFKC_CF; 0432           # L&       CYRILLIC SMALL LETTER ROUNDED VE" ∷
+    "1C81          ; NFKC_CF; 0434           # L&       CYRILLIC SMALL LETTER LONG-LEGGED DE" ∷
+    "1C82          ; NFKC_CF; 043E           # L&       CYRILLIC SMALL LETTER NARROW O" ∷
+    "1C83          ; NFKC_CF; 0441           # L&       CYRILLIC SMALL LETTER WIDE ES" ∷
+    "1C84..1C85    ; NFKC_CF; 0442           # L&   [2] CYRILLIC SMALL LETTER TALL TE..CYRILLIC SMALL LETTER THREE-LEGGED TE" ∷
+    "1C86          ; NFKC_CF; 044A           # L&       CYRILLIC SMALL LETTER TALL HARD SIGN" ∷
+    "1C87          ; NFKC_CF; 0463           # L&       CYRILLIC SMALL LETTER TALL YAT" ∷
+    "1C88          ; NFKC_CF; A64B           # L&       CYRILLIC SMALL LETTER UNBLENDED UK" ∷
+    "1C89          ; NFKC_CF; 1C8A           # L&       CYRILLIC CAPITAL LETTER TJE" ∷
+    "1C90          ; NFKC_CF; 10D0           # L&       GEORGIAN MTAVRULI CAPITAL LETTER AN" ∷
+    "1C91          ; NFKC_CF; 10D1           # L&       GEORGIAN MTAVRULI CAPITAL LETTER BAN" ∷
+    "1C92          ; NFKC_CF; 10D2           # L&       GEORGIAN MTAVRULI CAPITAL LETTER GAN" ∷
+    "1C93          ; NFKC_CF; 10D3           # L&       GEORGIAN MTAVRULI CAPITAL LETTER DON" ∷
+    "1C94          ; NFKC_CF; 10D4           # L&       GEORGIAN MTAVRULI CAPITAL LETTER EN" ∷
+    "1C95          ; NFKC_CF; 10D5           # L&       GEORGIAN MTAVRULI CAPITAL LETTER VIN" ∷
+    "1C96          ; NFKC_CF; 10D6           # L&       GEORGIAN MTAVRULI CAPITAL LETTER ZEN" ∷
+    "1C97          ; NFKC_CF; 10D7           # L&       GEORGIAN MTAVRULI CAPITAL LETTER TAN" ∷
+    "1C98          ; NFKC_CF; 10D8           # L&       GEORGIAN MTAVRULI CAPITAL LETTER IN" ∷
+    "1C99          ; NFKC_CF; 10D9           # L&       GEORGIAN MTAVRULI CAPITAL LETTER KAN" ∷
+    "1C9A          ; NFKC_CF; 10DA           # L&       GEORGIAN MTAVRULI CAPITAL LETTER LAS" ∷
+    "1C9B          ; NFKC_CF; 10DB           # L&       GEORGIAN MTAVRULI CAPITAL LETTER MAN" ∷
+    "1C9C          ; NFKC_CF; 10DC           # L&       GEORGIAN MTAVRULI CAPITAL LETTER NAR" ∷
+    "1C9D          ; NFKC_CF; 10DD           # L&       GEORGIAN MTAVRULI CAPITAL LETTER ON" ∷
+    "1C9E          ; NFKC_CF; 10DE           # L&       GEORGIAN MTAVRULI CAPITAL LETTER PAR" ∷
+    "1C9F          ; NFKC_CF; 10DF           # L&       GEORGIAN MTAVRULI CAPITAL LETTER ZHAR" ∷
+    "1CA0          ; NFKC_CF; 10E0           # L&       GEORGIAN MTAVRULI CAPITAL LETTER RAE" ∷
+    "1CA1          ; NFKC_CF; 10E1           # L&       GEORGIAN MTAVRULI CAPITAL LETTER SAN" ∷
+    "1CA2          ; NFKC_CF; 10E2           # L&       GEORGIAN MTAVRULI CAPITAL LETTER TAR" ∷
+    "1CA3          ; NFKC_CF; 10E3           # L&       GEORGIAN MTAVRULI CAPITAL LETTER UN" ∷
+    "1CA4          ; NFKC_CF; 10E4           # L&       GEORGIAN MTAVRULI CAPITAL LETTER PHAR" ∷
+    "1CA5          ; NFKC_CF; 10E5           # L&       GEORGIAN MTAVRULI CAPITAL LETTER KHAR" ∷
+    "1CA6          ; NFKC_CF; 10E6           # L&       GEORGIAN MTAVRULI CAPITAL LETTER GHAN" ∷
+    "1CA7          ; NFKC_CF; 10E7           # L&       GEORGIAN MTAVRULI CAPITAL LETTER QAR" ∷
+    "1CA8          ; NFKC_CF; 10E8           # L&       GEORGIAN MTAVRULI CAPITAL LETTER SHIN" ∷
+    "1CA9          ; NFKC_CF; 10E9           # L&       GEORGIAN MTAVRULI CAPITAL LETTER CHIN" ∷
+    "1CAA          ; NFKC_CF; 10EA           # L&       GEORGIAN MTAVRULI CAPITAL LETTER CAN" ∷
+    "1CAB          ; NFKC_CF; 10EB           # L&       GEORGIAN MTAVRULI CAPITAL LETTER JIL" ∷
+    "1CAC          ; NFKC_CF; 10EC           # L&       GEORGIAN MTAVRULI CAPITAL LETTER CIL" ∷
+    "1CAD          ; NFKC_CF; 10ED           # L&       GEORGIAN MTAVRULI CAPITAL LETTER CHAR" ∷
+    "1CAE          ; NFKC_CF; 10EE           # L&       GEORGIAN MTAVRULI CAPITAL LETTER XAN" ∷
+    "1CAF          ; NFKC_CF; 10EF           # L&       GEORGIAN MTAVRULI CAPITAL LETTER JHAN" ∷
+    "1CB0          ; NFKC_CF; 10F0           # L&       GEORGIAN MTAVRULI CAPITAL LETTER HAE" ∷
+    "1CB1          ; NFKC_CF; 10F1           # L&       GEORGIAN MTAVRULI CAPITAL LETTER HE" ∷
+    "1CB2          ; NFKC_CF; 10F2           # L&       GEORGIAN MTAVRULI CAPITAL LETTER HIE" ∷
+    "1CB3          ; NFKC_CF; 10F3           # L&       GEORGIAN MTAVRULI CAPITAL LETTER WE" ∷
+    "1CB4          ; NFKC_CF; 10F4           # L&       GEORGIAN MTAVRULI CAPITAL LETTER HAR" ∷
+    "1CB5          ; NFKC_CF; 10F5           # L&       GEORGIAN MTAVRULI CAPITAL LETTER HOE" ∷
+    "1CB6          ; NFKC_CF; 10F6           # L&       GEORGIAN MTAVRULI CAPITAL LETTER FI" ∷
+    "1CB7          ; NFKC_CF; 10F7           # L&       GEORGIAN MTAVRULI CAPITAL LETTER YN" ∷
+    "1CB8          ; NFKC_CF; 10F8           # L&       GEORGIAN MTAVRULI CAPITAL LETTER ELIFI" ∷
+    "1CB9          ; NFKC_CF; 10F9           # L&       GEORGIAN MTAVRULI CAPITAL LETTER TURNED GAN" ∷
+    "1CBA          ; NFKC_CF; 10FA           # L&       GEORGIAN MTAVRULI CAPITAL LETTER AIN" ∷
+    "1CBD          ; NFKC_CF; 10FD           # L&       GEORGIAN MTAVRULI CAPITAL LETTER AEN" ∷
+    "1CBE          ; NFKC_CF; 10FE           # L&       GEORGIAN MTAVRULI CAPITAL LETTER HARD SIGN" ∷
+    "1CBF          ; NFKC_CF; 10FF           # L&       GEORGIAN MTAVRULI CAPITAL LETTER LABIAL SIGN" ∷
+    "1D2C          ; NFKC_CF; 0061           # Lm       MODIFIER LETTER CAPITAL A" ∷
+    "1D2D          ; NFKC_CF; 00E6           # Lm       MODIFIER LETTER CAPITAL AE" ∷
+    "1D2E          ; NFKC_CF; 0062           # Lm       MODIFIER LETTER CAPITAL B" ∷
+    "1D30          ; NFKC_CF; 0064           # Lm       MODIFIER LETTER CAPITAL D" ∷
+    "1D31          ; NFKC_CF; 0065           # Lm       MODIFIER LETTER CAPITAL E" ∷
+    "1D32          ; NFKC_CF; 01DD           # Lm       MODIFIER LETTER CAPITAL REVERSED E" ∷
+    "1D33          ; NFKC_CF; 0067           # Lm       MODIFIER LETTER CAPITAL G" ∷
+    "1D34          ; NFKC_CF; 0068           # Lm       MODIFIER LETTER CAPITAL H" ∷
+    "1D35          ; NFKC_CF; 0069           # Lm       MODIFIER LETTER CAPITAL I" ∷
+    "1D36          ; NFKC_CF; 006A           # Lm       MODIFIER LETTER CAPITAL J" ∷
+    "1D37          ; NFKC_CF; 006B           # Lm       MODIFIER LETTER CAPITAL K" ∷
+    "1D38          ; NFKC_CF; 006C           # Lm       MODIFIER LETTER CAPITAL L" ∷
+    "1D39          ; NFKC_CF; 006D           # Lm       MODIFIER LETTER CAPITAL M" ∷
+    "1D3A          ; NFKC_CF; 006E           # Lm       MODIFIER LETTER CAPITAL N" ∷
+    "1D3C          ; NFKC_CF; 006F           # Lm       MODIFIER LETTER CAPITAL O" ∷
+    "1D3D          ; NFKC_CF; 0223           # Lm       MODIFIER LETTER CAPITAL OU" ∷
+    "1D3E          ; NFKC_CF; 0070           # Lm       MODIFIER LETTER CAPITAL P" ∷
+    "1D3F          ; NFKC_CF; 0072           # Lm       MODIFIER LETTER CAPITAL R" ∷
+    "1D40          ; NFKC_CF; 0074           # Lm       MODIFIER LETTER CAPITAL T" ∷
+    "1D41          ; NFKC_CF; 0075           # Lm       MODIFIER LETTER CAPITAL U" ∷
+    "1D42          ; NFKC_CF; 0077           # Lm       MODIFIER LETTER CAPITAL W" ∷
+    "1D43          ; NFKC_CF; 0061           # Lm       MODIFIER LETTER SMALL A" ∷
+    "1D44          ; NFKC_CF; 0250           # Lm       MODIFIER LETTER SMALL TURNED A" ∷
+    "1D45          ; NFKC_CF; 0251           # Lm       MODIFIER LETTER SMALL ALPHA" ∷
+    "1D46          ; NFKC_CF; 1D02           # Lm       MODIFIER LETTER SMALL TURNED AE" ∷
+    "1D47          ; NFKC_CF; 0062           # Lm       MODIFIER LETTER SMALL B" ∷
+    "1D48          ; NFKC_CF; 0064           # Lm       MODIFIER LETTER SMALL D" ∷
+    "1D49          ; NFKC_CF; 0065           # Lm       MODIFIER LETTER SMALL E" ∷
+    "1D4A          ; NFKC_CF; 0259           # Lm       MODIFIER LETTER SMALL SCHWA" ∷
+    "1D4B          ; NFKC_CF; 025B           # Lm       MODIFIER LETTER SMALL OPEN E" ∷
+    "1D4C          ; NFKC_CF; 025C           # Lm       MODIFIER LETTER SMALL TURNED OPEN E" ∷
+    "1D4D          ; NFKC_CF; 0067           # Lm       MODIFIER LETTER SMALL G" ∷
+    "1D4F          ; NFKC_CF; 006B           # Lm       MODIFIER LETTER SMALL K" ∷
+    "1D50          ; NFKC_CF; 006D           # Lm       MODIFIER LETTER SMALL M" ∷
+    "1D51          ; NFKC_CF; 014B           # Lm       MODIFIER LETTER SMALL ENG" ∷
+    "1D52          ; NFKC_CF; 006F           # Lm       MODIFIER LETTER SMALL O" ∷
+    "1D53          ; NFKC_CF; 0254           # Lm       MODIFIER LETTER SMALL OPEN O" ∷
+    "1D54          ; NFKC_CF; 1D16           # Lm       MODIFIER LETTER SMALL TOP HALF O" ∷
+    "1D55          ; NFKC_CF; 1D17           # Lm       MODIFIER LETTER SMALL BOTTOM HALF O" ∷
+    "1D56          ; NFKC_CF; 0070           # Lm       MODIFIER LETTER SMALL P" ∷
+    "1D57          ; NFKC_CF; 0074           # Lm       MODIFIER LETTER SMALL T" ∷
+    "1D58          ; NFKC_CF; 0075           # Lm       MODIFIER LETTER SMALL U" ∷
+    "1D59          ; NFKC_CF; 1D1D           # Lm       MODIFIER LETTER SMALL SIDEWAYS U" ∷
+    "1D5A          ; NFKC_CF; 026F           # Lm       MODIFIER LETTER SMALL TURNED M" ∷
+    "1D5B          ; NFKC_CF; 0076           # Lm       MODIFIER LETTER SMALL V" ∷
+    "1D5C          ; NFKC_CF; 1D25           # Lm       MODIFIER LETTER SMALL AIN" ∷
+    "1D5D          ; NFKC_CF; 03B2           # Lm       MODIFIER LETTER SMALL BETA" ∷
+    "1D5E          ; NFKC_CF; 03B3           # Lm       MODIFIER LETTER SMALL GREEK GAMMA" ∷
+    "1D5F          ; NFKC_CF; 03B4           # Lm       MODIFIER LETTER SMALL DELTA" ∷
+    "1D60          ; NFKC_CF; 03C6           # Lm       MODIFIER LETTER SMALL GREEK PHI" ∷
+    "1D61          ; NFKC_CF; 03C7           # Lm       MODIFIER LETTER SMALL CHI" ∷
+    "1D62          ; NFKC_CF; 0069           # Lm       LATIN SUBSCRIPT SMALL LETTER I" ∷
+    "1D63          ; NFKC_CF; 0072           # Lm       LATIN SUBSCRIPT SMALL LETTER R" ∷
+    "1D64          ; NFKC_CF; 0075           # Lm       LATIN SUBSCRIPT SMALL LETTER U" ∷
+    "1D65          ; NFKC_CF; 0076           # Lm       LATIN SUBSCRIPT SMALL LETTER V" ∷
+    "1D66          ; NFKC_CF; 03B2           # Lm       GREEK SUBSCRIPT SMALL LETTER BETA" ∷
+    "1D67          ; NFKC_CF; 03B3           # Lm       GREEK SUBSCRIPT SMALL LETTER GAMMA" ∷
+    "1D68          ; NFKC_CF; 03C1           # Lm       GREEK SUBSCRIPT SMALL LETTER RHO" ∷
+    "1D69          ; NFKC_CF; 03C6           # Lm       GREEK SUBSCRIPT SMALL LETTER PHI" ∷
+    "1D6A          ; NFKC_CF; 03C7           # Lm       GREEK SUBSCRIPT SMALL LETTER CHI" ∷
+    "1D78          ; NFKC_CF; 043D           # Lm       MODIFIER LETTER CYRILLIC EN" ∷
+    "1D9B          ; NFKC_CF; 0252           # Lm       MODIFIER LETTER SMALL TURNED ALPHA" ∷
+    "1D9C          ; NFKC_CF; 0063           # Lm       MODIFIER LETTER SMALL C" ∷
+    "1D9D          ; NFKC_CF; 0255           # Lm       MODIFIER LETTER SMALL C WITH CURL" ∷
+    "1D9E          ; NFKC_CF; 00F0           # Lm       MODIFIER LETTER SMALL ETH" ∷
+    "1D9F          ; NFKC_CF; 025C           # Lm       MODIFIER LETTER SMALL REVERSED OPEN E" ∷
+    "1DA0          ; NFKC_CF; 0066           # Lm       MODIFIER LETTER SMALL F" ∷
+    "1DA1          ; NFKC_CF; 025F           # Lm       MODIFIER LETTER SMALL DOTLESS J WITH STROKE" ∷
+    "1DA2          ; NFKC_CF; 0261           # Lm       MODIFIER LETTER SMALL SCRIPT G" ∷
+    "1DA3          ; NFKC_CF; 0265           # Lm       MODIFIER LETTER SMALL TURNED H" ∷
+    "1DA4          ; NFKC_CF; 0268           # Lm       MODIFIER LETTER SMALL I WITH STROKE" ∷
+    "1DA5          ; NFKC_CF; 0269           # Lm       MODIFIER LETTER SMALL IOTA" ∷
+    "1DA6          ; NFKC_CF; 026A           # Lm       MODIFIER LETTER SMALL CAPITAL I" ∷
+    "1DA7          ; NFKC_CF; 1D7B           # Lm       MODIFIER LETTER SMALL CAPITAL I WITH STROKE" ∷
+    "1DA8          ; NFKC_CF; 029D           # Lm       MODIFIER LETTER SMALL J WITH CROSSED-TAIL" ∷
+    "1DA9          ; NFKC_CF; 026D           # Lm       MODIFIER LETTER SMALL L WITH RETROFLEX HOOK" ∷
+    "1DAA          ; NFKC_CF; 1D85           # Lm       MODIFIER LETTER SMALL L WITH PALATAL HOOK" ∷
+    "1DAB          ; NFKC_CF; 029F           # Lm       MODIFIER LETTER SMALL CAPITAL L" ∷
+    "1DAC          ; NFKC_CF; 0271           # Lm       MODIFIER LETTER SMALL M WITH HOOK" ∷
+    "1DAD          ; NFKC_CF; 0270           # Lm       MODIFIER LETTER SMALL TURNED M WITH LONG LEG" ∷
+    "1DAE          ; NFKC_CF; 0272           # Lm       MODIFIER LETTER SMALL N WITH LEFT HOOK" ∷
+    "1DAF          ; NFKC_CF; 0273           # Lm       MODIFIER LETTER SMALL N WITH RETROFLEX HOOK" ∷
+    "1DB0          ; NFKC_CF; 0274           # Lm       MODIFIER LETTER SMALL CAPITAL N" ∷
+    "1DB1          ; NFKC_CF; 0275           # Lm       MODIFIER LETTER SMALL BARRED O" ∷
+    "1DB2          ; NFKC_CF; 0278           # Lm       MODIFIER LETTER SMALL PHI" ∷
+    "1DB3          ; NFKC_CF; 0282           # Lm       MODIFIER LETTER SMALL S WITH HOOK" ∷
+    "1DB4          ; NFKC_CF; 0283           # Lm       MODIFIER LETTER SMALL ESH" ∷
+    "1DB5          ; NFKC_CF; 01AB           # Lm       MODIFIER LETTER SMALL T WITH PALATAL HOOK" ∷
+    "1DB6          ; NFKC_CF; 0289           # Lm       MODIFIER LETTER SMALL U BAR" ∷
+    "1DB7          ; NFKC_CF; 028A           # Lm       MODIFIER LETTER SMALL UPSILON" ∷
+    "1DB8          ; NFKC_CF; 1D1C           # Lm       MODIFIER LETTER SMALL CAPITAL U" ∷
+    "1DB9          ; NFKC_CF; 028B           # Lm       MODIFIER LETTER SMALL V WITH HOOK" ∷
+    "1DBA          ; NFKC_CF; 028C           # Lm       MODIFIER LETTER SMALL TURNED V" ∷
+    "1DBB          ; NFKC_CF; 007A           # Lm       MODIFIER LETTER SMALL Z" ∷
+    "1DBC          ; NFKC_CF; 0290           # Lm       MODIFIER LETTER SMALL Z WITH RETROFLEX HOOK" ∷
+    "1DBD          ; NFKC_CF; 0291           # Lm       MODIFIER LETTER SMALL Z WITH CURL" ∷
+    "1DBE          ; NFKC_CF; 0292           # Lm       MODIFIER LETTER SMALL EZH" ∷
+    "1DBF          ; NFKC_CF; 03B8           # Lm       MODIFIER LETTER SMALL THETA" ∷
+    "1E00          ; NFKC_CF; 1E01           # L&       LATIN CAPITAL LETTER A WITH RING BELOW" ∷
+    "1E02          ; NFKC_CF; 1E03           # L&       LATIN CAPITAL LETTER B WITH DOT ABOVE" ∷
+    "1E04          ; NFKC_CF; 1E05           # L&       LATIN CAPITAL LETTER B WITH DOT BELOW" ∷
+    "1E06          ; NFKC_CF; 1E07           # L&       LATIN CAPITAL LETTER B WITH LINE BELOW" ∷
+    "1E08          ; NFKC_CF; 1E09           # L&       LATIN CAPITAL LETTER C WITH CEDILLA AND ACUTE" ∷
+    "1E0A          ; NFKC_CF; 1E0B           # L&       LATIN CAPITAL LETTER D WITH DOT ABOVE" ∷
+    "1E0C          ; NFKC_CF; 1E0D           # L&       LATIN CAPITAL LETTER D WITH DOT BELOW" ∷
+    "1E0E          ; NFKC_CF; 1E0F           # L&       LATIN CAPITAL LETTER D WITH LINE BELOW" ∷
+    "1E10          ; NFKC_CF; 1E11           # L&       LATIN CAPITAL LETTER D WITH CEDILLA" ∷
+    "1E12          ; NFKC_CF; 1E13           # L&       LATIN CAPITAL LETTER D WITH CIRCUMFLEX BELOW" ∷
+    "1E14          ; NFKC_CF; 1E15           # L&       LATIN CAPITAL LETTER E WITH MACRON AND GRAVE" ∷
+    "1E16          ; NFKC_CF; 1E17           # L&       LATIN CAPITAL LETTER E WITH MACRON AND ACUTE" ∷
+    "1E18          ; NFKC_CF; 1E19           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX BELOW" ∷
+    "1E1A          ; NFKC_CF; 1E1B           # L&       LATIN CAPITAL LETTER E WITH TILDE BELOW" ∷
+    "1E1C          ; NFKC_CF; 1E1D           # L&       LATIN CAPITAL LETTER E WITH CEDILLA AND BREVE" ∷
+    "1E1E          ; NFKC_CF; 1E1F           # L&       LATIN CAPITAL LETTER F WITH DOT ABOVE" ∷
+    "1E20          ; NFKC_CF; 1E21           # L&       LATIN CAPITAL LETTER G WITH MACRON" ∷
+    "1E22          ; NFKC_CF; 1E23           # L&       LATIN CAPITAL LETTER H WITH DOT ABOVE" ∷
+    "1E24          ; NFKC_CF; 1E25           # L&       LATIN CAPITAL LETTER H WITH DOT BELOW" ∷
+    "1E26          ; NFKC_CF; 1E27           # L&       LATIN CAPITAL LETTER H WITH DIAERESIS" ∷
+    "1E28          ; NFKC_CF; 1E29           # L&       LATIN CAPITAL LETTER H WITH CEDILLA" ∷
+    "1E2A          ; NFKC_CF; 1E2B           # L&       LATIN CAPITAL LETTER H WITH BREVE BELOW" ∷
+    "1E2C          ; NFKC_CF; 1E2D           # L&       LATIN CAPITAL LETTER I WITH TILDE BELOW" ∷
+    "1E2E          ; NFKC_CF; 1E2F           # L&       LATIN CAPITAL LETTER I WITH DIAERESIS AND ACUTE" ∷
+    "1E30          ; NFKC_CF; 1E31           # L&       LATIN CAPITAL LETTER K WITH ACUTE" ∷
+    "1E32          ; NFKC_CF; 1E33           # L&       LATIN CAPITAL LETTER K WITH DOT BELOW" ∷
+    "1E34          ; NFKC_CF; 1E35           # L&       LATIN CAPITAL LETTER K WITH LINE BELOW" ∷
+    "1E36          ; NFKC_CF; 1E37           # L&       LATIN CAPITAL LETTER L WITH DOT BELOW" ∷
+    "1E38          ; NFKC_CF; 1E39           # L&       LATIN CAPITAL LETTER L WITH DOT BELOW AND MACRON" ∷
+    "1E3A          ; NFKC_CF; 1E3B           # L&       LATIN CAPITAL LETTER L WITH LINE BELOW" ∷
+    "1E3C          ; NFKC_CF; 1E3D           # L&       LATIN CAPITAL LETTER L WITH CIRCUMFLEX BELOW" ∷
+    "1E3E          ; NFKC_CF; 1E3F           # L&       LATIN CAPITAL LETTER M WITH ACUTE" ∷
+    "1E40          ; NFKC_CF; 1E41           # L&       LATIN CAPITAL LETTER M WITH DOT ABOVE" ∷
+    "1E42          ; NFKC_CF; 1E43           # L&       LATIN CAPITAL LETTER M WITH DOT BELOW" ∷
+    "1E44          ; NFKC_CF; 1E45           # L&       LATIN CAPITAL LETTER N WITH DOT ABOVE" ∷
+    "1E46          ; NFKC_CF; 1E47           # L&       LATIN CAPITAL LETTER N WITH DOT BELOW" ∷
+    "1E48          ; NFKC_CF; 1E49           # L&       LATIN CAPITAL LETTER N WITH LINE BELOW" ∷
+    "1E4A          ; NFKC_CF; 1E4B           # L&       LATIN CAPITAL LETTER N WITH CIRCUMFLEX BELOW" ∷
+    "1E4C          ; NFKC_CF; 1E4D           # L&       LATIN CAPITAL LETTER O WITH TILDE AND ACUTE" ∷
+    "1E4E          ; NFKC_CF; 1E4F           # L&       LATIN CAPITAL LETTER O WITH TILDE AND DIAERESIS" ∷
+    "1E50          ; NFKC_CF; 1E51           # L&       LATIN CAPITAL LETTER O WITH MACRON AND GRAVE" ∷
+    "1E52          ; NFKC_CF; 1E53           # L&       LATIN CAPITAL LETTER O WITH MACRON AND ACUTE" ∷
+    "1E54          ; NFKC_CF; 1E55           # L&       LATIN CAPITAL LETTER P WITH ACUTE" ∷
+    "1E56          ; NFKC_CF; 1E57           # L&       LATIN CAPITAL LETTER P WITH DOT ABOVE" ∷
+    "1E58          ; NFKC_CF; 1E59           # L&       LATIN CAPITAL LETTER R WITH DOT ABOVE" ∷
+    "1E5A          ; NFKC_CF; 1E5B           # L&       LATIN CAPITAL LETTER R WITH DOT BELOW" ∷
+    "1E5C          ; NFKC_CF; 1E5D           # L&       LATIN CAPITAL LETTER R WITH DOT BELOW AND MACRON" ∷
+    "1E5E          ; NFKC_CF; 1E5F           # L&       LATIN CAPITAL LETTER R WITH LINE BELOW" ∷
+    "1E60          ; NFKC_CF; 1E61           # L&       LATIN CAPITAL LETTER S WITH DOT ABOVE" ∷
+    "1E62          ; NFKC_CF; 1E63           # L&       LATIN CAPITAL LETTER S WITH DOT BELOW" ∷
+    "1E64          ; NFKC_CF; 1E65           # L&       LATIN CAPITAL LETTER S WITH ACUTE AND DOT ABOVE" ∷
+    "1E66          ; NFKC_CF; 1E67           # L&       LATIN CAPITAL LETTER S WITH CARON AND DOT ABOVE" ∷
+    "1E68          ; NFKC_CF; 1E69           # L&       LATIN CAPITAL LETTER S WITH DOT BELOW AND DOT ABOVE" ∷
+    "1E6A          ; NFKC_CF; 1E6B           # L&       LATIN CAPITAL LETTER T WITH DOT ABOVE" ∷
+    "1E6C          ; NFKC_CF; 1E6D           # L&       LATIN CAPITAL LETTER T WITH DOT BELOW" ∷
+    "1E6E          ; NFKC_CF; 1E6F           # L&       LATIN CAPITAL LETTER T WITH LINE BELOW" ∷
+    "1E70          ; NFKC_CF; 1E71           # L&       LATIN CAPITAL LETTER T WITH CIRCUMFLEX BELOW" ∷
+    "1E72          ; NFKC_CF; 1E73           # L&       LATIN CAPITAL LETTER U WITH DIAERESIS BELOW" ∷
+    "1E74          ; NFKC_CF; 1E75           # L&       LATIN CAPITAL LETTER U WITH TILDE BELOW" ∷
+    "1E76          ; NFKC_CF; 1E77           # L&       LATIN CAPITAL LETTER U WITH CIRCUMFLEX BELOW" ∷
+    "1E78          ; NFKC_CF; 1E79           # L&       LATIN CAPITAL LETTER U WITH TILDE AND ACUTE" ∷
+    "1E7A          ; NFKC_CF; 1E7B           # L&       LATIN CAPITAL LETTER U WITH MACRON AND DIAERESIS" ∷
+    "1E7C          ; NFKC_CF; 1E7D           # L&       LATIN CAPITAL LETTER V WITH TILDE" ∷
+    "1E7E          ; NFKC_CF; 1E7F           # L&       LATIN CAPITAL LETTER V WITH DOT BELOW" ∷
+    "1E80          ; NFKC_CF; 1E81           # L&       LATIN CAPITAL LETTER W WITH GRAVE" ∷
+    "1E82          ; NFKC_CF; 1E83           # L&       LATIN CAPITAL LETTER W WITH ACUTE" ∷
+    "1E84          ; NFKC_CF; 1E85           # L&       LATIN CAPITAL LETTER W WITH DIAERESIS" ∷
+    "1E86          ; NFKC_CF; 1E87           # L&       LATIN CAPITAL LETTER W WITH DOT ABOVE" ∷
+    "1E88          ; NFKC_CF; 1E89           # L&       LATIN CAPITAL LETTER W WITH DOT BELOW" ∷
+    "1E8A          ; NFKC_CF; 1E8B           # L&       LATIN CAPITAL LETTER X WITH DOT ABOVE" ∷
+    "1E8C          ; NFKC_CF; 1E8D           # L&       LATIN CAPITAL LETTER X WITH DIAERESIS" ∷
+    "1E8E          ; NFKC_CF; 1E8F           # L&       LATIN CAPITAL LETTER Y WITH DOT ABOVE" ∷
+    "1E90          ; NFKC_CF; 1E91           # L&       LATIN CAPITAL LETTER Z WITH CIRCUMFLEX" ∷
+    "1E92          ; NFKC_CF; 1E93           # L&       LATIN CAPITAL LETTER Z WITH DOT BELOW" ∷
+    "1E94          ; NFKC_CF; 1E95           # L&       LATIN CAPITAL LETTER Z WITH LINE BELOW" ∷
+    "1E9A          ; NFKC_CF; 0061 02BE      # L&       LATIN SMALL LETTER A WITH RIGHT HALF RING" ∷
+    "1E9B          ; NFKC_CF; 1E61           # L&       LATIN SMALL LETTER LONG S WITH DOT ABOVE" ∷
+    "1E9E          ; NFKC_CF; 0073 0073      # L&       LATIN CAPITAL LETTER SHARP S" ∷
+    "1EA0          ; NFKC_CF; 1EA1           # L&       LATIN CAPITAL LETTER A WITH DOT BELOW" ∷
+    "1EA2          ; NFKC_CF; 1EA3           # L&       LATIN CAPITAL LETTER A WITH HOOK ABOVE" ∷
+    "1EA4          ; NFKC_CF; 1EA5           # L&       LATIN CAPITAL LETTER A WITH CIRCUMFLEX AND ACUTE" ∷
+    "1EA6          ; NFKC_CF; 1EA7           # L&       LATIN CAPITAL LETTER A WITH CIRCUMFLEX AND GRAVE" ∷
+    "1EA8          ; NFKC_CF; 1EA9           # L&       LATIN CAPITAL LETTER A WITH CIRCUMFLEX AND HOOK ABOVE" ∷
+    "1EAA          ; NFKC_CF; 1EAB           # L&       LATIN CAPITAL LETTER A WITH CIRCUMFLEX AND TILDE" ∷
+    "1EAC          ; NFKC_CF; 1EAD           # L&       LATIN CAPITAL LETTER A WITH CIRCUMFLEX AND DOT BELOW" ∷
+    "1EAE          ; NFKC_CF; 1EAF           # L&       LATIN CAPITAL LETTER A WITH BREVE AND ACUTE" ∷
+    "1EB0          ; NFKC_CF; 1EB1           # L&       LATIN CAPITAL LETTER A WITH BREVE AND GRAVE" ∷
+    "1EB2          ; NFKC_CF; 1EB3           # L&       LATIN CAPITAL LETTER A WITH BREVE AND HOOK ABOVE" ∷
+    "1EB4          ; NFKC_CF; 1EB5           # L&       LATIN CAPITAL LETTER A WITH BREVE AND TILDE" ∷
+    "1EB6          ; NFKC_CF; 1EB7           # L&       LATIN CAPITAL LETTER A WITH BREVE AND DOT BELOW" ∷
+    "1EB8          ; NFKC_CF; 1EB9           # L&       LATIN CAPITAL LETTER E WITH DOT BELOW" ∷
+    "1EBA          ; NFKC_CF; 1EBB           # L&       LATIN CAPITAL LETTER E WITH HOOK ABOVE" ∷
+    "1EBC          ; NFKC_CF; 1EBD           # L&       LATIN CAPITAL LETTER E WITH TILDE" ∷
+    "1EBE          ; NFKC_CF; 1EBF           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX AND ACUTE" ∷
+    "1EC0          ; NFKC_CF; 1EC1           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX AND GRAVE" ∷
+    "1EC2          ; NFKC_CF; 1EC3           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX AND HOOK ABOVE" ∷
+    "1EC4          ; NFKC_CF; 1EC5           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX AND TILDE" ∷
+    "1EC6          ; NFKC_CF; 1EC7           # L&       LATIN CAPITAL LETTER E WITH CIRCUMFLEX AND DOT BELOW" ∷
+    "1EC8          ; NFKC_CF; 1EC9           # L&       LATIN CAPITAL LETTER I WITH HOOK ABOVE" ∷
+    "1ECA          ; NFKC_CF; 1ECB           # L&       LATIN CAPITAL LETTER I WITH DOT BELOW" ∷
+    "1ECC          ; NFKC_CF; 1ECD           # L&       LATIN CAPITAL LETTER O WITH DOT BELOW" ∷
+    "1ECE          ; NFKC_CF; 1ECF           # L&       LATIN CAPITAL LETTER O WITH HOOK ABOVE" ∷
+    "1ED0          ; NFKC_CF; 1ED1           # L&       LATIN CAPITAL LETTER O WITH CIRCUMFLEX AND ACUTE" ∷
+    "1ED2          ; NFKC_CF; 1ED3           # L&       LATIN CAPITAL LETTER O WITH CIRCUMFLEX AND GRAVE" ∷
+    "1ED4          ; NFKC_CF; 1ED5           # L&       LATIN CAPITAL LETTER O WITH CIRCUMFLEX AND HOOK ABOVE" ∷
+    "1ED6          ; NFKC_CF; 1ED7           # L&       LATIN CAPITAL LETTER O WITH CIRCUMFLEX AND TILDE" ∷
+    "1ED8          ; NFKC_CF; 1ED9           # L&       LATIN CAPITAL LETTER O WITH CIRCUMFLEX AND DOT BELOW" ∷
+    "1EDA          ; NFKC_CF; 1EDB           # L&       LATIN CAPITAL LETTER O WITH HORN AND ACUTE" ∷
+    "1EDC          ; NFKC_CF; 1EDD           # L&       LATIN CAPITAL LETTER O WITH HORN AND GRAVE" ∷
+    "1EDE          ; NFKC_CF; 1EDF           # L&       LATIN CAPITAL LETTER O WITH HORN AND HOOK ABOVE" ∷
+    "1EE0          ; NFKC_CF; 1EE1           # L&       LATIN CAPITAL LETTER O WITH HORN AND TILDE" ∷
+    "1EE2          ; NFKC_CF; 1EE3           # L&       LATIN CAPITAL LETTER O WITH HORN AND DOT BELOW" ∷
+    "1EE4          ; NFKC_CF; 1EE5           # L&       LATIN CAPITAL LETTER U WITH DOT BELOW" ∷
+    "1EE6          ; NFKC_CF; 1EE7           # L&       LATIN CAPITAL LETTER U WITH HOOK ABOVE" ∷
+    "1EE8          ; NFKC_CF; 1EE9           # L&       LATIN CAPITAL LETTER U WITH HORN AND ACUTE" ∷
+    "1EEA          ; NFKC_CF; 1EEB           # L&       LATIN CAPITAL LETTER U WITH HORN AND GRAVE" ∷
+    "1EEC          ; NFKC_CF; 1EED           # L&       LATIN CAPITAL LETTER U WITH HORN AND HOOK ABOVE" ∷
+    "1EEE          ; NFKC_CF; 1EEF           # L&       LATIN CAPITAL LETTER U WITH HORN AND TILDE" ∷
+    "1EF0          ; NFKC_CF; 1EF1           # L&       LATIN CAPITAL LETTER U WITH HORN AND DOT BELOW" ∷
+    "1EF2          ; NFKC_CF; 1EF3           # L&       LATIN CAPITAL LETTER Y WITH GRAVE" ∷
+    "1EF4          ; NFKC_CF; 1EF5           # L&       LATIN CAPITAL LETTER Y WITH DOT BELOW" ∷
+    "1EF6          ; NFKC_CF; 1EF7           # L&       LATIN CAPITAL LETTER Y WITH HOOK ABOVE" ∷
+    "1EF8          ; NFKC_CF; 1EF9           # L&       LATIN CAPITAL LETTER Y WITH TILDE" ∷
+    "1EFA          ; NFKC_CF; 1EFB           # L&       LATIN CAPITAL LETTER MIDDLE-WELSH LL" ∷
+    "1EFC          ; NFKC_CF; 1EFD           # L&       LATIN CAPITAL LETTER MIDDLE-WELSH V" ∷
+    "1EFE          ; NFKC_CF; 1EFF           # L&       LATIN CAPITAL LETTER Y WITH LOOP" ∷
+    "1F08          ; NFKC_CF; 1F00           # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI" ∷
+    "1F09          ; NFKC_CF; 1F01           # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA" ∷
+    "1F0A          ; NFKC_CF; 1F02           # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND VARIA" ∷
+    "1F0B          ; NFKC_CF; 1F03           # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND VARIA" ∷
+    "1F0C          ; NFKC_CF; 1F04           # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND OXIA" ∷
+    "1F0D          ; NFKC_CF; 1F05           # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND OXIA" ∷
+    "1F0E          ; NFKC_CF; 1F06           # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND PERISPOMENI" ∷
+    "1F0F          ; NFKC_CF; 1F07           # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND PERISPOMENI" ∷
+    "1F18          ; NFKC_CF; 1F10           # L&       GREEK CAPITAL LETTER EPSILON WITH PSILI" ∷
+    "1F19          ; NFKC_CF; 1F11           # L&       GREEK CAPITAL LETTER EPSILON WITH DASIA" ∷
+    "1F1A          ; NFKC_CF; 1F12           # L&       GREEK CAPITAL LETTER EPSILON WITH PSILI AND VARIA" ∷
+    "1F1B          ; NFKC_CF; 1F13           # L&       GREEK CAPITAL LETTER EPSILON WITH DASIA AND VARIA" ∷
+    "1F1C          ; NFKC_CF; 1F14           # L&       GREEK CAPITAL LETTER EPSILON WITH PSILI AND OXIA" ∷
+    "1F1D          ; NFKC_CF; 1F15           # L&       GREEK CAPITAL LETTER EPSILON WITH DASIA AND OXIA" ∷
+    "1F28          ; NFKC_CF; 1F20           # L&       GREEK CAPITAL LETTER ETA WITH PSILI" ∷
+    "1F29          ; NFKC_CF; 1F21           # L&       GREEK CAPITAL LETTER ETA WITH DASIA" ∷
+    "1F2A          ; NFKC_CF; 1F22           # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND VARIA" ∷
+    "1F2B          ; NFKC_CF; 1F23           # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND VARIA" ∷
+    "1F2C          ; NFKC_CF; 1F24           # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND OXIA" ∷
+    "1F2D          ; NFKC_CF; 1F25           # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND OXIA" ∷
+    "1F2E          ; NFKC_CF; 1F26           # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND PERISPOMENI" ∷
+    "1F2F          ; NFKC_CF; 1F27           # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND PERISPOMENI" ∷
+    "1F38          ; NFKC_CF; 1F30           # L&       GREEK CAPITAL LETTER IOTA WITH PSILI" ∷
+    "1F39          ; NFKC_CF; 1F31           # L&       GREEK CAPITAL LETTER IOTA WITH DASIA" ∷
+    "1F3A          ; NFKC_CF; 1F32           # L&       GREEK CAPITAL LETTER IOTA WITH PSILI AND VARIA" ∷
+    "1F3B          ; NFKC_CF; 1F33           # L&       GREEK CAPITAL LETTER IOTA WITH DASIA AND VARIA" ∷
+    "1F3C          ; NFKC_CF; 1F34           # L&       GREEK CAPITAL LETTER IOTA WITH PSILI AND OXIA" ∷
+    "1F3D          ; NFKC_CF; 1F35           # L&       GREEK CAPITAL LETTER IOTA WITH DASIA AND OXIA" ∷
+    "1F3E          ; NFKC_CF; 1F36           # L&       GREEK CAPITAL LETTER IOTA WITH PSILI AND PERISPOMENI" ∷
+    "1F3F          ; NFKC_CF; 1F37           # L&       GREEK CAPITAL LETTER IOTA WITH DASIA AND PERISPOMENI" ∷
+    "1F48          ; NFKC_CF; 1F40           # L&       GREEK CAPITAL LETTER OMICRON WITH PSILI" ∷
+    "1F49          ; NFKC_CF; 1F41           # L&       GREEK CAPITAL LETTER OMICRON WITH DASIA" ∷
+    "1F4A          ; NFKC_CF; 1F42           # L&       GREEK CAPITAL LETTER OMICRON WITH PSILI AND VARIA" ∷
+    "1F4B          ; NFKC_CF; 1F43           # L&       GREEK CAPITAL LETTER OMICRON WITH DASIA AND VARIA" ∷
+    "1F4C          ; NFKC_CF; 1F44           # L&       GREEK CAPITAL LETTER OMICRON WITH PSILI AND OXIA" ∷
+    "1F4D          ; NFKC_CF; 1F45           # L&       GREEK CAPITAL LETTER OMICRON WITH DASIA AND OXIA" ∷
+    "1F59          ; NFKC_CF; 1F51           # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA" ∷
+    "1F5B          ; NFKC_CF; 1F53           # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA AND VARIA" ∷
+    "1F5D          ; NFKC_CF; 1F55           # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA AND OXIA" ∷
+    "1F5F          ; NFKC_CF; 1F57           # L&       GREEK CAPITAL LETTER UPSILON WITH DASIA AND PERISPOMENI" ∷
+    "1F68          ; NFKC_CF; 1F60           # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI" ∷
+    "1F69          ; NFKC_CF; 1F61           # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA" ∷
+    "1F6A          ; NFKC_CF; 1F62           # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND VARIA" ∷
+    "1F6B          ; NFKC_CF; 1F63           # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND VARIA" ∷
+    "1F6C          ; NFKC_CF; 1F64           # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND OXIA" ∷
+    "1F6D          ; NFKC_CF; 1F65           # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND OXIA" ∷
+    "1F6E          ; NFKC_CF; 1F66           # L&       GREEK CAPITAL LETTER OMEGA WITH PSILI AND PERISPOMENI" ∷
+    "1F6F          ; NFKC_CF; 1F67           # L&       GREEK CAPITAL LETTER OMEGA WITH DASIA AND PERISPOMENI" ∷
+    "1F71          ; NFKC_CF; 03AC           # L&       GREEK SMALL LETTER ALPHA WITH OXIA" ∷
+    "1F73          ; NFKC_CF; 03AD           # L&       GREEK SMALL LETTER EPSILON WITH OXIA" ∷
+    "1F75          ; NFKC_CF; 03AE           # L&       GREEK SMALL LETTER ETA WITH OXIA" ∷
+    "1F77          ; NFKC_CF; 03AF           # L&       GREEK SMALL LETTER IOTA WITH OXIA" ∷
+    "1F79          ; NFKC_CF; 03CC           # L&       GREEK SMALL LETTER OMICRON WITH OXIA" ∷
+    "1F7B          ; NFKC_CF; 03CD           # L&       GREEK SMALL LETTER UPSILON WITH OXIA" ∷
+    "1F7D          ; NFKC_CF; 03CE           # L&       GREEK SMALL LETTER OMEGA WITH OXIA" ∷
+    "1F80          ; NFKC_CF; 1F00 03B9      # L&       GREEK SMALL LETTER ALPHA WITH PSILI AND YPOGEGRAMMENI" ∷
+    "1F81          ; NFKC_CF; 1F01 03B9      # L&       GREEK SMALL LETTER ALPHA WITH DASIA AND YPOGEGRAMMENI" ∷
+    "1F82          ; NFKC_CF; 1F02 03B9      # L&       GREEK SMALL LETTER ALPHA WITH PSILI AND VARIA AND YPOGEGRAMMENI" ∷
+    "1F83          ; NFKC_CF; 1F03 03B9      # L&       GREEK SMALL LETTER ALPHA WITH DASIA AND VARIA AND YPOGEGRAMMENI" ∷
+    "1F84          ; NFKC_CF; 1F04 03B9      # L&       GREEK SMALL LETTER ALPHA WITH PSILI AND OXIA AND YPOGEGRAMMENI" ∷
+    "1F85          ; NFKC_CF; 1F05 03B9      # L&       GREEK SMALL LETTER ALPHA WITH DASIA AND OXIA AND YPOGEGRAMMENI" ∷
+    "1F86          ; NFKC_CF; 1F06 03B9      # L&       GREEK SMALL LETTER ALPHA WITH PSILI AND PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1F87          ; NFKC_CF; 1F07 03B9      # L&       GREEK SMALL LETTER ALPHA WITH DASIA AND PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1F88          ; NFKC_CF; 1F00 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND PROSGEGRAMMENI" ∷
+    "1F89          ; NFKC_CF; 1F01 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND PROSGEGRAMMENI" ∷
+    "1F8A          ; NFKC_CF; 1F02 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND VARIA AND PROSGEGRAMMENI" ∷
+    "1F8B          ; NFKC_CF; 1F03 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND VARIA AND PROSGEGRAMMENI" ∷
+    "1F8C          ; NFKC_CF; 1F04 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND OXIA AND PROSGEGRAMMENI" ∷
+    "1F8D          ; NFKC_CF; 1F05 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND OXIA AND PROSGEGRAMMENI" ∷
+    "1F8E          ; NFKC_CF; 1F06 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH PSILI AND PERISPOMENI AND PROSGEGRAMMENI" ∷
+    "1F8F          ; NFKC_CF; 1F07 03B9      # L&       GREEK CAPITAL LETTER ALPHA WITH DASIA AND PERISPOMENI AND PROSGEGRAMMENI" ∷
+    "1F90          ; NFKC_CF; 1F20 03B9      # L&       GREEK SMALL LETTER ETA WITH PSILI AND YPOGEGRAMMENI" ∷
+    "1F91          ; NFKC_CF; 1F21 03B9      # L&       GREEK SMALL LETTER ETA WITH DASIA AND YPOGEGRAMMENI" ∷
+    "1F92          ; NFKC_CF; 1F22 03B9      # L&       GREEK SMALL LETTER ETA WITH PSILI AND VARIA AND YPOGEGRAMMENI" ∷
+    "1F93          ; NFKC_CF; 1F23 03B9      # L&       GREEK SMALL LETTER ETA WITH DASIA AND VARIA AND YPOGEGRAMMENI" ∷
+    "1F94          ; NFKC_CF; 1F24 03B9      # L&       GREEK SMALL LETTER ETA WITH PSILI AND OXIA AND YPOGEGRAMMENI" ∷
+    "1F95          ; NFKC_CF; 1F25 03B9      # L&       GREEK SMALL LETTER ETA WITH DASIA AND OXIA AND YPOGEGRAMMENI" ∷
+    "1F96          ; NFKC_CF; 1F26 03B9      # L&       GREEK SMALL LETTER ETA WITH PSILI AND PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1F97          ; NFKC_CF; 1F27 03B9      # L&       GREEK SMALL LETTER ETA WITH DASIA AND PERISPOMENI AND YPOGEGRAMMENI" ∷
+    "1F98          ; NFKC_CF; 1F20 03B9      # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND PROSGEGRAMMENI" ∷
+    "1F99          ; NFKC_CF; 1F21 03B9      # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND PROSGEGRAMMENI" ∷
+    "1F9A          ; NFKC_CF; 1F22 03B9      # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND VARIA AND PROSGEGRAMMENI" ∷
+    "1F9B          ; NFKC_CF; 1F23 03B9      # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND VARIA AND PROSGEGRAMMENI" ∷
+    "1F9C          ; NFKC_CF; 1F24 03B9      # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND OXIA AND PROSGEGRAMMENI" ∷
+    "1F9D          ; NFKC_CF; 1F25 03B9      # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND OXIA AND PROSGEGRAMMENI" ∷
+    "1F9E          ; NFKC_CF; 1F26 03B9      # L&       GREEK CAPITAL LETTER ETA WITH PSILI AND PERISPOMENI AND PROSGEGRAMMENI" ∷
+    "1F9F          ; NFKC_CF; 1F27 03B9      # L&       GREEK CAPITAL LETTER ETA WITH DASIA AND PERISPOMENI AND PROSGEGRAMMENI" ∷
+    "1FA0          ; NFKC_CF; 1F60 03B9      # L&       GREEK SMALL LETTER OMEGA WITH PSILI AND YPOGEGRAMMENI" ∷
+    "1FA1          ; NFKC_CF; 1F61 03B9      # L&       GREEK SMALL LETTER OMEGA WITH DASIA AND YPOGEGRAMMENI" ∷
+    "1FA2          ; NFKC_CF; 1F62 03B9      # L&       GREEK SMALL LETTER OMEGA WITH PSILI AND VARIA AND YPOGEGRAMMENI" ∷
+    []

@@ -1,0 +1,1007 @@
+-- DerivedNormalizationProps.txt, made by tools/import_ucd.py
+from Prim.Native.String use String
+from std.List use List, [], ◌∷◌
+
+unfoldable pub lines : List String
+lines =
+    "32AF          ; NFKC_CF; 5354           # So       CIRCLED IDEOGRAPH ALLIANCE" ∷
+    "32B0          ; NFKC_CF; 591C           # So       CIRCLED IDEOGRAPH NIGHT" ∷
+    "32B1          ; NFKC_CF; 0033 0036      # No       CIRCLED NUMBER THIRTY SIX" ∷
+    "32B2          ; NFKC_CF; 0033 0037      # No       CIRCLED NUMBER THIRTY SEVEN" ∷
+    "32B3          ; NFKC_CF; 0033 0038      # No       CIRCLED NUMBER THIRTY EIGHT" ∷
+    "32B4          ; NFKC_CF; 0033 0039      # No       CIRCLED NUMBER THIRTY NINE" ∷
+    "32B5          ; NFKC_CF; 0034 0030      # No       CIRCLED NUMBER FORTY" ∷
+    "32B6          ; NFKC_CF; 0034 0031      # No       CIRCLED NUMBER FORTY ONE" ∷
+    "32B7          ; NFKC_CF; 0034 0032      # No       CIRCLED NUMBER FORTY TWO" ∷
+    "32B8          ; NFKC_CF; 0034 0033      # No       CIRCLED NUMBER FORTY THREE" ∷
+    "32B9          ; NFKC_CF; 0034 0034      # No       CIRCLED NUMBER FORTY FOUR" ∷
+    "32BA          ; NFKC_CF; 0034 0035      # No       CIRCLED NUMBER FORTY FIVE" ∷
+    "32BB          ; NFKC_CF; 0034 0036      # No       CIRCLED NUMBER FORTY SIX" ∷
+    "32BC          ; NFKC_CF; 0034 0037      # No       CIRCLED NUMBER FORTY SEVEN" ∷
+    "32BD          ; NFKC_CF; 0034 0038      # No       CIRCLED NUMBER FORTY EIGHT" ∷
+    "32BE          ; NFKC_CF; 0034 0039      # No       CIRCLED NUMBER FORTY NINE" ∷
+    "32BF          ; NFKC_CF; 0035 0030      # No       CIRCLED NUMBER FIFTY" ∷
+    "32C0          ; NFKC_CF; 0031 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR JANUARY" ∷
+    "32C1          ; NFKC_CF; 0032 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR FEBRUARY" ∷
+    "32C2          ; NFKC_CF; 0033 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR MARCH" ∷
+    "32C3          ; NFKC_CF; 0034 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR APRIL" ∷
+    "32C4          ; NFKC_CF; 0035 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR MAY" ∷
+    "32C5          ; NFKC_CF; 0036 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR JUNE" ∷
+    "32C6          ; NFKC_CF; 0037 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR JULY" ∷
+    "32C7          ; NFKC_CF; 0038 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR AUGUST" ∷
+    "32C8          ; NFKC_CF; 0039 6708      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR SEPTEMBER" ∷
+    "32C9          ; NFKC_CF; 0031 0030 6708 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR OCTOBER" ∷
+    "32CA          ; NFKC_CF; 0031 0031 6708 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR NOVEMBER" ∷
+    "32CB          ; NFKC_CF; 0031 0032 6708 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DECEMBER" ∷
+    "32CC          ; NFKC_CF; 0068 0067      # So       SQUARE HG" ∷
+    "32CD          ; NFKC_CF; 0065 0072 0067 # So       SQUARE ERG" ∷
+    "32CE          ; NFKC_CF; 0065 0076      # So       SQUARE EV" ∷
+    "32CF          ; NFKC_CF; 006C 0074 0064 # So       LIMITED LIABILITY SIGN" ∷
+    "32D0          ; NFKC_CF; 30A2           # So       CIRCLED KATAKANA A" ∷
+    "32D1          ; NFKC_CF; 30A4           # So       CIRCLED KATAKANA I" ∷
+    "32D2          ; NFKC_CF; 30A6           # So       CIRCLED KATAKANA U" ∷
+    "32D3          ; NFKC_CF; 30A8           # So       CIRCLED KATAKANA E" ∷
+    "32D4          ; NFKC_CF; 30AA           # So       CIRCLED KATAKANA O" ∷
+    "32D5          ; NFKC_CF; 30AB           # So       CIRCLED KATAKANA KA" ∷
+    "32D6          ; NFKC_CF; 30AD           # So       CIRCLED KATAKANA KI" ∷
+    "32D7          ; NFKC_CF; 30AF           # So       CIRCLED KATAKANA KU" ∷
+    "32D8          ; NFKC_CF; 30B1           # So       CIRCLED KATAKANA KE" ∷
+    "32D9          ; NFKC_CF; 30B3           # So       CIRCLED KATAKANA KO" ∷
+    "32DA          ; NFKC_CF; 30B5           # So       CIRCLED KATAKANA SA" ∷
+    "32DB          ; NFKC_CF; 30B7           # So       CIRCLED KATAKANA SI" ∷
+    "32DC          ; NFKC_CF; 30B9           # So       CIRCLED KATAKANA SU" ∷
+    "32DD          ; NFKC_CF; 30BB           # So       CIRCLED KATAKANA SE" ∷
+    "32DE          ; NFKC_CF; 30BD           # So       CIRCLED KATAKANA SO" ∷
+    "32DF          ; NFKC_CF; 30BF           # So       CIRCLED KATAKANA TA" ∷
+    "32E0          ; NFKC_CF; 30C1           # So       CIRCLED KATAKANA TI" ∷
+    "32E1          ; NFKC_CF; 30C4           # So       CIRCLED KATAKANA TU" ∷
+    "32E2          ; NFKC_CF; 30C6           # So       CIRCLED KATAKANA TE" ∷
+    "32E3          ; NFKC_CF; 30C8           # So       CIRCLED KATAKANA TO" ∷
+    "32E4          ; NFKC_CF; 30CA           # So       CIRCLED KATAKANA NA" ∷
+    "32E5          ; NFKC_CF; 30CB           # So       CIRCLED KATAKANA NI" ∷
+    "32E6          ; NFKC_CF; 30CC           # So       CIRCLED KATAKANA NU" ∷
+    "32E7          ; NFKC_CF; 30CD           # So       CIRCLED KATAKANA NE" ∷
+    "32E8          ; NFKC_CF; 30CE           # So       CIRCLED KATAKANA NO" ∷
+    "32E9          ; NFKC_CF; 30CF           # So       CIRCLED KATAKANA HA" ∷
+    "32EA          ; NFKC_CF; 30D2           # So       CIRCLED KATAKANA HI" ∷
+    "32EB          ; NFKC_CF; 30D5           # So       CIRCLED KATAKANA HU" ∷
+    "32EC          ; NFKC_CF; 30D8           # So       CIRCLED KATAKANA HE" ∷
+    "32ED          ; NFKC_CF; 30DB           # So       CIRCLED KATAKANA HO" ∷
+    "32EE          ; NFKC_CF; 30DE           # So       CIRCLED KATAKANA MA" ∷
+    "32EF          ; NFKC_CF; 30DF           # So       CIRCLED KATAKANA MI" ∷
+    "32F0          ; NFKC_CF; 30E0           # So       CIRCLED KATAKANA MU" ∷
+    "32F1          ; NFKC_CF; 30E1           # So       CIRCLED KATAKANA ME" ∷
+    "32F2          ; NFKC_CF; 30E2           # So       CIRCLED KATAKANA MO" ∷
+    "32F3          ; NFKC_CF; 30E4           # So       CIRCLED KATAKANA YA" ∷
+    "32F4          ; NFKC_CF; 30E6           # So       CIRCLED KATAKANA YU" ∷
+    "32F5          ; NFKC_CF; 30E8           # So       CIRCLED KATAKANA YO" ∷
+    "32F6          ; NFKC_CF; 30E9           # So       CIRCLED KATAKANA RA" ∷
+    "32F7          ; NFKC_CF; 30EA           # So       CIRCLED KATAKANA RI" ∷
+    "32F8          ; NFKC_CF; 30EB           # So       CIRCLED KATAKANA RU" ∷
+    "32F9          ; NFKC_CF; 30EC           # So       CIRCLED KATAKANA RE" ∷
+    "32FA          ; NFKC_CF; 30ED           # So       CIRCLED KATAKANA RO" ∷
+    "32FB          ; NFKC_CF; 30EF           # So       CIRCLED KATAKANA WA" ∷
+    "32FC          ; NFKC_CF; 30F0           # So       CIRCLED KATAKANA WI" ∷
+    "32FD          ; NFKC_CF; 30F1           # So       CIRCLED KATAKANA WE" ∷
+    "32FE          ; NFKC_CF; 30F2           # So       CIRCLED KATAKANA WO" ∷
+    "32FF          ; NFKC_CF; 4EE4 548C      # So       SQUARE ERA NAME REIWA" ∷
+    "3300          ; NFKC_CF; 30A2 30D1 30FC 30C8 #So   SQUARE APAATO" ∷
+    "3301          ; NFKC_CF; 30A2 30EB 30D5 30A1 #So   SQUARE ARUHUA" ∷
+    "3302          ; NFKC_CF; 30A2 30F3 30DA 30A2 #So   SQUARE ANPEA" ∷
+    "3303          ; NFKC_CF; 30A2 30FC 30EB # So       SQUARE AARU" ∷
+    "3304          ; NFKC_CF; 30A4 30CB 30F3 30B0 #So   SQUARE ININGU" ∷
+    "3305          ; NFKC_CF; 30A4 30F3 30C1 # So       SQUARE INTI" ∷
+    "3306          ; NFKC_CF; 30A6 30A9 30F3 # So       SQUARE UON" ∷
+    "3307          ; NFKC_CF; 30A8 30B9 30AF 30FC 30C9 #So SQUARE ESUKUUDO" ∷
+    "3308          ; NFKC_CF; 30A8 30FC 30AB 30FC #So   SQUARE EEKAA" ∷
+    "3309          ; NFKC_CF; 30AA 30F3 30B9 # So       SQUARE ONSU" ∷
+    "330A          ; NFKC_CF; 30AA 30FC 30E0 # So       SQUARE OOMU" ∷
+    "330B          ; NFKC_CF; 30AB 30A4 30EA # So       SQUARE KAIRI" ∷
+    "330C          ; NFKC_CF; 30AB 30E9 30C3 30C8 #So   SQUARE KARATTO" ∷
+    "330D          ; NFKC_CF; 30AB 30ED 30EA 30FC #So   SQUARE KARORII" ∷
+    "330E          ; NFKC_CF; 30AC 30ED 30F3 # So       SQUARE GARON" ∷
+    "330F          ; NFKC_CF; 30AC 30F3 30DE # So       SQUARE GANMA" ∷
+    "3310          ; NFKC_CF; 30AE 30AC      # So       SQUARE GIGA" ∷
+    "3311          ; NFKC_CF; 30AE 30CB 30FC # So       SQUARE GINII" ∷
+    "3312          ; NFKC_CF; 30AD 30E5 30EA 30FC #So   SQUARE KYURII" ∷
+    "3313          ; NFKC_CF; 30AE 30EB 30C0 30FC #So   SQUARE GIRUDAA" ∷
+    "3314          ; NFKC_CF; 30AD 30ED      # So       SQUARE KIRO" ∷
+    "3315          ; NFKC_CF; 30AD 30ED 30B0 30E9 30E0 #So SQUARE KIROGURAMU" ∷
+    "3316          ; NFKC_CF; 30AD 30ED 30E1 30FC 30C8 30EB #So SQUARE KIROMEETORU" ∷
+    "3317          ; NFKC_CF; 30AD 30ED 30EF 30C3 30C8 #So SQUARE KIROWATTO" ∷
+    "3318          ; NFKC_CF; 30B0 30E9 30E0 # So       SQUARE GURAMU" ∷
+    "3319          ; NFKC_CF; 30B0 30E9 30E0 30C8 30F3 #So SQUARE GURAMUTON" ∷
+    "331A          ; NFKC_CF; 30AF 30EB 30BC 30A4 30ED #So SQUARE KURUZEIRO" ∷
+    "331B          ; NFKC_CF; 30AF 30ED 30FC 30CD #So   SQUARE KUROONE" ∷
+    "331C          ; NFKC_CF; 30B1 30FC 30B9 # So       SQUARE KEESU" ∷
+    "331D          ; NFKC_CF; 30B3 30EB 30CA # So       SQUARE KORUNA" ∷
+    "331E          ; NFKC_CF; 30B3 30FC 30DD # So       SQUARE KOOPO" ∷
+    "331F          ; NFKC_CF; 30B5 30A4 30AF 30EB #So   SQUARE SAIKURU" ∷
+    "3320          ; NFKC_CF; 30B5 30F3 30C1 30FC 30E0 #So SQUARE SANTIIMU" ∷
+    "3321          ; NFKC_CF; 30B7 30EA 30F3 30B0 #So   SQUARE SIRINGU" ∷
+    "3322          ; NFKC_CF; 30BB 30F3 30C1 # So       SQUARE SENTI" ∷
+    "3323          ; NFKC_CF; 30BB 30F3 30C8 # So       SQUARE SENTO" ∷
+    "3324          ; NFKC_CF; 30C0 30FC 30B9 # So       SQUARE DAASU" ∷
+    "3325          ; NFKC_CF; 30C7 30B7      # So       SQUARE DESI" ∷
+    "3326          ; NFKC_CF; 30C9 30EB      # So       SQUARE DORU" ∷
+    "3327          ; NFKC_CF; 30C8 30F3      # So       SQUARE TON" ∷
+    "3328          ; NFKC_CF; 30CA 30CE      # So       SQUARE NANO" ∷
+    "3329          ; NFKC_CF; 30CE 30C3 30C8 # So       SQUARE NOTTO" ∷
+    "332A          ; NFKC_CF; 30CF 30A4 30C4 # So       SQUARE HAITU" ∷
+    "332B          ; NFKC_CF; 30D1 30FC 30BB 30F3 30C8 #So SQUARE PAASENTO" ∷
+    "332C          ; NFKC_CF; 30D1 30FC 30C4 # So       SQUARE PAATU" ∷
+    "332D          ; NFKC_CF; 30D0 30FC 30EC 30EB #So   SQUARE BAARERU" ∷
+    "332E          ; NFKC_CF; 30D4 30A2 30B9 30C8 30EB #So SQUARE PIASUTORU" ∷
+    "332F          ; NFKC_CF; 30D4 30AF 30EB # So       SQUARE PIKURU" ∷
+    "3330          ; NFKC_CF; 30D4 30B3      # So       SQUARE PIKO" ∷
+    "3331          ; NFKC_CF; 30D3 30EB      # So       SQUARE BIRU" ∷
+    "3332          ; NFKC_CF; 30D5 30A1 30E9 30C3 30C9 #So SQUARE HUARADDO" ∷
+    "3333          ; NFKC_CF; 30D5 30A3 30FC 30C8 #So   SQUARE HUIITO" ∷
+    "3334          ; NFKC_CF; 30D6 30C3 30B7 30A7 30EB #So SQUARE BUSSYERU" ∷
+    "3335          ; NFKC_CF; 30D5 30E9 30F3 # So       SQUARE HURAN" ∷
+    "3336          ; NFKC_CF; 30D8 30AF 30BF 30FC 30EB #So SQUARE HEKUTAARU" ∷
+    "3337          ; NFKC_CF; 30DA 30BD      # So       SQUARE PESO" ∷
+    "3338          ; NFKC_CF; 30DA 30CB 30D2 # So       SQUARE PENIHI" ∷
+    "3339          ; NFKC_CF; 30D8 30EB 30C4 # So       SQUARE HERUTU" ∷
+    "333A          ; NFKC_CF; 30DA 30F3 30B9 # So       SQUARE PENSU" ∷
+    "333B          ; NFKC_CF; 30DA 30FC 30B8 # So       SQUARE PEEZI" ∷
+    "333C          ; NFKC_CF; 30D9 30FC 30BF # So       SQUARE BEETA" ∷
+    "333D          ; NFKC_CF; 30DD 30A4 30F3 30C8 #So   SQUARE POINTO" ∷
+    "333E          ; NFKC_CF; 30DC 30EB 30C8 # So       SQUARE BORUTO" ∷
+    "333F          ; NFKC_CF; 30DB 30F3      # So       SQUARE HON" ∷
+    "3340          ; NFKC_CF; 30DD 30F3 30C9 # So       SQUARE PONDO" ∷
+    "3341          ; NFKC_CF; 30DB 30FC 30EB # So       SQUARE HOORU" ∷
+    "3342          ; NFKC_CF; 30DB 30FC 30F3 # So       SQUARE HOON" ∷
+    "3343          ; NFKC_CF; 30DE 30A4 30AF 30ED #So   SQUARE MAIKURO" ∷
+    "3344          ; NFKC_CF; 30DE 30A4 30EB # So       SQUARE MAIRU" ∷
+    "3345          ; NFKC_CF; 30DE 30C3 30CF # So       SQUARE MAHHA" ∷
+    "3346          ; NFKC_CF; 30DE 30EB 30AF # So       SQUARE MARUKU" ∷
+    "3347          ; NFKC_CF; 30DE 30F3 30B7 30E7 30F3 #So SQUARE MANSYON" ∷
+    "3348          ; NFKC_CF; 30DF 30AF 30ED 30F3 #So   SQUARE MIKURON" ∷
+    "3349          ; NFKC_CF; 30DF 30EA      # So       SQUARE MIRI" ∷
+    "334A          ; NFKC_CF; 30DF 30EA 30D0 30FC 30EB #So SQUARE MIRIBAARU" ∷
+    "334B          ; NFKC_CF; 30E1 30AC      # So       SQUARE MEGA" ∷
+    "334C          ; NFKC_CF; 30E1 30AC 30C8 30F3 #So   SQUARE MEGATON" ∷
+    "334D          ; NFKC_CF; 30E1 30FC 30C8 30EB #So   SQUARE MEETORU" ∷
+    "334E          ; NFKC_CF; 30E4 30FC 30C9 # So       SQUARE YAADO" ∷
+    "334F          ; NFKC_CF; 30E4 30FC 30EB # So       SQUARE YAARU" ∷
+    "3350          ; NFKC_CF; 30E6 30A2 30F3 # So       SQUARE YUAN" ∷
+    "3351          ; NFKC_CF; 30EA 30C3 30C8 30EB #So   SQUARE RITTORU" ∷
+    "3352          ; NFKC_CF; 30EA 30E9      # So       SQUARE RIRA" ∷
+    "3353          ; NFKC_CF; 30EB 30D4 30FC # So       SQUARE RUPII" ∷
+    "3354          ; NFKC_CF; 30EB 30FC 30D6 30EB #So   SQUARE RUUBURU" ∷
+    "3355          ; NFKC_CF; 30EC 30E0      # So       SQUARE REMU" ∷
+    "3356          ; NFKC_CF; 30EC 30F3 30C8 30B2 30F3 #So SQUARE RENTOGEN" ∷
+    "3357          ; NFKC_CF; 30EF 30C3 30C8 # So       SQUARE WATTO" ∷
+    "3358          ; NFKC_CF; 0030 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR ZERO" ∷
+    "3359          ; NFKC_CF; 0031 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR ONE" ∷
+    "335A          ; NFKC_CF; 0032 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWO" ∷
+    "335B          ; NFKC_CF; 0033 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR THREE" ∷
+    "335C          ; NFKC_CF; 0034 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR FOUR" ∷
+    "335D          ; NFKC_CF; 0035 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR FIVE" ∷
+    "335E          ; NFKC_CF; 0036 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR SIX" ∷
+    "335F          ; NFKC_CF; 0037 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR SEVEN" ∷
+    "3360          ; NFKC_CF; 0038 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR EIGHT" ∷
+    "3361          ; NFKC_CF; 0039 70B9      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR NINE" ∷
+    "3362          ; NFKC_CF; 0031 0030 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TEN" ∷
+    "3363          ; NFKC_CF; 0031 0031 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR ELEVEN" ∷
+    "3364          ; NFKC_CF; 0031 0032 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWELVE" ∷
+    "3365          ; NFKC_CF; 0031 0033 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR THIRTEEN" ∷
+    "3366          ; NFKC_CF; 0031 0034 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR FOURTEEN" ∷
+    "3367          ; NFKC_CF; 0031 0035 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR FIFTEEN" ∷
+    "3368          ; NFKC_CF; 0031 0036 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR SIXTEEN" ∷
+    "3369          ; NFKC_CF; 0031 0037 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR SEVENTEEN" ∷
+    "336A          ; NFKC_CF; 0031 0038 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR EIGHTEEN" ∷
+    "336B          ; NFKC_CF; 0031 0039 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR NINETEEN" ∷
+    "336C          ; NFKC_CF; 0032 0030 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWENTY" ∷
+    "336D          ; NFKC_CF; 0032 0031 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWENTY-ONE" ∷
+    "336E          ; NFKC_CF; 0032 0032 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWENTY-TWO" ∷
+    "336F          ; NFKC_CF; 0032 0033 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWENTY-THREE" ∷
+    "3370          ; NFKC_CF; 0032 0034 70B9 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR HOUR TWENTY-FOUR" ∷
+    "3371          ; NFKC_CF; 0068 0070 0061 # So       SQUARE HPA" ∷
+    "3372          ; NFKC_CF; 0064 0061      # So       SQUARE DA" ∷
+    "3373          ; NFKC_CF; 0061 0075      # So       SQUARE AU" ∷
+    "3374          ; NFKC_CF; 0062 0061 0072 # So       SQUARE BAR" ∷
+    "3375          ; NFKC_CF; 006F 0076      # So       SQUARE OV" ∷
+    "3376          ; NFKC_CF; 0070 0063      # So       SQUARE PC" ∷
+    "3377          ; NFKC_CF; 0064 006D      # So       SQUARE DM" ∷
+    "3378          ; NFKC_CF; 0064 006D 0032 # So       SQUARE DM SQUARED" ∷
+    "3379          ; NFKC_CF; 0064 006D 0033 # So       SQUARE DM CUBED" ∷
+    "337A          ; NFKC_CF; 0069 0075      # So       SQUARE IU" ∷
+    "337B          ; NFKC_CF; 5E73 6210      # So       SQUARE ERA NAME HEISEI" ∷
+    "337C          ; NFKC_CF; 662D 548C      # So       SQUARE ERA NAME SYOUWA" ∷
+    "337D          ; NFKC_CF; 5927 6B63      # So       SQUARE ERA NAME TAISYOU" ∷
+    "337E          ; NFKC_CF; 660E 6CBB      # So       SQUARE ERA NAME MEIZI" ∷
+    "337F          ; NFKC_CF; 682A 5F0F 4F1A 793E #So   SQUARE CORPORATION" ∷
+    "3380          ; NFKC_CF; 0070 0061      # So       SQUARE PA AMPS" ∷
+    "3381          ; NFKC_CF; 006E 0061      # So       SQUARE NA" ∷
+    "3382          ; NFKC_CF; 03BC 0061      # So       SQUARE MU A" ∷
+    "3383          ; NFKC_CF; 006D 0061      # So       SQUARE MA" ∷
+    "3384          ; NFKC_CF; 006B 0061      # So       SQUARE KA" ∷
+    "3385          ; NFKC_CF; 006B 0062      # So       SQUARE KB" ∷
+    "3386          ; NFKC_CF; 006D 0062      # So       SQUARE MB" ∷
+    "3387          ; NFKC_CF; 0067 0062      # So       SQUARE GB" ∷
+    "3388          ; NFKC_CF; 0063 0061 006C # So       SQUARE CAL" ∷
+    "3389          ; NFKC_CF; 006B 0063 0061 006C #So   SQUARE KCAL" ∷
+    "338A          ; NFKC_CF; 0070 0066      # So       SQUARE PF" ∷
+    "338B          ; NFKC_CF; 006E 0066      # So       SQUARE NF" ∷
+    "338C          ; NFKC_CF; 03BC 0066      # So       SQUARE MU F" ∷
+    "338D          ; NFKC_CF; 03BC 0067      # So       SQUARE MU G" ∷
+    "338E          ; NFKC_CF; 006D 0067      # So       SQUARE MG" ∷
+    "338F          ; NFKC_CF; 006B 0067      # So       SQUARE KG" ∷
+    "3390          ; NFKC_CF; 0068 007A      # So       SQUARE HZ" ∷
+    "3391          ; NFKC_CF; 006B 0068 007A # So       SQUARE KHZ" ∷
+    "3392          ; NFKC_CF; 006D 0068 007A # So       SQUARE MHZ" ∷
+    "3393          ; NFKC_CF; 0067 0068 007A # So       SQUARE GHZ" ∷
+    "3394          ; NFKC_CF; 0074 0068 007A # So       SQUARE THZ" ∷
+    "3395          ; NFKC_CF; 03BC 006C      # So       SQUARE MU L" ∷
+    "3396          ; NFKC_CF; 006D 006C      # So       SQUARE ML" ∷
+    "3397          ; NFKC_CF; 0064 006C      # So       SQUARE DL" ∷
+    "3398          ; NFKC_CF; 006B 006C      # So       SQUARE KL" ∷
+    "3399          ; NFKC_CF; 0066 006D      # So       SQUARE FM" ∷
+    "339A          ; NFKC_CF; 006E 006D      # So       SQUARE NM" ∷
+    "339B          ; NFKC_CF; 03BC 006D      # So       SQUARE MU M" ∷
+    "339C          ; NFKC_CF; 006D 006D      # So       SQUARE MM" ∷
+    "339D          ; NFKC_CF; 0063 006D      # So       SQUARE CM" ∷
+    "339E          ; NFKC_CF; 006B 006D      # So       SQUARE KM" ∷
+    "339F          ; NFKC_CF; 006D 006D 0032 # So       SQUARE MM SQUARED" ∷
+    "33A0          ; NFKC_CF; 0063 006D 0032 # So       SQUARE CM SQUARED" ∷
+    "33A1          ; NFKC_CF; 006D 0032      # So       SQUARE M SQUARED" ∷
+    "33A2          ; NFKC_CF; 006B 006D 0032 # So       SQUARE KM SQUARED" ∷
+    "33A3          ; NFKC_CF; 006D 006D 0033 # So       SQUARE MM CUBED" ∷
+    "33A4          ; NFKC_CF; 0063 006D 0033 # So       SQUARE CM CUBED" ∷
+    "33A5          ; NFKC_CF; 006D 0033      # So       SQUARE M CUBED" ∷
+    "33A6          ; NFKC_CF; 006B 006D 0033 # So       SQUARE KM CUBED" ∷
+    "33A7          ; NFKC_CF; 006D 2215 0073 # So       SQUARE M OVER S" ∷
+    "33A8          ; NFKC_CF; 006D 2215 0073 0032 #So   SQUARE M OVER S SQUARED" ∷
+    "33A9          ; NFKC_CF; 0070 0061      # So       SQUARE PA" ∷
+    "33AA          ; NFKC_CF; 006B 0070 0061 # So       SQUARE KPA" ∷
+    "33AB          ; NFKC_CF; 006D 0070 0061 # So       SQUARE MPA" ∷
+    "33AC          ; NFKC_CF; 0067 0070 0061 # So       SQUARE GPA" ∷
+    "33AD          ; NFKC_CF; 0072 0061 0064 # So       SQUARE RAD" ∷
+    "33AE          ; NFKC_CF; 0072 0061 0064 2215 0073 #So SQUARE RAD OVER S" ∷
+    "33AF          ; NFKC_CF; 0072 0061 0064 2215 0073 0032 #So SQUARE RAD OVER S SQUARED" ∷
+    "33B0          ; NFKC_CF; 0070 0073      # So       SQUARE PS" ∷
+    "33B1          ; NFKC_CF; 006E 0073      # So       SQUARE NS" ∷
+    "33B2          ; NFKC_CF; 03BC 0073      # So       SQUARE MU S" ∷
+    "33B3          ; NFKC_CF; 006D 0073      # So       SQUARE MS" ∷
+    "33B4          ; NFKC_CF; 0070 0076      # So       SQUARE PV" ∷
+    "33B5          ; NFKC_CF; 006E 0076      # So       SQUARE NV" ∷
+    "33B6          ; NFKC_CF; 03BC 0076      # So       SQUARE MU V" ∷
+    "33B7          ; NFKC_CF; 006D 0076      # So       SQUARE MV" ∷
+    "33B8          ; NFKC_CF; 006B 0076      # So       SQUARE KV" ∷
+    "33B9          ; NFKC_CF; 006D 0076      # So       SQUARE MV MEGA" ∷
+    "33BA          ; NFKC_CF; 0070 0077      # So       SQUARE PW" ∷
+    "33BB          ; NFKC_CF; 006E 0077      # So       SQUARE NW" ∷
+    "33BC          ; NFKC_CF; 03BC 0077      # So       SQUARE MU W" ∷
+    "33BD          ; NFKC_CF; 006D 0077      # So       SQUARE MW" ∷
+    "33BE          ; NFKC_CF; 006B 0077      # So       SQUARE KW" ∷
+    "33BF          ; NFKC_CF; 006D 0077      # So       SQUARE MW MEGA" ∷
+    "33C0          ; NFKC_CF; 006B 03C9      # So       SQUARE K OHM" ∷
+    "33C1          ; NFKC_CF; 006D 03C9      # So       SQUARE M OHM" ∷
+    "33C2          ; NFKC_CF; 0061 002E 006D 002E #So   SQUARE AM" ∷
+    "33C3          ; NFKC_CF; 0062 0071      # So       SQUARE BQ" ∷
+    "33C4          ; NFKC_CF; 0063 0063      # So       SQUARE CC" ∷
+    "33C5          ; NFKC_CF; 0063 0064      # So       SQUARE CD" ∷
+    "33C6          ; NFKC_CF; 0063 2215 006B 0067 #So   SQUARE C OVER KG" ∷
+    "33C7          ; NFKC_CF; 0063 006F 002E # So       SQUARE CO" ∷
+    "33C8          ; NFKC_CF; 0064 0062      # So       SQUARE DB" ∷
+    "33C9          ; NFKC_CF; 0067 0079      # So       SQUARE GY" ∷
+    "33CA          ; NFKC_CF; 0068 0061      # So       SQUARE HA" ∷
+    "33CB          ; NFKC_CF; 0068 0070      # So       SQUARE HP" ∷
+    "33CC          ; NFKC_CF; 0069 006E      # So       SQUARE IN" ∷
+    "33CD          ; NFKC_CF; 006B 006B      # So       SQUARE KK" ∷
+    "33CE          ; NFKC_CF; 006B 006D      # So       SQUARE KM CAPITAL" ∷
+    "33CF          ; NFKC_CF; 006B 0074      # So       SQUARE KT" ∷
+    "33D0          ; NFKC_CF; 006C 006D      # So       SQUARE LM" ∷
+    "33D1          ; NFKC_CF; 006C 006E      # So       SQUARE LN" ∷
+    "33D2          ; NFKC_CF; 006C 006F 0067 # So       SQUARE LOG" ∷
+    "33D3          ; NFKC_CF; 006C 0078      # So       SQUARE LX" ∷
+    "33D4          ; NFKC_CF; 006D 0062      # So       SQUARE MB SMALL" ∷
+    "33D5          ; NFKC_CF; 006D 0069 006C # So       SQUARE MIL" ∷
+    "33D6          ; NFKC_CF; 006D 006F 006C # So       SQUARE MOL" ∷
+    "33D7          ; NFKC_CF; 0070 0068      # So       SQUARE PH" ∷
+    "33D8          ; NFKC_CF; 0070 002E 006D 002E #So   SQUARE PM" ∷
+    "33D9          ; NFKC_CF; 0070 0070 006D # So       SQUARE PPM" ∷
+    "33DA          ; NFKC_CF; 0070 0072      # So       SQUARE PR" ∷
+    "33DB          ; NFKC_CF; 0073 0072      # So       SQUARE SR" ∷
+    "33DC          ; NFKC_CF; 0073 0076      # So       SQUARE SV" ∷
+    "33DD          ; NFKC_CF; 0077 0062      # So       SQUARE WB" ∷
+    "33DE          ; NFKC_CF; 0076 2215 006D # So       SQUARE V OVER M" ∷
+    "33DF          ; NFKC_CF; 0061 2215 006D # So       SQUARE A OVER M" ∷
+    "33E0          ; NFKC_CF; 0031 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY ONE" ∷
+    "33E1          ; NFKC_CF; 0032 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWO" ∷
+    "33E2          ; NFKC_CF; 0033 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY THREE" ∷
+    "33E3          ; NFKC_CF; 0034 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY FOUR" ∷
+    "33E4          ; NFKC_CF; 0035 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY FIVE" ∷
+    "33E5          ; NFKC_CF; 0036 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY SIX" ∷
+    "33E6          ; NFKC_CF; 0037 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY SEVEN" ∷
+    "33E7          ; NFKC_CF; 0038 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY EIGHT" ∷
+    "33E8          ; NFKC_CF; 0039 65E5      # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY NINE" ∷
+    "33E9          ; NFKC_CF; 0031 0030 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TEN" ∷
+    "33EA          ; NFKC_CF; 0031 0031 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY ELEVEN" ∷
+    "33EB          ; NFKC_CF; 0031 0032 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWELVE" ∷
+    "33EC          ; NFKC_CF; 0031 0033 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY THIRTEEN" ∷
+    "33ED          ; NFKC_CF; 0031 0034 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY FOURTEEN" ∷
+    "33EE          ; NFKC_CF; 0031 0035 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY FIFTEEN" ∷
+    "33EF          ; NFKC_CF; 0031 0036 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY SIXTEEN" ∷
+    "33F0          ; NFKC_CF; 0031 0037 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY SEVENTEEN" ∷
+    "33F1          ; NFKC_CF; 0031 0038 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY EIGHTEEN" ∷
+    "33F2          ; NFKC_CF; 0031 0039 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY NINETEEN" ∷
+    "33F3          ; NFKC_CF; 0032 0030 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY" ∷
+    "33F4          ; NFKC_CF; 0032 0031 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-ONE" ∷
+    "33F5          ; NFKC_CF; 0032 0032 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-TWO" ∷
+    "33F6          ; NFKC_CF; 0032 0033 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-THREE" ∷
+    "33F7          ; NFKC_CF; 0032 0034 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-FOUR" ∷
+    "33F8          ; NFKC_CF; 0032 0035 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-FIVE" ∷
+    "33F9          ; NFKC_CF; 0032 0036 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-SIX" ∷
+    "33FA          ; NFKC_CF; 0032 0037 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-SEVEN" ∷
+    "33FB          ; NFKC_CF; 0032 0038 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-EIGHT" ∷
+    "33FC          ; NFKC_CF; 0032 0039 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY TWENTY-NINE" ∷
+    "33FD          ; NFKC_CF; 0033 0030 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY THIRTY" ∷
+    "33FE          ; NFKC_CF; 0033 0031 65E5 # So       IDEOGRAPHIC TELEGRAPH SYMBOL FOR DAY THIRTY-ONE" ∷
+    "33FF          ; NFKC_CF; 0067 0061 006C # So       SQUARE GAL" ∷
+    "A640          ; NFKC_CF; A641           # L&       CYRILLIC CAPITAL LETTER ZEMLYA" ∷
+    "A642          ; NFKC_CF; A643           # L&       CYRILLIC CAPITAL LETTER DZELO" ∷
+    "A644          ; NFKC_CF; A645           # L&       CYRILLIC CAPITAL LETTER REVERSED DZE" ∷
+    "A646          ; NFKC_CF; A647           # L&       CYRILLIC CAPITAL LETTER IOTA" ∷
+    "A648          ; NFKC_CF; A649           # L&       CYRILLIC CAPITAL LETTER DJERV" ∷
+    "A64A          ; NFKC_CF; A64B           # L&       CYRILLIC CAPITAL LETTER MONOGRAPH UK" ∷
+    "A64C          ; NFKC_CF; A64D           # L&       CYRILLIC CAPITAL LETTER BROAD OMEGA" ∷
+    "A64E          ; NFKC_CF; A64F           # L&       CYRILLIC CAPITAL LETTER NEUTRAL YER" ∷
+    "A650          ; NFKC_CF; A651           # L&       CYRILLIC CAPITAL LETTER YERU WITH BACK YER" ∷
+    "A652          ; NFKC_CF; A653           # L&       CYRILLIC CAPITAL LETTER IOTIFIED YAT" ∷
+    "A654          ; NFKC_CF; A655           # L&       CYRILLIC CAPITAL LETTER REVERSED YU" ∷
+    "A656          ; NFKC_CF; A657           # L&       CYRILLIC CAPITAL LETTER IOTIFIED A" ∷
+    "A658          ; NFKC_CF; A659           # L&       CYRILLIC CAPITAL LETTER CLOSED LITTLE YUS" ∷
+    "A65A          ; NFKC_CF; A65B           # L&       CYRILLIC CAPITAL LETTER BLENDED YUS" ∷
+    "A65C          ; NFKC_CF; A65D           # L&       CYRILLIC CAPITAL LETTER IOTIFIED CLOSED LITTLE YUS" ∷
+    "A65E          ; NFKC_CF; A65F           # L&       CYRILLIC CAPITAL LETTER YN" ∷
+    "A660          ; NFKC_CF; A661           # L&       CYRILLIC CAPITAL LETTER REVERSED TSE" ∷
+    "A662          ; NFKC_CF; A663           # L&       CYRILLIC CAPITAL LETTER SOFT DE" ∷
+    "A664          ; NFKC_CF; A665           # L&       CYRILLIC CAPITAL LETTER SOFT EL" ∷
+    "A666          ; NFKC_CF; A667           # L&       CYRILLIC CAPITAL LETTER SOFT EM" ∷
+    "A668          ; NFKC_CF; A669           # L&       CYRILLIC CAPITAL LETTER MONOCULAR O" ∷
+    "A66A          ; NFKC_CF; A66B           # L&       CYRILLIC CAPITAL LETTER BINOCULAR O" ∷
+    "A66C          ; NFKC_CF; A66D           # L&       CYRILLIC CAPITAL LETTER DOUBLE MONOCULAR O" ∷
+    "A680          ; NFKC_CF; A681           # L&       CYRILLIC CAPITAL LETTER DWE" ∷
+    "A682          ; NFKC_CF; A683           # L&       CYRILLIC CAPITAL LETTER DZWE" ∷
+    "A684          ; NFKC_CF; A685           # L&       CYRILLIC CAPITAL LETTER ZHWE" ∷
+    "A686          ; NFKC_CF; A687           # L&       CYRILLIC CAPITAL LETTER CCHE" ∷
+    "A688          ; NFKC_CF; A689           # L&       CYRILLIC CAPITAL LETTER DZZE" ∷
+    "A68A          ; NFKC_CF; A68B           # L&       CYRILLIC CAPITAL LETTER TE WITH MIDDLE HOOK" ∷
+    "A68C          ; NFKC_CF; A68D           # L&       CYRILLIC CAPITAL LETTER TWE" ∷
+    "A68E          ; NFKC_CF; A68F           # L&       CYRILLIC CAPITAL LETTER TSWE" ∷
+    "A690          ; NFKC_CF; A691           # L&       CYRILLIC CAPITAL LETTER TSSE" ∷
+    "A692          ; NFKC_CF; A693           # L&       CYRILLIC CAPITAL LETTER TCHE" ∷
+    "A694          ; NFKC_CF; A695           # L&       CYRILLIC CAPITAL LETTER HWE" ∷
+    "A696          ; NFKC_CF; A697           # L&       CYRILLIC CAPITAL LETTER SHWE" ∷
+    "A698          ; NFKC_CF; A699           # L&       CYRILLIC CAPITAL LETTER DOUBLE O" ∷
+    "A69A          ; NFKC_CF; A69B           # L&       CYRILLIC CAPITAL LETTER CROSSED O" ∷
+    "A69C          ; NFKC_CF; 044A           # Lm       MODIFIER LETTER CYRILLIC HARD SIGN" ∷
+    "A69D          ; NFKC_CF; 044C           # Lm       MODIFIER LETTER CYRILLIC SOFT SIGN" ∷
+    "A722          ; NFKC_CF; A723           # L&       LATIN CAPITAL LETTER EGYPTOLOGICAL ALEF" ∷
+    "A724          ; NFKC_CF; A725           # L&       LATIN CAPITAL LETTER EGYPTOLOGICAL AIN" ∷
+    "A726          ; NFKC_CF; A727           # L&       LATIN CAPITAL LETTER HENG" ∷
+    "A728          ; NFKC_CF; A729           # L&       LATIN CAPITAL LETTER TZ" ∷
+    "A72A          ; NFKC_CF; A72B           # L&       LATIN CAPITAL LETTER TRESILLO" ∷
+    "A72C          ; NFKC_CF; A72D           # L&       LATIN CAPITAL LETTER CUATRILLO" ∷
+    "A72E          ; NFKC_CF; A72F           # L&       LATIN CAPITAL LETTER CUATRILLO WITH COMMA" ∷
+    "A732          ; NFKC_CF; A733           # L&       LATIN CAPITAL LETTER AA" ∷
+    "A734          ; NFKC_CF; A735           # L&       LATIN CAPITAL LETTER AO" ∷
+    "A736          ; NFKC_CF; A737           # L&       LATIN CAPITAL LETTER AU" ∷
+    "A738          ; NFKC_CF; A739           # L&       LATIN CAPITAL LETTER AV" ∷
+    "A73A          ; NFKC_CF; A73B           # L&       LATIN CAPITAL LETTER AV WITH HORIZONTAL BAR" ∷
+    "A73C          ; NFKC_CF; A73D           # L&       LATIN CAPITAL LETTER AY" ∷
+    "A73E          ; NFKC_CF; A73F           # L&       LATIN CAPITAL LETTER REVERSED C WITH DOT" ∷
+    "A740          ; NFKC_CF; A741           # L&       LATIN CAPITAL LETTER K WITH STROKE" ∷
+    "A742          ; NFKC_CF; A743           # L&       LATIN CAPITAL LETTER K WITH DIAGONAL STROKE" ∷
+    "A744          ; NFKC_CF; A745           # L&       LATIN CAPITAL LETTER K WITH STROKE AND DIAGONAL STROKE" ∷
+    "A746          ; NFKC_CF; A747           # L&       LATIN CAPITAL LETTER BROKEN L" ∷
+    "A748          ; NFKC_CF; A749           # L&       LATIN CAPITAL LETTER L WITH HIGH STROKE" ∷
+    "A74A          ; NFKC_CF; A74B           # L&       LATIN CAPITAL LETTER O WITH LONG STROKE OVERLAY" ∷
+    "A74C          ; NFKC_CF; A74D           # L&       LATIN CAPITAL LETTER O WITH LOOP" ∷
+    "A74E          ; NFKC_CF; A74F           # L&       LATIN CAPITAL LETTER OO" ∷
+    "A750          ; NFKC_CF; A751           # L&       LATIN CAPITAL LETTER P WITH STROKE THROUGH DESCENDER" ∷
+    "A752          ; NFKC_CF; A753           # L&       LATIN CAPITAL LETTER P WITH FLOURISH" ∷
+    "A754          ; NFKC_CF; A755           # L&       LATIN CAPITAL LETTER P WITH SQUIRREL TAIL" ∷
+    "A756          ; NFKC_CF; A757           # L&       LATIN CAPITAL LETTER Q WITH STROKE THROUGH DESCENDER" ∷
+    "A758          ; NFKC_CF; A759           # L&       LATIN CAPITAL LETTER Q WITH DIAGONAL STROKE" ∷
+    "A75A          ; NFKC_CF; A75B           # L&       LATIN CAPITAL LETTER R ROTUNDA" ∷
+    "A75C          ; NFKC_CF; A75D           # L&       LATIN CAPITAL LETTER RUM ROTUNDA" ∷
+    "A75E          ; NFKC_CF; A75F           # L&       LATIN CAPITAL LETTER V WITH DIAGONAL STROKE" ∷
+    "A760          ; NFKC_CF; A761           # L&       LATIN CAPITAL LETTER VY" ∷
+    "A762          ; NFKC_CF; A763           # L&       LATIN CAPITAL LETTER VISIGOTHIC Z" ∷
+    "A764          ; NFKC_CF; A765           # L&       LATIN CAPITAL LETTER THORN WITH STROKE" ∷
+    "A766          ; NFKC_CF; A767           # L&       LATIN CAPITAL LETTER THORN WITH STROKE THROUGH DESCENDER" ∷
+    "A768          ; NFKC_CF; A769           # L&       LATIN CAPITAL LETTER VEND" ∷
+    "A76A          ; NFKC_CF; A76B           # L&       LATIN CAPITAL LETTER ET" ∷
+    "A76C          ; NFKC_CF; A76D           # L&       LATIN CAPITAL LETTER IS" ∷
+    "A76E          ; NFKC_CF; A76F           # L&       LATIN CAPITAL LETTER CON" ∷
+    "A770          ; NFKC_CF; A76F           # Lm       MODIFIER LETTER US" ∷
+    "A779          ; NFKC_CF; A77A           # L&       LATIN CAPITAL LETTER INSULAR D" ∷
+    "A77B          ; NFKC_CF; A77C           # L&       LATIN CAPITAL LETTER INSULAR F" ∷
+    "A77D          ; NFKC_CF; 1D79           # L&       LATIN CAPITAL LETTER INSULAR G" ∷
+    "A77E          ; NFKC_CF; A77F           # L&       LATIN CAPITAL LETTER TURNED INSULAR G" ∷
+    "A780          ; NFKC_CF; A781           # L&       LATIN CAPITAL LETTER TURNED L" ∷
+    "A782          ; NFKC_CF; A783           # L&       LATIN CAPITAL LETTER INSULAR R" ∷
+    "A784          ; NFKC_CF; A785           # L&       LATIN CAPITAL LETTER INSULAR S" ∷
+    "A786          ; NFKC_CF; A787           # L&       LATIN CAPITAL LETTER INSULAR T" ∷
+    "A78B          ; NFKC_CF; A78C           # L&       LATIN CAPITAL LETTER SALTILLO" ∷
+    "A78D          ; NFKC_CF; 0265           # L&       LATIN CAPITAL LETTER TURNED H" ∷
+    "A790          ; NFKC_CF; A791           # L&       LATIN CAPITAL LETTER N WITH DESCENDER" ∷
+    "A792          ; NFKC_CF; A793           # L&       LATIN CAPITAL LETTER C WITH BAR" ∷
+    "A796          ; NFKC_CF; A797           # L&       LATIN CAPITAL LETTER B WITH FLOURISH" ∷
+    "A798          ; NFKC_CF; A799           # L&       LATIN CAPITAL LETTER F WITH STROKE" ∷
+    "A79A          ; NFKC_CF; A79B           # L&       LATIN CAPITAL LETTER VOLAPUK AE" ∷
+    "A79C          ; NFKC_CF; A79D           # L&       LATIN CAPITAL LETTER VOLAPUK OE" ∷
+    "A79E          ; NFKC_CF; A79F           # L&       LATIN CAPITAL LETTER VOLAPUK UE" ∷
+    "A7A0          ; NFKC_CF; A7A1           # L&       LATIN CAPITAL LETTER G WITH OBLIQUE STROKE" ∷
+    "A7A2          ; NFKC_CF; A7A3           # L&       LATIN CAPITAL LETTER K WITH OBLIQUE STROKE" ∷
+    "A7A4          ; NFKC_CF; A7A5           # L&       LATIN CAPITAL LETTER N WITH OBLIQUE STROKE" ∷
+    "A7A6          ; NFKC_CF; A7A7           # L&       LATIN CAPITAL LETTER R WITH OBLIQUE STROKE" ∷
+    "A7A8          ; NFKC_CF; A7A9           # L&       LATIN CAPITAL LETTER S WITH OBLIQUE STROKE" ∷
+    "A7AA          ; NFKC_CF; 0266           # L&       LATIN CAPITAL LETTER H WITH HOOK" ∷
+    "A7AB          ; NFKC_CF; 025C           # L&       LATIN CAPITAL LETTER REVERSED OPEN E" ∷
+    "A7AC          ; NFKC_CF; 0261           # L&       LATIN CAPITAL LETTER SCRIPT G" ∷
+    "A7AD          ; NFKC_CF; 026C           # L&       LATIN CAPITAL LETTER L WITH BELT" ∷
+    "A7AE          ; NFKC_CF; 026A           # L&       LATIN CAPITAL LETTER SMALL CAPITAL I" ∷
+    "A7B0          ; NFKC_CF; 029E           # L&       LATIN CAPITAL LETTER TURNED K" ∷
+    "A7B1          ; NFKC_CF; 0287           # L&       LATIN CAPITAL LETTER TURNED T" ∷
+    "A7B2          ; NFKC_CF; 029D           # L&       LATIN CAPITAL LETTER J WITH CROSSED-TAIL" ∷
+    "A7B3          ; NFKC_CF; AB53           # L&       LATIN CAPITAL LETTER CHI" ∷
+    "A7B4          ; NFKC_CF; A7B5           # L&       LATIN CAPITAL LETTER BETA" ∷
+    "A7B6          ; NFKC_CF; A7B7           # L&       LATIN CAPITAL LETTER OMEGA" ∷
+    "A7B8          ; NFKC_CF; A7B9           # L&       LATIN CAPITAL LETTER U WITH STROKE" ∷
+    "A7BA          ; NFKC_CF; A7BB           # L&       LATIN CAPITAL LETTER GLOTTAL A" ∷
+    "A7BC          ; NFKC_CF; A7BD           # L&       LATIN CAPITAL LETTER GLOTTAL I" ∷
+    "A7BE          ; NFKC_CF; A7BF           # L&       LATIN CAPITAL LETTER GLOTTAL U" ∷
+    "A7C0          ; NFKC_CF; A7C1           # L&       LATIN CAPITAL LETTER OLD POLISH O" ∷
+    "A7C2          ; NFKC_CF; A7C3           # L&       LATIN CAPITAL LETTER ANGLICANA W" ∷
+    "A7C4          ; NFKC_CF; A794           # L&       LATIN CAPITAL LETTER C WITH PALATAL HOOK" ∷
+    "A7C5          ; NFKC_CF; 0282           # L&       LATIN CAPITAL LETTER S WITH HOOK" ∷
+    "A7C6          ; NFKC_CF; 1D8E           # L&       LATIN CAPITAL LETTER Z WITH PALATAL HOOK" ∷
+    "A7C7          ; NFKC_CF; A7C8           # L&       LATIN CAPITAL LETTER D WITH SHORT STROKE OVERLAY" ∷
+    "A7C9          ; NFKC_CF; A7CA           # L&       LATIN CAPITAL LETTER S WITH SHORT STROKE OVERLAY" ∷
+    "A7CB          ; NFKC_CF; 0264           # L&       LATIN CAPITAL LETTER RAMS HORN" ∷
+    "A7CC          ; NFKC_CF; A7CD           # L&       LATIN CAPITAL LETTER S WITH DIAGONAL STROKE" ∷
+    "A7CE          ; NFKC_CF; A7CF           # L&       LATIN CAPITAL LETTER PHARYNGEAL VOICED FRICATIVE" ∷
+    "A7D0          ; NFKC_CF; A7D1           # L&       LATIN CAPITAL LETTER CLOSED INSULAR G" ∷
+    "A7D2          ; NFKC_CF; A7D3           # L&       LATIN CAPITAL LETTER DOUBLE THORN" ∷
+    "A7D4          ; NFKC_CF; A7D5           # L&       LATIN CAPITAL LETTER DOUBLE WYNN" ∷
+    "A7D6          ; NFKC_CF; A7D7           # L&       LATIN CAPITAL LETTER MIDDLE SCOTS S" ∷
+    "A7D8          ; NFKC_CF; A7D9           # L&       LATIN CAPITAL LETTER SIGMOID S" ∷
+    "A7DA          ; NFKC_CF; A7DB           # L&       LATIN CAPITAL LETTER LAMBDA" ∷
+    "A7DC          ; NFKC_CF; 019B           # L&       LATIN CAPITAL LETTER LAMBDA WITH STROKE" ∷
+    "A7DD          ; NFKC_CF; 0277           # L&       LATIN CAPITAL LETTER CLOSED OMEGA" ∷
+    "A7E2          ; NFKC_CF; 027C           # L&       LATIN CAPITAL LETTER R WITH LONG LEG" ∷
+    "A7F1          ; NFKC_CF; 0073           # Lm       MODIFIER LETTER CAPITAL S" ∷
+    "A7F2          ; NFKC_CF; 0063           # Lm       MODIFIER LETTER CAPITAL C" ∷
+    "A7F3          ; NFKC_CF; 0066           # Lm       MODIFIER LETTER CAPITAL F" ∷
+    "A7F4          ; NFKC_CF; 0071           # Lm       MODIFIER LETTER CAPITAL Q" ∷
+    "A7F5          ; NFKC_CF; A7F6           # L&       LATIN CAPITAL LETTER REVERSED HALF H" ∷
+    "A7F8          ; NFKC_CF; 0127           # Lm       MODIFIER LETTER CAPITAL H WITH STROKE" ∷
+    "A7F9          ; NFKC_CF; 0153           # Lm       MODIFIER LETTER SMALL LIGATURE OE" ∷
+    "AB5C          ; NFKC_CF; A727           # Lm       MODIFIER LETTER SMALL HENG" ∷
+    "AB5D          ; NFKC_CF; AB37           # Lm       MODIFIER LETTER SMALL L WITH INVERTED LAZY S" ∷
+    "AB5E          ; NFKC_CF; 026B           # Lm       MODIFIER LETTER SMALL L WITH MIDDLE TILDE" ∷
+    "AB5F          ; NFKC_CF; AB52           # Lm       MODIFIER LETTER SMALL U WITH LEFT HOOK" ∷
+    "AB69          ; NFKC_CF; 028D           # Lm       MODIFIER LETTER SMALL TURNED W" ∷
+    "AB6C          ; NFKC_CF; AB4B           # L&       LATIN CAPITAL LETTER SCRIPT R" ∷
+    "AB6D          ; NFKC_CF; AB4C           # L&       LATIN CAPITAL LETTER SCRIPT R WITH RING" ∷
+    "AB70          ; NFKC_CF; 13A0           # L&       CHEROKEE SMALL LETTER A" ∷
+    "AB71          ; NFKC_CF; 13A1           # L&       CHEROKEE SMALL LETTER E" ∷
+    "AB72          ; NFKC_CF; 13A2           # L&       CHEROKEE SMALL LETTER I" ∷
+    "AB73          ; NFKC_CF; 13A3           # L&       CHEROKEE SMALL LETTER O" ∷
+    "AB74          ; NFKC_CF; 13A4           # L&       CHEROKEE SMALL LETTER U" ∷
+    "AB75          ; NFKC_CF; 13A5           # L&       CHEROKEE SMALL LETTER V" ∷
+    "AB76          ; NFKC_CF; 13A6           # L&       CHEROKEE SMALL LETTER GA" ∷
+    "AB77          ; NFKC_CF; 13A7           # L&       CHEROKEE SMALL LETTER KA" ∷
+    "AB78          ; NFKC_CF; 13A8           # L&       CHEROKEE SMALL LETTER GE" ∷
+    "AB79          ; NFKC_CF; 13A9           # L&       CHEROKEE SMALL LETTER GI" ∷
+    "AB7A          ; NFKC_CF; 13AA           # L&       CHEROKEE SMALL LETTER GO" ∷
+    "AB7B          ; NFKC_CF; 13AB           # L&       CHEROKEE SMALL LETTER GU" ∷
+    "AB7C          ; NFKC_CF; 13AC           # L&       CHEROKEE SMALL LETTER GV" ∷
+    "AB7D          ; NFKC_CF; 13AD           # L&       CHEROKEE SMALL LETTER HA" ∷
+    "AB7E          ; NFKC_CF; 13AE           # L&       CHEROKEE SMALL LETTER HE" ∷
+    "AB7F          ; NFKC_CF; 13AF           # L&       CHEROKEE SMALL LETTER HI" ∷
+    "AB80          ; NFKC_CF; 13B0           # L&       CHEROKEE SMALL LETTER HO" ∷
+    "AB81          ; NFKC_CF; 13B1           # L&       CHEROKEE SMALL LETTER HU" ∷
+    "AB82          ; NFKC_CF; 13B2           # L&       CHEROKEE SMALL LETTER HV" ∷
+    "AB83          ; NFKC_CF; 13B3           # L&       CHEROKEE SMALL LETTER LA" ∷
+    "AB84          ; NFKC_CF; 13B4           # L&       CHEROKEE SMALL LETTER LE" ∷
+    "AB85          ; NFKC_CF; 13B5           # L&       CHEROKEE SMALL LETTER LI" ∷
+    "AB86          ; NFKC_CF; 13B6           # L&       CHEROKEE SMALL LETTER LO" ∷
+    "AB87          ; NFKC_CF; 13B7           # L&       CHEROKEE SMALL LETTER LU" ∷
+    "AB88          ; NFKC_CF; 13B8           # L&       CHEROKEE SMALL LETTER LV" ∷
+    "AB89          ; NFKC_CF; 13B9           # L&       CHEROKEE SMALL LETTER MA" ∷
+    "AB8A          ; NFKC_CF; 13BA           # L&       CHEROKEE SMALL LETTER ME" ∷
+    "AB8B          ; NFKC_CF; 13BB           # L&       CHEROKEE SMALL LETTER MI" ∷
+    "AB8C          ; NFKC_CF; 13BC           # L&       CHEROKEE SMALL LETTER MO" ∷
+    "AB8D          ; NFKC_CF; 13BD           # L&       CHEROKEE SMALL LETTER MU" ∷
+    "AB8E          ; NFKC_CF; 13BE           # L&       CHEROKEE SMALL LETTER NA" ∷
+    "AB8F          ; NFKC_CF; 13BF           # L&       CHEROKEE SMALL LETTER HNA" ∷
+    "AB90          ; NFKC_CF; 13C0           # L&       CHEROKEE SMALL LETTER NAH" ∷
+    "AB91          ; NFKC_CF; 13C1           # L&       CHEROKEE SMALL LETTER NE" ∷
+    "AB92          ; NFKC_CF; 13C2           # L&       CHEROKEE SMALL LETTER NI" ∷
+    "AB93          ; NFKC_CF; 13C3           # L&       CHEROKEE SMALL LETTER NO" ∷
+    "AB94          ; NFKC_CF; 13C4           # L&       CHEROKEE SMALL LETTER NU" ∷
+    "AB95          ; NFKC_CF; 13C5           # L&       CHEROKEE SMALL LETTER NV" ∷
+    "AB96          ; NFKC_CF; 13C6           # L&       CHEROKEE SMALL LETTER QUA" ∷
+    "AB97          ; NFKC_CF; 13C7           # L&       CHEROKEE SMALL LETTER QUE" ∷
+    "AB98          ; NFKC_CF; 13C8           # L&       CHEROKEE SMALL LETTER QUI" ∷
+    "AB99          ; NFKC_CF; 13C9           # L&       CHEROKEE SMALL LETTER QUO" ∷
+    "AB9A          ; NFKC_CF; 13CA           # L&       CHEROKEE SMALL LETTER QUU" ∷
+    "AB9B          ; NFKC_CF; 13CB           # L&       CHEROKEE SMALL LETTER QUV" ∷
+    "AB9C          ; NFKC_CF; 13CC           # L&       CHEROKEE SMALL LETTER SA" ∷
+    "AB9D          ; NFKC_CF; 13CD           # L&       CHEROKEE SMALL LETTER S" ∷
+    "AB9E          ; NFKC_CF; 13CE           # L&       CHEROKEE SMALL LETTER SE" ∷
+    "AB9F          ; NFKC_CF; 13CF           # L&       CHEROKEE SMALL LETTER SI" ∷
+    "ABA0          ; NFKC_CF; 13D0           # L&       CHEROKEE SMALL LETTER SO" ∷
+    "ABA1          ; NFKC_CF; 13D1           # L&       CHEROKEE SMALL LETTER SU" ∷
+    "ABA2          ; NFKC_CF; 13D2           # L&       CHEROKEE SMALL LETTER SV" ∷
+    "ABA3          ; NFKC_CF; 13D3           # L&       CHEROKEE SMALL LETTER DA" ∷
+    "ABA4          ; NFKC_CF; 13D4           # L&       CHEROKEE SMALL LETTER TA" ∷
+    "ABA5          ; NFKC_CF; 13D5           # L&       CHEROKEE SMALL LETTER DE" ∷
+    "ABA6          ; NFKC_CF; 13D6           # L&       CHEROKEE SMALL LETTER TE" ∷
+    "ABA7          ; NFKC_CF; 13D7           # L&       CHEROKEE SMALL LETTER DI" ∷
+    "ABA8          ; NFKC_CF; 13D8           # L&       CHEROKEE SMALL LETTER TI" ∷
+    "ABA9          ; NFKC_CF; 13D9           # L&       CHEROKEE SMALL LETTER DO" ∷
+    "ABAA          ; NFKC_CF; 13DA           # L&       CHEROKEE SMALL LETTER DU" ∷
+    "ABAB          ; NFKC_CF; 13DB           # L&       CHEROKEE SMALL LETTER DV" ∷
+    "ABAC          ; NFKC_CF; 13DC           # L&       CHEROKEE SMALL LETTER DLA" ∷
+    "ABAD          ; NFKC_CF; 13DD           # L&       CHEROKEE SMALL LETTER TLA" ∷
+    "ABAE          ; NFKC_CF; 13DE           # L&       CHEROKEE SMALL LETTER TLE" ∷
+    "ABAF          ; NFKC_CF; 13DF           # L&       CHEROKEE SMALL LETTER TLI" ∷
+    "ABB0          ; NFKC_CF; 13E0           # L&       CHEROKEE SMALL LETTER TLO" ∷
+    "ABB1          ; NFKC_CF; 13E1           # L&       CHEROKEE SMALL LETTER TLU" ∷
+    "ABB2          ; NFKC_CF; 13E2           # L&       CHEROKEE SMALL LETTER TLV" ∷
+    "ABB3          ; NFKC_CF; 13E3           # L&       CHEROKEE SMALL LETTER TSA" ∷
+    "ABB4          ; NFKC_CF; 13E4           # L&       CHEROKEE SMALL LETTER TSE" ∷
+    "ABB5          ; NFKC_CF; 13E5           # L&       CHEROKEE SMALL LETTER TSI" ∷
+    "ABB6          ; NFKC_CF; 13E6           # L&       CHEROKEE SMALL LETTER TSO" ∷
+    "ABB7          ; NFKC_CF; 13E7           # L&       CHEROKEE SMALL LETTER TSU" ∷
+    "ABB8          ; NFKC_CF; 13E8           # L&       CHEROKEE SMALL LETTER TSV" ∷
+    "ABB9          ; NFKC_CF; 13E9           # L&       CHEROKEE SMALL LETTER WA" ∷
+    "ABBA          ; NFKC_CF; 13EA           # L&       CHEROKEE SMALL LETTER WE" ∷
+    "ABBB          ; NFKC_CF; 13EB           # L&       CHEROKEE SMALL LETTER WI" ∷
+    "ABBC          ; NFKC_CF; 13EC           # L&       CHEROKEE SMALL LETTER WO" ∷
+    "ABBD          ; NFKC_CF; 13ED           # L&       CHEROKEE SMALL LETTER WU" ∷
+    "ABBE          ; NFKC_CF; 13EE           # L&       CHEROKEE SMALL LETTER WV" ∷
+    "ABBF          ; NFKC_CF; 13EF           # L&       CHEROKEE SMALL LETTER YA" ∷
+    "F900          ; NFKC_CF; 8C48           # Lo       CJK COMPATIBILITY IDEOGRAPH-F900" ∷
+    "F901          ; NFKC_CF; 66F4           # Lo       CJK COMPATIBILITY IDEOGRAPH-F901" ∷
+    "F902          ; NFKC_CF; 8ECA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F902" ∷
+    "F903          ; NFKC_CF; 8CC8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F903" ∷
+    "F904          ; NFKC_CF; 6ED1           # Lo       CJK COMPATIBILITY IDEOGRAPH-F904" ∷
+    "F905          ; NFKC_CF; 4E32           # Lo       CJK COMPATIBILITY IDEOGRAPH-F905" ∷
+    "F906          ; NFKC_CF; 53E5           # Lo       CJK COMPATIBILITY IDEOGRAPH-F906" ∷
+    "F907..F908    ; NFKC_CF; 9F9C           # Lo   [2] CJK COMPATIBILITY IDEOGRAPH-F907..CJK COMPATIBILITY IDEOGRAPH-F908" ∷
+    "F909          ; NFKC_CF; 5951           # Lo       CJK COMPATIBILITY IDEOGRAPH-F909" ∷
+    "F90A          ; NFKC_CF; 91D1           # Lo       CJK COMPATIBILITY IDEOGRAPH-F90A" ∷
+    "F90B          ; NFKC_CF; 5587           # Lo       CJK COMPATIBILITY IDEOGRAPH-F90B" ∷
+    "F90C          ; NFKC_CF; 5948           # Lo       CJK COMPATIBILITY IDEOGRAPH-F90C" ∷
+    "F90D          ; NFKC_CF; 61F6           # Lo       CJK COMPATIBILITY IDEOGRAPH-F90D" ∷
+    "F90E          ; NFKC_CF; 7669           # Lo       CJK COMPATIBILITY IDEOGRAPH-F90E" ∷
+    "F90F          ; NFKC_CF; 7F85           # Lo       CJK COMPATIBILITY IDEOGRAPH-F90F" ∷
+    "F910          ; NFKC_CF; 863F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F910" ∷
+    "F911          ; NFKC_CF; 87BA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F911" ∷
+    "F912          ; NFKC_CF; 88F8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F912" ∷
+    "F913          ; NFKC_CF; 908F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F913" ∷
+    "F914          ; NFKC_CF; 6A02           # Lo       CJK COMPATIBILITY IDEOGRAPH-F914" ∷
+    "F915          ; NFKC_CF; 6D1B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F915" ∷
+    "F916          ; NFKC_CF; 70D9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F916" ∷
+    "F917          ; NFKC_CF; 73DE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F917" ∷
+    "F918          ; NFKC_CF; 843D           # Lo       CJK COMPATIBILITY IDEOGRAPH-F918" ∷
+    "F919          ; NFKC_CF; 916A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F919" ∷
+    "F91A          ; NFKC_CF; 99F1           # Lo       CJK COMPATIBILITY IDEOGRAPH-F91A" ∷
+    "F91B          ; NFKC_CF; 4E82           # Lo       CJK COMPATIBILITY IDEOGRAPH-F91B" ∷
+    "F91C          ; NFKC_CF; 5375           # Lo       CJK COMPATIBILITY IDEOGRAPH-F91C" ∷
+    "F91D          ; NFKC_CF; 6B04           # Lo       CJK COMPATIBILITY IDEOGRAPH-F91D" ∷
+    "F91E          ; NFKC_CF; 721B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F91E" ∷
+    "F91F          ; NFKC_CF; 862D           # Lo       CJK COMPATIBILITY IDEOGRAPH-F91F" ∷
+    "F920          ; NFKC_CF; 9E1E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F920" ∷
+    "F921          ; NFKC_CF; 5D50           # Lo       CJK COMPATIBILITY IDEOGRAPH-F921" ∷
+    "F922          ; NFKC_CF; 6FEB           # Lo       CJK COMPATIBILITY IDEOGRAPH-F922" ∷
+    "F923          ; NFKC_CF; 85CD           # Lo       CJK COMPATIBILITY IDEOGRAPH-F923" ∷
+    "F924          ; NFKC_CF; 8964           # Lo       CJK COMPATIBILITY IDEOGRAPH-F924" ∷
+    "F925          ; NFKC_CF; 62C9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F925" ∷
+    "F926          ; NFKC_CF; 81D8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F926" ∷
+    "F927          ; NFKC_CF; 881F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F927" ∷
+    "F928          ; NFKC_CF; 5ECA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F928" ∷
+    "F929          ; NFKC_CF; 6717           # Lo       CJK COMPATIBILITY IDEOGRAPH-F929" ∷
+    "F92A          ; NFKC_CF; 6D6A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F92A" ∷
+    "F92B          ; NFKC_CF; 72FC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F92B" ∷
+    "F92C          ; NFKC_CF; 90CE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F92C" ∷
+    "F92D          ; NFKC_CF; 4F86           # Lo       CJK COMPATIBILITY IDEOGRAPH-F92D" ∷
+    "F92E          ; NFKC_CF; 51B7           # Lo       CJK COMPATIBILITY IDEOGRAPH-F92E" ∷
+    "F92F          ; NFKC_CF; 52DE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F92F" ∷
+    "F930          ; NFKC_CF; 64C4           # Lo       CJK COMPATIBILITY IDEOGRAPH-F930" ∷
+    "F931          ; NFKC_CF; 6AD3           # Lo       CJK COMPATIBILITY IDEOGRAPH-F931" ∷
+    "F932          ; NFKC_CF; 7210           # Lo       CJK COMPATIBILITY IDEOGRAPH-F932" ∷
+    "F933          ; NFKC_CF; 76E7           # Lo       CJK COMPATIBILITY IDEOGRAPH-F933" ∷
+    "F934          ; NFKC_CF; 8001           # Lo       CJK COMPATIBILITY IDEOGRAPH-F934" ∷
+    "F935          ; NFKC_CF; 8606           # Lo       CJK COMPATIBILITY IDEOGRAPH-F935" ∷
+    "F936          ; NFKC_CF; 865C           # Lo       CJK COMPATIBILITY IDEOGRAPH-F936" ∷
+    "F937          ; NFKC_CF; 8DEF           # Lo       CJK COMPATIBILITY IDEOGRAPH-F937" ∷
+    "F938          ; NFKC_CF; 9732           # Lo       CJK COMPATIBILITY IDEOGRAPH-F938" ∷
+    "F939          ; NFKC_CF; 9B6F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F939" ∷
+    "F93A          ; NFKC_CF; 9DFA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F93A" ∷
+    "F93B          ; NFKC_CF; 788C           # Lo       CJK COMPATIBILITY IDEOGRAPH-F93B" ∷
+    "F93C          ; NFKC_CF; 797F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F93C" ∷
+    "F93D          ; NFKC_CF; 7DA0           # Lo       CJK COMPATIBILITY IDEOGRAPH-F93D" ∷
+    "F93E          ; NFKC_CF; 83C9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F93E" ∷
+    "F93F          ; NFKC_CF; 9304           # Lo       CJK COMPATIBILITY IDEOGRAPH-F93F" ∷
+    "F940          ; NFKC_CF; 9E7F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F940" ∷
+    "F941          ; NFKC_CF; 8AD6           # Lo       CJK COMPATIBILITY IDEOGRAPH-F941" ∷
+    "F942          ; NFKC_CF; 58DF           # Lo       CJK COMPATIBILITY IDEOGRAPH-F942" ∷
+    "F943          ; NFKC_CF; 5F04           # Lo       CJK COMPATIBILITY IDEOGRAPH-F943" ∷
+    "F944          ; NFKC_CF; 7C60           # Lo       CJK COMPATIBILITY IDEOGRAPH-F944" ∷
+    "F945          ; NFKC_CF; 807E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F945" ∷
+    "F946          ; NFKC_CF; 7262           # Lo       CJK COMPATIBILITY IDEOGRAPH-F946" ∷
+    "F947          ; NFKC_CF; 78CA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F947" ∷
+    "F948          ; NFKC_CF; 8CC2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F948" ∷
+    "F949          ; NFKC_CF; 96F7           # Lo       CJK COMPATIBILITY IDEOGRAPH-F949" ∷
+    "F94A          ; NFKC_CF; 58D8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F94A" ∷
+    "F94B          ; NFKC_CF; 5C62           # Lo       CJK COMPATIBILITY IDEOGRAPH-F94B" ∷
+    "F94C          ; NFKC_CF; 6A13           # Lo       CJK COMPATIBILITY IDEOGRAPH-F94C" ∷
+    "F94D          ; NFKC_CF; 6DDA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F94D" ∷
+    "F94E          ; NFKC_CF; 6F0F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F94E" ∷
+    "F94F          ; NFKC_CF; 7D2F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F94F" ∷
+    "F950          ; NFKC_CF; 7E37           # Lo       CJK COMPATIBILITY IDEOGRAPH-F950" ∷
+    "F951          ; NFKC_CF; 964B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F951" ∷
+    "F952          ; NFKC_CF; 52D2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F952" ∷
+    "F953          ; NFKC_CF; 808B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F953" ∷
+    "F954          ; NFKC_CF; 51DC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F954" ∷
+    "F955          ; NFKC_CF; 51CC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F955" ∷
+    "F956          ; NFKC_CF; 7A1C           # Lo       CJK COMPATIBILITY IDEOGRAPH-F956" ∷
+    "F957          ; NFKC_CF; 7DBE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F957" ∷
+    "F958          ; NFKC_CF; 83F1           # Lo       CJK COMPATIBILITY IDEOGRAPH-F958" ∷
+    "F959          ; NFKC_CF; 9675           # Lo       CJK COMPATIBILITY IDEOGRAPH-F959" ∷
+    "F95A          ; NFKC_CF; 8B80           # Lo       CJK COMPATIBILITY IDEOGRAPH-F95A" ∷
+    "F95B          ; NFKC_CF; 62CF           # Lo       CJK COMPATIBILITY IDEOGRAPH-F95B" ∷
+    "F95C          ; NFKC_CF; 6A02           # Lo       CJK COMPATIBILITY IDEOGRAPH-F95C" ∷
+    "F95D          ; NFKC_CF; 8AFE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F95D" ∷
+    "F95E          ; NFKC_CF; 4E39           # Lo       CJK COMPATIBILITY IDEOGRAPH-F95E" ∷
+    "F95F          ; NFKC_CF; 5BE7           # Lo       CJK COMPATIBILITY IDEOGRAPH-F95F" ∷
+    "F960          ; NFKC_CF; 6012           # Lo       CJK COMPATIBILITY IDEOGRAPH-F960" ∷
+    "F961          ; NFKC_CF; 7387           # Lo       CJK COMPATIBILITY IDEOGRAPH-F961" ∷
+    "F962          ; NFKC_CF; 7570           # Lo       CJK COMPATIBILITY IDEOGRAPH-F962" ∷
+    "F963          ; NFKC_CF; 5317           # Lo       CJK COMPATIBILITY IDEOGRAPH-F963" ∷
+    "F964          ; NFKC_CF; 78FB           # Lo       CJK COMPATIBILITY IDEOGRAPH-F964" ∷
+    "F965          ; NFKC_CF; 4FBF           # Lo       CJK COMPATIBILITY IDEOGRAPH-F965" ∷
+    "F966          ; NFKC_CF; 5FA9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F966" ∷
+    "F967          ; NFKC_CF; 4E0D           # Lo       CJK COMPATIBILITY IDEOGRAPH-F967" ∷
+    "F968          ; NFKC_CF; 6CCC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F968" ∷
+    "F969          ; NFKC_CF; 6578           # Lo       CJK COMPATIBILITY IDEOGRAPH-F969" ∷
+    "F96A          ; NFKC_CF; 7D22           # Lo       CJK COMPATIBILITY IDEOGRAPH-F96A" ∷
+    "F96B          ; NFKC_CF; 53C3           # Lo       CJK COMPATIBILITY IDEOGRAPH-F96B" ∷
+    "F96C          ; NFKC_CF; 585E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F96C" ∷
+    "F96D          ; NFKC_CF; 7701           # Lo       CJK COMPATIBILITY IDEOGRAPH-F96D" ∷
+    "F96E          ; NFKC_CF; 8449           # Lo       CJK COMPATIBILITY IDEOGRAPH-F96E" ∷
+    "F96F          ; NFKC_CF; 8AAA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F96F" ∷
+    "F970          ; NFKC_CF; 6BBA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F970" ∷
+    "F971          ; NFKC_CF; 8FB0           # Lo       CJK COMPATIBILITY IDEOGRAPH-F971" ∷
+    "F972          ; NFKC_CF; 6C88           # Lo       CJK COMPATIBILITY IDEOGRAPH-F972" ∷
+    "F973          ; NFKC_CF; 62FE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F973" ∷
+    "F974          ; NFKC_CF; 82E5           # Lo       CJK COMPATIBILITY IDEOGRAPH-F974" ∷
+    "F975          ; NFKC_CF; 63A0           # Lo       CJK COMPATIBILITY IDEOGRAPH-F975" ∷
+    "F976          ; NFKC_CF; 7565           # Lo       CJK COMPATIBILITY IDEOGRAPH-F976" ∷
+    "F977          ; NFKC_CF; 4EAE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F977" ∷
+    "F978          ; NFKC_CF; 5169           # Lo       CJK COMPATIBILITY IDEOGRAPH-F978" ∷
+    "F979          ; NFKC_CF; 51C9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F979" ∷
+    "F97A          ; NFKC_CF; 6881           # Lo       CJK COMPATIBILITY IDEOGRAPH-F97A" ∷
+    "F97B          ; NFKC_CF; 7CE7           # Lo       CJK COMPATIBILITY IDEOGRAPH-F97B" ∷
+    "F97C          ; NFKC_CF; 826F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F97C" ∷
+    "F97D          ; NFKC_CF; 8AD2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F97D" ∷
+    "F97E          ; NFKC_CF; 91CF           # Lo       CJK COMPATIBILITY IDEOGRAPH-F97E" ∷
+    "F97F          ; NFKC_CF; 52F5           # Lo       CJK COMPATIBILITY IDEOGRAPH-F97F" ∷
+    "F980          ; NFKC_CF; 5442           # Lo       CJK COMPATIBILITY IDEOGRAPH-F980" ∷
+    "F981          ; NFKC_CF; 5973           # Lo       CJK COMPATIBILITY IDEOGRAPH-F981" ∷
+    "F982          ; NFKC_CF; 5EEC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F982" ∷
+    "F983          ; NFKC_CF; 65C5           # Lo       CJK COMPATIBILITY IDEOGRAPH-F983" ∷
+    "F984          ; NFKC_CF; 6FFE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F984" ∷
+    "F985          ; NFKC_CF; 792A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F985" ∷
+    "F986          ; NFKC_CF; 95AD           # Lo       CJK COMPATIBILITY IDEOGRAPH-F986" ∷
+    "F987          ; NFKC_CF; 9A6A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F987" ∷
+    "F988          ; NFKC_CF; 9E97           # Lo       CJK COMPATIBILITY IDEOGRAPH-F988" ∷
+    "F989          ; NFKC_CF; 9ECE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F989" ∷
+    "F98A          ; NFKC_CF; 529B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F98A" ∷
+    "F98B          ; NFKC_CF; 66C6           # Lo       CJK COMPATIBILITY IDEOGRAPH-F98B" ∷
+    "F98C          ; NFKC_CF; 6B77           # Lo       CJK COMPATIBILITY IDEOGRAPH-F98C" ∷
+    "F98D          ; NFKC_CF; 8F62           # Lo       CJK COMPATIBILITY IDEOGRAPH-F98D" ∷
+    "F98E          ; NFKC_CF; 5E74           # Lo       CJK COMPATIBILITY IDEOGRAPH-F98E" ∷
+    "F98F          ; NFKC_CF; 6190           # Lo       CJK COMPATIBILITY IDEOGRAPH-F98F" ∷
+    "F990          ; NFKC_CF; 6200           # Lo       CJK COMPATIBILITY IDEOGRAPH-F990" ∷
+    "F991          ; NFKC_CF; 649A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F991" ∷
+    "F992          ; NFKC_CF; 6F23           # Lo       CJK COMPATIBILITY IDEOGRAPH-F992" ∷
+    "F993          ; NFKC_CF; 7149           # Lo       CJK COMPATIBILITY IDEOGRAPH-F993" ∷
+    "F994          ; NFKC_CF; 7489           # Lo       CJK COMPATIBILITY IDEOGRAPH-F994" ∷
+    "F995          ; NFKC_CF; 79CA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F995" ∷
+    "F996          ; NFKC_CF; 7DF4           # Lo       CJK COMPATIBILITY IDEOGRAPH-F996" ∷
+    "F997          ; NFKC_CF; 806F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F997" ∷
+    "F998          ; NFKC_CF; 8F26           # Lo       CJK COMPATIBILITY IDEOGRAPH-F998" ∷
+    "F999          ; NFKC_CF; 84EE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F999" ∷
+    "F99A          ; NFKC_CF; 9023           # Lo       CJK COMPATIBILITY IDEOGRAPH-F99A" ∷
+    "F99B          ; NFKC_CF; 934A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F99B" ∷
+    "F99C          ; NFKC_CF; 5217           # Lo       CJK COMPATIBILITY IDEOGRAPH-F99C" ∷
+    "F99D          ; NFKC_CF; 52A3           # Lo       CJK COMPATIBILITY IDEOGRAPH-F99D" ∷
+    "F99E          ; NFKC_CF; 54BD           # Lo       CJK COMPATIBILITY IDEOGRAPH-F99E" ∷
+    "F99F          ; NFKC_CF; 70C8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F99F" ∷
+    "F9A0          ; NFKC_CF; 88C2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A0" ∷
+    "F9A1          ; NFKC_CF; 8AAA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A1" ∷
+    "F9A2          ; NFKC_CF; 5EC9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A2" ∷
+    "F9A3          ; NFKC_CF; 5FF5           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A3" ∷
+    "F9A4          ; NFKC_CF; 637B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A4" ∷
+    "F9A5          ; NFKC_CF; 6BAE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A5" ∷
+    "F9A6          ; NFKC_CF; 7C3E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A6" ∷
+    "F9A7          ; NFKC_CF; 7375           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A7" ∷
+    "F9A8          ; NFKC_CF; 4EE4           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A8" ∷
+    "F9A9          ; NFKC_CF; 56F9           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9A9" ∷
+    "F9AA          ; NFKC_CF; 5BE7           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9AA" ∷
+    "F9AB          ; NFKC_CF; 5DBA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9AB" ∷
+    "F9AC          ; NFKC_CF; 601C           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9AC" ∷
+    "F9AD          ; NFKC_CF; 73B2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9AD" ∷
+    "F9AE          ; NFKC_CF; 7469           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9AE" ∷
+    "F9AF          ; NFKC_CF; 7F9A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9AF" ∷
+    "F9B0          ; NFKC_CF; 8046           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B0" ∷
+    "F9B1          ; NFKC_CF; 9234           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B1" ∷
+    "F9B2          ; NFKC_CF; 96F6           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B2" ∷
+    "F9B3          ; NFKC_CF; 9748           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B3" ∷
+    "F9B4          ; NFKC_CF; 9818           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B4" ∷
+    "F9B5          ; NFKC_CF; 4F8B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B5" ∷
+    "F9B6          ; NFKC_CF; 79AE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B6" ∷
+    "F9B7          ; NFKC_CF; 91B4           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B7" ∷
+    "F9B8          ; NFKC_CF; 96B8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B8" ∷
+    "F9B9          ; NFKC_CF; 60E1           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9B9" ∷
+    "F9BA          ; NFKC_CF; 4E86           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9BA" ∷
+    "F9BB          ; NFKC_CF; 50DA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9BB" ∷
+    "F9BC          ; NFKC_CF; 5BEE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9BC" ∷
+    "F9BD          ; NFKC_CF; 5C3F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9BD" ∷
+    "F9BE          ; NFKC_CF; 6599           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9BE" ∷
+    "F9BF          ; NFKC_CF; 6A02           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9BF" ∷
+    "F9C0          ; NFKC_CF; 71CE           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C0" ∷
+    "F9C1          ; NFKC_CF; 7642           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C1" ∷
+    "F9C2          ; NFKC_CF; 84FC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C2" ∷
+    "F9C3          ; NFKC_CF; 907C           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C3" ∷
+    "F9C4          ; NFKC_CF; 9F8D           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C4" ∷
+    "F9C5          ; NFKC_CF; 6688           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C5" ∷
+    "F9C6          ; NFKC_CF; 962E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C6" ∷
+    "F9C7          ; NFKC_CF; 5289           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C7" ∷
+    "F9C8          ; NFKC_CF; 677B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C8" ∷
+    "F9C9          ; NFKC_CF; 67F3           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9C9" ∷
+    "F9CA          ; NFKC_CF; 6D41           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9CA" ∷
+    "F9CB          ; NFKC_CF; 6E9C           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9CB" ∷
+    "F9CC          ; NFKC_CF; 7409           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9CC" ∷
+    "F9CD          ; NFKC_CF; 7559           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9CD" ∷
+    "F9CE          ; NFKC_CF; 786B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9CE" ∷
+    "F9CF          ; NFKC_CF; 7D10           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9CF" ∷
+    "F9D0          ; NFKC_CF; 985E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D0" ∷
+    "F9D1          ; NFKC_CF; 516D           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D1" ∷
+    "F9D2          ; NFKC_CF; 622E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D2" ∷
+    "F9D3          ; NFKC_CF; 9678           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D3" ∷
+    "F9D4          ; NFKC_CF; 502B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D4" ∷
+    "F9D5          ; NFKC_CF; 5D19           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D5" ∷
+    "F9D6          ; NFKC_CF; 6DEA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D6" ∷
+    "F9D7          ; NFKC_CF; 8F2A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D7" ∷
+    "F9D8          ; NFKC_CF; 5F8B           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D8" ∷
+    "F9D9          ; NFKC_CF; 6144           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9D9" ∷
+    "F9DA          ; NFKC_CF; 6817           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9DA" ∷
+    "F9DB          ; NFKC_CF; 7387           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9DB" ∷
+    "F9DC          ; NFKC_CF; 9686           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9DC" ∷
+    "F9DD          ; NFKC_CF; 5229           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9DD" ∷
+    "F9DE          ; NFKC_CF; 540F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9DE" ∷
+    "F9DF          ; NFKC_CF; 5C65           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9DF" ∷
+    "F9E0          ; NFKC_CF; 6613           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E0" ∷
+    "F9E1          ; NFKC_CF; 674E           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E1" ∷
+    "F9E2          ; NFKC_CF; 68A8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E2" ∷
+    "F9E3          ; NFKC_CF; 6CE5           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E3" ∷
+    "F9E4          ; NFKC_CF; 7406           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E4" ∷
+    "F9E5          ; NFKC_CF; 75E2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E5" ∷
+    "F9E6          ; NFKC_CF; 7F79           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E6" ∷
+    "F9E7          ; NFKC_CF; 88CF           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E7" ∷
+    "F9E8          ; NFKC_CF; 88E1           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E8" ∷
+    "F9E9          ; NFKC_CF; 91CC           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9E9" ∷
+    "F9EA          ; NFKC_CF; 96E2           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9EA" ∷
+    "F9EB          ; NFKC_CF; 533F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9EB" ∷
+    "F9EC          ; NFKC_CF; 6EBA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9EC" ∷
+    "F9ED          ; NFKC_CF; 541D           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9ED" ∷
+    "F9EE          ; NFKC_CF; 71D0           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9EE" ∷
+    "F9EF          ; NFKC_CF; 7498           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9EF" ∷
+    "F9F0          ; NFKC_CF; 85FA           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F0" ∷
+    "F9F1          ; NFKC_CF; 96A3           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F1" ∷
+    "F9F2          ; NFKC_CF; 9C57           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F2" ∷
+    "F9F3          ; NFKC_CF; 9E9F           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F3" ∷
+    "F9F4          ; NFKC_CF; 6797           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F4" ∷
+    "F9F5          ; NFKC_CF; 6DCB           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F5" ∷
+    "F9F6          ; NFKC_CF; 81E8           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F6" ∷
+    "F9F7          ; NFKC_CF; 7ACB           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F7" ∷
+    "F9F8          ; NFKC_CF; 7B20           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F8" ∷
+    "F9F9          ; NFKC_CF; 7C92           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9F9" ∷
+    "F9FA          ; NFKC_CF; 72C0           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9FA" ∷
+    "F9FB          ; NFKC_CF; 7099           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9FB" ∷
+    "F9FC          ; NFKC_CF; 8B58           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9FC" ∷
+    "F9FD          ; NFKC_CF; 4EC0           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9FD" ∷
+    "F9FE          ; NFKC_CF; 8336           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9FE" ∷
+    "F9FF          ; NFKC_CF; 523A           # Lo       CJK COMPATIBILITY IDEOGRAPH-F9FF" ∷
+    "FA00          ; NFKC_CF; 5207           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA00" ∷
+    "FA01          ; NFKC_CF; 5EA6           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA01" ∷
+    "FA02          ; NFKC_CF; 62D3           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA02" ∷
+    "FA03          ; NFKC_CF; 7CD6           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA03" ∷
+    "FA04          ; NFKC_CF; 5B85           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA04" ∷
+    "FA05          ; NFKC_CF; 6D1E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA05" ∷
+    "FA06          ; NFKC_CF; 66B4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA06" ∷
+    "FA07          ; NFKC_CF; 8F3B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA07" ∷
+    "FA08          ; NFKC_CF; 884C           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA08" ∷
+    "FA09          ; NFKC_CF; 964D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA09" ∷
+    "FA0A          ; NFKC_CF; 898B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA0A" ∷
+    "FA0B          ; NFKC_CF; 5ED3           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA0B" ∷
+    "FA0C          ; NFKC_CF; 5140           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA0C" ∷
+    "FA0D          ; NFKC_CF; 55C0           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA0D" ∷
+    "FA10          ; NFKC_CF; 585A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA10" ∷
+    "FA12          ; NFKC_CF; 6674           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA12" ∷
+    "FA15          ; NFKC_CF; 51DE           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA15" ∷
+    "FA16          ; NFKC_CF; 732A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA16" ∷
+    "FA17          ; NFKC_CF; 76CA           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA17" ∷
+    "FA18          ; NFKC_CF; 793C           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA18" ∷
+    "FA19          ; NFKC_CF; 795E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA19" ∷
+    "FA1A          ; NFKC_CF; 7965           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA1A" ∷
+    "FA1B          ; NFKC_CF; 798F           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA1B" ∷
+    "FA1C          ; NFKC_CF; 9756           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA1C" ∷
+    "FA1D          ; NFKC_CF; 7CBE           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA1D" ∷
+    "FA1E          ; NFKC_CF; 7FBD           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA1E" ∷
+    "FA20          ; NFKC_CF; 8612           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA20" ∷
+    "FA22          ; NFKC_CF; 8AF8           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA22" ∷
+    "FA25          ; NFKC_CF; 9038           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA25" ∷
+    "FA26          ; NFKC_CF; 90FD           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA26" ∷
+    "FA2A          ; NFKC_CF; 98EF           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA2A" ∷
+    "FA2B          ; NFKC_CF; 98FC           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA2B" ∷
+    "FA2C          ; NFKC_CF; 9928           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA2C" ∷
+    "FA2D          ; NFKC_CF; 9DB4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA2D" ∷
+    "FA2E          ; NFKC_CF; 90DE           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA2E" ∷
+    "FA2F          ; NFKC_CF; 96B7           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA2F" ∷
+    "FA30          ; NFKC_CF; 4FAE           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA30" ∷
+    "FA31          ; NFKC_CF; 50E7           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA31" ∷
+    "FA32          ; NFKC_CF; 514D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA32" ∷
+    "FA33          ; NFKC_CF; 52C9           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA33" ∷
+    "FA34          ; NFKC_CF; 52E4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA34" ∷
+    "FA35          ; NFKC_CF; 5351           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA35" ∷
+    "FA36          ; NFKC_CF; 559D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA36" ∷
+    "FA37          ; NFKC_CF; 5606           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA37" ∷
+    "FA38          ; NFKC_CF; 5668           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA38" ∷
+    "FA39          ; NFKC_CF; 5840           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA39" ∷
+    "FA3A          ; NFKC_CF; 58A8           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA3A" ∷
+    "FA3B          ; NFKC_CF; 5C64           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA3B" ∷
+    "FA3C          ; NFKC_CF; 5C6E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA3C" ∷
+    "FA3D          ; NFKC_CF; 6094           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA3D" ∷
+    "FA3E          ; NFKC_CF; 6168           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA3E" ∷
+    "FA3F          ; NFKC_CF; 618E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA3F" ∷
+    "FA40          ; NFKC_CF; 61F2           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA40" ∷
+    "FA41          ; NFKC_CF; 654F           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA41" ∷
+    "FA42          ; NFKC_CF; 65E2           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA42" ∷
+    "FA43          ; NFKC_CF; 6691           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA43" ∷
+    "FA44          ; NFKC_CF; 6885           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA44" ∷
+    "FA45          ; NFKC_CF; 6D77           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA45" ∷
+    "FA46          ; NFKC_CF; 6E1A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA46" ∷
+    "FA47          ; NFKC_CF; 6F22           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA47" ∷
+    "FA48          ; NFKC_CF; 716E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA48" ∷
+    "FA49          ; NFKC_CF; 722B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA49" ∷
+    "FA4A          ; NFKC_CF; 7422           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA4A" ∷
+    "FA4B          ; NFKC_CF; 7891           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA4B" ∷
+    "FA4C          ; NFKC_CF; 793E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA4C" ∷
+    "FA4D          ; NFKC_CF; 7949           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA4D" ∷
+    "FA4E          ; NFKC_CF; 7948           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA4E" ∷
+    "FA4F          ; NFKC_CF; 7950           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA4F" ∷
+    "FA50          ; NFKC_CF; 7956           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA50" ∷
+    "FA51          ; NFKC_CF; 795D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA51" ∷
+    "FA52          ; NFKC_CF; 798D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA52" ∷
+    "FA53          ; NFKC_CF; 798E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA53" ∷
+    "FA54          ; NFKC_CF; 7A40           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA54" ∷
+    "FA55          ; NFKC_CF; 7A81           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA55" ∷
+    "FA56          ; NFKC_CF; 7BC0           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA56" ∷
+    "FA57          ; NFKC_CF; 7DF4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA57" ∷
+    "FA58          ; NFKC_CF; 7E09           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA58" ∷
+    "FA59          ; NFKC_CF; 7E41           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA59" ∷
+    "FA5A          ; NFKC_CF; 7F72           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA5A" ∷
+    "FA5B          ; NFKC_CF; 8005           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA5B" ∷
+    "FA5C          ; NFKC_CF; 81ED           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA5C" ∷
+    "FA5D..FA5E    ; NFKC_CF; 8279           # Lo   [2] CJK COMPATIBILITY IDEOGRAPH-FA5D..CJK COMPATIBILITY IDEOGRAPH-FA5E" ∷
+    "FA5F          ; NFKC_CF; 8457           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA5F" ∷
+    "FA60          ; NFKC_CF; 8910           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA60" ∷
+    "FA61          ; NFKC_CF; 8996           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA61" ∷
+    "FA62          ; NFKC_CF; 8B01           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA62" ∷
+    "FA63          ; NFKC_CF; 8B39           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA63" ∷
+    "FA64          ; NFKC_CF; 8CD3           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA64" ∷
+    "FA65          ; NFKC_CF; 8D08           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA65" ∷
+    "FA66          ; NFKC_CF; 8FB6           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA66" ∷
+    "FA67          ; NFKC_CF; 9038           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA67" ∷
+    "FA68          ; NFKC_CF; 96E3           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA68" ∷
+    "FA69          ; NFKC_CF; 97FF           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA69" ∷
+    "FA6A          ; NFKC_CF; 983B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA6A" ∷
+    "FA6B          ; NFKC_CF; 6075           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA6B" ∷
+    "FA6C          ; NFKC_CF; 242EE          # Lo       CJK COMPATIBILITY IDEOGRAPH-FA6C" ∷
+    "FA6D          ; NFKC_CF; 8218           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA6D" ∷
+    "FA70          ; NFKC_CF; 4E26           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA70" ∷
+    "FA71          ; NFKC_CF; 51B5           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA71" ∷
+    "FA72          ; NFKC_CF; 5168           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA72" ∷
+    "FA73          ; NFKC_CF; 4F80           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA73" ∷
+    "FA74          ; NFKC_CF; 5145           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA74" ∷
+    "FA75          ; NFKC_CF; 5180           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA75" ∷
+    "FA76          ; NFKC_CF; 52C7           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA76" ∷
+    "FA77          ; NFKC_CF; 52FA           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA77" ∷
+    "FA78          ; NFKC_CF; 559D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA78" ∷
+    "FA79          ; NFKC_CF; 5555           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA79" ∷
+    "FA7A          ; NFKC_CF; 5599           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA7A" ∷
+    "FA7B          ; NFKC_CF; 55E2           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA7B" ∷
+    "FA7C          ; NFKC_CF; 585A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA7C" ∷
+    "FA7D          ; NFKC_CF; 58B3           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA7D" ∷
+    "FA7E          ; NFKC_CF; 5944           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA7E" ∷
+    "FA7F          ; NFKC_CF; 5954           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA7F" ∷
+    "FA80          ; NFKC_CF; 5A62           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA80" ∷
+    "FA81          ; NFKC_CF; 5B28           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA81" ∷
+    "FA82          ; NFKC_CF; 5ED2           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA82" ∷
+    "FA83          ; NFKC_CF; 5ED9           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA83" ∷
+    "FA84          ; NFKC_CF; 5F69           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA84" ∷
+    "FA85          ; NFKC_CF; 5FAD           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA85" ∷
+    "FA86          ; NFKC_CF; 60D8           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA86" ∷
+    "FA87          ; NFKC_CF; 614E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA87" ∷
+    "FA88          ; NFKC_CF; 6108           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA88" ∷
+    "FA89          ; NFKC_CF; 618E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA89" ∷
+    "FA8A          ; NFKC_CF; 6160           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA8A" ∷
+    "FA8B          ; NFKC_CF; 61F2           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA8B" ∷
+    "FA8C          ; NFKC_CF; 6234           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA8C" ∷
+    "FA8D          ; NFKC_CF; 63C4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA8D" ∷
+    "FA8E          ; NFKC_CF; 641C           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA8E" ∷
+    "FA8F          ; NFKC_CF; 6452           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA8F" ∷
+    "FA90          ; NFKC_CF; 6556           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA90" ∷
+    "FA91          ; NFKC_CF; 6674           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA91" ∷
+    "FA92          ; NFKC_CF; 6717           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA92" ∷
+    "FA93          ; NFKC_CF; 671B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA93" ∷
+    "FA94          ; NFKC_CF; 6756           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA94" ∷
+    "FA95          ; NFKC_CF; 6B79           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA95" ∷
+    "FA96          ; NFKC_CF; 6BBA           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA96" ∷
+    "FA97          ; NFKC_CF; 6D41           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA97" ∷
+    "FA98          ; NFKC_CF; 6EDB           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA98" ∷
+    "FA99          ; NFKC_CF; 6ECB           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA99" ∷
+    "FA9A          ; NFKC_CF; 6F22           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA9A" ∷
+    "FA9B          ; NFKC_CF; 701E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA9B" ∷
+    "FA9C          ; NFKC_CF; 716E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA9C" ∷
+    "FA9D          ; NFKC_CF; 77A7           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA9D" ∷
+    "FA9E          ; NFKC_CF; 7235           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA9E" ∷
+    "FA9F          ; NFKC_CF; 72AF           # Lo       CJK COMPATIBILITY IDEOGRAPH-FA9F" ∷
+    "FAA0          ; NFKC_CF; 732A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA0" ∷
+    "FAA1          ; NFKC_CF; 7471           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA1" ∷
+    "FAA2          ; NFKC_CF; 7506           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA2" ∷
+    "FAA3          ; NFKC_CF; 753B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA3" ∷
+    "FAA4          ; NFKC_CF; 761D           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA4" ∷
+    "FAA5          ; NFKC_CF; 761F           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA5" ∷
+    "FAA6          ; NFKC_CF; 76CA           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA6" ∷
+    "FAA7          ; NFKC_CF; 76DB           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA7" ∷
+    "FAA8          ; NFKC_CF; 76F4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA8" ∷
+    "FAA9          ; NFKC_CF; 774A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAA9" ∷
+    "FAAA          ; NFKC_CF; 7740           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAAA" ∷
+    "FAAB          ; NFKC_CF; 78CC           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAAB" ∷
+    "FAAC          ; NFKC_CF; 7AB1           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAAC" ∷
+    "FAAD          ; NFKC_CF; 7BC0           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAAD" ∷
+    "FAAE          ; NFKC_CF; 7C7B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAAE" ∷
+    "FAAF          ; NFKC_CF; 7D5B           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAAF" ∷
+    "FAB0          ; NFKC_CF; 7DF4           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB0" ∷
+    "FAB1          ; NFKC_CF; 7F3E           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB1" ∷
+    "FAB2          ; NFKC_CF; 8005           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB2" ∷
+    "FAB3          ; NFKC_CF; 8352           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB3" ∷
+    "FAB4          ; NFKC_CF; 83EF           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB4" ∷
+    "FAB5          ; NFKC_CF; 8779           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB5" ∷
+    "FAB6          ; NFKC_CF; 8941           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB6" ∷
+    "FAB7          ; NFKC_CF; 8986           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB7" ∷
+    "FAB8          ; NFKC_CF; 8996           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB8" ∷
+    "FAB9          ; NFKC_CF; 8ABF           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAB9" ∷
+    "FABA          ; NFKC_CF; 8AF8           # Lo       CJK COMPATIBILITY IDEOGRAPH-FABA" ∷
+    "FABB          ; NFKC_CF; 8ACB           # Lo       CJK COMPATIBILITY IDEOGRAPH-FABB" ∷
+    "FABC          ; NFKC_CF; 8B01           # Lo       CJK COMPATIBILITY IDEOGRAPH-FABC" ∷
+    "FABD          ; NFKC_CF; 8AFE           # Lo       CJK COMPATIBILITY IDEOGRAPH-FABD" ∷
+    "FABE          ; NFKC_CF; 8AED           # Lo       CJK COMPATIBILITY IDEOGRAPH-FABE" ∷
+    "FABF          ; NFKC_CF; 8B39           # Lo       CJK COMPATIBILITY IDEOGRAPH-FABF" ∷
+    "FAC0          ; NFKC_CF; 8B8A           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAC0" ∷
+    "FAC1          ; NFKC_CF; 8D08           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAC1" ∷
+    "FAC2          ; NFKC_CF; 8F38           # Lo       CJK COMPATIBILITY IDEOGRAPH-FAC2" ∷
+    []

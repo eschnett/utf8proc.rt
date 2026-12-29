@@ -4,7 +4,7 @@
 from Prim.Native.Nat use ℕ, ◌+◌
 from Prim.Native.String use String, [] as empty
 from Rattle.unicode.specs.Files use
-    case_folding, composition_exclusions, derived_core_properties, east_asian_width, emoji_data, grapheme_break_property,
+    case_folding, composition_exclusions, derived_core_properties, derived_normalization_props, east_asian_width, emoji_data, grapheme_break_property,
     unicode_data
 from Rattle.unicode.specs.Read use
     Row, after, at, before, characters, concat, decimal, field, has, hex, hexes, is_blank, only, raw_field, rows, same
@@ -229,3 +229,13 @@ case_fold c = from (at (full (rows (concat case_folding))) c)
 unfoldable pub is_composition_exclusion : ℕ → Bool
 unfolding composition_exclusions
 is_composition_exclusion c = is_listed (at (rows (concat composition_exclusions)) c)
+
+-- ---- DerivedNormalizationProps.txt
+
+-- NFKC_Casefold of a character. An empty field stands for nothing, and the default is the character itself.
+unfoldable pub nfkc_casefold : ℕ → List ℕ
+nfkc_casefold c = from (at (only "NFKC_CF" (rows (concat derived_normalization_props))) c)
+  where
+    from : Option String → List ℕ
+    from none = c ∷ []
+    from (some line) = hexes (field 2 line)

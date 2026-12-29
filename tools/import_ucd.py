@@ -4,7 +4,7 @@
     tools/import_ucd.py           writes unicode/specs/Files/
     tools/import_ucd.py --check   reads those back, and compares them with data/ucd
 
-It leaves out empty lines and lines that start with `#`. Characters outside ASCII are written as `\\u{..}`. The check doesn't use the code that writes."""
+It leaves out empty lines and lines that start with `#`, and those of DerivedNormalizationProps.txt about other properties than NFKC_CF. Characters outside ASCII are written as `\\u{..}`. The check doesn't use the code that writes."""
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +13,10 @@ FILES = {
     'UnicodeData': 'unicode_data', 'DerivedCoreProperties': 'derived_core_properties',
     'GraphemeBreakProperty': 'grapheme_break_property', 'emoji-data': 'emoji_data',
     'EastAsianWidth': 'east_asian_width', 'CaseFolding': 'case_folding', 'CompositionExclusions': 'composition_exclusions',
+    'DerivedNormalizationProps': 'derived_normalization_props',
 }
+# Only the lines with this property, since the file has many others that nothing here uses
+ONLY = {'DerivedNormalizationProps': 'NFKC_CF'}
 SIZE = 1000
 
 
@@ -22,7 +25,8 @@ def wanted(name):
     sums = dict(reversed(line.split()) for line in open(os.path.join(UCD, 'SHA256SUMS')))
     if hashlib.sha256(data).hexdigest() != sums[name + '.txt']:
         sys.exit(f'{name}.txt does not have the checksum in SHA256SUMS')
-    return [line for line in data.decode('utf-8').split('\n') if line and not line.startswith('#')]
+    lines = [line for line in data.decode('utf-8').split('\n') if line and not line.startswith('#')]
+    return [line for line in lines if line.split(';')[1].strip() == ONLY[name]] if name in ONLY else lines
 
 
 def module(name, number):
@@ -55,7 +59,8 @@ def write():
         lists.append(f'\n-- {name}.txt\nunfoldable pub {term} : List (List String)\n{term} =\n'
                      + ''.join(f'    {n} ∷\n' for n in names) + '    []\n')
     with open(os.path.join(SPECS, 'Files.antt'), 'w') as out:
-        out.write('-- The lines of the Unicode files, word for word, without comments and empty lines. They come in pieces of up to\n'
+        out.write('-- The lines of the Unicode files, word for word, without comments and empty lines. DerivedNormalizationProps.txt has only\n'
+                  '-- those about NFKC_CF. They come in pieces of up to\n'
                   f'-- {SIZE}. Made by tools/import_ucd.py, whose `--check` compares them with data/ucd.\n')
         out.write(''.join(mods) + 'from Prim.Native.String use String\nfrom std.List use List, [], ◌∷◌\n' + ''.join(uses) + ''.join(lists))
 
