@@ -9,6 +9,8 @@ pub mod Sorting
 pub mod Found
 pub mod Width
 pub mod Cases
+pub mod Flags
+pub mod Tags
 pub from Rattle.unicode.crate.proofs.Classes {𝓁} use
     case_class-in_bounds-value-2, case_class-returns, class-returns-clause-bound,
     class_of-in_bounds-value-2, class_of-returns
@@ -22,4 +24,9 @@ pub from Rattle.unicode.crate.proofs.Width {𝓁} use
 pub from Rattle.unicode.crate.proofs.Cases {𝓁} use
     lowercase-in_bounds-value, lowercase-returns, titlecase-in_bounds-value, titlecase-returns, uppercase-in_bounds-value,
     uppercase-returns
+pub from Rattle.unicode.crate.proofs.Flags {𝓁} use
+    is_lowercase-in_bounds-value, is_lowercase-returns, is_uppercase-in_bounds-value, is_uppercase-returns
+pub from Rattle.unicode.crate.proofs.Tags {𝓁} use
+    mapping_tag-in_bounds-value, mapping_tag-in_bounds-value-2, mapping_tag-in_bounds-value-3, mapping_tag-loop-low-init,
+    mapping_tag-loop-low-preserved, mapping_tag-loop-low-smaller, mapping_tag-returns, mapping_tag-returns-then-code-ge131072
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

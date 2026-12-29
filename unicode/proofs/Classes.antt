@@ -32,12 +32,12 @@ class_of-in_bounds-value-2 known =
     let page = bounded 185 tables-PAGE-value (known.args.code / 2 ^ 8) known.element-value.value pages_under known.element-value.is in
     omega (page, bit_and-le_right known.args.code 255)
 
-case_pages_under : under 29 tables-CASE_PAGE-value ≡ true
+case_pages_under : under 38 tables-CASE_PAGE-value ≡ true
 case_pages_under = refl
 
 pub case_class-in_bounds-value-2 : case_class-in_bounds-value-2-goal
 case_class-in_bounds-value-2 known =
-    let page = bounded 29 tables-CASE_PAGE-value (known.args.code / 2 ^ 8) known.element-value.value case_pages_under known.element-value.is in
+    let page = bounded 38 tables-CASE_PAGE-value (known.args.code / 2 ^ 8) known.element-value.value case_pages_under known.element-value.is in
     omega (page, bit_and-le_right known.args.code 255)
 
 got : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → get_or xs i 0 ≡ x
@@ -85,7 +85,7 @@ case_class-returns known =
     let place : p * 256 + bit_and-by c ≡ get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256 =
       ap (λ low. p * 256 + low) (bit_and-two-pow-sub-one 8 c)
       ∙ ap (λ q. q * 256 + c % 256) (sym (got tables-CASE_PAGE-value (c / 256) p known.element-value.is)) in
-    let no : leb 0x1EA00 c ≡ false = grind_qf only (known.if-code-ge125440.is) in
+    let no : leb 0x1F200 c ≡ false = grind_qf only (known.if-code-ge127488.is) in
     sym (got tables-CASE_CLASS-value (p * 256 + bit_and-by c) known.element-value-2.value known.element-value-2.is)
     ∙ ap (λ i. get_or tables-CASE_CLASS-value i 0) place
     ∙ sym (ap (λ b. cond b 0 (get_or tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) 0)) no)
@@ -131,7 +131,7 @@ class_below limit n page words some_ all c = by_side (leb limit c)
 words_under : all_under 251 tables-WORDS-value ≡ true
 words_under = refl
 
-case_classes_under : under 189 tables-CASE_CLASS-value ≡ true
+case_classes_under : under 192 tables-CASE_CLASS-value ≡ true
 case_classes_under = refl
 
 pub class_under : (c : ℕ) → class_of 0x110000 tables-PAGE-value tables-WORDS-value c < 251
@@ -142,14 +142,14 @@ below n [] i some_ all = some_
 below n (x ∷ xs) zero some_ all = grind_qf
 below n (x ∷ xs) (suc i) some_ all = below n xs i some_ (grind_qf)
 
-pub case_under : (c : ℕ) → case_class_of 0x1EA00 tables-CASE_PAGE-value tables-CASE_CLASS-value c < 189
-case_under c = by_side (leb 0x1EA00 c)
+pub case_under : (c : ℕ) → case_class_of 0x1F200 tables-CASE_PAGE-value tables-CASE_CLASS-value c < 192
+case_under c = by_side (leb 0x1F200 c)
   where
     by_side : (b : Bool)
-        → cond b 0 (get_or tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) 0) < 189
+        → cond b 0 (get_or tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) 0) < 192
     by_side true = omega
     by_side false =
-      below 189 tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) (omega) case_classes_under
+      below 192 tables-CASE_CLASS-value (get_or tables-CASE_PAGE-value (c / 256) 0 * 256 + c % 256) (omega) case_classes_under
 
 pub class-returns-clause-bound : class-returns-clause-bound-goal
 class-returns-clause-bound known = subst (λ k. k < 251) (sym known.class_of.ensures.value) (class_under known.args.code)

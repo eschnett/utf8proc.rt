@@ -6,7 +6,7 @@ pub mod types;
 
 use tables::{
     BIDI, CASE_CLASS, CASE_PAGE, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_AMBIGUOUS, IS_IGNORABLE, IS_MIRRORED,
-    IS_PICTOGRAPHIC, KIND, PAGE, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
+    IS_LOWERCASE, IS_PICTOGRAPHIC, IS_UPPERCASE, KIND, PAGE, TAG, TAG_RUN, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
 };
 use types::{Bidi, Category, Conjunct, GraphemeBreak, MappingTag};
 
@@ -38,12 +38,12 @@ fn class_of(code: u32) -> usize
     (WORDS[page * 32 + low / 8] >> (low % 8 * 8) & 0xff) as usize
 }
 
-/// The class of a code point by its case mappings.
+/// The class of a code point by its case mappings, and by Uppercase and Lowercase.
 #[inline]
 fn case_class(code: u32) -> usize
-    ensures { result ≡ specs.case_class_of 0x1EA00 types.tables-CASE_PAGE types.tables-CASE_CLASS code }
+    ensures { result ≡ specs.case_class_of 0x1F200 types.tables-CASE_PAGE types.tables-CASE_CLASS code }
 {
-    if code >= 0x1ea00 {
+    if code >= 0x1f200 {
         return 0;
     }
     CASE_CLASS[CASE_PAGE[(code >> 8) as usize] as usize * 256 + (code & 0xff) as usize] as usize
@@ -256,19 +256,33 @@ pub fn titlecase(code: u32) -> u32
 pub fn is_uppercase(code: u32) -> bool
     ensures { result ≡ specs.is_uppercase code }
 {
-    false
+    IS_UPPERCASE[case_class(code)]
 }
 
 /// Lowercase.
 pub fn is_lowercase(code: u32) -> bool
     ensures { result ≡ specs.is_lowercase code }
 {
-    false
+    IS_LOWERCASE[case_class(code)]
 }
 
 /// The tag of its compatibility mapping.
 pub fn mapping_tag(code: u32) -> MappingTag
     ensures { result ≡ specs.mapping_tag code }
 {
-    MappingTag::NoTag
+    if code >= 0x20000 {
+        return MappingTag::NoTag;
+    }
+    // The first run that ends at `code` or later
+    let mut low = 0;
+    let mut high = 766;
+    while low < high {
+        let middle = (low + high) / 2;
+        if TAG_RUN[middle] >> 5 < code {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    TAG[(TAG_RUN[low] & 31) as usize]
 }

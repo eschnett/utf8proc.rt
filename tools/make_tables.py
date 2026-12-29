@@ -9,6 +9,8 @@ from ucd import COUNT, characters, members, ranges
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BREAKS = {'Regional_Indicator': 'RegionalIndicator', 'L': 'HangulL', 'V': 'HangulV', 'T': 'HangulT', 'LV': 'HangulLV', 'LVT': 'HangulLVT'}
 CONJUNCTS = {'Extend': 'Extends'}
+TAGS = ['font', 'noBreak', 'initial', 'medial', 'final', 'isolated', 'circle', 'super', 'sub', 'vertical', 'wide', 'narrow', 'small',
+        'square', 'fraction', 'compat']
 
 
 def width(code, category, wide):
@@ -62,15 +64,30 @@ def runs(found):
 
 
 def cases():
-    """The class of each code point by its simple case mappings, and what to add for each modulo 2^32."""
-    data, ids, found = characters(), {(0, 0, 0): 0}, []
+    """The class of each code point by its simple case mappings and the properties Uppercase and Lowercase, and for each class
+    what to add for each mapping modulo 2^32, and the two properties."""
+    data, ids, found = characters(), {(0, 0, 0, False, False): 0}, []
+    upper_ones, lower_ones = (members('DerivedCoreProperties', name) for name in ('Uppercase', 'Lowercase'))
     for code in range(COUNT):
         fields = data.get(code)
         upper, lower, title = (int(fields[n], 16) if fields and fields[n] else None for n in (12, 13, 14))
         title = title if title is not None else upper
         key = tuple((to - code) % 2 ** 32 if to is not None else 0 for to in (upper, lower, title))
+        key += (code in upper_ones, code in lower_ones)
         found.append(ids.setdefault(key, len(ids)))
     return found, list(ids)
+
+
+def tags():
+    """The runs of code points whose compatibility mappings have the same tag: the last code point times 32, plus the number of
+    the tag. None is from 0x20000 on."""
+    data, limit = characters(), 0x20000
+    tag = [0] * COUNT
+    for code, fields in data.items():
+        if fields[5].startswith('<'):
+            tag[code] = 1 + TAGS.index(fields[5][1:].split('>')[0])
+    assert not any(tag[limit:])
+    return [code * 32 + tag[code] for code in range(limit) if code == limit - 1 or tag[code] != tag[code + 1]]
 
 
 def split(found):
@@ -108,7 +125,7 @@ def main():
     flag = lambda values: ['true' if value else 'false' for value in values]
     column = lambda n: [key[n] for key in ids]
     parts = [
-        '//! The tables, made by tools/make_tables.py.\n\nuse crate::types::{Bidi, Category, Conjunct, GraphemeBreak};\n',
+        '//! The tables, made by tools/make_tables.py.\n\nuse crate::types::{Bidi, Category, Conjunct, GraphemeBreak, MappingTag};\n',
         static('PAGE', 'u8', page, 'The page of each 256 code points.'),
         static('WORDS', 'u64', [hex(word) for word in words], 'The classes of each page, eight in a word, the lowest byte first.'),
         static('CATEGORY', 'Category', [f'Category::{x}' for x in column(0)], 'The next ones have a value for each class.'),
@@ -129,6 +146,10 @@ def main():
         static('TO_UPPER', 'u32', [shift[0] for shift in shifts], 'What to add for the upper case, modulo 2^32.'),
         static('TO_LOWER', 'u32', [shift[1] for shift in shifts], 'What to add for the lower case, modulo 2^32.'),
         static('TO_TITLE', 'u32', [shift[2] for shift in shifts], 'What to add for the title case, modulo 2^32.'),
+        static('IS_UPPERCASE', 'bool', flag([shift[3] for shift in shifts]), 'Uppercase.'),
+        static('IS_LOWERCASE', 'bool', flag([shift[4] for shift in shifts]), 'Lowercase.'),
+        static('TAG_RUN', 'u32', tags(), 'For each run of code points with the same tag, the last one times 32, plus the place of the tag in `TAG`.'),
+        static('TAG', 'MappingTag', [f'MappingTag::{tag[0].upper() + tag[1:]}' for tag in ['noTag'] + TAGS], 'The tags of mappings.'),
     ]
     with open(os.path.join(ROOT, 'unicode/src/tables.rt'), 'w') as out:
         out.write('\n'.join(parts))
@@ -155,9 +176,10 @@ def main():
                       f'{"true" if pictographic else "false"}) ∷\n')
         out.write('    []\n')
     size = len(page) + 8 * len(words) + 11 * len(ids)
-    case_size = len(case_page) + len(case_flat) + 12 * len(shifts)
+    case_size = len(case_page) + len(case_flat) + 14 * len(shifts)
     print(f'{len(ids)} classes, {len(words)} words, {size / 1024:.1f} KiB')
     print(f'case: {len(shifts)} classes, limit {limit:#x}, {len(lines)} runs, {case_size / 1024:.1f} KiB')
+    print(f'tags: {len(tags())} runs, {(4 * len(tags()) + 1 + len(TAGS)) / 1024:.1f} KiB')
 
 
 if __name__ == '__main__':
