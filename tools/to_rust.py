@@ -2,8 +2,9 @@
 """Translates the library to Rust: `tools/to_rust.py` writes `rust/`, and `tools/to_rust.py --check` only looks if that is up to date.
 
 Rattle is Rust with contracts, so the translation only removes them: `requires` and `ensures` clauses, `ghost` blocks, and the
-attributes `#![total]` and `#![dialect(...)]`. Every other character is copied, except that each file begins with a line that says
-where it comes from. Whatever the proofs say of the code that Rattle compiles, they say of the same expressions in Rust. The script
+attributes `#![total]` and `#![dialect(...)]`. It also leaves out `#[inline(never)]`, which only matters for speed, since Rust's compiler
+is better at some places where Rattle's isn't. Every other character is copied, except that each file begins with a line that says where
+it comes from. Whatever the proofs say of the code that Rattle compiles, they say of the same expressions in Rust. The script
 stops at proof text that it doesn't know.
 
 For another project: `tools/to_rust.py --from FOLDER --to FOLDER`. It takes each package with a `src/lib.rt`, and the dependencies
@@ -21,7 +22,7 @@ PROGRAMS = ["tests/rattle_driver=driver"]
 BY_HAND = "system"
 PROOF_WORDS = r"\b(requires|ensures|ghost|specs|prove|invariant|decreases)\b"
 # Where proof text can start, each at the start of a line. The first two end with the brace that closes the one here.
-PROOF = re.compile(r"^[ \t]*(?:requires|ensures)(?: [\w-]+)? (?=\{)|^[ \t]*ghost (?=\{)|^#!\[(?:total|dialect\(\w+\))\]\n", re.M)
+PROOF = re.compile(r"^[ \t]*(?:requires|ensures)(?: [\w-]+)? (?=\{)|^[ \t]*ghost (?=\{)|^#!\[(?:total|dialect\(\w+\))\]\n|^#\[inline\(never\)\]\n", re.M)
 TOKEN = re.compile(r"""(?P<comment>//[^\n]*)|(?P<text>b?"(?:\\.|[^"\\])*"|b?'(?:\\[^\n]*?|[^'\\\n])')|(?P<code>.)""", re.S)
 
 

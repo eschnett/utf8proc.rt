@@ -10,7 +10,7 @@ Rattle compiles only for a few machines. To use the library elsewhere there is a
 
 ## How the translation works
 
-Rattle is Rust with contracts, so the script only removes the contracts, the `ghost` blocks and two attributes. It adds one line at the top of each file, and copies every other character. `tools/to_rust.py --check` tells whether `rust/` is up to date, and `--from FOLDER --to FOLDER` translates another project.
+Rattle is Rust with contracts, so the script only removes the contracts, the `ghost` blocks and three attributes. It adds one line at the top of each file, and copies every other character. `tools/to_rust.py --check` tells whether `rust/` is up to date, and `--from FOLDER --to FOLDER` translates another project.
 
 What the proofs say of the Rattle code carries over if the same text means the same in Rust. That is so by the design of Rattle, but nobody has proved it. You trust the Rust compiler in place of Rattle's. The proofs don't assume a 64-bit machine, so they hold for 32 bits too. The Rust crates have no `unsafe`.
 
@@ -67,16 +67,16 @@ Time of the C interface divided by that of utf8proc, measured with the same prog
 
 | Text | decode | NFC | NFC, 16 bytes at a time | NFD | NFKC_Casefold | clusters |
 |---|---|---|---|---|---|---|
-| ASCII | 1.53 | 0.03 | 0.07 | 0.04 | 0.03 | 0.79 |
-| Latin | 1.32 | 0.58 | 0.85 | 0.58 | 0.99 | 0.77 |
-| Greek and Cyrillic | 1.05 | 0.62 | 1.07 | 0.59 | 0.97 | 0.79 |
-| CJK | 0.77 | 0.56 | 1.26 | 0.52 | 1.02 | 0.79 |
-| Hangul | 0.91 | 0.80 | 1.24 | 0.80 | 1.37 | 0.62 |
-| Hindi | 1.23 | 0.74 | 1.36 | 0.60 | 1.14 | 0.56 |
-| Emoji | 1.16 | 0.75 | 1.58 | 0.61 | 1.09 | 0.53 |
-| Random code points | 0.69 | 0.59 | 1.15 | 0.50 | 1.23 | 0.77 |
+| ASCII | 1.27 | 0.02 | 0.07 | 0.02 | 0.02 | 0.81 |
+| Latin | 1.24 | 0.57 | 0.58 | 0.55 | 0.89 | 0.76 |
+| Greek and Cyrillic | 1.00 | 0.60 | 0.70 | 0.58 | 0.90 | 0.79 |
+| CJK | 0.83 | 0.55 | 0.77 | 0.48 | 0.85 | 0.74 |
+| Hangul | 0.89 | 0.78 | 0.82 | 0.82 | 1.27 | 0.63 |
+| Hindi | 1.09 | 0.74 | 0.90 | 0.64 | 1.07 | 0.54 |
+| Emoji | 1.06 | 0.66 | 1.03 | 0.56 | 1.03 | 0.53 |
+| Random code points | 0.78 | 0.53 | 0.91 | 0.42 | 1.12 | 0.76 |
 
-On single characters, `utf8proc_encode_char` and the lookup of a property take about 1 ns longer than in C, and `utf8proc_grapheme_break_stateful` takes 60% of the time. `utf8proc_decompose_char` is slow: 65 to 165 ns against 5 to 30 ns, since it makes lists for a single character. Use `utf8proc_decompose` for texts.
+On single characters, the lookup of a property takes as long as in C, `utf8proc_encode_char` about 0.5 ns longer, and `utf8proc_grapheme_break_stateful` 60% of the time. `utf8proc_decompose_char` takes 16 to 21 ns for a character that stays as it is, against 7 to 8 ns in C. For others, such as é or a Hangul syllable, it is slow: 80 to 165 ns against 8 to 29 ns, since it makes lists. Use `utf8proc_decompose` for texts.
 
 The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), since it checks indices again.
 
@@ -86,6 +86,6 @@ The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), sin
 - **utf8proc's own test programs** pass with our library, with two exceptions that follow from the differences above. `misc` expects that NFKC_Casefold keeps an unassigned character that is ignorable (utf8proc's issue 383). `custom` expects an error if the caller's function gives another result the second time.
 - **Side by side with utf8proc:** all fields and functions for all code points, single characters with 66 combinations of options, buffers of any size, lists of any numbers, and wrong arguments.
 - **Miri** found no undefined behaviour in a call of every function, on x86-64, i686 and s390x, whose bytes are in the other order. There the struct has the bytes that a C compiler gives it.
-- **Planted bugs:** 17 in the C layer, and the tests notice them all.
+- **Planted bugs:** 21 in the C layer and 9 in the short path for single characters. The tests notice 29 of them, and the compiler refuses one, a table with a place that doesn't exist.
 
 [tests/README.md](../tests/README.md) says how to run them.

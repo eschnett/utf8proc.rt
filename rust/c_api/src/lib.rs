@@ -230,6 +230,11 @@ pub unsafe extern "C" fn utf8proc_decompose_char(codepoint: i32, dst: *mut i32, 
     if !last_boundclass.is_null() && !last_boundclass.is_aligned() {
         return INVALID_ARGUMENT;
     }
+    // Most characters stay as they are, and then there is no need for lists.
+    if !o.boundaries && mapping::stays(code, o) {
+        // SAFETY: the caller promises the room.
+        return unsafe { give_code_points(&[code], dst, bufsize) };
+    }
     let mut parts = mapping::decompose(vec![code], o);
     if o.boundaries {
         let mut breaker = Breaker::new();

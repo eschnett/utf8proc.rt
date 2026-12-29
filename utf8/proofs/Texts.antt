@@ -79,7 +79,7 @@ pub decode_all-returns-else-first : decode_all-returns-else-first-goal
 decode_all-returns-else-first known =
     let text = known.args.text.now in
     let i = known.loop-at.at in
-    let inside : i < length text = omega only (known.loop-at-test.is, known.len.ensures.value) in
+    let inside : i < length text = omega only (known.loop-at-test.is, known.len-2.ensures.value) in
     let bad : fits_one well_formed (drop i text) ≡ false = subst (IsFirst (drop i text)) known.in-None.is known.first-code.ensures.value in
     refused text known.loop-at.codes i inside known.loop-at.invariant.0 known.loop-at.invariant.1 bad
 
@@ -99,7 +99,7 @@ decode_all-loop-at-preserved known =
 pub decode_all-returns : decode_all-returns-goal
 decode_all-returns known =
     (known.loop-at.invariant.0,
-      at_end known.args.text.now known.loop-at.codes known.loop-at.at (omega only (known.loop-at-test.is, known.len.ensures.value))
+      at_end known.args.text.now known.loop-at.codes known.loop-at.at (omega only (known.loop-at-test.is, known.len-2.ensures.value))
         known.loop-at.invariant.1)
 
 step : (codes left left' out out' : List ℕ) (x : ℕ) → left ≡ x ∷ left' → out' ≡ out ++ encode x → IsScalar x

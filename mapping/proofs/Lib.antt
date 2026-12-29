@@ -6,6 +6,7 @@ pub mod Valid
 pub mod Ascii
 pub mod Whole
 pub mod Separate
+pub mod Single
 pub from Rattle.mapping.crate.proofs.Loops {𝓁} use
     clean_one-returns-then-is_mark, clean-returns, clean_all-loop-code-preserved, clean_all-returns,
     fold_all-loop-code-preserved, fold_all-returns, replace-returns-then-are_folded, are_folded-loop-code-preserved, are_folded-returns, split_all-loop-code-preserved, split_all-returns,
@@ -16,4 +17,5 @@ pub from Rattle.mapping.crate.proofs.Whole {𝓁} use finish-returns, map-return
 pub from Rattle.mapping.crate.proofs.Separate {𝓁} use
     unmark_all-loop-index-preserved, unmark_all-loop-index-preserved-2, unmark_all-returns,
     write_loosely-loop-code-preserved, write_loosely-returns, write_loosely-returns-clause-short
+pub from Rattle.mapping.crate.proofs.Single {𝓁} use stays-returns
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

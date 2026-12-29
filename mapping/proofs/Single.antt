@@ -1,0 +1,67 @@
+-- The answer for the quick check of a single character
+from RattleGenerated.Prelude use ThisTarget
+mod Single {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+from Rattle.casing.specs use case_fold
+from Rattle.mapping.crate.needs {𝓁} use stays-returns-goal
+from Rattle.mapping.specs use
+    Decomposes, IsDecomposedBy, IsReplaced, IsRound, IsStart, Splits, clean, clean_one, fold_all, has_form
+from Rattle.mapping.specs.Lemmas.Rounds use no_more
+from Rattle.mapping.types use options-Options as Options
+from Rattle.normalization.specs use HasOrder, IsDecomposed, Reorders
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- Both branches of a condition, of which only one has to hold
+either : (t : Bool) (A B : Type 0) → (t ≡ true → A) → (t ≡ false → B) → cond t A B
+either true A B yes_ no_ = yes_ refl
+either false A B yes_ no_ = no_ refl
+
+-- Nothing splits it: no step does that, or it has no decomposition.
+abbrev IsWhole : Options → ℕ → Type 0
+IsWhole o c =
+    ((o.decompose_first ≡ false) × (has_form o.form ≡ false)) ⊎ ((k : Bool) → Decomposes k (c ∷ []) (c ∷ []))
+
+alone : (c : ℕ) → HasOrder (c ∷ []) (c ∷ [])
+alone c = (Reorders.same (c ∷ []), tt)
+
+round_stays : (o : Options) (c : ℕ) → clean_one o c ≡ c ∷ [] → cond o.fold (fold_all (c ∷ [])) (c ∷ []) ≡ c ∷ [] → IsWhole o c
+    → IsRound o (c ∷ []) (c ∷ [])
+round_stays o c kept same whole =
+    (c ∷ [],
+      subst (λ l. Splits o l (c ∷ [])) (sym same)
+        (either (has_form o.form) (Decomposes o.compatibly (c ∷ []) (c ∷ [])) (c ∷ [] ≡ c ∷ [])
+          (λ yes_. elim whole [ inl (_, no_) ↦ absurd (grind_qf only (yes_, no_)) | inr splits ↦ splits o.compatibly ]) (λ _. refl)),
+      sym (no_more (clean_one o c) ∙ kept))
+
+one_stays : (o : Options) (c : ℕ) → clean_one o c ≡ c ∷ [] → cond o.fold (fold_all (c ∷ [])) (c ∷ []) ≡ c ∷ [] → IsWhole o c
+    → IsDecomposedBy o (c ∷ []) (c ∷ [])
+one_stays o c kept same whole =
+    let l = c ∷ [] in
+    let one = round_stays o c kept same whole in
+    let start : IsStart o l l =
+      either o.decompose_first (IsDecomposed false l l) (l ≡ l)
+        (λ yes_. elim whole [ inl (no_, _) ↦ absurd (grind_qf only (yes_, no_)) | inr splits ↦ (l, splits false, alone c) ]) (λ _. refl) in
+    let first : IsRound o (clean o l) l = subst (λ x. IsRound o x l) (sym (no_more (clean_one o c) ∙ kept)) one in
+    let replaced_ : IsReplaced o l l =
+      either (o.fold && has_form o.form) ((middle : List ℕ) × IsRound o (clean o l) middle × IsRound o middle l) (IsRound o (clean o l) l)
+        (λ _. (l, first, one)) (λ _. first) in
+    (l, start, (l, replaced_, either (has_form o.form) (HasOrder l l) (l ≡ l) (λ _. alone c) (λ _. refl)))
+
+pub stays-returns : stays-returns-goal
+stays-returns known yes_ =
+    let o = known.args.o in
+    let c = known.args.code in
+    let l = c ∷ [] in
+    let same : cond o.fold (fold_all l) l ≡ l = elim known.not-then-fold.branch [
+      | inl way ↦ ap (λ t. cond t (fold_all l) l) way.if-fold.is
+      | inr way ↦
+        ap (λ t. cond t (fold_all l) l) way.if-fold.is ∙ no_more (case_fold c) ∙ way.is_folded.ensures.value way.if-not-is_folded.is
+    ] in
+    let whole : IsWhole o c = elim known.not-then-has_form.branch [
+      | inl way ↦ inl (way.if-decompose_first.is, sym way.has_form.ensures.value ∙ way.if-has_form.is)
+      | inr way ↦ inr (way.stays.ensures.value way.if-not-stays.is)
+    ] in
+    one_stays o c (known.is_clean.ensures.value yes_) same whole

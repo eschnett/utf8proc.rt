@@ -68,3 +68,17 @@ pub fn decompose(out: &mut Vec<u32>, code: u32, compatibly: bool)
         count -= 1;
     }
 }
+
+/// A quick check: if this is true, `decompose` keeps the character, with either value of `compatibly`. The contract says nothing about
+/// `false`.
+#[inline]
+pub fn stays(code: u32) -> bool
+{
+    if code < 0xa0 {
+        return true;
+    }
+    if code >= 0xac00 && code < 0xd7a4 {
+        return false;
+    }
+    place_of(code) == 0
+}

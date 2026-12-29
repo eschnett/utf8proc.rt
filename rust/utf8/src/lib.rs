@@ -157,10 +157,18 @@ pub fn write_code_point(out: &mut [u8], at: usize, code: u32) -> usize
     write(out, at, code)
 }
 
+/// How much room a new list should have at first, if it gets up to `most` numbers for each of `length` others. For a short text that is
+/// enough, so it needs a single piece of memory. For a long one it is little, and the list grows when needed.
+// In Rattle, loops get slower if this is inlined into their function. tools/to_rust.py leaves the attribute out, since Rust is better without.
+pub fn room(length: usize, most: usize) -> usize
+{
+    if length < 256 { length * most } else { 1024 }
+}
+
 /// The characters of a text, or `None` if it isn't well-formed.
 pub fn decode_all(text: &[u8]) -> Option<Vec<u32>>
 {
-    let mut codes: Vec<u32> = Vec::new();
+    let mut codes: Vec<u32> = Vec::with_capacity(room(text.len(), 1));
     let mut at = 0;
     while at < text.len() {
         let Some((code, length)) = first(text, at) else { return None };
@@ -173,7 +181,7 @@ pub fn decode_all(text: &[u8]) -> Option<Vec<u32>>
 /// The text of some characters, or `None` if one of them isn't a scalar value.
 pub fn encode_all(codes: &[u32]) -> Option<Vec<u8>>
 {
-    let mut out: Vec<u8> = Vec::new();
+    let mut out: Vec<u8> = Vec::with_capacity(room(codes.len(), 4));
     for code in codes {
         if !push(&mut out, *code) {
             return None;

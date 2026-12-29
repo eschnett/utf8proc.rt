@@ -45,10 +45,29 @@ impl Property {
 
 include!(concat!(env!("OUT_DIR"), "/properties.rs"));
 
+// Every number in the tables is a place in the next one. The compiler checks this, so `of` doesn't have to.
+const _: () = {
+    assert!(PAGE.len() == 0x1100);
+    let mut i = 0;
+    while i < PAGE.len() {
+        assert!((PAGE[i] as usize + 1) * 256 <= RECORD.len());
+        i += 1;
+    }
+    i = 0;
+    while i < RECORD.len() {
+        assert!((RECORD[i] as usize) < RECORDS.len());
+        i += 1;
+    }
+};
+
 pub fn of(code: u32) -> &'static Property {
     if code >= 0x110000 {
         return &RECORDS[0];
     }
-    let page = PAGE[(code >> 8) as usize] as usize;
-    &RECORDS[RECORD[page * 256 + (code & 0xff) as usize] as usize]
+    // SAFETY: `code >> 8` is less than 0x1100, and the check above covers the other two places.
+    unsafe {
+        let page = *PAGE.get_unchecked((code >> 8) as usize) as usize;
+        let record = *RECORD.get_unchecked(page * 256 + (code & 0xff) as usize) as usize;
+        RECORDS.get_unchecked(record)
+    }
 }

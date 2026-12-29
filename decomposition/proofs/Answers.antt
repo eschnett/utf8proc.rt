@@ -7,7 +7,7 @@ from Rattle.decomposition.crate.needs {𝓁} use
     decompose-loop-count-init-goal, decompose-loop-count-preserved-goal, decompose-returns-goal,
     decompose-returns-then-code-lt160-goal, decompose-returns-then-code-lt55204-goal, decompose-returns-then-count-eq0-goal,
     decompose-returns-then-place-eq0-goal, decompose-unit-first-requires-goal,
-    place_of-in_bounds-value-2-goal, place_of-returns-goal, unit-returns-goal
+    place_of-in_bounds-value-2-goal, place_of-returns-goal, stays-returns-goal, stays-returns-then-code-lt160-goal, unit-returns-goal
 from Rattle.decomposition.crate.proofs.Computed {𝓁} use index_compared, none_low, units_compared
 from Rattle.decomposition.specs.Lemmas.Entries use Entry, at_code, find
 from Rattle.decomposition.specs.Lemmas.Full use is_none, none_there, right_full, right_syllable
@@ -324,3 +324,19 @@ decompose-returns known =
     let (right, whole, bound) = known.loop-count.invariant in
     (codes tables-UNITS-value known.after-if-compatibly.at known.after-if-compatibly.count, right,
       known.end-out ∙ sym (whole ∙ nothing_left tables-UNITS-value known.loop-count.at known.loop-count.count known.loop-count.out known.loop-count-test.is))
+
+-- ---- The quick check
+
+pub stays-returns-then-code-lt160 : stays-returns-then-code-lt160-goal
+stays-returns-then-code-lt160 known _ k =
+    let c = known.args.code in
+    let less : c < 160 = known.if-code-lt160.is in
+    itself k c (grind_qf only (less)) (none_there (find tree c) (of_all_below 160 (λ i. is_none (find tree i)) none_low c less))
+
+pub stays-returns : stays-returns-goal
+stays-returns known yes_ k =
+    let c = known.args.code in
+    let way : (c < 0xAC00) ⊎ (0xD7A4 ≤ c) =
+      elim known.not-then-code-ge44032.branch [ inl way ↦ inl way.if-code-ge44032.is | inr way ↦ inr way.if-code-lt55204.is ] in
+    let zero_ : known.place_of.result ≡ 0 = grind_qf only (yes_) in
+    itself k c (beside c way) (no_entry c (sym (place_found c) ∙ sym known.place_of.ensures.value ∙ zero_))

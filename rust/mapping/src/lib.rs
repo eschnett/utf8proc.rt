@@ -78,11 +78,14 @@ fn lump(code: u32, category: Category, newlines: Newlines) -> u32
     }
 }
 
+// Without this, `clean_all` is slower, since `is_clean` calls the two functions too.
+#[inline(always)]
 fn is_removed(code: u32, o: Options) -> bool
 {
     o.ignore && unicode::is_default_ignorable(code) || o.strip_unassigned && is_unassigned(unicode::category(code))
 }
 
+#[inline(always)]
 fn replaced(code: u32, o: Options) -> u32
 {
     if o.lump { lump(code, unicode::category(code), o.newlines) } else { code }
@@ -99,7 +102,7 @@ fn clean_one(out: &mut Vec<u32>, code: u32, o: Options)
 
 fn clean_all(codes: &[u32], o: Options) -> Vec<u32>
 {
-    let mut out: Vec<u32> = Vec::new();
+    let mut out: Vec<u32> = Vec::with_capacity(utf8::room(codes.len(), 1));
     for code in codes {
         clean_one(&mut out, *code, o);
     }
@@ -123,7 +126,7 @@ fn has_form(form: Form) -> bool
 
 fn fold_all(codes: &[u32]) -> Vec<u32>
 {
-    let mut out: Vec<u32> = Vec::new();
+    let mut out: Vec<u32> = Vec::with_capacity(utf8::room(codes.len(), 1));
     for code in codes {
         casing::fold(&mut out, *code);
     }
@@ -132,7 +135,7 @@ fn fold_all(codes: &[u32]) -> Vec<u32>
 
 fn split_all(codes: &[u32], compatibly: bool) -> Vec<u32>
 {
-    let mut out: Vec<u32> = Vec::new();
+    let mut out: Vec<u32> = Vec::with_capacity(utf8::room(codes.len(), 3));
     for code in codes {
         decomposition::decompose(&mut out, *code, compatibly);
     }
@@ -197,7 +200,7 @@ fn is_kept(newlines: Newlines) -> bool
 fn convert_all(codes: &[u32], o: Options) -> Vec<u32>
 {
     let newline = newline_to(o.newlines);
-    let mut out: Vec<u32> = Vec::new();
+    let mut out: Vec<u32> = Vec::with_capacity(utf8::room(codes.len(), 1));
     let mut index = 0;
     while index < codes.len() {
         let code = codes[index];
@@ -269,7 +272,7 @@ pub fn has_unassigned(codes: &[u32]) -> bool
 
 fn write_marked(codes: &[u32]) -> Option<Vec<u8>>
 {
-    let mut out: Vec<u8> = Vec::new();
+    let mut out: Vec<u8> = Vec::with_capacity(utf8::room(codes.len(), 4));
     let mut breaker = Breaker::new();
     for code in codes {
         if breaker.next(*code) {
@@ -344,6 +347,25 @@ pub fn decompose(codes: Vec<u32>, o: Options) -> Vec<u32>
     out
 }
 
+/// Whether these steps keep a character: `ignore`, `strip_unassigned`, `lump` and `strip_marks`.
+fn is_clean(code: u32, o: Options) -> bool
+{
+    !is_removed(code, o) && replaced(code, o) == code && !(o.strip_marks && is_mark(unicode::category(code)))
+}
+
+/// A quick check for a single character, which needs no lists: if this is true, `decompose` keeps it. The contract says nothing about
+/// `false`.
+pub fn stays(code: u32, o: Options) -> bool
+{
+    if o.fold && !casing::is_folded(code) {
+        return false;
+    }
+    if (o.decompose_first || has_form(o.form)) && !decomposition::stays(code) {
+        return false;
+    }
+    is_clean(code, o)
+}
+
 /// Whether `strip_controls` removes a character.
 fn is_stripped(code: u32, o: Options) -> bool
 {
@@ -352,7 +374,7 @@ fn is_stripped(code: u32, o: Options) -> bool
 
 fn unmark_all(codes: &[u32], o: Options) -> Vec<u32>
 {
-    let mut out: Vec<u32> = Vec::new();
+    let mut out: Vec<u32> = Vec::with_capacity(utf8::room(codes.len(), 1));
     let mut index = 0;
     while index < codes.len() {
         let code = codes[index];
@@ -382,7 +404,7 @@ pub fn renormalize(codes: Vec<u32>, o: Options) -> Vec<u32>
 /// out other numbers.
 pub fn write_loosely(codes: &[u32], boundaries: bool) -> Vec<u8>
 {
-    let mut out: Vec<u8> = Vec::new();
+    let mut out: Vec<u8> = Vec::with_capacity(utf8::room(codes.len(), 4));
     for code in codes {
         if !utf8::push_code_point(&mut out, *code) && boundaries && *code == MARK {
             out.push(0xff);

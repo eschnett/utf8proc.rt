@@ -11,12 +11,15 @@ const NULLTERM: u32 = 1 << 0;
 const COMPAT: u32 = 1 << 2;
 const COMPOSE: u32 = 1 << 3;
 const DECOMPOSE: u32 = 1 << 4;
+const IGNORE: u32 = 1 << 5;
 const REJECTNA: u32 = 1 << 6;
 const NLF2LS: u32 = 1 << 7;
 const STRIPCC: u32 = 1 << 9;
 const CASEFOLD: u32 = 1 << 10;
 const CHARBOUND: u32 = 1 << 11;
+const LUMP: u32 = 1 << 12;
 const STRIPMARK: u32 = 1 << 13;
+const STRIPNA: u32 = 1 << 14;
 const DECOMPOSE_FIRST: u32 = 1 << 15;
 
 const INVALID_UTF8: isize = -3;
@@ -238,4 +241,31 @@ fn one_character() {
     assert_eq!(parts(0x1f1e8, CHARBOUND, 2, &mut state), (2, vec![-1, 0x1f1e8]));
     assert_eq!(parts(0x1f1e6, CHARBOUND, 2, &mut state), (1, vec![0x1f1e6, 0]));
     assert_eq!(parts(0x1f1e9, CHARBOUND, 2, &mut state), (2, vec![-1, 0x1f1e9]));
+}
+
+/// `utf8proc_decompose_char` has a shorter way for characters that stay as they are. It has to agree with `utf8proc_decompose`.
+#[test]
+fn one_character_like_a_text() {
+    let step = if cfg!(miri) { 0x4b57 } else { 1 };
+    for options in 0..1u32 << 7 {
+        // COMPAT, the forms, IGNORE, CASEFOLD, LUMP, and DECOMPOSE_FIRST or STRIPNA
+        let has = |bit: u32, option: u32| if options >> bit & 1 == 1 { option } else { 0 };
+        let mut bits = has(0, COMPAT) | has(1, DECOMPOSE) | has(2, IGNORE) | has(3, CASEFOLD) | has(4, LUMP) | has(5, DECOMPOSE_FIRST) | has(6, STRIPNA);
+        if bits & DECOMPOSE != 0 && bits & LUMP != 0 {
+            bits |= STRIPMARK;
+        }
+        // All characters that decompose or fold are below U+30000.
+        for code in (0..0x30000).step_by(step).filter(|&code| utf8proc_codepoint_valid(code)) {
+            let mut text = [0; 4];
+            let (mut one, mut all) = ([0; 24], [0; 24]);
+            let (count, expected) = unsafe {
+                let length = utf8proc_encode_char(code, text.as_mut_ptr());
+                (
+                    utf8proc_decompose_char(code, one.as_mut_ptr(), 24, bits, ptr::null_mut()),
+                    utf8proc_decompose(text.as_ptr(), length, all.as_mut_ptr(), 24, bits),
+                )
+            };
+            assert_eq!((count, one), (expected, all), "U+{code:04X}, options {bits:#x}");
+        }
+    }
 }

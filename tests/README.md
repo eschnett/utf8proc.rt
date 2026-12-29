@@ -52,7 +52,7 @@ Not covered by these tests: `utf8proc_map_custom`, the functions with a buffer t
     gcc -O2 -fPIC -shared -DUTF8PROC_EXPORTS C/utf8proc/utf8proc.c -o C/libutf8proc.so
     OUT/side_by_side OUT/libutf8proc.so C/libutf8proc.so [SEED]
 
-    # Undefined behaviour, half a minute for each machine. It needs a nightly Rust with miri and rust-src.
+    # Undefined behaviour, a minute for each machine. It needs a nightly Rust with miri and rust-src.
     cd rust && cargo +nightly miri test -p c_api --test calls --target s390x-unknown-linux-gnu
 
 `rust/driver` is `rattle_driver` in Rust. It can be built for another machine and run in an emulator: give compare.py a script that starts it, such as `exec qemu-aarch64 driver`.

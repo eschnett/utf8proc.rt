@@ -4,18 +4,18 @@ Measured on 2026-12-28 on a shared server with an Intel Xeon Silver 4214R, with 
 
 ## Time of ours divided by that of C
 
-Texts of half a megabyte. `NFC, short` cuts them into pieces of about 16 bytes. All but `breaks` start from UTF-8, and the normalization forms go through `map`.
+Texts of half a megabyte. `NFC, short` cuts them into pieces of about 16 bytes. That column is from 2026-12-29, when lists got enough room for short texts in advance. The others didn't change beyond the noise. All but `breaks` start from UTF-8, and the normalization forms go through `map`.
 
 | Text | Decoding | NFC | NFC, short | NFD | NFKC_Casefold | Breaks |
 |---|---|---|---|---|---|---|
 | ASCII | 0.49 | < 0.01 | 0.03 | < 0.01 | < 0.01 | 0.24 |
-| Latin | 0.62 | 0.40 | 0.50 | 0.37 | 0.66 | 0.24 |
-| Greek and Cyrillic | 0.75 | 0.51 | 0.67 | 0.43 | 0.74 | 0.24 |
-| CJK | 0.46 | 0.41 | 0.64 | 0.33 | 0.66 | 0.26 |
-| Hangul | 0.57 | 0.56 | 0.70 | 0.49 | 1.01 | 0.18 |
-| Hindi | 0.70 | 0.57 | 0.73 | 0.48 | 0.89 | 0.18 |
-| Emoji | 0.87 | 0.51 | 0.84 | 0.45 | 0.85 | 0.18 |
-| Random code points | 0.54 | 0.41 | 0.63 | 0.31 | 0.87 | 0.25 |
+| Latin | 0.62 | 0.40 | 0.43 | 0.37 | 0.66 | 0.24 |
+| Greek and Cyrillic | 0.75 | 0.51 | 0.51 | 0.43 | 0.74 | 0.24 |
+| CJK | 0.46 | 0.41 | 0.50 | 0.33 | 0.66 | 0.26 |
+| Hangul | 0.57 | 0.56 | 0.53 | 0.49 | 1.01 | 0.18 |
+| Hindi | 0.70 | 0.57 | 0.60 | 0.48 | 0.89 | 0.18 |
+| Emoji | 0.87 | 0.51 | 0.68 | 0.45 | 0.85 | 0.18 |
+| Random code points | 0.54 | 0.41 | 0.56 | 0.31 | 0.87 | 0.25 |
 
 Two whole runs differ by 1.5% in the median, and by up to 11%.
 
