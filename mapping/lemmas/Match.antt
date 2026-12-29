@@ -3,14 +3,11 @@ from Prim.Native.Nat use ℕ
 from Rattle.mapping.specs use Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, IsStart, Splits, clean, converted, fold_all, has_form
 from Rattle.mapping.types use options-Form as Form, options-Options as Options
 from Rattle.normalization.specs use Composes, IsDecomposed
+from Rattle.normalization.specs.Standard use AreEquivalent
 from Rattle.normalization.specs.Lemmas.Twice use one_composition, one_decomposed, one_decomposition, one_order
 from std.Bool use Bool, cond, false, true, ◌&&◌
 from std.List use List, []
 from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
-
--- D70: "Two character sequences are said to be canonical equivalents if their full canonical decompositions are identical."
-abbrev pub AreEquivalent : List ℕ → List ℕ → Type 0
-AreEquivalent a b = (full : List ℕ) × IsDecomposed false a full × IsDecomposed false b full
 
 one_split : (k t : Bool) (codes a b : List ℕ) → cond t (Decomposes k codes a) (a ≡ codes) → cond t (Decomposes k codes b) (b ≡ codes) → a ≡ b
 one_split k true codes a b one two = one_decomposition k codes a b one two

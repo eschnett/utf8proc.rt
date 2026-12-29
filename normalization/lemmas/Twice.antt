@@ -23,7 +23,7 @@ no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
 
 -- ---- Decomposition
 
-side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
+pub side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
 side_by_side k _ _ b y Decomposes.finished two = two
 side_by_side k _ _ b y (Decomposes.stays c codes result is one) two =
     Decomposes.stays c (codes ++ b) (result ++ y) is (side_by_side k codes result b y one two)
@@ -31,10 +31,10 @@ side_by_side k _ _ b y (Decomposes.maps c codes to result is one) two =
     Decomposes.maps c (codes ++ b) to (result ++ y) is
       (subst (λ l. Decomposes k l (result ++ y)) (joined to codes b) (side_by_side k (to ++ codes) result b y one two))
 
-none_some : (x : List ℕ) → none ≡ some x → ⊥
+pub none_some : (x : List ℕ) → none ≡ some x → ⊥
 none_some x e = grind
 
-same_some : (x y : List ℕ) → some x ≡ some y → x ≡ y
+pub same_some : (x y : List ℕ) → some x ≡ some y → x ≡ y
 same_some x y e = grind
 
 -- There is only one full decomposition.
@@ -94,16 +94,16 @@ abbrev goes_behind : ℕ → ℕ → Bool
 goes_behind c d = ltb 0 (combining_class d) && ltb (combining_class d) (combining_class c)
 
 -- Puts a character into an ordered text that it is before.
-abbrev insert : ℕ → List ℕ → List ℕ
+abbrev pub insert : ℕ → List ℕ → List ℕ
 insert c [] = c ∷ []
 insert c (d ∷ codes) = cond (goes_behind c d) (d ∷ insert c codes) (c ∷ d ∷ codes)
 
-abbrev sorted : List ℕ → List ℕ
+abbrev pub sorted : List ℕ → List ℕ
 sorted [] = []
 sorted (c ∷ codes) = insert c (sorted codes)
 
 -- Inserting a reorderable pair gives the same in either order.
-swaps : (a b : ℕ) (codes : List ℕ) → IsReorderable a b → insert a (insert b codes) ≡ insert b (insert a codes)
+pub swaps : (a b : ℕ) (codes : List ℕ) → IsReorderable a b → insert a (insert b codes) ≡ insert b (insert a codes)
 swaps a b [] pair =
     let yes_ : goes_behind a b ≡ true = grind_qf only (pair) in
     let no_ : goes_behind b a ≡ false = grind_qf only (pair) in
@@ -133,12 +133,12 @@ exchanged_sorted : (before after : List ℕ) (a b : ℕ) → IsReorderable a b �
 exchanged_sorted [] after a b pair = swaps a b (sorted after) pair
 exchanged_sorted (c ∷ before) after a b pair = ap (insert c) (exchanged_sorted before after a b pair)
 
-reordered_sorted : (a b : List ℕ) → Reorders a b → sorted a ≡ sorted b
+pub reordered_sorted : (a b : List ℕ) → Reorders a b → sorted a ≡ sorted b
 reordered_sorted a b (Reorders.same codes) = refl
 reordered_sorted a b (Reorders.exchange before x y after result pair more) =
     exchanged_sorted before after x y pair ∙ reordered_sorted _ b more
 
-ordered_sorted : (codes : List ℕ) → IsOrdered codes → sorted codes ≡ codes
+pub ordered_sorted : (codes : List ℕ) → IsOrdered codes → sorted codes ≡ codes
 ordered_sorted [] h = refl
 ordered_sorted (a ∷ []) h = refl
 ordered_sorted (a ∷ b ∷ codes) h =
@@ -168,14 +168,14 @@ decomposed_twice k codes result (full, d, o) =
 -- ---- Undoing a composition
 
 -- The full decomposition of a text is made of those of its parts.
-record Apart (k : Bool) (a b y : List ℕ) : Type 0 where
-  left : List ℕ
-  right : List ℕ
-  is : y ≡ left ++ right
-  one : Decomposes k a left
-  two : Decomposes k b right
+pub record Apart (k : Bool) (a b y : List ℕ) : Type 0 where
+  pub left : List ℕ
+  pub right : List ℕ
+  pub is : y ≡ left ++ right
+  pub one : Decomposes k a left
+  pub two : Decomposes k b right
 
-apart : (k : Bool) (codes y : List ℕ) → Decomposes k codes y → (a b : List ℕ) → codes ≡ a ++ b → Apart k a b y
+pub apart : (k : Bool) (codes y : List ℕ) → Decomposes k codes y → (a b : List ℕ) → codes ≡ a ++ b → Apart k a b y
 apart k codes y whole [] b e =
     record { left = []; right = y; is = refl; one = Decomposes.finished; two = subst (λ l. Decomposes k l y) e whole }
 apart k _ _ Decomposes.finished (x ∷ a) b e = grind

@@ -1,0 +1,241 @@
+-- Canonically equivalent texts have the same normalization forms, those for compatibility too.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.composition.specs.Lemmas.Unique use is_starter
+from Rattle.decomposition.specs use Decomposes, if_any, is_syllable, jamo, mapped
+from Rattle.normalization.specs use Composes, HasOrder, IsComposed, IsDecomposed, IsReorderable, Reorders
+from Rattle.normalization.specs.Lemmas.Twice use
+    Apart, apart, insert, none_some, one_composition, one_decomposition, ordered_sorted, reordered_sorted, same_some, side_by_side, sorted, swaps
+from Rattle.normalization.specs.Standard use AreEquivalent, EquivalentHaveSameForms
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.composition.specs use IsComposite, syllable_parts
+from Rattle.unicode.specs.Properties use assigned, combining_class, data_field_of, has_compatibility_mapping, mapping
+from Rattle.unicode.specs.Read use Row, after, at, decimal, has, hexes
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- A mark maps only to marks of its own class.
+
+abbrev AllOf : ℕ → List ℕ → Type 0
+AllOf n [] = Unit {0}
+AllOf n (c ∷ codes) = (combining_class c ≡ n) × AllOf n codes
+
+abbrev all_of : ℕ → List ℕ → Bool
+all_of n [] = true
+all_of n (c ∷ codes) = eqb (combining_class c) n && all_of n codes
+
+all_sound : (n : ℕ) (codes : List ℕ) → all_of n codes ≡ true → AllOf n codes
+all_sound n [] is = tt
+all_sound n (c ∷ codes) is = (grind_qf only (is), all_sound n codes (grind_qf only (is)))
+
+abbrev target : Option String → List ℕ
+target o = cond (has "<" (data_field_of 5 o)) (hexes (after "> " (data_field_of 5 o))) (hexes (data_field_of 5 o))
+
+abbrev class_in : Option String → ℕ
+class_in o = decimal (data_field_of 3 o)
+
+abbrev keeps_class : Option String → Bool
+keeps_class o = cond (eqb (class_in o) 0) true (all_of (class_in o) (target o))
+
+abbrev every : (Option String → Bool) → List Row → Bool
+every test [] = test none
+every test ((first, last, line) ∷ more) = test (some line) && every test more
+
+every_at : (test : Option String → Bool) (rows : List Row) → every test rows ≡ true → (c : ℕ) → test (at rows c) ≡ true
+every_at test [] all c = all
+every_at test ((first, last, line) ∷ more) all c =
+    by_row (leb first c && leb c last) (grind_qf only (all)) (every_at test more (grind_qf only (all)) c)
+  where
+    by_row : (b : Bool) → test (some line) ≡ true → test (at more c) ≡ true → test (cond b (some line) (at more c)) ≡ true
+    by_row true x y = x
+    by_row false x y = y
+
+classes_kept : every keeps_class assigned ≡ true
+unfolding combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+classes_kept = refl
+
+if_any_is : (codes to : List ℕ) → if_any codes ≡ some to → codes ≡ to
+if_any_is [] to e = grind
+if_any_is (c ∷ codes) to e = grind
+
+mark_mapping : (c : ℕ) → 0 < combining_class c → AllOf (combining_class c) (mapping c)
+unfolding mapping has_compatibility_mapping combining_class
+mark_mapping c some_ = by_class (eqb (class_in (at assigned c)) 0) refl (every_at keeps_class assigned classes_kept c)
+  where
+    by_class : (t : Bool) → eqb (class_in (at assigned c)) 0 ≡ t → cond t true (all_of (class_in (at assigned c)) (target (at assigned c))) ≡ true
+        → AllOf (class_in (at assigned c)) (target (at assigned c))
+    by_class true is ok = absurd (grind_qf only (is, some_))
+    by_class false is ok = all_sound (class_in (at assigned c)) (target (at assigned c)) ok
+
+mark_maps : (k : Bool) (c : ℕ) (to : List ℕ) → mapped k c ≡ some to → 0 < combining_class c → AllOf (combining_class c) to
+unfolding mapped
+mark_maps k c to is some_ = by_kind (is_syllable c) (has_compatibility_mapping c && not k) refl is
+  where
+    by_kind : (s n : Bool) → is_syllable c ≡ s → cond s (some (jamo c)) (cond n none (if_any (mapping c))) ≡ some to → AllOf (combining_class c) to
+    by_kind true n kind e =
+      let starts = is_starter c (syllable_parts c).0 (syllable_parts c).1 (inl (kind, refl)) in absurd (omega (starts, some_))
+    by_kind false true kind e = absurd (none_some to e)
+    by_kind false false kind e = subst (AllOf (combining_class c)) (if_any_is (mapping c) to e) (mark_mapping c some_)
+
+both_of : (n : ℕ) (a b : List ℕ) → AllOf n a → AllOf n b → AllOf n (a ++ b)
+both_of n [] b _ all = all
+both_of n (c ∷ a) b (one, more) all = (one, both_of n a b more all)
+
+-- So do its full decompositions.
+marks_split : (k : Bool) (n : ℕ) (codes result : List ℕ) → Decomposes k codes result → 0 < n → AllOf n codes → AllOf n result
+marks_split k n _ _ Decomposes.finished some_ all = tt
+marks_split k n _ _ (Decomposes.stays c codes result is more) some_ (one, all) = (one, marks_split k n codes result more some_ all)
+marks_split k n _ _ (Decomposes.maps c codes to result is more) some_ (one, all) =
+    let these : AllOf n to = subst (λ m. AllOf m to) one (mark_maps k c to is (omega (some_, one))) in
+    marks_split k n (to ++ codes) result more some_ (both_of n to codes these all)
+
+-- ---- Blocks of marks change places like single ones.
+
+abbrev inserts : List ℕ → List ℕ → List ℕ
+inserts [] codes = codes
+inserts (c ∷ marks) codes = insert c (inserts marks codes)
+
+sorted_after : (a b : List ℕ) → sorted (a ++ b) ≡ inserts a (sorted b)
+sorted_after [] b = refl
+sorted_after (c ∷ a) b = ap (insert c) (sorted_after a b)
+
+one_past : (m n c : ℕ) (marks codes : List ℕ) → combining_class c ≡ m → AllOf n marks → n < m → 0 < n
+    → insert c (inserts marks codes) ≡ inserts marks (insert c codes)
+one_past m n c [] codes is all less some_ = refl
+one_past m n c (d ∷ marks) codes is (one, all) less some_ =
+    swaps c d (inserts marks codes) (omega (is, one, less), omega (one, some_)) ∙ ap (insert d) (one_past m n c marks codes is all less some_)
+
+block_past : (m n : ℕ) (a b codes : List ℕ) → AllOf m a → AllOf n b → n < m → 0 < n → inserts a (inserts b codes) ≡ inserts b (inserts a codes)
+block_past m n [] b codes all all' less some_ = refl
+block_past m n (c ∷ a) b codes (one, all) all' less some_ =
+    ap (insert c) (block_past m n a b codes all all' less some_) ∙ one_past m n c b (inserts a codes) one all' less some_
+
+-- ---- Decomposing a text that was decomposed canonically, or reordered
+
+further : (k : Bool) (c : ℕ) (to : List ℕ) → mapped false c ≡ some to → mapped k c ≡ some to
+unfolding mapped
+further false c to is = is
+further true c to is = by_kind (is_syllable c) (has_compatibility_mapping c) is
+  where
+    by_kind : (s n : Bool) → cond s (some (jamo c)) (cond (n && true) none (if_any (mapping c))) ≡ some to
+        → cond s (some (jamo c)) (cond (n && false) none (if_any (mapping c))) ≡ some to
+    by_kind true n e = e
+    by_kind false true e = absurd (none_some to e)
+    by_kind false false e = e
+
+inside : (k : Bool) (c : ℕ) (codes to result : List ℕ) → mapped k c ≡ some to → Decomposes k (c ∷ codes) result → Decomposes k (to ++ codes) result
+inside k c codes to _ is (Decomposes.stays c' codes' result' none_ more) = absurd (none_some to (sym none_ ∙ is))
+inside k c codes to result is (Decomposes.maps c' codes' to' result' is' more) =
+    subst (λ t. Decomposes k (t ++ codes) result) (same_some to' to (sym is' ∙ is)) more
+
+-- A canonical decomposition doesn't take anything away from the other.
+refined : (k : Bool) (codes full result : List ℕ) → Decomposes false codes full → Decomposes k codes result → Decomposes k full result
+refined k _ _ result Decomposes.finished whole = whole
+refined k _ _ result (Decomposes.stays c codes full is more) whole =
+    let r = apart k (c ∷ codes) result whole (c ∷ []) codes refl in
+    subst (Decomposes k (c ∷ full)) (sym r.is) (side_by_side k (c ∷ []) r.left full r.right r.one (refined k codes full r.right more r.two))
+refined k _ _ result (Decomposes.maps c codes to full is more) whole =
+    refined k (to ++ codes) full result more (inside k c codes to result (further k c to is) whole)
+
+record Moved (k : Bool) (codes full : List ℕ) : Type 0 where
+  other : List ℕ
+  splits : Decomposes k codes other
+  same_order : sorted full ≡ sorted other
+
+exchanged : (k : Bool) (before : List ℕ) (a b : ℕ) (after full : List ℕ) → IsReorderable a b → Decomposes k (before ++ (a ∷ b ∷ after)) full
+    → Moved k (before ++ (b ∷ a ∷ after)) full
+exchanged k before a b after full (less, some_) whole =
+    let r = apart k (before ++ (a ∷ b ∷ after)) full whole before (a ∷ b ∷ after) refl in
+    let ra = apart k (a ∷ b ∷ after) r.right r.two (a ∷ []) (b ∷ after) refl in
+    let rb = apart k (b ∷ after) ra.right ra.two (b ∷ []) after refl in
+    let x = r.left in
+    let y = ra.left in
+    let z = rb.left in
+    let w = rb.right in
+    let ys : AllOf (combining_class a) y = marks_split k (combining_class a) (a ∷ []) y ra.one (omega (less, some_)) (refl, tt) in
+    let zs : AllOf (combining_class b) z = marks_split k (combining_class b) (b ∷ []) z rb.one some_ (refl, tt) in
+    let parts : full ≡ x ++ (y ++ (z ++ w)) = r.is ∙ ap (λ l. x ++ l) (ra.is ∙ ap (λ l. y ++ l) rb.is) in
+    let turned : sorted (y ++ (z ++ w)) ≡ sorted (z ++ (y ++ w)) =
+      sorted_after y (z ++ w) ∙ ap (inserts y) (sorted_after z w)
+        ∙ block_past (combining_class a) (combining_class b) y z (sorted w) ys zs less some_
+        ∙ sym (sorted_after z (y ++ w) ∙ ap (inserts z) (sorted_after y w)) in
+    record {
+      other = x ++ (z ++ (y ++ w));
+      splits = side_by_side k before x (b ∷ a ∷ after) (z ++ (y ++ w)) r.one
+        (side_by_side k (b ∷ []) z (a ∷ after) (y ++ w) rb.one (side_by_side k (a ∷ []) y after w ra.one rb.two));
+      same_order = ap sorted parts ∙ sorted_after x (y ++ (z ++ w)) ∙ ap (inserts x) turned ∙ sym (sorted_after x (z ++ (y ++ w)))
+    }
+
+moved : (k : Bool) (codes others full : List ℕ) → Reorders codes others → Decomposes k codes full → Moved k others full
+moved k _ _ full (Reorders.same codes) whole = record { other = full; splits = whole; same_order = refl }
+moved k _ _ full (Reorders.exchange before a b after result pair more) whole =
+    let one = exchanged k before a b after full pair whole in
+    let two = moved k (before ++ (b ∷ a ∷ after)) result one.other more one.splits in
+    record { other = two.other; splits = two.splits; same_order = one.same_order ∙ two.same_order }
+
+-- ---- The theorem
+
+in_order : (codes result : List ℕ) → HasOrder codes result → result ≡ sorted codes
+in_order codes result (reorders, ordered) = sym (ordered_sorted result ordered) ∙ sym (reordered_sorted codes result reorders)
+
+same_decomposed : (k : Bool) (codes others a b : List ℕ) → AreEquivalent codes others → IsDecomposed k codes a → IsDecomposed k others b → a ≡ b
+same_decomposed k codes others a b (full, (one, d, o), (two, d', o')) (x, dx, ox) (y, dy, oy) =
+    let left = moved k one full x o.0 (refined k codes one x d dx) in
+    let right = moved k two full y o'.0 (refined k others two y d' dy) in
+    in_order x a ox ∙ left.same_order ∙ ap sorted (one_decomposition k full left.other right.other left.splits right.splits)
+      ∙ sym right.same_order ∙ sym (in_order y b oy)
+
+pub equivalent_have_same_forms : EquivalentHaveSameForms
+equivalent_have_same_forms k codes others a b same_text =
+    (same_decomposed k codes others a b same_text,
+      λ one two.
+        let (d, is, composes) = one in
+        let (d', is', composes') = two in
+        one_composition d [] a b composes
+          (subst (λ v. Composes [] v b) (same_decomposed k others codes d' d (same_text.0, same_text.2, same_text.1) is' is) composes'))

@@ -99,8 +99,9 @@ IsRound o codes result = (split : List ℕ) × Splits o (cond o.fold (fold_all c
 -- With both, it takes two rounds, since a decomposition can have characters that fold. A third round would change nothing. With
 -- `compatibly` and `ignore` the steps are those of toNFKC_Casefold (R5), by a comparison for every character and not by a proof.
 --
--- D145 to D147, which define when texts match without regard to case, decompose the text before all of this. `decompose_first` does
--- that. It matters only for texts with U+0345, or with a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are
+-- D145 and D147, which define when texts match without regard to case, decompose the text before all of this. `decompose_first` does
+-- that. (D146 also puts the marks in order between the rounds, which these steps don't. The results differ if a mark follows U+037A.)
+-- It matters only for texts with U+0345, or with a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are
 -- canonically equivalent, but have different results without it, as in utf8proc.
 abbrev pub IsReplaced : Options → List ℕ → List ℕ → Type 0
 IsReplaced o codes result =

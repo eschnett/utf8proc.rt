@@ -111,7 +111,7 @@ That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Cas
 
 A reviewer who hadn't written the specs compared all of them with the standard, and found no wrong rule. It found that the contract of `finish` allowed a result that isn't well-formed, which the code never gave. The contract excludes that now. It also found a false statement about the standard's caseless match and several loose comments, which are corrected.
 
-**Added later:** the option `decompose_first`, for the caseless match of the standard. `mapping/lemmas/Match.antt` proves that `map` has only one result, and that with this option canonically equivalent texts have the same one, whatever the other options are.
+**Added later:** the option `decompose_first`, for the standard's caseless matches D145 and D147. `mapping/lemmas/Match.antt` proves that `map` has only one result, and that with this option canonically equivalent texts have the same one, whatever the other options are.
 
 ## What isn't proved
 
