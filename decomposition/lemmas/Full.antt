@@ -1,8 +1,8 @@
 -- The entries' decompositions are full decompositions, by induction on how deep the mappings nest.
 from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
-from Rattle.decomposition.crate.proofs.Entries use Entry, Tree, find
-from Rattle.decomposition.crate.proofs.Rows use Matches, all_full, full_by, good, is_empty, rank_by, same_list, same_list_sound, simpler
-from Rattle.decomposition.crate.proofs.Steps use
+from Rattle.decomposition.specs.Lemmas.Entries use Entry, Tree, find
+from Rattle.decomposition.specs.Lemmas.Rows use Matches, all_full, full_by, good, is_empty, rank_by, same_list, same_list_sound, simpler
+from Rattle.decomposition.specs.Lemmas.Steps use
     Step, joined, mapped_by, mapped_syllable, one_maps, one_stays, step_of, taken
 from Rattle.decomposition.specs use Decomposes, finished, is_syllable, jamo, mapped
 from Rattle.unicode.specs.Properties use assigned

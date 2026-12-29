@@ -2,8 +2,8 @@
 -- entry's decompositions are those of the characters that it maps to, one after another.
 from Prim.Native.Nat use ℕ, suc, zero, ◌≤◌, ◌<◌
 from Prim.Native.String use String
-from Rattle.decomposition.crate.proofs.Entries use Entry, Tree, at_code, find
-from Rattle.decomposition.crate.proofs.Steps use Step, step_of
+from Rattle.decomposition.specs.Lemmas.Entries use Entry, Tree, at_code, find
+from Rattle.decomposition.specs.Lemmas.Steps use Step, step_of
 from Rattle.decomposition.specs use is_syllable
 from Rattle.unicode.specs.Read use Row, at
 from native.Bool use eqb, leb, ltb

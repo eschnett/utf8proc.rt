@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes decomposition/src/tables.rt and decomposition/proofs/AllEntries.antt from the Unicode files. It isn't trusted: proofs compare both with the files' text.
+"""Makes decomposition/src/tables.rt and decomposition/lemmas/AllEntries.antt from the Unicode files. It isn't trusted: proofs compare both with the files' text.
 
 UNITS has the full decompositions, one code point in the low 21 bits of each unit. The first unit of an entry also has the
 length of the canonical decomposition (bits 21 to 23, 0 if it is the character itself) and that of the compatibility one,
@@ -75,11 +75,11 @@ def main():
     with open(os.path.join(ROOT, 'decomposition/src/tables.rt'), 'w') as out:
         out.write('\n'.join(parts))
     codes = lambda some: ''.join(f'{x:#x} ∷ ' for x in some) + '[]'
-    with open(os.path.join(ROOT, 'decomposition/proofs/AllEntries.antt'), 'w') as out:
+    with open(os.path.join(ROOT, 'decomposition/lemmas/AllEntries.antt'), 'w') as out:
         out.write('-- The characters with a mapping, made by tools/make_decomposition.py. Proofs check them.\n'
                   '-- The numbers are the code point, how deep its mappings nest, and the place in `UNITS`. Then come the full canonical\n'
                   '-- decomposition, or nothing if it is the character itself, and the compatibility one, or nothing if it is the same.\n'
-                  'from Rattle.decomposition.crate.proofs.Entries use Entry\nfrom std.List use List, [], ◌∷◌\n\n'
+                  'from Rattle.decomposition.specs.Lemmas.Entries use Entry\nfrom std.List use List, [], ◌∷◌\n\n'
                   'unfoldable pub all_entries : List Entry\nall_entries =\n')
         for code, depth, at, own, more in listed:
             out.write(f'    ({code:#x}, {depth}, {at}, {codes(own)}, {codes(more)}) ∷\n')

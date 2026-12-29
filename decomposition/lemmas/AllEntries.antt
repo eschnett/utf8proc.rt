@@ -1,7 +1,7 @@
 -- The characters with a mapping, made by tools/make_decomposition.py. Proofs check them.
 -- The numbers are the code point, how deep its mappings nest, and the place in `UNITS`. Then come the full canonical
 -- decomposition, or nothing if it is the character itself, and the compatibility one, or nothing if it is the same.
-from Rattle.decomposition.crate.proofs.Entries use Entry
+from Rattle.decomposition.specs.Lemmas.Entries use Entry
 from std.List use List, [], ◌∷◌
 
 unfoldable pub all_entries : List Entry
