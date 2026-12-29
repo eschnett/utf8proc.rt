@@ -44,9 +44,10 @@ Each of these folders has a program in Rattle, and most have the same in C besid
 
 | Folder | What it does |
 |---|---|
-| `dump/`, `lookup_speed/` | Compares the properties of all code points with the C library, and times lookups |
+| `dump/`, `lookup_speed/` | Compares the properties of all code points with the C library and with the Unicode files, and times lookups |
 | `utf8_speed/` | Compares decoding and encoding by checksums, and times them |
 | `breaks_speed/` | Times grapheme breaks |
 | `decompose_dump/`, `decompose_speed/` | Compares the decomposition of all code points with a model, and times it |
+| `fold_dump/`, `fold_speed/` | Compares the case folding of all code points with CaseFolding.txt and with the C library, and times it |
 | `order_test/` | Compares the canonical ordering with its definition, and times long runs of marks |
 | `normalize_test/` | Runs NormalizationTest.txt, compares random texts with the C library, and times all four forms |
