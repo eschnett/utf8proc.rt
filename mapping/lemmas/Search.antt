@@ -1,0 +1,188 @@
+-- A search tree over the rows of a file. It finds what `at` finds, in a few steps.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.unicode.specs.Read use Row, at
+from native.Bool use leb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub data Tree : Type 0 where
+  leaf : Tree
+  node : Tree → Row → Tree → Tree
+
+abbrev pub find : Tree → ℕ → Option String
+find leaf c = none
+find (node left (first, last, line) right) c = cond (ltb c first) (find left c) (cond (leb c last) (some line) (find right c))
+
+abbrev flatten : Tree → List Row
+flatten leaf = []
+flatten (node left r right) = flatten left ++ (r ∷ flatten right)
+
+-- ---- Building a tree of depth `n` from the start of a list
+
+abbrev close : Tree → Row → Tree × List Row → Tree × List Row
+close left r (right, rest) = (node left r right, rest)
+
+abbrev grow : (List Row → Tree × List Row) → Tree × List Row → Tree × List Row
+grow build (left, []) = (left, [])
+grow build (left, r ∷ rest) = close left r (build rest)
+
+abbrev pub build : ℕ → List Row → Tree × List Row
+build zero rows = (leaf, rows)
+build (suc n) rows = grow (build n) (build n rows)
+
+abbrev all_of : Tree × List Row → List Row
+all_of (t, rest) = flatten t ++ rest
+
+append_assoc : (a b c : List Row) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+append_assoc [] b c = refl
+append_assoc (x ∷ a) b c = ap (λ l. x ∷ l) (append_assoc a b c)
+
+append_nil : (a : List Row) → a ++ [] ≡ a
+append_nil [] = refl
+append_nil (x ∷ a) = ap (λ l. x ∷ l) (append_nil a)
+
+close_all : (left : Tree) (r : Row) (p : Tree × List Row) → all_of (close left r p) ≡ flatten left ++ (r ∷ all_of p)
+close_all left r (right, rest) = append_assoc (flatten left) (r ∷ flatten right) rest
+
+grow_all : (f : List Row → Tree × List Row) → ((rows : List Row) → all_of (f rows) ≡ rows) → (p : Tree × List Row) → all_of (grow f p) ≡ all_of p
+grow_all f keeps (left, []) = refl
+grow_all f keeps (left, r ∷ rest) = close_all left r (f rest) ∙ ap (λ l. flatten left ++ (r ∷ l)) (keeps rest)
+
+-- Nothing is lost.
+build_all : (n : ℕ) (rows : List Row) → all_of (build n rows) ≡ rows
+build_all zero rows = refl
+build_all (suc n) rows = grow_all (build n) (build_all n) (build n rows) ∙ build_all n rows
+
+-- ---- Rows that ascend and don't overlap
+
+abbrev pub ascends : ℕ → List Row → Bool
+ascends low [] = true
+ascends low ((first, last, line) ∷ more) = leb low first && leb first last && ascends (suc last) more
+
+abbrev under : ℕ → List Row → Bool
+under high [] = true
+under high ((first, last, line) ∷ more) = ltb last high && under high more
+
+nothing_before : (low : ℕ) (rows : List Row) → ascends low rows ≡ true → (c : ℕ) → c < low → at rows c ≡ none
+nothing_before low [] up c less = refl
+nothing_before low ((first, last, line) ∷ more) up c less =
+    let parts : (low ≤ first) × (first ≤ last) × (ascends (suc last) more ≡ true) = grind_qf only (up) in
+    let out : (leb first c && leb c last) ≡ false = grind_qf only (parts.0, less) in
+    ap (λ b. cond b (some line) (at more c)) out ∙ nothing_before (suc last) more parts.2 c (omega (parts.0, parts.1, less))
+
+nothing_after : (high : ℕ) (rows : List Row) → under high rows ≡ true → (c : ℕ) → high ≤ c → at rows c ≡ none
+nothing_after high [] all c more = refl
+nothing_after high ((first, last, line) ∷ rows) all c more =
+    let parts : (last < high) × (under high rows ≡ true) = grind_qf only (all) in
+    let out : (leb first c && leb c last) ≡ false = grind_qf only (parts.0, more) in
+    ap (λ b. cond b (some line) (at rows c)) out ∙ nothing_after high rows parts.1 c more
+
+at_left : (a b : List Row) (c : ℕ) → at b c ≡ none → at (a ++ b) c ≡ at a c
+at_left [] b c no_ = no_
+at_left ((first, last, line) ∷ a) b c no_ = ap (cond (leb first c && leb c last) (some line)) (at_left a b c no_)
+
+at_right : (a b : List Row) (c : ℕ) → at a c ≡ none → at (a ++ b) c ≡ at b c
+at_right [] b c no_ = refl
+at_right ((first, last, line) ∷ a) b c no_ = by_row (leb first c && leb c last) no_ (at_right a b c)
+  where
+    by_row : (t : Bool) → cond t (some line) (at a c) ≡ none → (at a c ≡ none → at (a ++ b) c ≡ at b c)
+        → cond t (some line) (at (a ++ b) c) ≡ at b c
+    by_row true e rest = grind
+    by_row false e rest = rest e
+
+abbrev Parts : (low : ℕ) (a : List Row) (first last : ℕ) (b : List Row) → Type 0
+Parts low a first last b =
+    (ascends low a ≡ true) × (under first a ≡ true) × (low ≤ first) × (first ≤ last) × (ascends (suc last) b ≡ true)
+
+parts_of : (low : ℕ) (a : List Row) (first last : ℕ) (line : String) (b : List Row) → ascends low (a ++ ((first, last, line) ∷ b)) ≡ true
+    → Parts low a first last b
+parts_of low [] first last line b up = (refl, refl, grind_qf only (up), grind_qf only (up), grind_qf only (up))
+parts_of low ((first', last', line') ∷ a) first last line b up =
+    let here : (low ≤ first') × (first' ≤ last') × (ascends (suc last') (a ++ ((first, last, line) ∷ b)) ≡ true) = grind_qf only (up) in
+    let rest = parts_of (suc last') a first last line b here.2 in
+    (grind_qf only (here.0, here.1, rest.0), grind_qf only (rest.1, rest.2), omega (here.0, here.1, rest.2), rest.3, rest.4)
+
+find_at : (low : ℕ) (t : Tree) → ascends low (flatten t) ≡ true → (c : ℕ) → at (flatten t) c ≡ find t c
+find_at low leaf up c = refl
+find_at low (node left (first, last, line) right) up c =
+    let parts = parts_of low (flatten left) first last line (flatten right) up in
+    let one = find_at low left parts.0 c in
+    let two = find_at (suc last) right parts.4 c in
+    let side : (c < first) ⊎ (first ≤ c) = omega in
+    elim side [
+      | inl less ↦
+        let yes_ : ltb c first ≡ true = grind_qf only (less) in
+        let out : (leb first c && leb c last) ≡ false = grind_qf only (less) in
+        let later : at ((first, last, line) ∷ flatten right) c ≡ none =
+          ap (λ b. cond b (some line) (at (flatten right) c)) out
+          ∙ nothing_before (suc last) (flatten right) parts.4 c (omega (less, parts.3)) in
+        at_left (flatten left) ((first, last, line) ∷ flatten right) c later ∙ one
+        ∙ sym (ap (λ b. cond b (find left c) (cond (leb c last) (some line) (find right c))) yes_)
+      | inr more ↦
+        let no_ : ltb c first ≡ false = grind_qf only (more) in
+        let same_ : (leb first c && leb c last) ≡ leb c last = grind_qf only (more) in
+        at_right (flatten left) ((first, last, line) ∷ flatten right) c (nothing_after first (flatten left) parts.1 c more)
+        ∙ ap (λ b. cond b (some line) (at (flatten right) c)) same_ ∙ ap (cond (leb c last) (some line)) two
+        ∙ sym (ap (λ b. cond b (find left c) (cond (leb c last) (some line) (find right c))) no_)
+    ]
+
+-- ---- What the computations have to show
+
+abbrev is_empty : List Row → Bool
+is_empty [] = true
+is_empty (r ∷ rows) = false
+
+-- The rows ascend, and a tree of depth `n` has them all.
+abbrev pub fits : ℕ → List Row → Bool
+fits n rows = ascends 0 rows && is_empty (build n rows).1
+
+pub found : (n : ℕ) (rows : List Row) → fits n rows ≡ true → (c : ℕ) → at rows c ≡ find (build n rows).0 c
+found n rows fit c =
+    let up : ascends 0 rows ≡ true = both_left (ascends 0 rows) (is_empty (build n rows).1) fit in
+    let done : is_empty (build n rows).1 ≡ true = both_right (ascends 0 rows) (is_empty (build n rows).1) fit in
+    let all : flatten (build n rows).0 ≡ rows = whole (build n rows) done ∙ build_all n rows in
+    ap (λ l. at l c) (sym all) ∙ find_at 0 (build n rows).0 (subst (λ l. ascends 0 l ≡ true) (sym all) up) c
+  where
+    both_left : (a b : Bool) → (a && b) ≡ true → a ≡ true
+    both_left a b h = grind_qf only (h)
+    both_right : (a b : Bool) → (a && b) ≡ true → b ≡ true
+    both_right a b h = grind_qf only (h)
+    whole : (p : Tree × List Row) → is_empty p.1 ≡ true → flatten p.0 ≡ all_of p
+    whole (t, []) e = sym (append_nil (flatten t))
+    whole (t, r ∷ rest) e = grind
+
+-- ---- A test for every code point that has a row
+
+-- The `n` numbers from `from` on
+abbrev pub all_from : ℕ → ℕ → (ℕ → Bool) → Bool
+all_from zero from test = true
+all_from (suc n) from test = test from && all_from n (suc from) test
+
+pub from_at : (n from : ℕ) (test : ℕ → Bool) → all_from n from test ≡ true → (c : ℕ) → from ≤ c → c < from + n → test c ≡ true
+from_at zero from test all c low high = absurd (omega (low, high))
+from_at (suc n) from test all c low high =
+    let side : (c ≡ from) ⊎ (suc from ≤ c) = omega (low) in
+    elim side [
+      | inl is ↦ ap test is ∙ grind_qf only (all)
+      | inr later ↦ from_at n (suc from) test (grind_qf only (all)) c later (omega (high))
+    ]
+
+abbrev pub every : (ℕ → Bool) → List Row → Bool
+every test [] = true
+every test ((first, last, line) ∷ rows) = all_from (suc last - first) first test && every test rows
+
+pub every_at : (test : ℕ → Bool) (rows : List Row) → every test rows ≡ true → (c : ℕ) (line : String) → at rows c ≡ some line → test c ≡ true
+every_at test [] all c line is = grind
+every_at test ((first, last, line') ∷ rows) all c line is =
+    by_row (leb first c && leb c last) refl is (every_at test rows (grind_qf only (all)) c line)
+  where
+    by_row : (t : Bool) → (leb first c && leb c last) ≡ t → cond t (some line') (at rows c) ≡ some line → (at rows c ≡ some line → test c ≡ true)
+        → test c ≡ true
+    by_row true inside e rest =
+      let range : (first ≤ c) × (c ≤ last) = grind_qf only (inside) in
+      from_at (suc last - first) first test (grind_qf only (all)) c range.0 (omega (range.0, range.1))
+    by_row false outside e rest = rest e

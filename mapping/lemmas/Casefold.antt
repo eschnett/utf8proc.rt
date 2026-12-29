@@ -1,0 +1,194 @@
+-- The theorems of mapping/specs/Standard.antt. Each step works on every character alone, up to the order of the marks. So what Checked.antt
+-- shows for each character holds for whole texts.
+from Prim.Native.Nat use ℕ
+from Rattle.casing.specs use case_fold
+from Rattle.decomposition.specs use mapped
+from Rattle.decomposition.specs.Lemmas.Table use all_is, all_of, full_of
+from Rattle.mapping.specs use
+    Decomposes, IsInForm, IsReplaced, IsRound, clean, clean_one, convert, converted, fold_all, has_form, is_kept, replaced
+from Rattle.mapping.specs.Lemmas.Checked use
+    IsStable, Settles, full_stays, nfkc_rounds, one_settles, round, two_settle, visible
+from Rattle.mapping.specs.Lemmas.Rounds use
+    All, AllStay, all_joined, clean_all, clean_same, decomposed_stay, is_quiet, joined, no_more, quiet_folds, quiet_stays, round_again, stay_decompose
+from Rattle.mapping.specs.Standard use
+    ForNfkcCasefold, GivesCanonicalCasefold, GivesIdentifierCasefold, GivesNfkcCasefold, IsNfkcCasefold, TwoRoundsAreEnough, nfkc_casefold_all
+from Rattle.mapping.types use options-Form as Form, options-Newlines as Newlines, options-Options as Options
+from Rattle.normalization.specs use HasOrder, IsDecomposed, Reorders
+from Rattle.normalization.specs.Lemmas.Twice use one_decomposition
+from Rattle.unicode.specs.Properties use is_default_ignorable, nfkc_casefold
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use none
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- The steps on two texts, one after the other
+
+fold_append : (a b : List ℕ) → fold_all (a ++ b) ≡ fold_all a ++ fold_all b
+fold_append [] b = refl
+fold_append (c ∷ a) b = ap (λ l. case_fold c ++ l) (fold_append a b) ∙ sym (joined (case_fold c) (fold_all a) (fold_all b))
+
+all_append : (k : Bool) (a b : List ℕ) → all_of k (a ++ b) ≡ all_of k a ++ all_of k b
+all_append k [] b = refl
+all_append k (c ∷ a) b = ap (λ l. full_of k c ++ l) (all_append k a b) ∙ sym (joined (full_of k c) (all_of k a) (all_of k b))
+
+visible_append : (a b : List ℕ) → visible (a ++ b) ≡ visible a ++ visible b
+visible_append [] b = refl
+visible_append (c ∷ a) b =
+    ap (λ l. cond (is_default_ignorable c) [] (c ∷ []) ++ l) (visible_append a b)
+    ∙ sym (joined (cond (is_default_ignorable c) [] (c ∷ [])) (visible a) (visible b))
+
+round_append : (a b : List ℕ) → round (a ++ b) ≡ round a ++ round b
+round_append a b =
+    ap (λ l. visible (all_of true l)) (fold_append a b) ∙ ap visible (all_append true (fold_all a) (fold_all b))
+    ∙ visible_append (all_of true (fold_all a)) (all_of true (fold_all b))
+
+-- ---- What a round gives
+
+round_is : (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (codes result : List ℕ) → IsRound o codes result
+    → result ≡ clean o (all_of o.compatibly (fold_all codes))
+round_is o fold form codes result (split, is, cleaned) =
+    let folded : cond o.fold (fold_all codes) codes ≡ fold_all codes = ap (λ t. cond t (fold_all codes) codes) fold in
+    let full : Decomposes o.compatibly (cond o.fold (fold_all codes) codes) split =
+      subst (λ t. cond t (Decomposes o.compatibly (cond o.fold (fold_all codes) codes) split) (split ≡ cond o.fold (fold_all codes) codes)) form is in
+    cleaned
+    ∙ ap (clean o) (one_decomposition o.compatibly (fold_all codes) split (all_of o.compatibly (fold_all codes))
+        (subst (λ l. Decomposes o.compatibly l split) folded full) (all_is o.compatibly (fold_all codes)))
+
+-- With `fold` and a form there are two rounds.
+two_rounds : (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (start result : List ℕ) → IsReplaced o start result
+    → (middle : List ℕ) × IsRound o (clean o start) middle × IsRound o middle result
+two_rounds o fold form start result is =
+    subst (λ t. cond t ((middle : List ℕ) × IsRound o (clean o start) middle × IsRound o middle result) (IsRound o (clean o start) result))
+      (ap (λ t. t && has_form o.form) fold ∙ form) is
+
+unconverted : (o : Options) → o.strip_controls ≡ false → o.newlines ≡ Newlines.Kept → (codes : List ℕ) → converted o codes ≡ codes
+unconverted o controls newlines codes =
+    ap (λ t. cond (t || cond (is_kept o.newlines) false true) (convert o codes) codes) controls
+    ∙ ap (λ n. cond (cond (is_kept n) false true) (convert o codes) codes) newlines
+
+-- ---- After two rounds nothing folds.
+
+all_hold : (P : ℕ → Type 0) → ((c : ℕ) → P c) → (codes : List ℕ) → All P codes
+all_hold P each [] = tt
+all_hold P each (c ∷ codes) = (each c, all_hold P each codes)
+
+-- What holds after folding and decomposing each character holds after folding and decomposing the text.
+all_folded : (k : Bool) (P : ℕ → Type 0) (codes : List ℕ) → All (λ c. All P (all_of k (case_fold c))) codes → All P (all_of k (fold_all codes))
+all_folded k P [] all = tt
+all_folded k P (c ∷ codes) (one, more) =
+    subst (All P) (sym (all_append k (case_fold c) (fold_all codes)))
+      (all_joined P (all_of k (case_fold c)) (all_of k (fold_all codes)) one (all_folded k P codes more))
+
+stable_folds : (codes : List ℕ) → All IsStable codes → fold_all codes ≡ codes
+stable_folds [] all = refl
+stable_folds (c ∷ codes) (one, more) = ap (λ l. l ++ fold_all codes) one ∙ ap (λ l. c ∷ l) (stable_folds codes more)
+
+quiet_settles : (k : Bool) (c : ℕ) → is_quiet c ≡ true → Settles k c
+quiet_settles k c quiet =
+    let folds : case_fold c ≡ c ∷ [] = quiet_folds c quiet in
+    let full : all_of k (c ∷ []) ≡ c ∷ [] = no_more (full_of k c) ∙ full_stays k c (quiet_stays k c quiet) in
+    subst (All IsStable) (sym (ap (all_of k) folds ∙ full)) (folds, tt)
+
+pub two_rounds_are_enough : TwoRoundsAreEnough
+two_rounds_are_enough o fold form codes middle result one two =
+    let k : Bool = o.compatibly in
+    let middle_settles : All (Settles k) middle =
+      subst (All (Settles k)) (sym (round_is o fold form codes middle one))
+        (clean_all (Settles k) (quiet_settles k) o (all_of k (fold_all codes))
+          (all_folded k (Settles k) codes (all_hold (λ c. All (Settles k) (all_of k (case_fold c))) (two_settle k) codes))) in
+    let result_stable : All IsStable result =
+      subst (All IsStable) (sym (round_is o fold form middle result two))
+        (clean_all IsStable quiet_folds o (all_of k (fold_all middle)) (all_folded k IsStable middle middle_settles)) in
+    round_again o middle result form fold two (stable_folds result result_stable)
+
+-- ---- NFKC_Casefold
+
+nfkc_all : (codes : List ℕ) → all_of false (nfkc_casefold_all codes) ≡ round (round (visible codes))
+nfkc_all [] = refl
+nfkc_all (c ∷ codes) =
+    all_append false (nfkc_casefold c) (nfkc_casefold_all codes)
+    ∙ ap (λ l. l ++ all_of false (nfkc_casefold_all codes)) (nfkc_rounds c)
+    ∙ ap (λ l. round (round (visible (c ∷ []))) ++ l) (nfkc_all codes)
+    ∙ sym (ap (λ l. round (round l)) (visible_append (c ∷ []) codes)
+        ∙ ap round (round_append (visible (c ∷ [])) (visible codes))
+        ∙ round_append (round (visible (c ∷ []))) (round (visible codes)))
+
+clean_visible : (o : Options) → ForNfkcCasefold o → (codes : List ℕ) → clean o codes ≡ visible codes
+clean_visible o for [] = refl
+clean_visible o for (c ∷ codes) =
+    ap (λ l. l ++ clean o codes) one ∙ ap (λ l. cond (is_default_ignorable c) [] (c ∷ []) ++ l) (clean_visible o for codes)
+  where
+    same : replaced o c ≡ c
+    same = grind_qf only (for.0.2)
+    one : clean_one o c ≡ cond (is_default_ignorable c) [] (c ∷ [])
+    one = grind_qf only (for.0.1, for.0.3, for.3, same)
+
+from_start : (o : Options) → ForNfkcCasefold o → (start result : List ℕ)
+    → (replacement : List ℕ) × IsReplaced o start replacement × IsInForm o.form (converted o replacement) result → IsNfkcCasefold start result
+from_start o for start result (replacement, is, in_form) =
+    let (only_folds, composed, compatibly, ignore) = for in
+    let form : has_form o.form ≡ true = ap has_form composed in
+    let (middle, one, two) = two_rounds o only_folds.0 form start replacement is in
+    let a_round : (codes after : List ℕ) → IsRound o codes after → after ≡ round codes =
+      λ codes after r.
+        round_is o only_folds.0 form codes after r ∙ clean_visible o for (all_of o.compatibly (fold_all codes))
+        ∙ ap (λ k. visible (all_of k (fold_all codes))) compatibly in
+    let gives : replacement ≡ all_of false (nfkc_casefold_all start) =
+      a_round middle replacement two ∙ ap round (a_round (clean o start) middle one) ∙ ap (λ l. round (round l)) (clean_visible o for start)
+      ∙ sym (nfkc_all start) in
+    let (ordered, order, composes) : IsInForm Form.Composed replacement result =
+      subst (λ f. IsInForm f replacement result) composed
+        (subst (λ l. IsInForm o.form l result) (unconverted o only_folds.4 only_folds.5 replacement) in_form) in
+    (ordered, (replacement, subst (Decomposes false (nfkc_casefold_all start)) (sym gives) (all_is false (nfkc_casefold_all start)), order), composes)
+
+pub gives_nfkc_casefold : GivesNfkcCasefold
+gives_nfkc_casefold o for first codes result (start, is_start, rest) =
+    let same : start ≡ codes = subst (λ t. cond t (IsDecomposed false codes start) (start ≡ codes)) first is_start in
+    subst (λ l. IsNfkcCasefold l result) same (from_start o for start result rest)
+
+pub gives_identifier_casefold : GivesIdentifierCasefold
+gives_identifier_casefold o for first codes result (start, is_start, rest) =
+    (start, subst (λ t. cond t (IsDecomposed false codes start) (start ≡ codes)) first is_start, from_start o for start result rest)
+
+-- ---- The canonical caseless match
+
+all_exchanged : (P : ℕ → Type 0) (before after : List ℕ) (a b : ℕ) → All P (before ++ (a ∷ b ∷ after)) → All P (before ++ (b ∷ a ∷ after))
+all_exchanged P [] after a b (one, (two, more)) = (two, (one, more))
+all_exchanged P (c ∷ before) after a b (one, more) = (one, all_exchanged P before after a b more)
+
+all_reordered : (P : ℕ → Type 0) (a b : List ℕ) → Reorders a b → All P a → All P b
+all_reordered P _ _ (Reorders.same codes) all = all
+all_reordered P _ b (Reorders.exchange before x y after result pair more) all =
+    all_reordered P (before ++ (y ∷ x ∷ after)) b more (all_exchanged P before after x y all)
+
+all_map : (P Q : ℕ → Type 0) → ((c : ℕ) → P c → Q c) → (codes : List ℕ) → All P codes → All Q codes
+all_map P Q each [] all = tt
+all_map P Q each (c ∷ codes) (one, more) = (each c one, all_map P Q each codes more)
+
+pub gives_canonical_casefold : GivesCanonicalCasefold
+gives_canonical_casefold o for codes result (start, is_start, (replacement, is, in_form)) =
+    let (only_folds, decomposed, canonical, ignore, first) = for in
+    let form : has_form o.form ≡ true = ap has_form decomposed in
+    let (full, splits, order) : IsDecomposed false codes start =
+      subst (λ t. cond t (IsDecomposed false codes start) (start ≡ codes)) first is_start in
+    let same : (l : List ℕ) → clean o l ≡ l = clean_same o ignore only_folds.1 only_folds.2 only_folds.3 in
+    let a_round : (from after : List ℕ) → IsRound o from after → after ≡ all_of false (fold_all from) =
+      λ from after r.
+        round_is o only_folds.0 form from after r ∙ same (all_of o.compatibly (fold_all from)) ∙ ap (λ k. all_of k (fold_all from)) canonical in
+    let (middle, one, two) = two_rounds o only_folds.0 form start replacement is in
+    let once : List ℕ = all_of false (fold_all start) in
+    let middle_is : middle ≡ once = a_round (clean o start) middle one ∙ ap (λ l. all_of false (fold_all l)) (same start) in
+    -- One round is enough, since the text is decomposed already.
+    let stay : AllStay false start = all_reordered (λ c. mapped false c ≡ none) full start order.0 (decomposed_stay false codes full splits) in
+    let stable : All IsStable once =
+      all_folded false IsStable start (all_map (λ c. mapped false c ≡ none) (Settles false) one_settles start stay) in
+    let once_full : Decomposes false (fold_all start) once = all_is false (fold_all start) in
+    let again : all_of false once ≡ once =
+      one_decomposition false once (all_of false once) once (all_is false once)
+        (stay_decompose false once (decomposed_stay false (fold_all start) once once_full)) in
+    let gives : replacement ≡ once =
+      a_round middle replacement two ∙ ap (λ l. all_of false (fold_all l)) middle_is ∙ ap (all_of false) (stable_folds once stable) ∙ again in
+    let ordered : HasOrder replacement result =
+      subst (λ f. IsInForm f replacement result) decomposed
+        (subst (λ l. IsInForm o.form l result) (unconverted o only_folds.4 only_folds.5 replacement) in_form) in
+    (start, (full, splits, order), (once, once_full, subst (λ l. HasOrder l result) gives ordered))
