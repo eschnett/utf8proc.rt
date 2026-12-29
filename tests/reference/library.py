@@ -18,9 +18,9 @@ from .normalization import Normalizer
 from .ucd import BIDI, BOUNDCLASS, CATEGORY, CONJUNCT, DECOMPOSITION_TYPE
 
 NULLTERM, STABLE, COMPAT, COMPOSE, DECOMPOSE, IGNORE, REJECTNA, NLF2LS, NLF2PS, STRIPCC, CASEFOLD, CHARBOUND, \
-    LUMP, STRIPMARK, STRIPNA = (1 << i for i in range(15))
+    LUMP, STRIPMARK, STRIPNA, DECOMPOSE_FIRST = (1 << i for i in range(16))     # The last isn't one of utf8proc's.
 OPTION_NAMES = ("NULLTERM STABLE COMPAT COMPOSE DECOMPOSE IGNORE REJECTNA NLF2LS NLF2PS STRIPCC CASEFOLD CHARBOUND "
-                "LUMP STRIPMARK STRIPNA").split()
+                "LUMP STRIPMARK STRIPNA DECOMPOSE_FIRST").split()
 
 INVALID_UTF8, NOT_ASSIGNED, INVALID_OPTIONS = -3, -4, -5
 UNKNOWN_OP = -100
@@ -275,6 +275,8 @@ class Library:
         status, text = self.check(data, options)
         if status:
             return status, None
+        if options & DECOMPOSE_FIRST:
+            text = self.normalizer.nfd(text)
         text = self.expand_text(text, options)
         if options & (COMPOSE | DECOMPOSE):
             text = self.by_parts(self.normalizer.reorder, text)

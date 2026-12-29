@@ -5,7 +5,7 @@ A *driver* is a program that makes one library's functions available to the test
     request:  op: u8, options: u32, length: u32, then `length` bytes
     answer:   status: i32, length: u32, then `length` bytes
 
-`status` is 0, or utf8proc's negative error code, and then the length is 0. An `op` that the driver doesn't have gives the status -100. `options` has utf8proc's bits. Text that is passed as code points is an array of `i32`.
+`status` is 0, or utf8proc's negative error code, and then the length is 0. An `op` that the driver doesn't have gives the status -100. `options` has utf8proc's bits, and for op 6 also 32768 for our `decompose_first`, for which the C driver calls utf8proc twice. Text that is passed as code points is an array of `i32`.
 
 | op | Function | Payload | Answer |
 |---|---|---|---|

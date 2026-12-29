@@ -236,6 +236,7 @@ fn read_options(bits: u32) -> Option<Options> {
         form,
         compatibly: has(2),
         fold: has(10),
+        decompose_first: has(15),
         ignore: has(5),
         strip_unassigned: has(14),
         reject_unassigned: has(6),

@@ -11,7 +11,7 @@ from Rattle.mapping.specs use
     AllScalar, Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, Maps, Splits, clean, clean_one, converted, convert, fold_all, folded_ascii, has_form,
     has_unassigned, is_kept, is_mark, is_rejected, is_removed, is_unassigned, marked, replaced, written
 from Rattle.mapping.types use options-Form as Form, options-Options as Options
-from Rattle.normalization.specs use CannotJoin, Composes, IsOrdered, Reorders
+from Rattle.normalization.specs use CannotJoin, Composes, IsDecomposed, IsOrdered, Reorders
 from Rattle.unicode.specs.Files use case_folding
 from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
 from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
@@ -264,6 +264,10 @@ in_form Form.NoForm l all = refl
 in_form Form.Decomposed l all = (Reorders.same l, ordered l all)
 in_form Form.Composed l all = (l, (Reorders.same l, ordered l all), composes [] l all)
 
+starts : (t : Bool) (l : List ℕ) → AllLow l → cond t (IsDecomposed false l l) (l ≡ l)
+starts true l all = (l, stay_decompose false l (stays false l all), (Reorders.same l, ordered l all))
+starts false l all = refl
+
 pub ascii_maps : (o : Options) (l : List ℕ) → (not o.lump && not o.strip_controls && not o.boundaries && is_kept o.newlines) ≡ true → IsAscii l
     → Maps o l (Ok (folded_ascii o.fold l))
 ascii_maps o l keeps is =
@@ -277,7 +281,7 @@ ascii_maps o l keeps is =
     let fine : is_rejected o l ≡ false = by_reject o.reject_unassigned (all_assigned l all) in
     let text : out ≡ written o out = sym (ap (λ t. cond t (marked [] out) (encode_all out)) unmarked ∙ encoded out low) in
     (l, (scalars l all, encoded l all),
-      (fine, (out, (out, is_replaced o off l all, subst (λ x. IsInForm o.form x out) (sym as_is) (in_form o.form out low)), scalars out low, text)))
+      (fine, (out, (l, starts o.decompose_first l all, (out, is_replaced o off l all, subst (λ x. IsInForm o.form x out) (sym as_is) (in_form o.form out low))), scalars out low, text)))
   where
     by_reject : (t : Bool) → has_unassigned l ≡ false → (t && has_unassigned l) ≡ false
     by_reject true no_ = no_

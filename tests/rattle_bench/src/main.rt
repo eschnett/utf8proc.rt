@@ -52,6 +52,7 @@ fn map(text: &[u8], form: Form, casefold: bool) -> u64 {
         form,
         compatibly: casefold,
         fold: casefold,
+        decompose_first: false,
         ignore: casefold,
         strip_unassigned: false,
         reject_unassigned: false,

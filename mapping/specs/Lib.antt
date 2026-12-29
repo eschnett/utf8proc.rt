@@ -1,5 +1,6 @@
 -- What `map` does, step by step. Where Unicode has a definition, a step uses it. The others are utf8proc's, from its header, from
 -- lump.md and, for the order of the steps, from what it does.
+pub mod Lemmas
 from Prim.Native.Nat use ℕ
 from Rattle.casing.specs use case_fold
 from Rattle.core.specs.Text.Str use in_lowercase
@@ -7,7 +8,7 @@ pub from Rattle.decomposition.specs use Decomposes
 from Rattle.graphemes.specs use is_break
 from Rattle.mapping.types use
     options-Error as Error, options-Form as Form, options-Newlines as Newlines, options-Options as Options
-from Rattle.normalization.specs use Composes, HasOrder
+from Rattle.normalization.specs use Composes, HasOrder, IsDecomposed
 from Rattle.unicode.specs.Properties use category, is_default_ignorable
 from Rattle.unicode.types use types-Category as Category
 pub from Rattle.utf8.specs use AllScalar
@@ -97,9 +98,9 @@ IsRound o codes result = (split : List ℕ) × Splits o (cond o.fold (fold_all c
 -- With both, it takes two rounds, since a decomposition can have characters that fold. A third round would change nothing. With
 -- `compatibly` and `ignore` the steps are those of toNFKC_Casefold (R5), by a comparison for every character and not by a proof.
 --
--- D145 and D146, which define when texts match without regard to case, decompose the text before all of this. That matters only for
--- texts with U+0345, or with a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are canonically equivalent,
--- but have different results here, as in utf8proc.
+-- D145 to D147, which define when texts match without regard to case, decompose the text before all of this. `decompose_first` does
+-- that. It matters only for texts with U+0345, or with a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are
+-- canonically equivalent, but have different results without it, as in utf8proc.
 abbrev pub IsReplaced : Options → List ℕ → List ℕ → Type 0
 IsReplaced o codes result =
     cond (o.fold && has_form o.form) ((middle : List ℕ) × IsRound o (clean o codes) middle × IsRound o middle result)
@@ -153,8 +154,14 @@ IsInForm Form.Composed codes result = (ordered : List ℕ) × HasOrder codes ord
 
 -- ---- The whole
 
+-- `decompose_first`: the steps begin with the text's NFD.
+abbrev pub IsStart : Options → List ℕ → List ℕ → Type 0
+IsStart o codes start = cond o.decompose_first (IsDecomposed false codes start) (start ≡ codes)
+
 abbrev pub IsMapped : Options → List ℕ → List ℕ → Type 0
-IsMapped o codes result = (replacement : List ℕ) × IsReplaced o codes replacement × IsInForm o.form (converted o replacement) result
+IsMapped o codes result =
+    (start : List ℕ) × IsStart o codes start
+    × ((replacement : List ℕ) × IsReplaced o start replacement × IsInForm o.form (converted o replacement) result)
 
 abbrev pub has_unassigned : List ℕ → Bool
 has_unassigned [] = false

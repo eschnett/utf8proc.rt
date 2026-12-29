@@ -1,0 +1,65 @@
+-- The steps have only one result, and with `decompose_first` canonically equivalent texts have the same one.
+from Prim.Native.Nat use ℕ
+from Rattle.mapping.specs use Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, IsStart, Splits, clean, converted, fold_all, has_form
+from Rattle.mapping.types use options-Form as Form, options-Options as Options
+from Rattle.normalization.specs use Composes, IsDecomposed
+from Rattle.normalization.specs.Lemmas.Twice use one_composition, one_decomposed, one_decomposition, one_order
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, []
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+-- D70: "Two character sequences are said to be canonical equivalents if their full canonical decompositions are identical."
+abbrev pub AreEquivalent : List ℕ → List ℕ → Type 0
+AreEquivalent a b = (full : List ℕ) × IsDecomposed false a full × IsDecomposed false b full
+
+one_split : (k t : Bool) (codes a b : List ℕ) → cond t (Decomposes k codes a) (a ≡ codes) → cond t (Decomposes k codes b) (b ≡ codes) → a ≡ b
+one_split k true codes a b one two = one_decomposition k codes a b one two
+one_split k false codes a b one two = one ∙ sym two
+
+one_round : (o : Options) (codes a b : List ℕ) → IsRound o codes a → IsRound o codes b → a ≡ b
+one_round o codes a b (split, is, done) (split', is', done') =
+    done ∙ ap (clean o) (one_split o.compatibly (has_form o.form) (cond o.fold (fold_all codes) codes) split split' is is') ∙ sym done'
+
+abbrev Rounds : Options → Bool → List ℕ → List ℕ → Type 0
+Rounds o t codes r = cond t ((middle : List ℕ) × IsRound o (clean o codes) middle × IsRound o middle r) (IsRound o (clean o codes) r)
+
+by_rounds : (o : Options) (codes a b : List ℕ) (t : Bool) → Rounds o t codes a → Rounds o t codes b → a ≡ b
+by_rounds o codes a b true (m, first, second) (m', first', second') =
+    one_round o m a b second (subst (λ x. IsRound o x b) (one_round o (clean o codes) m' m first' first) second')
+by_rounds o codes a b false one two = one_round o (clean o codes) a b one two
+
+one_replaced : (o : Options) (codes a b : List ℕ) → IsReplaced o codes a → IsReplaced o codes b → a ≡ b
+one_replaced o codes a b one two = by_rounds o codes a b (o.fold && has_form o.form) one two
+
+one_form : (form : Form) (codes a b : List ℕ) → IsInForm form codes a → IsInForm form codes b → a ≡ b
+one_form Form.NoForm codes a b one two = one ∙ sym two
+one_form Form.Decomposed codes a b one two = one_order codes a b one two
+one_form Form.Composed codes a b (d, order, composes) (d', order', composes') =
+    one_composition d [] a b composes (subst (λ x. Composes [] x b) (one_order codes d' d order' order) composes')
+
+-- From one start there is one result.
+from_start : (o : Options) (start a b : List ℕ)
+    → ((replacement : List ℕ) × IsReplaced o start replacement × IsInForm o.form (converted o replacement) a)
+    → ((replacement : List ℕ) × IsReplaced o start replacement × IsInForm o.form (converted o replacement) b) → a ≡ b
+from_start o start a b (r, one, form) (r', one', form') =
+    one_form o.form (converted o r) a b form (subst (λ x. IsInForm o.form (converted o x) b) (one_replaced o start r' r one' one) form')
+
+one_start : (codes a b : List ℕ) (t : Bool) → cond t (IsDecomposed false codes a) (a ≡ codes) → cond t (IsDecomposed false codes b) (b ≡ codes) → a ≡ b
+one_start codes a b true one two = one_decomposed false codes a b one two
+one_start codes a b false one two = one ∙ sym two
+
+pub one_mapped : (o : Options) (codes a b : List ℕ) → IsMapped o codes a → IsMapped o codes b → a ≡ b
+one_mapped o codes a b (s, start, rest) (s', start', rest') =
+    from_start o s a b rest
+      (subst (λ x. (replacement : List ℕ) × IsReplaced o x replacement × IsInForm o.form (converted o replacement) b)
+        (one_start codes s' s o.decompose_first start' start) rest')
+
+-- With `fold` and a form this is what a caseless match has to do.
+pub equivalent_match : (o : Options) → o.decompose_first ≡ true → (codes others a b : List ℕ) → AreEquivalent codes others
+    → IsMapped o codes a → IsMapped o others b → a ≡ b
+equivalent_match o first codes others a b (full, one, two) (s, start, rest) (s', start', rest') =
+    let is : IsDecomposed false codes s = subst (λ t. cond t (IsDecomposed false codes s) (s ≡ codes)) first start in
+    let is' : IsDecomposed false others s' = subst (λ t. cond t (IsDecomposed false others s') (s' ≡ others)) first start' in
+    let same : s' ≡ s = one_decomposed false others s' full is' two ∙ one_decomposed false codes full s one is in
+    from_start o s a b rest
+      (subst (λ x. (replacement : List ℕ) × IsReplaced o x replacement × IsInForm o.form (converted o replacement) b) same rest')

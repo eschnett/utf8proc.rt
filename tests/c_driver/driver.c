@@ -96,9 +96,24 @@ static void breaks(const int32_t *text, size_t count, int with_state) {
   free(result);
 }
 
+/* Not an option of utf8proc: decompose the text canonically before everything else.  It takes two calls. */
+#define DECOMPOSE_FIRST (1u << 15)
+
 static void map(const uint8_t *text, size_t length, uint32_t options) {
-  uint8_t *result = NULL;
-  utf8proc_ssize_t n = utf8proc_map(text, (utf8proc_ssize_t)length, &result, options);
+  uint8_t *result = NULL, *first = NULL;
+  utf8proc_ssize_t n;
+  if (options & DECOMPOSE_FIRST) {
+    n = utf8proc_map(text, (utf8proc_ssize_t)length, &first, UTF8PROC_DECOMPOSE | (options & UTF8PROC_NULLTERM));
+    if (n < 0) {
+      answer(n, NULL, 0);
+      return;
+    }
+    text = first;
+    length = (size_t)n;
+    options &= ~DECOMPOSE_FIRST;
+  }
+  n = utf8proc_map(text, (utf8proc_ssize_t)length, &result, options);
+  utf8proc_free(first);
   if (n < 0) {
     if (result) fail("utf8proc_map returned both an error and a string");
     answer(n, NULL, 0);

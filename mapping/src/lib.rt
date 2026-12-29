@@ -275,7 +275,8 @@ fn put_in_form(codes: Vec<u32>, form: Form) -> Vec<u32>
 pub fn map_codes(codes: Vec<u32>, o: Options) -> Vec<u32>
     ensures { specs.IsMapped o codes result }
 {
-    put_in_form(convert(replace(codes, o), o), o.form)
+    let start = if o.decompose_first { normalization::decompose(&codes, false) } else { codes };
+    put_in_form(convert(replace(start, o), o), o.form)
 }
 
 fn has_unassigned(codes: &[u32]) -> bool

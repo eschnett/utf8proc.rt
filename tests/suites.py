@@ -15,7 +15,7 @@ import struct
 
 from reference import library as lib, testfiles, utf8
 from reference.library import (BREAKS, BREAKS_WITHOUT_STATE, CASEFOLD, CHARBOUND, COMPAT, COMPOSE, DECODE, DECOMPOSE,
-                               DECOMPOSE_OP, ENCODE, IGNORE, LUMP, MAP, NLF2LS, NLF2PS, NULLTERM, PROPERTIES, REJECTNA,
+                               DECOMPOSE_FIRST, DECOMPOSE_OP, ENCODE, IGNORE, LUMP, MAP, NLF2LS, NLF2PS, NULLTERM, PROPERTIES, REJECTNA,
                                STABLE, STRIPCC, STRIPMARK, STRIPNA)
 from reference.ucd import CODE_POINTS
 
@@ -525,6 +525,24 @@ def random_suite(mix):
     return suite
 
 
+def caseless(ctx, rng):
+    """DECOMPOSE_FIRST, mostly on texts with U+0345, whose folding is a letter.  Each text comes with an equivalent one."""
+    iota = [c for c in ctx.decomposable if 0x345 in ctx.normalizer.nfd([c])]
+    batch = []
+    for _ in range(1500):
+        text = []
+        for _ in range(rng.choice([1, 1, 2, 3])):
+            text.append(rng.choice([0x3B1, 0x3C9, 0x397, 0x41, 0xDF, 0x3F4, 0xAC01, rng.choice(iota), rng.choice(iota), rng.choice(ctx.listed)]))
+            text += [rng.choice([0x345, 0x301, 0x342, 0x313, 0x323, any_mark(ctx, rng)]) for _ in range(rng.choice([0, 1, 2, 3]))]
+        options = rng.choice([COMPOSE, DECOMPOSE, 0]) | rng.choice([0, COMPAT]) | rng.choice([CASEFOLD, CASEFOLD, CASEFOLD, 0])
+        for o in (IGNORE, STRIPMARK, LUMP, STRIPCC, CHARBOUND, STRIPNA):
+            if rng.random() < 0.15 and (o != STRIPMARK or options & (COMPOSE | DECOMPOSE)):
+                options |= o
+        for data in utf8_text(text), utf8_text(rng.choice([ctx.normalizer.nfd, ctx.normalizer.nfc])(text)):
+            batch += [(MAP, options | DECOMPOSE_FIRST, data), (MAP, options, data)]
+    return batch
+
+
 def malformed(ctx, rng):
     """Valid texts with some bytes changed, removed, added or cut off."""
     names = sorted(MIXES)
@@ -559,3 +577,4 @@ FIXED = {"properties": properties, "encoding": encoding, "byte-strings": byte_st
          "zero-bytes": zero_bytes, "long-texts": long_texts}
 RANDOM = {"random-" + name: random_suite(mix) for name, mix in MIXES.items()}
 RANDOM["random-malformed"] = malformed
+RANDOM["random-caseless"] = caseless

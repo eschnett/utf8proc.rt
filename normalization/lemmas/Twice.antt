@@ -327,7 +327,7 @@ at_end done result composes = by_text done [] result composes refl
     by_text _ _ _ (Composes.stays done rest result c cannot more) e = grind
     by_text _ _ _ (Composes.joins before between rest result l c p zero_ open_ composite more) e = grind
 
-one_composition : (rest done a b : List ℕ) → Composes done rest a → Composes done rest b → a ≡ b
+pub one_composition : (rest done a b : List ℕ) → Composes done rest a → Composes done rest b → a ≡ b
 one_composition [] done a b one two = sym (at_end done a one) ∙ at_end done b two
 one_composition (c ∷ rest) done a b one two =
     elim (next done rest a c one) [
