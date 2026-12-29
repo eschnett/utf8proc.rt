@@ -1,0 +1,161 @@
+-- What `map` does, step by step. Where Unicode has a definition, a step uses it. The others are utf8proc's, from its header, from
+-- lump.md and, for the order of the steps, from what it does.
+from Prim.Native.Nat use ℕ
+from Rattle.casing.specs use case_fold
+pub from Rattle.decomposition.specs use Decomposes
+from Rattle.graphemes.specs use is_break
+from Rattle.mapping.types use
+    options-Form as Form, options-Newlines as Newlines, options-Options as Options
+from Rattle.normalization.specs use Composes, HasOrder
+from Rattle.unicode.specs.Properties use category, is_default_ignorable
+from Rattle.unicode.types use types-Category as Category
+from Rattle.utf8.specs use encode, encode_all
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+-- ---- Classes of characters
+
+abbrev pub is_unassigned : Category → Bool
+is_unassigned Category.Cn = true
+is_unassigned _ = false
+
+abbrev pub is_mark : Category → Bool
+is_mark Category.Mn = true
+is_mark Category.Mc = true
+is_mark Category.Me = true
+is_mark _ = false
+
+abbrev pub to_feed : Newlines → Bool
+to_feed Newlines.ToLineFeed = true
+to_feed _ = false
+
+abbrev pub has_form : Form → Bool
+has_form Form.NoForm = false
+has_form _ = true
+
+-- ---- `lump`: the list of lump.md
+
+abbrev pub lumps : List (ℕ × ℕ)
+lumps =
+    (0x2018, 0x27) ∷ (0x2019, 0x27) ∷ (0x02BC, 0x27) ∷ (0x02C8, 0x27)     -- '
+    ∷ (0x2212, 0x2D)                                                      -- -
+    ∷ (0x2044, 0x2F) ∷ (0x2215, 0x2F)                                     -- /
+    ∷ (0x2236, 0x3A)                                                      -- :
+    ∷ (0x2039, 0x3C) ∷ (0x2329, 0x3C) ∷ (0x3008, 0x3C)                    -- <
+    ∷ (0x203A, 0x3E) ∷ (0x232A, 0x3E) ∷ (0x3009, 0x3E)                    -- >
+    ∷ (0x2216, 0x5C)                                                      -- \
+    ∷ (0x02C4, 0x5E) ∷ (0x02C6, 0x5E) ∷ (0x2038, 0x5E) ∷ (0x2303, 0x5E)   -- ^
+    ∷ (0x02CD, 0x5F) ∷ (0x02CB, 0x60) ∷ (0x2223, 0x7C) ∷ (0x223C, 0x7E) ∷ []   -- _ ` | ~
+
+abbrev pub looked_up : List (ℕ × ℕ) → ℕ → ℕ
+looked_up [] c = c
+looked_up ((from, to) ∷ more) c = cond (eqb from c) to (looked_up more c)
+
+-- All spaces, dashes and connectors become ASCII. So do line and paragraph separators, if newlines become a line feed.
+abbrev pub lumped : (feed : Bool) → Category → ℕ → ℕ
+lumped feed Category.Zs c = 0x20
+lumped feed Category.Pd c = 0x2D
+lumped feed Category.Pc c = 0x5F
+lumped feed Category.Zl c = cond feed 0x0A c
+lumped feed Category.Zp c = cond feed 0x0A c
+lumped feed _ c = looked_up lumps c
+
+-- ---- `ignore`, `strip_unassigned`, `lump` and `strip_marks`
+
+abbrev pub is_removed : Options → ℕ → Bool
+is_removed o c = (o.ignore && is_default_ignorable c) || (o.strip_unassigned && is_unassigned (category c))
+
+abbrev pub replaced : Options → ℕ → ℕ
+replaced o c = cond o.lump (lumped (to_feed o.newlines) (category c) c) c
+
+abbrev pub clean_one : Options → ℕ → List ℕ
+clean_one o c =
+    cond (is_removed o c || (o.strip_marks && is_mark (category (replaced o c)))) [] (replaced o c ∷ [])
+
+abbrev pub clean : Options → List ℕ → List ℕ
+clean o [] = []
+clean o (c ∷ codes) = clean_one o c ++ clean o codes
+
+-- ---- `fold` and the decomposition
+
+abbrev pub fold_all : List ℕ → List ℕ
+fold_all [] = []
+fold_all (c ∷ codes) = case_fold c ++ fold_all codes
+
+abbrev pub Splits : Options → List ℕ → List ℕ → Type 0
+Splits o codes result = cond (has_form o.form) (Decomposes o.compatibly codes result) (result ≡ codes)
+
+abbrev pub IsRound : Options → List ℕ → List ℕ → Type 0
+IsRound o codes result = (split : List ℕ) × Splits o (cond o.fold (fold_all codes) codes) split × (result ≡ clean o split)
+
+-- With both, it takes two rounds, since a decomposition can have characters that fold. D146 of the standard does the same, and
+-- after two rounds nothing changes any more. With `compatibly` and `ignore` this gives NFKC_Casefold.
+abbrev pub IsReplaced : Options → List ℕ → List ℕ → Type 0
+IsReplaced o codes result =
+    cond (o.fold && has_form o.form) ((middle : List ℕ) × IsRound o (clean o codes) middle × IsRound o middle result)
+      (IsRound o (clean o codes) result)
+
+-- ---- `newlines` and `strip_controls`
+
+-- A vertical tab and a form feed break a line only if controls are stripped.
+abbrev pub is_newline_if : (strip_controls : Bool) → ℕ → Bool
+is_newline_if strip_controls c = eqb c 0x0A || (eqb c 0x0D || (eqb c 0x85 || (strip_controls && (eqb c 0x0B || eqb c 0x0C))))
+
+abbrev pub is_newline : Options → ℕ → Bool
+is_newline o = is_newline_if o.strip_controls
+
+abbrev pub newline_to : Newlines → ℕ
+newline_to Newlines.Kept = 0x20
+newline_to Newlines.ToLineSeparator = 0x2028
+newline_to Newlines.ToParagraphSeparator = 0x2029
+newline_to Newlines.ToLineFeed = 0x0A
+
+abbrev pub is_control : ℕ → Bool
+is_control c = ltb c 0x20 || (leb 0x7F c && ltb c 0xA0)
+
+abbrev pub control_to : Options → ℕ → List ℕ
+control_to o c =
+    cond (is_newline o c) (newline_to o.newlines ∷ [])
+      (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))
+
+abbrev pub begins_with_feed : List ℕ → Bool
+begins_with_feed [] = false
+begins_with_feed (c ∷ codes) = eqb c 0x0A
+
+-- CR LF is one line break, so a CR before a LF goes away.
+abbrev pub convert : Options → List ℕ → List ℕ
+convert o [] = []
+convert o (c ∷ codes) = cond (eqb c 0x0D && begins_with_feed codes) (convert o codes) (control_to o c ++ convert o codes)
+
+abbrev pub is_kept : Newlines → Bool
+is_kept Newlines.Kept = true
+is_kept _ = false
+
+abbrev pub converted : Options → List ℕ → List ℕ
+converted o codes = cond (o.strip_controls || cond (is_kept o.newlines) false true) (convert o codes) codes
+
+-- ---- The normalization form
+
+abbrev pub IsInForm : Form → List ℕ → List ℕ → Type 0
+IsInForm Form.NoForm codes result = result ≡ codes
+IsInForm Form.Decomposed codes result = HasOrder codes result
+IsInForm Form.Composed codes result = (ordered : List ℕ) × HasOrder codes ordered × Composes [] ordered result
+
+-- ---- The whole
+
+abbrev pub IsMapped : Options → List ℕ → List ℕ → Type 0
+IsMapped o codes result = (replacement : List ℕ) × IsReplaced o codes replacement × IsInForm o.form (converted o replacement) result
+
+abbrev pub has_unassigned : List ℕ → Bool
+has_unassigned [] = false
+has_unassigned (c ∷ codes) = is_unassigned (category c) || has_unassigned codes
+
+-- `boundaries`: a byte 0xFF, which is in no UTF-8 text, before each grapheme cluster of the result
+abbrev pub marked : (back : List ℕ) → List ℕ → List ℕ
+marked back [] = []
+marked back (c ∷ codes) = cond (is_break back c) (0xFF ∷ []) [] ++ (encode c ++ marked (c ∷ back) codes)
+
+abbrev pub written : Options → List ℕ → List ℕ
+written o codes = cond o.boundaries (marked [] codes) (encode_all codes)

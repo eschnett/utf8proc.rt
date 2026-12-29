@@ -1,0 +1,30 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌≤◌
+from Rattle.mapping.crate.given use clean_all-given, convert_all-given, fold_all-given, split_all-given
+from Rattle.mapping.specs use Decomposes, clean, convert
+from Rattle.mapping.specs use fold_all as folded
+from native.List use drop, length
+from std.List use List, ◌++◌
+from std.Path use ◌≡◌
+
+-- What is written, and what the rest gives, make up the whole.
+abbrev pub clean_all {𝓁} : clean_all-given {𝓁, _}
+clean_all = record { loop-code = λ now. clean now.o now.args.codes.now ≡ now.out ++ clean now.o now.code-iterator; }
+
+abbrev pub fold_all {𝓁} : fold_all-given {𝓁, _}
+fold_all = record { loop-code = λ now. folded now.args.codes.now ≡ now.out ++ folded now.code-iterator; }
+
+abbrev pub split_all {𝓁} : split_all-given {𝓁, _}
+split_all = record {
+  loop-code = λ now.
+      (rest : List ℕ) → Decomposes now.compatibly now.code-iterator rest → Decomposes now.compatibly now.args.codes.now (now.out ++ rest);
+}
+
+abbrev pub convert_all {𝓁} : convert_all-given {𝓁, _}
+convert_all = record {
+  loop-index = λ now.
+      (convert now.o now.args.codes.now ≡ now.out ++ convert now.o (drop now.index now.args.codes.now)) × (now.index ≤ length now.args.codes.now);
+  loop-index-measure = λ now. length now.args.codes - now.index;
+}

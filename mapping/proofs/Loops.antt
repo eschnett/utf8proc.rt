@@ -1,0 +1,226 @@
+-- The answers for the loops of the steps
+from RattleGenerated.Prelude use ThisTarget
+mod Loops {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.casing.specs use case_fold
+from Rattle.mapping.crate.needs {𝓁} use
+    clean_one-returns-then-is_mark-goal, clean-returns-goal,
+    clean_all-loop-code-preserved-goal, clean_all-returns-goal,
+    fold_all-loop-code-preserved-goal, fold_all-returns-goal,
+    split_all-loop-code-preserved-goal, split_all-returns-goal,
+    convert_all-loop-index-preserved-goal, convert_all-loop-index-preserved-2-goal, convert_all-loop-index-preserved-3-goal,
+    convert_all-loop-index-preserved-4-goal, convert_all-loop-index-preserved-5-goal, convert_all-returns-goal
+from Rattle.mapping.crate.proofs.Steps use
+    all_done, clean_same, converts, drop_all, drop_here, is_break, is_other, joined, is_plain, no_more, not_feed, one_more, side_by_side, skips
+from Rattle.mapping.specs use
+    Decomposes, begins_with_feed, clean, clean_one, control_to, convert, is_control, is_mark, is_newline, is_removed, newline_to, replaced
+from Rattle.mapping.specs use fold_all as folded
+from Rattle.mapping.types use options-Options as Options
+from Rattle.unicode.specs.Properties use category
+from native.Bool use eqb
+from native.List use drop, get_elem?, length
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Cleaning
+
+removed : (o : Options) (c : ℕ) (out new : List ℕ) → (is_removed o c || (o.strip_marks && is_mark (category (replaced o c)))) ≡ true → new ≡ out
+    → new ≡ out ++ clean_one o c
+removed o c out new gone same =
+    same ∙ sym (no_more out) ∙ ap (λ t. out ++ cond t [] (replaced o c ∷ [])) (sym gone)
+
+pub clean_one-returns-then-is_mark : clean_one-returns-then-is_mark-goal
+clean_one-returns-then-is_mark known =
+    let o = known.args.o in
+    let c = known.args.code in
+    let gone : (is_removed o c || (o.strip_marks && is_mark (category (replaced o c)))) ≡ true =
+      elim known.after-if-is_removed-2.branch [
+        | inl way ↦
+          ap (λ t. t || (o.strip_marks && is_mark (category (replaced o c)))) (sym known.is_removed.ensures.value ∙ way.if-is_removed.is)
+        | inr way ↦
+          let mark : is_mark (category (replaced o c)) ≡ true =
+            ap (λ x. is_mark (category x)) (sym known.replaced-replacement.ensures.value) ∙ ap is_mark (sym way.category.ensures.value)
+              ∙ sym way.is_mark.ensures.value ∙ way.if-is_mark.is in
+          grind_qf only (known.is_removed.ensures.value, way.if-is_removed.is, way.if-strip_marks.is, mark)
+      ] in
+    removed o c known.args.out.old known.args.out.new gone known.end-out
+
+pub clean_all-loop-code-preserved : clean_all-loop-code-preserved-goal
+clean_all-loop-code-preserved known =
+    let left : known.loop-code.code-iterator ≡ known.in-Some.field-0.now ∷ known.borrow-next.new = grind_qf only (known.next.ensures.value, known.in-Some.is) in
+    one_more (clean known.args.o) known.args.codes.now known.loop-code.out known.borrow-clean_one.new (clean_one known.args.o known.in-Some.field-0.now)
+      known.loop-code.code-iterator known.borrow-next.new known.loop-code.invariant (ap (clean known.args.o) left) known.clean_one.ensures.value
+
+pub clean_all-returns : clean_all-returns-goal
+clean_all-returns known =
+    let left : known.loop-code.code-iterator ≡ [] = grind_qf only (known.next.ensures.value, known.in-None.is) in
+    all_done (clean known.args.o) known.args.codes.now known.loop-code.out known.loop-code.code-iterator known.loop-code.invariant left refl
+
+pub clean-returns : clean-returns-goal
+clean-returns known = elim known.after-if-ignore.branch [
+    | inl way ↦ way.value-is ∙ way.clean_all.ensures.value ∙ ap (clean known.args.o) (sym (grind_qf only (way.deref.ensures.value)))
+    | inr way ↦
+      way.value-is ∙ sym (clean_same known.args.o way.if-ignore.is way.if-strip_unassigned.is way.if-lump.is way.if-strip_marks.is known.args.codes)
+  ]
+
+-- ---- Folding and splitting
+
+pub fold_all-loop-code-preserved : fold_all-loop-code-preserved-goal
+fold_all-loop-code-preserved known =
+    let left : known.loop-code.code-iterator ≡ known.in-Some.field-0.now ∷ known.borrow-next.new = grind_qf only (known.next.ensures.value, known.in-Some.is) in
+    one_more folded known.args.codes.now known.loop-code.out known.borrow-fold.new (case_fold known.in-Some.field-0.now)
+      known.loop-code.code-iterator known.borrow-next.new known.loop-code.invariant (ap folded left) known.fold.ensures.value
+
+pub fold_all-returns : fold_all-returns-goal
+fold_all-returns known =
+    let left : known.loop-code.code-iterator ≡ [] = grind_qf only (known.next.ensures.value, known.in-None.is) in
+    all_done folded known.args.codes.now known.loop-code.out known.loop-code.code-iterator known.loop-code.invariant left refl
+
+pub split_all-loop-code-preserved : split_all-loop-code-preserved-goal
+split_all-loop-code-preserved known = λ rest is.
+    let k = known.args.compatibly in
+    let left : known.loop-code.code-iterator ≡ known.in-Some.field-0.now ∷ known.borrow-next.new = grind_qf only (known.next.ensures.value, known.in-Some.is) in
+    let (one, split, new_is) = known.decompose.ensures.value in
+    let both = side_by_side k (known.in-Some.field-0.now ∷ []) one known.borrow-next.new rest split is in
+    let whole = known.loop-code.invariant (one ++ rest) (subst (λ l. Decomposes k l (one ++ rest)) (sym left) both) in
+    subst (Decomposes k known.args.codes.now) (sym (ap (λ l. l ++ rest) new_is ∙ joined known.loop-code.out one rest)) whole
+
+pub split_all-returns : split_all-returns-goal
+split_all-returns known =
+    let k = known.args.compatibly in
+    let left : known.loop-code.code-iterator ≡ [] = grind_qf only (known.next.ensures.value, known.in-None.is) in
+    subst (Decomposes k known.args.codes.now) (no_more known.loop-code.out)
+      (known.loop-code.invariant [] (subst (λ l. Decomposes k l []) (sym left) Decomposes.finished))
+
+-- ---- Controls
+
+-- One round that reads the character `c` at `i` and writes `one`
+reads : (o : Options) (whole out out' one : List ℕ) (i i' c : ℕ) → (convert o whole ≡ out ++ convert o (drop i whole)) × (i ≤ length whole)
+    → get_elem? whole i ≡ some c → i < length whole → i' ≡ i + 1 → convert o (c ∷ drop (i + 1) whole) ≡ one ++ convert o (drop (i + 1) whole)
+    → out' ≡ out ++ one → (convert o whole ≡ out' ++ convert o (drop i' whole)) × (i' ≤ length whole)
+reads o whole out out' one i i' c (so_far, _) here inside_ step next new =
+    (one_more (convert o) whole out out' one (drop i whole) (drop i' whole) so_far
+        (ap (convert o) (drop_here whole i c here) ∙ next ∙ ap (λ k. one ++ convert o (drop k whole)) (sym step)) new,
+      omega (step, inside_))
+
+-- What follows a character that isn't the CR of a CR LF
+alone : (l : List ℕ) (i c : ℕ) → (c ≡ 13 → ⊥) ⊎ (begins_with_feed (drop i l) ≡ false) → (eqb c 0x0D && begins_with_feed (drop i l)) ≡ false
+alone l i c (inl other) = grind_qf only (other)
+alone l i c (inr no_) = grind_qf only (no_)
+
+-- The character that was read is no CR before a LF: the branch that the program took
+no_pair : (l : List ℕ) (i c n i' : ℕ) → n ≡ length l → i' ≡ i + 1
+    → (c ≡ 13 → ⊥) ⊎ ((n ≤ i') ⊎ ((x : ℕ) × (get_elem? l i' ≡ some x) × (x ≡ 10 → ⊥)))
+    → (eqb c 0x0D && begins_with_feed (drop (i + 1) l)) ≡ false
+no_pair l i c n i' _ _ (inl other) = alone l (i + 1) c (inl other)
+no_pair l i c n i' len_is step (inr (inl past)) = alone l (i + 1) c (inr (not_feed l (i + 1) (inl (omega (past, len_is, step)))))
+no_pair l i c n i' _ step (inr (inr (x, there, other))) =
+    alone l (i + 1) c (inr (not_feed l (i + 1) (inr (x, subst (λ k. get_elem? l k ≡ some x) step there, other))))
+
+pub convert_all-loop-index-preserved : convert_all-loop-index-preserved-goal
+convert_all-loop-index-preserved known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let far : ((0x20 ≤ c) × (c < 0x7F)) ⊎ (0xA0 ≤ c) =
+      elim known.after-if-code-ge32-2.branch [ inl way ↦ inl (way.if-code-ge32.is, way.if-code-lt127.is) | inr way ↦ inr way.if-code-ge160.is ] in
+    let (stays, no_) = is_plain o c far in
+    let other : (eqb c 0x0D && begins_with_feed (drop (i + 1) l)) ≡ false = ap (λ t. t && begins_with_feed (drop (i + 1) l)) no_ in
+    reads o l known.loop-index.out known.borrow-push.new (c ∷ []) i known.index.result c known.loop-index.invariant known.element-codes.is
+      (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is (converts o c (drop (i + 1) l) (c ∷ []) other stays) known.push.ensures.value
+
+pub convert_all-loop-index-preserved-2 : convert_all-loop-index-preserved-2-goal
+convert_all-loop-index-preserved-2 known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let there : get_elem? l (i + 1) ≡ some known.element-codes-2.value =
+      subst (λ k. get_elem? l k ≡ some known.element-codes-2.value) known.index.is known.element-codes-2.is in
+    let feed : begins_with_feed (drop (i + 1) l) ≡ true =
+      ap begins_with_feed (drop_here l (i + 1) known.element-codes-2.value there) ∙ ap (λ x. eqb x 0x0A) known.if-codes-eq10.is in
+    reads o l known.loop-index.out known.loop-index.out [] i known.index.result c known.loop-index.invariant known.element-codes.is
+      (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is (skips o c (drop (i + 1) l) known.if-code-eq13.is feed)
+      (sym (no_more known.loop-index.out))
+
+pub convert_all-loop-index-preserved-3 : convert_all-loop-index-preserved-3-goal
+convert_all-loop-index-preserved-3 known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let other : (eqb c 0x0D && begins_with_feed (drop (i + 1) l)) ≡ false = elim known.not-then-code-eq13.branch [
+      | inl way ↦ no_pair l i c (length l) known.index.result refl known.index.is (inl way.if-code-eq13.is)
+      | inr (inl way) ↦
+        no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is (inr (inl way.if-index-len.is))
+      | inr (inr way) ↦
+        no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is
+          (inr (inr (way.element-codes-2.value, way.element-codes-2.is, way.if-codes-eq10.is)))
+    ] in
+    let is = is_break o c (sym known.is_newline.ensures.value ∙ known.if-is_newline.is) ∙ ap (λ n. n ∷ []) (sym known.newline_to-newline.ensures.value) in
+    reads o l known.loop-index.out known.borrow-push-then-is_newline.new (known.newline_to-newline.result ∷ []) i known.index.result c
+      known.loop-index.invariant known.element-codes.is (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is
+      (converts o c (drop (i + 1) l) (known.newline_to-newline.result ∷ []) other is) known.push-then-is_newline.ensures.value
+
+pub convert_all-loop-index-preserved-4 : convert_all-loop-index-preserved-4-goal
+convert_all-loop-index-preserved-4 known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let other : (eqb c 0x0D && begins_with_feed (drop (i + 1) l)) ≡ false = elim known.not-then-code-eq13.branch [
+      | inl way ↦ no_pair l i c (length l) known.index.result refl known.index.is (inl way.if-code-eq13.is)
+      | inr (inl way) ↦
+        no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is (inr (inl way.if-index-len.is))
+      | inr (inr way) ↦
+        no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is
+          (inr (inr (way.element-codes-2.value, way.element-codes-2.is, way.if-codes-eq10.is)))
+    ] in
+    let is = is_other o c (sym known.is_newline.ensures.value ∙ known.if-is_newline.is)
+          ∙ ap (λ t. cond (t && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ [])) known.if-not-strip_controls.is in
+    reads o l known.loop-index.out known.borrow-push-then-not-strip_controls.new (c ∷ []) i known.index.result c
+      known.loop-index.invariant known.element-codes.is (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is
+      (converts o c (drop (i + 1) l) (c ∷ []) other is) known.push-then-not-strip_controls.ensures.value
+
+pub convert_all-loop-index-preserved-5 : convert_all-loop-index-preserved-5-goal
+convert_all-loop-index-preserved-5 known =
+    let o = known.args.o in
+    let l = known.args.codes.now in
+    let i = known.loop-index.index in
+    let c = known.element-codes.value in
+    let one = cond (eqb c 0x09) (0x20 ∷ []) [] in
+    let other : (eqb c 0x0D && begins_with_feed (drop (i + 1) l)) ≡ false = elim known.not-then-code-eq13.branch [
+      | inl way ↦ no_pair l i c (length l) known.index.result refl known.index.is (inl way.if-code-eq13.is)
+      | inr (inl way) ↦
+        no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is (inr (inl way.if-index-len.is))
+      | inr (inr way) ↦
+        no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is
+          (inr (inr (way.element-codes-2.value, way.element-codes-2.is, way.if-codes-eq10.is)))
+    ] in
+    let controls : is_control c ≡ true = elim known.not-then-code-ge32.branch [
+      | inl way ↦ grind_qf only (way.if-code-ge32.is)
+      | inr way ↦ grind_qf only (way.if-code-lt127.is, known.if-code-ge160.is)
+    ] in
+    let is : control_to o c ≡ one = is_other o c (sym known.is_newline.ensures.value ∙ known.if-is_newline.is)
+          ∙ ap (λ t. cond (t && is_control c) one (c ∷ [])) known.if-not-strip_controls.is ∙ ap (λ t. cond t one (c ∷ [])) controls in
+    let new : known.if-code-eq9.out ≡ known.loop-index.out ++ one = elim known.if-code-eq9.branch [
+      | inl way ↦
+        let tab : eqb c 0x09 ≡ true = grind_qf only (way.if-code-eq9.is) in
+        way.out-is ∙ way.push-then-code-eq9.ensures.value ∙ ap (λ t. known.loop-index.out ++ cond t (0x20 ∷ []) []) (sym tab)
+      | inr way ↦
+        let tab : eqb c 0x09 ≡ false = grind_qf only (way.if-code-eq9.is) in
+        way.out-is ∙ sym (no_more known.loop-index.out) ∙ ap (λ t. known.loop-index.out ++ cond t (0x20 ∷ []) []) (sym tab)
+    ] in
+    reads o l known.loop-index.out known.if-code-eq9.out one i known.index.result c known.loop-index.invariant known.element-codes.is
+      (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is (converts o c (drop (i + 1) l) one other is) new
+
+pub convert_all-returns : convert_all-returns-goal
+convert_all-returns known =
+    let l = known.args.codes.now in
+    let (so_far, _) = known.loop-index.invariant in
+    all_done (convert known.args.o) l known.loop-index.out (drop known.loop-index.index l) so_far
+      (drop_all l known.loop-index.index (omega (known.loop-index-test.is, known.len.ensures.value))) refl

@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "mapping",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//casing",
+        "//decomposition",
+        "//graphemes",
+        "//normalization",
+        "//unicode",
+        "//utf8",
+        "@rattle//library/std",
+    ],
+)

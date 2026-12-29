@@ -1,0 +1,94 @@
+-- The steps on lists, with no reference to the program
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.casing.specs use case_fold
+from Rattle.mapping.specs use
+    Decomposes, begins_with_feed, clean, clean_one, control_to, convert, fold_all, is_control, is_newline, is_removed, is_newline_if, lumped, newline_to,
+    replaced
+from Rattle.mapping.types use options-Newlines as Newlines, options-Options as Options
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_elem?, length
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+joined [] b c = refl
+joined (x ∷ a) b c = ap (λ l. x ∷ l) (joined a b c)
+
+pub no_more : (a : List ℕ) → a ++ [] ≡ a
+no_more [] = refl
+no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
+
+-- One more character of a text that is mapped piece by piece
+pub one_more : (f : List ℕ → List ℕ) (whole out out' one left rest : List ℕ) → f whole ≡ out ++ f left → f left ≡ one ++ f rest → out' ≡ out ++ one
+    → f whole ≡ out' ++ f rest
+one_more f whole out out' one left rest so_far next is =
+    so_far ∙ ap (λ l. out ++ l) next ∙ sym (joined out one (f rest)) ∙ ap (λ l. l ++ f rest) (sym is)
+
+pub all_done : (f : List ℕ → List ℕ) (whole out left : List ℕ) → f whole ≡ out ++ f left → left ≡ [] → f [] ≡ [] → out ≡ f whole
+all_done f whole out left so_far none_ nothing = sym (so_far ∙ ap (λ l. out ++ f l) none_ ∙ ap (λ l. out ++ l) nothing ∙ no_more out)
+
+-- Without any of the four options nothing changes.
+pub clean_same : (o : Options) → o.ignore ≡ false → o.strip_unassigned ≡ false → o.lump ≡ false → o.strip_marks ≡ false → (codes : List ℕ)
+    → clean o codes ≡ codes
+clean_same o a b c d [] = refl
+clean_same o a b c d (x ∷ codes) = ap (λ l. l ++ clean o codes) stays ∙ ap (λ l. x ∷ l) (clean_same o a b c d codes)
+  where
+    same_ : replaced o x ≡ x
+    same_ = grind_qf only (c)
+    stays : clean_one o x ≡ x ∷ []
+    stays = grind_qf only (a, b, d, same_)
+
+pub side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
+side_by_side k _ _ b y Decomposes.finished two = two
+side_by_side k _ _ b y (Decomposes.stays c codes result is one) two =
+    Decomposes.stays c (codes ++ b) (result ++ y) is (side_by_side k codes result b y one two)
+side_by_side k _ _ b y (Decomposes.maps c codes to result is one) two =
+    Decomposes.maps c (codes ++ b) to (result ++ y) is
+      (subst (λ l. Decomposes k l (result ++ y)) (joined to codes b) (side_by_side k (to ++ codes) result b y one two))
+
+-- ---- Controls
+
+pub drop_here : (l : List ℕ) (i x : ℕ) → get_elem? l i ≡ some x → drop i l ≡ x ∷ drop (i + 1) l
+drop_here [] i x e = grind
+drop_here (y ∷ l) zero x e = grind
+drop_here (y ∷ l) (suc i) x e = drop_here l i x e ∙ ap (λ k. x ∷ drop k (y ∷ l)) {x = suc (i + 1)} {y = suc i + 1} (omega)
+
+pub drop_all : (l : List ℕ) (i : ℕ) → length l ≤ i → drop i l ≡ []
+drop_all [] zero h = refl
+drop_all [] (suc i) h = refl
+drop_all (x ∷ l) zero h = absurd (omega h)
+drop_all (x ∷ l) (suc i) h = drop_all l i (omega h)
+
+-- A character that isn't a CR before a LF
+pub converts : (o : Options) (c : ℕ) (rest one : List ℕ) → (eqb c 0x0D && begins_with_feed rest) ≡ false → control_to o c ≡ one
+    → convert o (c ∷ rest) ≡ one ++ convert o rest
+converts o c rest one alone is =
+    ap (λ t. cond t (convert o rest) (control_to o c ++ convert o rest)) alone ∙ ap (λ l. l ++ convert o rest) is
+
+pub skips : (o : Options) (c : ℕ) (rest : List ℕ) → c ≡ 0x0D → begins_with_feed rest ≡ true → convert o (c ∷ rest) ≡ convert o rest
+skips o c rest is feed =
+    let both : (eqb c 0x0D && begins_with_feed rest) ≡ true = grind_qf only (is, feed) in
+    ap (λ t. cond t (convert o rest) (control_to o c ++ convert o rest)) both
+
+pub is_plain : (o : Options) (c : ℕ) → ((0x20 ≤ c) × (c < 0x7F)) ⊎ (0xA0 ≤ c) → (control_to o c ≡ c ∷ []) × (eqb c 0x0D ≡ false)
+is_plain o c far =
+    let no_ : is_newline o c ≡ false = grind_qf only (far) in
+    let no' : is_control c ≡ false = grind_qf only (far) in
+    (ap (λ t. cond t (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))) no_
+      ∙ grind_qf only (no'), grind_qf only (far))
+
+pub is_break : (o : Options) (c : ℕ) → is_newline o c ≡ true → control_to o c ≡ newline_to o.newlines ∷ []
+is_break o c yes_ =
+    ap (λ t. cond t (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))) yes_
+
+pub is_other : (o : Options) (c : ℕ) → is_newline o c ≡ false
+    → control_to o c ≡ cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ [])
+is_other o c no_ =
+    ap (λ t. cond t (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))) no_
+
+pub not_feed : (l : List ℕ) (i : ℕ) → (length l ≤ i) ⊎ ((x : ℕ) × (get_elem? l i ≡ some x) × (x ≡ 0x0A → ⊥)) → begins_with_feed (drop i l) ≡ false
+not_feed l i (inl past) = ap begins_with_feed (drop_all l i past)
+not_feed l i (inr (x, found, other)) = ap begins_with_feed (drop_here l i x found) ∙ grind_qf only (other)
