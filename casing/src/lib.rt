@@ -1,0 +1,26 @@
+//! Case conversion and case folding of characters.
+#![total]
+
+/// Appends the full case folding of a character: the mappings with the status C or F in CaseFolding.txt. It has one to three
+/// characters. A character without one stays.
+pub fn fold(out: &mut Vec<u32>, code: u32)
+    ensures { out.new ≡ out.old ++ specs.case_fold code }
+{
+    out.push(code);
+}
+
+/// The upper case. This is Unicode's simple mapping, except that ß becomes ẞ.
+#[inline]
+pub fn to_upper(code: u32) -> u32
+    ensures { result ≡ specs.to_upper code }
+{
+    if code == 0xdf { 0x1e9e } else { unicode::uppercase(code) }
+}
+
+/// The title case. This is Unicode's simple mapping, except that ß becomes ẞ.
+#[inline]
+pub fn to_title(code: u32) -> u32
+    ensures { result ≡ specs.to_title code }
+{
+    if code == 0xdf { 0x1e9e } else { unicode::titlecase(code) }
+}

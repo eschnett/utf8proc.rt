@@ -6,9 +6,10 @@ from Rattle.unicode.specs.Files use
     case_folding, composition_exclusions, derived_core_properties, east_asian_width, emoji_data, grapheme_break_property,
     unicode_data
 from Rattle.unicode.specs.Read use
-    Row, after, at, characters, concat, decimal, field, has, hex, hexes, is_blank, only, raw_field, rows, same
+    Row, after, at, before, characters, concat, decimal, field, has, hex, hexes, is_blank, only, raw_field, rows, same
 from Rattle.unicode.types use
-    types-Bidi as Bidi, types-Category as Category, types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak
+    types-Bidi as Bidi, types-Category as Category, types-Conjunct as Conjunct, types-GraphemeBreak as GraphemeBreak,
+    types-MappingTag as MappingTag
 from native.Bool use eqb
 from std.Bool use Bool, cond, false, true, ◌||◌
 from std.List use List, [], ◌∷◌
@@ -77,6 +78,20 @@ has_compatibility_mapping c = has "<" (data_field 5 c)
 
 unfoldable pub mapping : ℕ → List ℕ
 mapping c = cond (has_compatibility_mapping c) (hexes (after "> " (data_field 5 c))) (hexes (data_field 5 c))
+
+-- The tag of a compatibility mapping, such as `compat` in `<compat> 0020 0308`. It is empty for a canonical mapping, and for none.
+abbrev pub mapping_tag_of : Option String → String
+mapping_tag_of line = cond (has "<" (data_field_of 5 line)) (after "<" (before ">" (data_field_of 5 line))) ""
+
+abbrev pub mapping_tags : List (String × MappingTag)
+mapping_tags =
+    ("font", MappingTag.Font) ∷ ("noBreak", MappingTag.NoBreak) ∷ ("initial", MappingTag.Initial) ∷ ("medial", MappingTag.Medial)
+    ∷ ("final", MappingTag.Final) ∷ ("isolated", MappingTag.Isolated) ∷ ("circle", MappingTag.Circle) ∷ ("super", MappingTag.Super)
+    ∷ ("sub", MappingTag.Sub) ∷ ("vertical", MappingTag.Vertical) ∷ ("wide", MappingTag.Wide) ∷ ("narrow", MappingTag.Narrow)
+    ∷ ("small", MappingTag.Small) ∷ ("square", MappingTag.Square) ∷ ("fraction", MappingTag.Fraction) ∷ ("compat", MappingTag.Compat) ∷ []
+
+unfoldable pub mapping_tag : ℕ → MappingTag
+mapping_tag c = named MappingTag.NoTag mapping_tags (mapping_tag_of (at assigned c))
 
 -- A simple case mapping. UAX #44: the default is the character itself.
 abbrev case_field : ℕ → ℕ → ℕ

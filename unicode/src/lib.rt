@@ -8,7 +8,7 @@ use tables::{
     BIDI, CASE_CLASS, CASE_PAGE, CATEGORY, COMBINING_CLASS, CONJUNCT, GRAPHEME_BREAK, IS_AMBIGUOUS, IS_IGNORABLE, IS_MIRRORED,
     IS_PICTOGRAPHIC, KIND, PAGE, TO_LOWER, TO_TITLE, TO_UPPER, WIDTH, WORDS,
 };
-use types::{Bidi, Category, Conjunct, GraphemeBreak};
+use types::{Bidi, Category, Conjunct, GraphemeBreak, MappingTag};
 
 /// The class of a code point. All code points of a class have the same properties, except for their mappings. Look it up once
 /// to read several properties.
@@ -250,4 +250,25 @@ pub fn titlecase(code: u32) -> u32
     ensures { result ≡ specs.titlecase code }
 {
     code.wrapping_add(TO_TITLE[case_class(code)])
+}
+
+/// Uppercase.
+pub fn is_uppercase(code: u32) -> bool
+    ensures { result ≡ specs.is_uppercase code }
+{
+    false
+}
+
+/// Lowercase.
+pub fn is_lowercase(code: u32) -> bool
+    ensures { result ≡ specs.is_lowercase code }
+{
+    false
+}
+
+/// The tag of its compatibility mapping.
+pub fn mapping_tag(code: u32) -> MappingTag
+    ensures { result ≡ specs.mapping_tag code }
+{
+    MappingTag::NoTag
 }

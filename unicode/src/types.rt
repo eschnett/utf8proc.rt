@@ -23,3 +23,10 @@ pub enum GraphemeBreak {
 pub enum Conjunct {
     NoConjunct, Linker, Consonant, Extends,
 }
+
+/// What kind of compatibility mapping a character has. Without one, or with a canonical mapping, it has `NoTag`.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum MappingTag {
+    NoTag, Font, NoBreak, Initial, Medial, Final, Isolated, Circle, Super, Sub, Vertical, Wide, Narrow, Small, Square, Fraction,
+    Compat,
+}

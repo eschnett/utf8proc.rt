@@ -1,0 +1,13 @@
+-- Case conversion and case folding of characters.
+unfoldable pub from Rattle.unicode.specs.Properties use case_fold
+from Prim.Native.Nat use ℕ
+from Rattle.unicode.specs.Properties use titlecase, uppercase
+from native.Bool use eqb
+from std.Bool use cond
+
+-- utf8proc converts ß to ẞ. Unicode's simple mappings keep it, and its full mapping is SS.
+abbrev pub to_upper : ℕ → ℕ
+to_upper c = cond (eqb c 0xDF) 0x1E9E (uppercase c)
+
+abbrev pub to_title : ℕ → ℕ
+to_title c = cond (eqb c 0xDF) 0x1E9E (titlecase c)
