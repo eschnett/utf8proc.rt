@@ -80,8 +80,8 @@ is_plain o c far =
     (ap (λ t. cond t (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))) no_
       ∙ grind_qf only (no'), grind_qf only (far))
 
-pub is_break : (o : Options) (c : ℕ) → is_newline o c ≡ true → control_to o c ≡ newline_to o.newlines ∷ []
-is_break o c yes_ =
+pub breaks_line : (o : Options) (c : ℕ) → is_newline o c ≡ true → control_to o c ≡ newline_to o.newlines ∷ []
+breaks_line o c yes_ =
     ap (λ t. cond t (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))) yes_
 
 pub is_other : (o : Options) (c : ℕ) → is_newline o c ≡ false

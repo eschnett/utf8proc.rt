@@ -2,9 +2,12 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 pub mod Steps
 pub mod Loops
+pub mod Valid
+pub mod Whole
 pub from Rattle.mapping.crate.proofs.Loops {𝓁} use
     clean_one-returns-then-is_mark, clean-returns, clean_all-loop-code-preserved, clean_all-returns,
     fold_all-loop-code-preserved, fold_all-returns, split_all-loop-code-preserved, split_all-returns,
     convert_all-loop-index-preserved, convert_all-loop-index-preserved-2, convert_all-loop-index-preserved-3,
-    convert_all-loop-index-preserved-4, convert_all-loop-index-preserved-5, convert_all-returns
+    convert_all-loop-index-preserved-4, convert_all-loop-index-preserved-5, convert_all-returns,
+    write_marked-loop-code-preserved, write_marked-returns
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

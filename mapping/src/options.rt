@@ -42,4 +42,6 @@ pub struct Options {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Error {
     InvalidUtf8, Unassigned,
+    /// One of the characters given to `finish` is no Unicode scalar value.
+    NotScalar,
 }

@@ -1,0 +1,161 @@
+-- Every step keeps scalar values. What this needs of the tables is an argument of each lemma.
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from Rattle.casing.specs use case_fold
+from Rattle.composition.specs use IsComposite
+from Rattle.decomposition.specs use mapped
+from Rattle.mapping.specs use
+    Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, Splits, begins_with_feed, clean, clean_one, control_to, convert, converted, fold_all,
+    has_form, is_control, is_kept, is_mark, is_newline, is_removed, looked_up, lumped, lumps, newline_to, replaced, to_feed
+from Rattle.mapping.types use options-Form as Form, options-Newlines as Newlines, options-Options as Options
+from Rattle.normalization.specs use Composes, Reorders
+from Rattle.unicode.specs.Properties use category
+from Rattle.unicode.types use types-Category as Category
+from Rattle.utf8.specs use AllScalar, IsScalar
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub FoldsWell : Type 0
+FoldsWell = (c : ℕ) → IsScalar c → AllScalar (case_fold c)
+
+pub SplitsWell : Type 0
+SplitsWell = (k : Bool) (c : ℕ) (to : List ℕ) → mapped k c ≡ some to → AllScalar to
+
+pub JoinsWell : Type 0
+JoinsWell = (p l c : ℕ) → IsComposite p l c → IsScalar p
+
+-- ---- Lists
+
+pub both : (a b : List ℕ) → AllScalar a → AllScalar b → AllScalar (a ++ b)
+both [] b _ all = all
+both (x ∷ a) b (one, more) all = (one, both a b more all)
+
+pub front : (a b : List ℕ) → AllScalar (a ++ b) → AllScalar a
+front [] b _ = tt
+front (x ∷ a) b (one, more) = (one, front a b more)
+
+pub back : (a b : List ℕ) → AllScalar (a ++ b) → AllScalar b
+back [] b all = all
+back (x ∷ a) b (_, more) = back a b more
+
+either : (t : Bool) (a b : List ℕ) → AllScalar a → AllScalar b → AllScalar (cond t a b)
+either true a b x y = x
+either false a b x y = y
+
+either_one : (t : Bool) (a b : ℕ) → IsScalar a → IsScalar b → IsScalar (cond t a b)
+either_one true a b x y = x
+either_one false a b x y = y
+
+-- ---- Cleaning
+
+abbrev all_low : List (ℕ × ℕ) → Bool
+all_low [] = true
+all_low ((from, to) ∷ more) = ltb to 0xD800 && all_low more
+
+looked : (table : List (ℕ × ℕ)) (c : ℕ) → all_low table ≡ true → IsScalar c → IsScalar (looked_up table c)
+looked [] c _ is = is
+looked ((from, to) ∷ more) c low is =
+    let first : to < 0xD800 = grind_qf only (low) in
+    let others : all_low more ≡ true = grind_qf only (low) in
+    either_one (eqb from c) to (looked_up more c) (inl first) (looked more c others is)
+
+lump_ok : (feed : Bool) (k : Category) (c : ℕ) → IsScalar c → IsScalar (lumped feed k c)
+lump_ok feed Category.Zs c is = inl (omega)
+lump_ok feed Category.Pd c is = inl (omega)
+lump_ok feed Category.Pc c is = inl (omega)
+lump_ok feed Category.Zl c is = either_one feed 0x0A c (inl (omega)) is
+lump_ok feed Category.Zp c is = either_one feed 0x0A c (inl (omega)) is
+lump_ok feed _ c is = looked lumps c refl is
+
+pub clean_ok : (o : Options) (codes : List ℕ) → AllScalar codes → AllScalar (clean o codes)
+clean_ok o [] _ = tt
+clean_ok o (c ∷ codes) (one, more) =
+    let new : IsScalar (replaced o c) = either_one o.lump (lumped (to_feed o.newlines) (category c) c) c (lump_ok (to_feed o.newlines) (category c) c one) one in
+    both (clean_one o c) (clean o codes)
+      (either (is_removed o c || (o.strip_marks && is_mark (category (replaced o c)))) [] (replaced o c ∷ []) tt (new, tt)) (clean_ok o codes more)
+
+-- ---- Folding and splitting
+
+pub fold_ok : FoldsWell → (codes : List ℕ) → AllScalar codes → AllScalar (fold_all codes)
+unfolding FoldsWell
+fold_ok f [] _ = tt
+fold_ok f (c ∷ codes) (one, more) = both (case_fold c) (fold_all codes) (f c one) (fold_ok f codes more)
+
+pub split_ok : SplitsWell → (k : Bool) (codes result : List ℕ) → Decomposes k codes result → AllScalar codes → AllScalar result
+unfolding SplitsWell
+split_ok s k _ _ Decomposes.finished _ = tt
+split_ok s k _ _ (Decomposes.stays c codes result is more) (one, all) = (one, split_ok s k codes result more all)
+split_ok s k _ _ (Decomposes.maps c codes to result is more) (_, all) = split_ok s k (to ++ codes) result more (both to codes (s k c to is) all)
+
+splits_ok : SplitsWell → (o : Options) (codes result : List ℕ) (t : Bool) → cond t (Decomposes o.compatibly codes result) (result ≡ codes)
+    → AllScalar codes → AllScalar result
+splits_ok s o codes result true is all = split_ok s o.compatibly codes result is all
+splits_ok s o codes result false is all = subst AllScalar (sym is) all
+
+round_ok : FoldsWell → SplitsWell → (o : Options) (codes result : List ℕ) → IsRound o codes result → AllScalar codes → AllScalar result
+round_ok f s o codes result (split, is, cleaned) all =
+    subst AllScalar (sym cleaned)
+      (clean_ok o split
+        (splits_ok s o (cond o.fold (fold_all codes) codes) split (has_form o.form) is (either o.fold (fold_all codes) codes (fold_ok f codes all) all)))
+
+replaced_ok : FoldsWell → SplitsWell → (o : Options) (codes result : List ℕ) (t : Bool)
+    → cond t ((middle : List ℕ) × IsRound o (clean o codes) middle × IsRound o middle result) (IsRound o (clean o codes) result)
+    → AllScalar codes → AllScalar result
+replaced_ok f s o codes result true (middle, one, two) all =
+    round_ok f s o middle result two (round_ok f s o (clean o codes) middle one (clean_ok o codes all))
+replaced_ok f s o codes result false one all = round_ok f s o (clean o codes) result one (clean_ok o codes all)
+
+-- ---- Controls
+
+newline_ok : (n : Newlines) → IsScalar (newline_to n)
+newline_ok Newlines.Kept = inl (omega)
+newline_ok Newlines.ToLineSeparator = inl (omega)
+newline_ok Newlines.ToParagraphSeparator = inl (omega)
+newline_ok Newlines.ToLineFeed = inl (omega)
+
+control_ok : (o : Options) (c : ℕ) → IsScalar c → AllScalar (control_to o c)
+control_ok o c is =
+    either (is_newline o c) (newline_to o.newlines ∷ []) (cond (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ []))
+      (newline_ok o.newlines, tt)
+      (either (o.strip_controls && is_control c) (cond (eqb c 0x09) (0x20 ∷ []) []) (c ∷ [])
+        (either (eqb c 0x09) (0x20 ∷ []) [] (inl (omega), tt) tt) (is, tt))
+
+convert_ok : (o : Options) (codes : List ℕ) → AllScalar codes → AllScalar (convert o codes)
+convert_ok o [] _ = tt
+convert_ok o (c ∷ codes) (one, more) =
+    either (eqb c 0x0D && begins_with_feed codes) (convert o codes) (control_to o c ++ convert o codes) (convert_ok o codes more)
+      (both (control_to o c) (convert o codes) (control_ok o c one) (convert_ok o codes more))
+
+converted_ok : (o : Options) (codes : List ℕ) → AllScalar codes → AllScalar (converted o codes)
+converted_ok o codes all =
+    either (o.strip_controls || cond (is_kept o.newlines) false true) (convert o codes) codes (convert_ok o codes all) all
+
+-- ---- The form
+
+order_ok : (codes result : List ℕ) → Reorders codes result → AllScalar codes → AllScalar result
+order_ok _ _ (Reorders.same codes) all = all
+order_ok _ _ (Reorders.exchange before a b after result _ more) all =
+    let (one, (two, rest)) = back before (a ∷ b ∷ after) all in
+    order_ok (before ++ (b ∷ a ∷ after)) result more (both before (b ∷ a ∷ after) (front before (a ∷ b ∷ after) all) (two, (one, rest)))
+
+compose_ok : JoinsWell → (done rest result : List ℕ) → Composes done rest result → AllScalar done → AllScalar rest → AllScalar result
+unfolding JoinsWell
+compose_ok j _ _ _ (Composes.finished done) all _ = all
+compose_ok j _ _ _ (Composes.joins before between rest result l c p _ _ is more) all (_, others) =
+    compose_ok j (before ++ (p ∷ between)) rest result more
+      (both before (p ∷ between) (front before (l ∷ between) all) (j p l c is, (back before (l ∷ between) all).1)) others
+compose_ok j _ _ _ (Composes.stays done rest result c _ more) all (one, others) =
+    compose_ok j (done ++ (c ∷ [])) rest result more (both done (c ∷ []) all (one, tt)) others
+
+form_ok : JoinsWell → (form : Form) (codes result : List ℕ) → IsInForm form codes result → AllScalar codes → AllScalar result
+form_ok j Form.NoForm codes result is all = subst AllScalar (sym is) all
+form_ok j Form.Decomposed codes result (is, _) all = order_ok codes result is all
+form_ok j Form.Composed codes result (ordered, (is, _), more) all = compose_ok j [] ordered result more tt (order_ok codes ordered is all)
+
+pub mapped_ok : FoldsWell → SplitsWell → JoinsWell → (o : Options) (codes result : List ℕ) → IsMapped o codes result → AllScalar codes → AllScalar result
+mapped_ok f s j o codes result (replacement, one, two) all =
+    form_ok j o.form (converted o replacement) result two
+      (converted_ok o replacement (replaced_ok f s o codes replacement (o.fold && has_form o.form) one all))

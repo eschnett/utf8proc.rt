@@ -3,6 +3,7 @@
 
 pub mod options;
 
+use graphemes::Breaker;
 use options::{Error, Form, Newlines, Options};
 use unicode::types::Category;
 
@@ -257,4 +258,72 @@ pub fn map_codes(codes: Vec<u32>, o: Options) -> Vec<u32>
     ensures { specs.IsMapped o codes result }
 {
     put_in_form(convert(replace(codes, o), o), o.form)
+}
+
+fn has_unassigned(codes: &[u32]) -> bool
+    ensures { result ≡ specs.has_unassigned codes.now }
+{
+    for code in codes {
+        if is_unassigned(unicode::category(*code)) {
+            return true;
+        }
+    }
+    false
+}
+
+fn write_marked(codes: &[u32]) -> Option<Vec<u8>>
+    ensures {
+        elim result [
+          | Some text ↦ text ≡ specs.marked [] codes.now
+          | None ↦ specs.AllScalar codes.now → ⊥
+        ]
+    }
+{
+    let mut out: Vec<u8> = Vec::new();
+    let mut breaker = Breaker::new();
+    for code in codes {
+        if breaker.next(*code) {
+            out.push(0xff);
+        }
+        if !utf8::push(&mut out, *code) {
+            return None;
+        }
+    }
+    Some(out)
+}
+
+fn write(codes: &[u32], o: Options) -> Option<Vec<u8>>
+    ensures {
+        elim result [
+          | Some text ↦ text ≡ specs.written o codes.now
+          | None ↦ specs.AllScalar codes.now → ⊥
+        ]
+    }
+{
+    if o.boundaries { write_marked(codes) } else { utf8::encode_all(codes) }
+}
+
+/// Maps characters, and writes the result as UTF-8. With this a caller can change the characters of a text first, as with
+/// utf8proc's `utf8proc_map_custom`.
+pub fn finish(codes: Vec<u32>, o: Options) -> Result<Vec<u8>, Error>
+    ensures { specs.Finishes o codes result }
+{
+    if o.reject_unassigned && has_unassigned(&codes) {
+        return Err(Error::Unassigned);
+    }
+    let result = map_codes(codes, o);
+    match write(&result, o) {
+        Some(text) => Ok(text),
+        None => Err(Error::NotScalar),
+    }
+}
+
+/// Maps a text.
+pub fn map(text: &[u8], o: Options) -> Result<Vec<u8>, Error>
+    ensures { specs.Maps o text.now result }
+{
+    match utf8::decode_all(text) {
+        Some(codes) => finish(codes, o),
+        None => Err(Error::InvalidUtf8),
+    }
 }

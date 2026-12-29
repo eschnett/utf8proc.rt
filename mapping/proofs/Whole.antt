@@ -1,0 +1,40 @@
+-- The answer for a whole text
+from RattleGenerated.Prelude use ThisTarget
+mod Whole {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+from Rattle.mapping.crate.needs {𝓁} use finish-returns-goal
+from Rattle.mapping.crate.proofs.Valid use FoldsWell, JoinsWell, SplitsWell, mapped_ok
+from Rattle.mapping.specs use AllScalar, Finishes, IsMapped, is_rejected, written
+from Rattle.mapping.specs use has_unassigned as has_one
+from Rattle.mapping.types use options-Error as Error, options-Options as Options
+from RattleGenerated.Prelude use Err, Ok, Result
+from std.Bool use Bool, false, true, ◌&&◌
+from std.List use List
+from std.Logic use inl, inr
+from std.Option use Option, none, some
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev Writes : Options → List ℕ → Option (List ℕ) → Type 0
+Writes o codes (some text) = text ≡ written o codes
+Writes o codes none = AllScalar codes → ⊥
+
+pub finishes : FoldsWell → SplitsWell → JoinsWell → finish-returns-goal
+finishes f s j known =
+    let o = known.args.o in
+    let codes = known.args.codes in
+    let result = known.map_codes-result.result in
+    let is_mapped = known.map_codes-result.ensures.value in
+    let same : result ≡ known.deref-2.result.now = grind only (known.deref-2.ensures.value) in
+    let wrote : Writes o result known.write.result = subst (λ l. Writes o l known.write.result) (sym same) known.write.ensures.value in
+    let accepted : is_rejected o codes ≡ false = elim known.not-then-reject_unassigned.branch [
+      | inl way ↦ ap (λ t. t && has_one codes) way.if-reject_unassigned.is
+      | inr way ↦
+        let these : codes ≡ way.deref.result.now = grind only (way.deref.ensures.value) in
+        ap (λ t. t && has_one codes) way.if-reject_unassigned.is ∙ ap has_one these ∙ sym way.has_unassigned.ensures.value ∙ way.if-has_unassigned.is
+    ] in
+    elim known.match-write.branch [
+      | inl way ↦
+        subst (Finishes o codes) (sym way.value-is) (accepted, (result, is_mapped, subst (Writes o result) way.in-Some.is wrote))
+      | inr way ↦
+        subst (Finishes o codes) (sym way.value-is) (λ all. subst (Writes o result) way.in-None.is wrote (mapped_ok f s j o codes result is_mapped all))
+    ]

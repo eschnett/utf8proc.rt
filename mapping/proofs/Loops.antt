@@ -9,11 +9,14 @@ from Rattle.mapping.crate.needs {𝓁} use
     fold_all-loop-code-preserved-goal, fold_all-returns-goal,
     split_all-loop-code-preserved-goal, split_all-returns-goal,
     convert_all-loop-index-preserved-goal, convert_all-loop-index-preserved-2-goal, convert_all-loop-index-preserved-3-goal,
-    convert_all-loop-index-preserved-4-goal, convert_all-loop-index-preserved-5-goal, convert_all-returns-goal
+    convert_all-loop-index-preserved-4-goal, convert_all-loop-index-preserved-5-goal, convert_all-returns-goal,
+    write_marked-loop-code-preserved-goal, write_marked-returns-goal
+from Rattle.graphemes.specs use HasRead, is_break
+from Rattle.utf8.specs use AllScalar, encode
 from Rattle.mapping.crate.proofs.Steps use
-    all_done, clean_same, converts, drop_all, drop_here, is_break, is_other, joined, is_plain, no_more, not_feed, one_more, side_by_side, skips
+    all_done, clean_same, converts, drop_all, breaks_line, drop_here, is_other, joined, is_plain, no_more, not_feed, one_more, side_by_side, skips
 from Rattle.mapping.specs use
-    Decomposes, begins_with_feed, clean, clean_one, control_to, convert, is_control, is_mark, is_newline, is_removed, newline_to, replaced
+    Decomposes, begins_with_feed, clean, clean_one, control_to, convert, is_control, is_mark, is_newline, is_removed, marked, newline_to, replaced
 from Rattle.mapping.specs use fold_all as folded
 from Rattle.mapping.types use options-Options as Options
 from Rattle.unicode.specs.Properties use category
@@ -161,7 +164,7 @@ convert_all-loop-index-preserved-3 known =
         no_pair l i c way.len-then-code-eq13.result known.index.result way.len-then-code-eq13.ensures.value known.index.is
           (inr (inr (way.element-codes-2.value, way.element-codes-2.is, way.if-codes-eq10.is)))
     ] in
-    let is = is_break o c (sym known.is_newline.ensures.value ∙ known.if-is_newline.is) ∙ ap (λ n. n ∷ []) (sym known.newline_to-newline.ensures.value) in
+    let is = breaks_line o c (sym known.is_newline.ensures.value ∙ known.if-is_newline.is) ∙ ap (λ n. n ∷ []) (sym known.newline_to-newline.ensures.value) in
     reads o l known.loop-index.out known.borrow-push-then-is_newline.new (known.newline_to-newline.result ∷ []) i known.index.result c
       known.loop-index.invariant known.element-codes.is (omega (known.loop-index-test.is, known.len.ensures.value)) known.index.is
       (converts o c (drop (i + 1) l) (known.newline_to-newline.result ∷ []) other is) known.push-then-is_newline.ensures.value
@@ -224,3 +227,32 @@ convert_all-returns known =
     let (so_far, _) = known.loop-index.invariant in
     all_done (convert known.args.o) l known.loop-index.out (drop known.loop-index.index l) so_far
       (drop_all l known.loop-index.index (omega (known.loop-index-test.is, known.len.ensures.value))) refl
+
+-- ---- Marks before grapheme clusters
+
+pub write_marked-loop-code-preserved : write_marked-loop-code-preserved-goal
+write_marked-loop-code-preserved known =
+    let l = known.args.codes.now in
+    let c = known.in-Some.field-0.now in
+    let (_, (back, read, so_far), scalar) = known.loop-code.invariant in
+    let left : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
+    let (is, now) = known.next-2.ensures.value back read in
+    let (_, pushed) = known.push-2.ensures.right known.if-not-push.is in
+    let mark = cond (is_break back c) (0xFF ∷ []) [] in
+    let first : known.if-next.out ≡ known.loop-code.out ++ mark = elim known.if-next.branch [
+      | inl way ↦
+        way.out-is ∙ way.push.ensures.value ∙ ap (λ t. known.loop-code.out ++ cond t (0xFF ∷ []) []) (sym (sym is ∙ way.if-next.is))
+      | inr way ↦
+        way.out-is ∙ sym (no_more known.loop-code.out) ∙ ap (λ t. known.loop-code.out ++ cond t (0xFF ∷ []) []) (sym (sym is ∙ way.if-next.is))
+    ] in
+    let rest = marked (c ∷ back) known.borrow-next.new in
+    let whole : marked [] l ≡ known.borrow-push-2.new ++ rest =
+      so_far ∙ ap (λ t. known.loop-code.out ++ marked back t) left ∙ sym (joined known.loop-code.out mark (encode c ++ rest))
+        ∙ ap (λ t. t ++ (encode c ++ rest)) (sym first) ∙ sym (joined known.if-next.out (encode c) rest) ∙ ap (λ t. t ++ rest) (sym pushed) in
+    (known.next-2.ensures.bound, (c ∷ back, now, whole), λ all. (subst AllScalar left (scalar all)).1)
+
+pub write_marked-returns : write_marked-returns-goal
+write_marked-returns known =
+    let (_, (back, _, so_far), _) = known.loop-code.invariant in
+    let left : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
+    sym (so_far ∙ ap (λ t. known.loop-code.out ++ marked back t) left ∙ no_more known.loop-code.out)

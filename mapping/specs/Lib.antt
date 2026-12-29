@@ -5,14 +5,17 @@ from Rattle.casing.specs use case_fold
 pub from Rattle.decomposition.specs use Decomposes
 from Rattle.graphemes.specs use is_break
 from Rattle.mapping.types use
-    options-Form as Form, options-Newlines as Newlines, options-Options as Options
+    options-Error as Error, options-Form as Form, options-Newlines as Newlines, options-Options as Options
 from Rattle.normalization.specs use Composes, HasOrder
 from Rattle.unicode.specs.Properties use category, is_default_ignorable
 from Rattle.unicode.types use types-Category as Category
-from Rattle.utf8.specs use encode, encode_all
+pub from Rattle.utf8.specs use AllScalar
+from Rattle.utf8.specs use IsText, encode, encode_all
+from RattleGenerated.Prelude use Err, Ok, Result
 from native.Bool use eqb, leb, ltb
 from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
 from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use none, some
 from std.Path use ◌≡◌
 
 -- ---- Classes of characters
@@ -159,3 +162,21 @@ marked back (c ∷ codes) = cond (is_break back c) (0xFF ∷ []) [] ++ (encode c
 
 abbrev pub written : Options → List ℕ → List ℕ
 written o codes = cond o.boundaries (marked [] codes) (encode_all codes)
+
+abbrev pub is_rejected : Options → List ℕ → Bool
+is_rejected o codes = o.reject_unassigned && has_unassigned codes
+
+-- What becomes of characters. The last error is only for a list that isn't a text.
+abbrev pub Finishes : Options → List ℕ → Result (List ℕ) Error → Type 0
+Finishes o codes (Ok text) = (is_rejected o codes ≡ false) × ((result : List ℕ) × IsMapped o codes result × (text ≡ written o result))
+Finishes o codes (Err Error.Unassigned) = is_rejected o codes ≡ true
+Finishes o codes (Err Error.NotScalar) = AllScalar codes → ⊥
+Finishes o codes (Err Error.InvalidUtf8) = ⊥
+
+-- What becomes of bytes: an error if they aren't UTF-8, and otherwise what becomes of the characters that they encode. These are
+-- scalar values, so there is no other error than `Unassigned`.
+abbrev pub Maps : Options → List ℕ → Result (List ℕ) Error → Type 0
+Maps o bytes (Ok text) = (codes : List ℕ) × IsText bytes (some codes) × Finishes o codes (Ok text)
+Maps o bytes (Err Error.Unassigned) = (codes : List ℕ) × IsText bytes (some codes) × Finishes o codes (Err Error.Unassigned)
+Maps o bytes (Err Error.NotScalar) = ⊥
+Maps o bytes (Err Error.InvalidUtf8) = IsText bytes none
