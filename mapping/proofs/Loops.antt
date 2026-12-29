@@ -3,10 +3,12 @@ from RattleGenerated.Prelude use ThisTarget
 mod Loops {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
 from Rattle.casing.specs use case_fold
+from Rattle.core.specs.Lemmas.Traits.CmpLists use same_if_list_eq
+from Rattle.core.specs.Traits.Cmp use is_eq, nat_cmp
 from Rattle.mapping.crate.needs {𝓁} use
     clean_one-returns-then-is_mark-goal, clean-returns-goal,
     clean_all-loop-code-preserved-goal, clean_all-returns-goal,
-    fold_all-loop-code-preserved-goal, fold_all-returns-goal,
+    fold_all-loop-code-preserved-goal, fold_all-returns-goal, replace-returns-then-eq-goal,
     split_all-loop-code-preserved-goal, split_all-returns-goal,
     convert_all-loop-index-preserved-goal, convert_all-loop-index-preserved-2-goal, convert_all-loop-index-preserved-3-goal,
     convert_all-loop-index-preserved-4-goal, convert_all-loop-index-preserved-5-goal, convert_all-returns-goal,
@@ -14,9 +16,9 @@ from Rattle.mapping.crate.needs {𝓁} use
 from Rattle.graphemes.specs use HasRead, is_break
 from Rattle.utf8.specs use AllScalar, encode
 from Rattle.mapping.crate.proofs.Steps use
-    all_done, clean_same, converts, drop_all, breaks_line, drop_here, is_other, joined, is_plain, no_more, not_feed, one_more, side_by_side, skips
+    all_done, clean_same, converts, drop_all, breaks_line, drop_here, is_other, joined, is_plain, no_more, not_feed, one_more, round_again, side_by_side, skips
 from Rattle.mapping.specs use
-    Decomposes, begins_with_feed, clean, clean_one, control_to, convert, is_control, is_mark, is_newline, is_removed, marked, newline_to, replaced
+    Decomposes, begins_with_feed, clean, clean_one, control_to, convert, is_control, is_mark, is_newline, is_removed, has_form, IsRound, marked, newline_to, replaced
 from Rattle.mapping.specs use fold_all as folded
 from Rattle.mapping.types use options-Options as Options
 from Rattle.unicode.specs.Properties use category
@@ -97,6 +99,22 @@ split_all-returns known =
     let left : known.loop-code.code-iterator ≡ [] = grind_qf only (known.next.ensures.value, known.in-None.is) in
     subst (Decomposes k known.args.codes.now) (no_more known.loop-code.out)
       (known.loop-code.invariant [] (subst (λ l. Decomposes k l []) (sym left) Decomposes.finished))
+
+pub replace-returns-then-eq : replace-returns-then-eq-goal
+replace-returns-then-eq known =
+    let o = known.args.o in
+    let start = clean o known.args.codes in
+    let first = known.round-first.result in
+    let form : has_form o.form ≡ true = sym known.has_form.ensures.value ∙ known.if-has_form.is in
+    let one : IsRound o start first = subst (λ l. IsRound o l first) known.clean.ensures.value known.round-first.ensures.value in
+    let these : first ≡ known.deref.result.now = grind only (known.deref.ensures.value) in
+    let equal : known.fold_all-folded.result ≡ first = 
+      same_if_list_eq (λ x y. is_eq (nat_cmp x y)) known.fold_all-folded.result first (sym known.eq.ensures.value ∙ known.if-eq.is)
+        (λ x y e. grind only (e)) in
+    let quiet : folded first ≡ first = ap folded these ∙ sym known.fold_all-folded.ensures.value ∙ equal in
+    let both_ : (o.fold && has_form o.form) ≡ true = ap (λ t. t && has_form o.form) known.if-fold.is ∙ form in
+    subst (λ t. cond t ((middle : List ℕ) × IsRound o start middle × IsRound o middle first) (IsRound o start first)) (sym both_)
+      (first, one, round_again o start first form known.if-fold.is one quiet)
 
 -- ---- Controls
 

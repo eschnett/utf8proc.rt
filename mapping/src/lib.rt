@@ -164,7 +164,15 @@ fn replace(codes: Vec<u32>, o: Options) -> Vec<u32>
     ensures { specs.IsReplaced o codes result }
 {
     let first = round(clean(codes, o), o);
-    if o.fold && has_form(o.form) { round(first, o) } else { first }
+    if !(o.fold && has_form(o.form)) {
+        return first;
+    }
+    // In most texts nothing folds any more, and then the second round changes nothing.
+    let folded = fold_all(&first);
+    if folded == first {
+        return first;
+    }
+    clean(split_all(&folded, o.compatibly), o)
 }
 
 // ---- `newlines` and `strip_controls`
