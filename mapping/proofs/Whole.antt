@@ -2,6 +2,9 @@
 from RattleGenerated.Prelude use ThisTarget
 mod Whole {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ
+from Rattle.casing.specs.Lemmas.Scalar use fold_scalar
+from Rattle.composition.specs.Lemmas.Scalar use composite_scalar
+from Rattle.decomposition.specs.Lemmas.Scalar use mapped_scalar
 from Rattle.mapping.crate.needs {𝓁} use finish-returns-goal
 from Rattle.mapping.crate.proofs.Valid use FoldsWell, JoinsWell, SplitsWell, mapped_ok
 from Rattle.mapping.specs use AllScalar, Finishes, IsMapped, is_rejected, written
@@ -38,3 +41,6 @@ finishes f s j known =
       | inr way ↦
         subst (Finishes o codes) (sym way.value-is) (λ all. subst (Writes o result) way.in-None.is wrote (mapped_ok f s j o codes result is_mapped all))
     ]
+
+pub finish-returns : finish-returns-goal
+finish-returns = finishes fold_scalar mapped_scalar composite_scalar

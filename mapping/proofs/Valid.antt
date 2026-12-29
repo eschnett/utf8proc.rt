@@ -18,13 +18,13 @@ from std.Logic use inl, inr, ◌⊎◌
 from std.Option use none, some
 from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
-pub FoldsWell : Type 0
+abbrev pub FoldsWell : Type 0
 FoldsWell = (c : ℕ) → IsScalar c → AllScalar (case_fold c)
 
-pub SplitsWell : Type 0
+abbrev pub SplitsWell : Type 0
 SplitsWell = (k : Bool) (c : ℕ) (to : List ℕ) → mapped k c ≡ some to → AllScalar to
 
-pub JoinsWell : Type 0
+abbrev pub JoinsWell : Type 0
 JoinsWell = (p l c : ℕ) → IsComposite p l c → IsScalar p
 
 -- ---- Lists
@@ -80,12 +80,10 @@ clean_ok o (c ∷ codes) (one, more) =
 -- ---- Folding and splitting
 
 pub fold_ok : FoldsWell → (codes : List ℕ) → AllScalar codes → AllScalar (fold_all codes)
-unfolding FoldsWell
 fold_ok f [] _ = tt
 fold_ok f (c ∷ codes) (one, more) = both (case_fold c) (fold_all codes) (f c one) (fold_ok f codes more)
 
 pub split_ok : SplitsWell → (k : Bool) (codes result : List ℕ) → Decomposes k codes result → AllScalar codes → AllScalar result
-unfolding SplitsWell
 split_ok s k _ _ Decomposes.finished _ = tt
 split_ok s k _ _ (Decomposes.stays c codes result is more) (one, all) = (one, split_ok s k codes result more all)
 split_ok s k _ _ (Decomposes.maps c codes to result is more) (_, all) = split_ok s k (to ++ codes) result more (both to codes (s k c to is) all)
@@ -142,7 +140,6 @@ order_ok _ _ (Reorders.exchange before a b after result _ more) all =
     order_ok (before ++ (b ∷ a ∷ after)) result more (both before (b ∷ a ∷ after) (front before (a ∷ b ∷ after) all) (two, (one, rest)))
 
 compose_ok : JoinsWell → (done rest result : List ℕ) → Composes done rest result → AllScalar done → AllScalar rest → AllScalar result
-unfolding JoinsWell
 compose_ok j _ _ _ (Composes.finished done) all _ = all
 compose_ok j _ _ _ (Composes.joins before between rest result l c p _ _ is more) all (_, others) =
     compose_ok j (before ++ (p ∷ between)) rest result more
