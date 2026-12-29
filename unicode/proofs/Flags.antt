@@ -1,0 +1,60 @@
+-- Uppercase and Lowercase. They are in the table of classes for case mappings.
+from RattleGenerated.Prelude use ThisTarget
+mod Flags {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌<◌, ◌^◌
+from Rattle.unicode.crate.contracts {𝓁} use
+    tables-CASE_CLASS-value, tables-CASE_PAGE-value, tables-IS_LOWERCASE-value, tables-IS_UPPERCASE-value
+from Rattle.unicode.crate.needs {𝓁} use
+    is_lowercase-in_bounds-value-goal, is_lowercase-returns-goal, is_uppercase-in_bounds-value-goal, is_uppercase-returns-goal
+from Rattle.unicode.crate.proofs.AllRuns use case_runs
+from Rattle.unicode.crate.proofs.Classes {𝓁} use case_under
+from Rattle.unicode.crate.proofs.Compared {𝓁} use case_lookup
+from Rattle.unicode.crate.proofs.Found {𝓁} use got, same_bool, same_bool_sound
+from Rattle.unicode.specs.Class use case_class_of
+from Rattle.unicode.specs.Files use derived_core_properties
+from Rattle.unicode.specs.Properties use derived, is_listed, is_lowercase, is_uppercase
+from native.List use get_or
+from std.Bool use Bool, false
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from Rattle.unicode.specs.Files.DerivedCoreProperties0 use lines as derived_core_properties0
+from Rattle.unicode.specs.Files.DerivedCoreProperties1 use lines as derived_core_properties1
+from Rattle.unicode.specs.Files.DerivedCoreProperties2 use lines as derived_core_properties2
+from Rattle.unicode.specs.Files.DerivedCoreProperties3 use lines as derived_core_properties3
+from Rattle.unicode.specs.Files.DerivedCoreProperties4 use lines as derived_core_properties4
+from Rattle.unicode.specs.Files.DerivedCoreProperties5 use lines as derived_core_properties5
+from Rattle.unicode.specs.Files.DerivedCoreProperties6 use lines as derived_core_properties6
+from Rattle.unicode.specs.Files.DerivedCoreProperties7 use lines as derived_core_properties7
+from Rattle.unicode.specs.Files.DerivedCoreProperties8 use lines as derived_core_properties8
+from Rattle.unicode.specs.Files.DerivedCoreProperties9 use lines as derived_core_properties9
+from Rattle.unicode.specs.Files.DerivedCoreProperties10 use lines as derived_core_properties10
+from Rattle.unicode.specs.Files.DerivedCoreProperties11 use lines as derived_core_properties11
+from Rattle.unicode.specs.Files.DerivedCoreProperties12 use lines as derived_core_properties12
+from Rattle.unicode.specs.Files.DerivedCoreProperties13 use lines as derived_core_properties13
+
+is_uppercase_found : (c : ℕ) → c < 2 ^ 32
+    → is_uppercase c ≡ get_or tables-IS_UPPERCASE-value (case_class_of 0x1F200 tables-CASE_PAGE-value tables-CASE_CLASS-value c) false
+unfolding is_uppercase derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 case_runs
+is_uppercase_found c less =
+    case_lookup same_bool same_bool_sound is_listed (λ k. get_or tables-IS_UPPERCASE-value k false) (derived "Uppercase") refl refl c less
+
+pub is_uppercase-in_bounds-value : is_uppercase-in_bounds-value-goal
+is_uppercase-in_bounds-value known = subst (λ k. k < 192) (sym known.case_class.ensures.value) (case_under known.args.code)
+
+pub is_uppercase-returns : is_uppercase-returns-goal
+is_uppercase-returns known =
+    sym (got tables-IS_UPPERCASE-value known.case_class.result known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_UPPERCASE-value k false) known.case_class.ensures.value ∙ sym (is_uppercase_found known.args.code known.ranges.code)
+
+is_lowercase_found : (c : ℕ) → c < 2 ^ 32
+    → is_lowercase c ≡ get_or tables-IS_LOWERCASE-value (case_class_of 0x1F200 tables-CASE_PAGE-value tables-CASE_CLASS-value c) false
+unfolding is_lowercase derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 case_runs
+is_lowercase_found c less =
+    case_lookup same_bool same_bool_sound is_listed (λ k. get_or tables-IS_LOWERCASE-value k false) (derived "Lowercase") refl refl c less
+
+pub is_lowercase-in_bounds-value : is_lowercase-in_bounds-value-goal
+is_lowercase-in_bounds-value known = subst (λ k. k < 192) (sym known.case_class.ensures.value) (case_under known.args.code)
+
+pub is_lowercase-returns : is_lowercase-returns-goal
+is_lowercase-returns known =
+    sym (got tables-IS_LOWERCASE-value known.case_class.result known.element-value.value false known.element-value.is)
+    ∙ ap (λ k. get_or tables-IS_LOWERCASE-value k false) known.case_class.ensures.value ∙ sym (is_lowercase_found known.args.code known.ranges.code)

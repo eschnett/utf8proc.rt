@@ -1,0 +1,285 @@
+-- The tags of compatibility mappings. A binary search finds the run of a code point, and a computation compares the runs with the
+-- file.
+from RattleGenerated.Prelude use ThisTarget
+mod Tags {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, bit_and, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.unicode.crate.contracts {𝓁} use tables-TAG-value, tables-TAG_RUN-value
+from Rattle.unicode.crate.needs {𝓁} use
+    mapping_tag-in_bounds-value-2-goal, mapping_tag-in_bounds-value-3-goal, mapping_tag-in_bounds-value-goal,
+    mapping_tag-loop-low-init-goal, mapping_tag-loop-low-preserved-goal, mapping_tag-loop-low-smaller-goal,
+    mapping_tag-returns-goal, mapping_tag-returns-then-code-ge131072-goal
+from Rattle.unicode.crate.proofs.Found {𝓁} use got, same_number_sound
+from Rattle.unicode.crate.proofs.Runs use Run, agrees, agrees_sound, ascends, run_at
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Properties use assigned, mapping_tag, mapping_tag_of, mapping_tags, named
+from Rattle.unicode.types use types-MappingTag as MappingTag
+from native.Bits use bit_and-le_right, bit_and-two-pow-sub-one
+from native.Bool use eqb, leb, ltb
+from native.List use get_elem?, get_or, length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+
+-- ---- Comparing tags
+
+abbrev all_tag : List MappingTag
+all_tag =
+    MappingTag.NoTag ∷ MappingTag.Font ∷ MappingTag.NoBreak ∷ MappingTag.Initial ∷ MappingTag.Medial ∷
+    MappingTag.Final ∷ MappingTag.Isolated ∷ MappingTag.Circle ∷ MappingTag.Super ∷ MappingTag.Sub ∷
+    MappingTag.Vertical ∷ MappingTag.Wide ∷ MappingTag.Narrow ∷ MappingTag.Small ∷ MappingTag.Square ∷
+    MappingTag.Fraction ∷ MappingTag.Compat ∷ []
+
+abbrev number_tag : MappingTag → ℕ
+number_tag MappingTag.NoTag = 0
+number_tag MappingTag.Font = 1
+number_tag MappingTag.NoBreak = 2
+number_tag MappingTag.Initial = 3
+number_tag MappingTag.Medial = 4
+number_tag MappingTag.Final = 5
+number_tag MappingTag.Isolated = 6
+number_tag MappingTag.Circle = 7
+number_tag MappingTag.Super = 8
+number_tag MappingTag.Sub = 9
+number_tag MappingTag.Vertical = 10
+number_tag MappingTag.Wide = 11
+number_tag MappingTag.Narrow = 12
+number_tag MappingTag.Small = 13
+number_tag MappingTag.Square = 14
+number_tag MappingTag.Fraction = 15
+number_tag MappingTag.Compat = 16
+
+back_tag : (x : MappingTag) → get_or all_tag (number_tag x) MappingTag.NoTag ≡ x
+back_tag MappingTag.NoTag = refl
+back_tag MappingTag.Font = refl
+back_tag MappingTag.NoBreak = refl
+back_tag MappingTag.Initial = refl
+back_tag MappingTag.Medial = refl
+back_tag MappingTag.Final = refl
+back_tag MappingTag.Isolated = refl
+back_tag MappingTag.Circle = refl
+back_tag MappingTag.Super = refl
+back_tag MappingTag.Sub = refl
+back_tag MappingTag.Vertical = refl
+back_tag MappingTag.Wide = refl
+back_tag MappingTag.Narrow = refl
+back_tag MappingTag.Small = refl
+back_tag MappingTag.Square = refl
+back_tag MappingTag.Fraction = refl
+back_tag MappingTag.Compat = refl
+
+abbrev same_tag : MappingTag → MappingTag → Bool
+same_tag x y = eqb (number_tag x) (number_tag y)
+
+same_tag_sound : (x y : MappingTag) → same_tag x y ≡ true → x ≡ y
+same_tag_sound x y e =
+    sym (back_tag x) ∙ ap (λ i. get_or all_tag i MappingTag.NoTag) (same_number_sound (number_tag x) (number_tag y) e) ∙ back_tag y
+
+-- ---- The table as runs
+
+-- A number has the last code point of its run above bit 5, and the place of the tag below. After the table comes a run without a tag.
+abbrev runs_of : List ℕ → List Run
+runs_of [] = (4294967295, (0, 0)) ∷ []
+runs_of (w ∷ ws) = (w / 2 ^ 5, (w % 2 ^ 5, 0)) ∷ runs_of ws
+
+run_found : (ws : List ℕ) (i c : ℕ) → i < length ws → ((j : ℕ) → j < i → get_or ws j 0 / 2 ^ 5 < c) → c ≤ get_or ws i 0 / 2 ^ 5
+    → run_at (runs_of ws) c ≡ some (get_or ws i 0 % 2 ^ 5, 0)
+run_found [] i c inside before there = absurd (omega (inside))
+run_found (w ∷ ws) zero c inside before there =
+    let yes : leb c (w / 2 ^ 5) ≡ true = grind_qf only (there) in
+    ap (λ b. cond b (some (w % 2 ^ 5, 0)) (run_at (runs_of ws) c)) yes
+run_found (w ∷ ws) (suc i) c inside before there =
+    let first : w / 2 ^ 5 < c = before 0 (omega) in
+    let no : leb c (w / 2 ^ 5) ≡ false = grind_qf only (first) in
+    ap (λ b. cond b (some (w % 2 ^ 5, 0)) (run_at (runs_of ws) c)) no
+    ∙ run_found ws i c (omega (inside)) (λ j less. before (suc j) (omega (less))) there
+
+run_after : (ws : List ℕ) (c : ℕ) → ((j : ℕ) → j < length ws → get_or ws j 0 / 2 ^ 5 < c) → c < 2 ^ 32
+    → run_at (runs_of ws) c ≡ some (0, 0)
+run_after [] c before less =
+    let yes : leb c 4294967295 ≡ true = grind_qf only (less) in
+    ap (λ b. cond b (some (0, 0)) none) yes
+run_after (w ∷ ws) c before less =
+    let first : w / 2 ^ 5 < c = before 0 (omega) in
+    let no : leb c (w / 2 ^ 5) ≡ false = grind_qf only (first) in
+    ap (λ b. cond b (some (w % 2 ^ 5, 0)) (run_at (runs_of ws) c)) no
+    ∙ run_after ws c (λ j more. before (suc j) (omega (more))) less
+
+-- ---- The table ascends
+
+abbrev climbs : ℕ → List ℕ → Bool
+climbs low [] = true
+climbs low (x ∷ xs) = leb low x && climbs x xs
+
+above : (low : ℕ) (xs : List ℕ) (j : ℕ) → climbs low xs ≡ true → j < length xs → low ≤ get_or xs j 0
+above low [] j up inside = absurd (omega (inside))
+above low (x ∷ xs) zero up inside = grind_qf only (up)
+above low (x ∷ xs) (suc j) up inside =
+    let facts : (low ≤ x) × (climbs x xs ≡ true) = grind_qf only (up) in
+    omega (facts.0, above x xs j facts.1 (omega (inside)))
+
+in_order : (low : ℕ) (xs : List ℕ) (i j : ℕ) → climbs low xs ≡ true → i ≤ j → j < length xs → get_or xs i 0 ≤ get_or xs j 0
+in_order low [] i j up le inside = absurd (omega (inside))
+in_order low (x ∷ xs) zero zero up le inside = omega
+in_order low (x ∷ xs) (suc i) zero up le inside = absurd (omega (le))
+in_order low (x ∷ xs) zero (suc j) up le inside = above x xs j (grind_qf only (up)) (omega (inside))
+in_order low (x ∷ xs) (suc i) (suc j) up le inside = in_order x xs i j (grind_qf only (up)) (omega (le)) (omega (inside))
+
+abbrev tags_under : ℕ → List ℕ → Bool
+tags_under n [] = true
+tags_under n (x ∷ xs) = ltb (x % 2 ^ 5) n && tags_under n xs
+
+tag_under : (n : ℕ) (xs : List ℕ) (i x : ℕ) → tags_under n xs ≡ true → get_elem? xs i ≡ some x → x % 2 ^ 5 < n
+tag_under n [] i x all e = grind
+tag_under n (y ∷ xs) zero x all e = grind
+tag_under n (y ∷ xs) (suc i) x all e = tag_under n xs i x (grind_qf only (all)) e
+
+-- ---- The computations
+
+table_climbs : climbs 0 tables-TAG_RUN-value ≡ true
+table_climbs = refl
+
+table_length : length tables-TAG_RUN-value ≡ 767
+table_length = refl
+
+last_run : get_or tables-TAG_RUN-value 766 0 ≡ 0x1FFFF * 2 ^ 5
+last_run = refl
+
+table_tags : tags_under 17 tables-TAG_RUN-value ≡ true
+table_tags = refl
+
+abbrev tag_of : Option String → MappingTag
+tag_of line = named MappingTag.NoTag mapping_tags (mapping_tag_of line)
+
+rows_ascend : ascends 0 assigned ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+rows_ascend = refl
+
+runs_agree : agrees same_tag same_tag_sound tag_of (λ key. get_or tables-TAG-value key.0 MappingTag.NoTag) 200000 0
+    (runs_of tables-TAG_RUN-value) assigned ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+runs_agree = refl
+
+tag_is : (c k : ℕ) → run_at (runs_of tables-TAG_RUN-value) c ≡ some (k, 0) → mapping_tag c ≡ get_or tables-TAG-value k MappingTag.NoTag
+unfolding mapping_tag
+tag_is c k found =
+    agrees_sound same_tag same_tag_sound tag_of (λ key. get_or tables-TAG-value key.0 MappingTag.NoTag) 200000 0
+      (runs_of tables-TAG_RUN-value) assigned 0 rows_ascend runs_agree c (k, 0) (omega) found
+
+-- ---- The goals
+
+below_last : (j : ℕ) → j < 767 → get_or tables-TAG_RUN-value j 0 ≤ 0x1FFFF * 2 ^ 5
+below_last j less =
+    subst (λ n. get_or tables-TAG_RUN-value j 0 ≤ n) last_run
+      (in_order 0 tables-TAG_RUN-value j 766 table_climbs (omega (less)) (omega (table_length)))
+
+pub mapping_tag-returns-then-code-ge131072 : mapping_tag-returns-then-code-ge131072-goal
+mapping_tag-returns-then-code-ge131072 known =
+    let c = known.args.code in
+    sym (tag_is c 0 (run_after tables-TAG_RUN-value c
+      (λ j less. omega (below_last j (omega (less, table_length)), known.if-code-ge131072.is)) known.ranges.code))
+
+pub mapping_tag-loop-low-init : mapping_tag-loop-low-init-goal
+mapping_tag-loop-low-init known =
+    (omega, omega, λ j less. absurd (omega (less)), omega (last_run, known.if-code-ge131072.is))
+
+pub mapping_tag-in_bounds-value : mapping_tag-in_bounds-value-goal
+mapping_tag-in_bounds-value known = omega (known.loop-low.invariant.1, known.loop-low-test.is, known.middle.is)
+
+pub mapping_tag-loop-low-preserved : mapping_tag-loop-low-preserved-goal
+mapping_tag-loop-low-preserved known =
+    let c = known.args.code in
+    let w = known.element-value.value in
+    let m = known.middle.result in
+    let (bounds, high_in, before, there) = known.loop-low.invariant in
+    let here : get_or tables-TAG_RUN-value m 0 ≡ w = got tables-TAG_RUN-value m w 0 known.element-value.is in
+    let inside : m < 767 = omega (known.loop-low-test.is, known.middle.is, high_in) in
+    elim known.if-TAG_RUN-code.branch [
+      | inl way ↦
+        (omega (way.high-is, way.low-is, way.low.is, known.middle.is, known.loop-low-test.is), omega (way.high-is, high_in),
+          λ j less.
+            let order : get_or tables-TAG_RUN-value j 0 ≤ get_or tables-TAG_RUN-value m 0 =
+              in_order 0 tables-TAG_RUN-value j m table_climbs (omega (less, way.low-is, way.low.is)) (omega (inside, table_length)) in
+            omega (order, here, way.if-TAG_RUN-code.is),
+          subst (λ h. c ≤ get_or tables-TAG_RUN-value h 0 / 2 ^ 5) (sym way.high-is) there)
+      | inr way ↦
+        (omega (way.high-is, way.low-is, known.middle.is, known.loop-low-test.is), omega (way.high-is, inside),
+          λ j less. before j (omega (less, way.low-is)),
+          subst (λ h. c ≤ get_or tables-TAG_RUN-value h 0 / 2 ^ 5) (sym way.high-is) (omega (here, way.if-TAG_RUN-code.is)))
+    ]
+
+pub mapping_tag-loop-low-smaller : mapping_tag-loop-low-smaller-goal
+mapping_tag-loop-low-smaller known =
+    elim known.if-TAG_RUN-code.branch [
+      | inl way ↦ omega (way.high-is, way.low-is, way.low.is, known.middle.is, known.loop-low-test.is)
+      | inr way ↦ omega (way.high-is, way.low-is, known.middle.is, known.loop-low-test.is)
+    ]
+
+pub mapping_tag-in_bounds-value-2 : mapping_tag-in_bounds-value-2-goal
+mapping_tag-in_bounds-value-2 known = omega (known.loop-low.invariant.0, known.loop-low.invariant.1)
+
+low_bits : (w : ℕ) → bit_and w 31 ≡ w % 2 ^ 5
+low_bits w = bit_and-two-pow-sub-one 5 w
+
+pub mapping_tag-in_bounds-value-3 : mapping_tag-in_bounds-value-3-goal
+mapping_tag-in_bounds-value-3 known =
+    subst (λ n. n < 17) (sym (low_bits known.element-value.value))
+      (tag_under 17 tables-TAG_RUN-value known.loop-low.low known.element-value.value table_tags known.element-value.is)
+
+pub mapping_tag-returns : mapping_tag-returns-goal
+mapping_tag-returns known =
+    let c = known.args.code in
+    let w = known.element-value.value in
+    let i = known.loop-low.low in
+    let (bounds, high_in, before, there) = known.loop-low.invariant in
+    let last : known.loop-low.high ≡ i = omega (bounds, known.loop-low-test.is) in
+    let here : get_or tables-TAG_RUN-value i 0 ≡ w = got tables-TAG_RUN-value i w 0 known.element-value.is in
+    let found = run_found tables-TAG_RUN-value i c (omega (bounds, high_in, table_length)) before
+          (subst (λ h. c ≤ get_or tables-TAG_RUN-value h 0 / 2 ^ 5) last there) in
+    sym (got tables-TAG-value (bit_and w 31) known.element-value-2.value MappingTag.NoTag known.element-value-2.is)
+    ∙ ap (λ k. get_or tables-TAG-value k MappingTag.NoTag) (low_bits w ∙ ap (λ n. n % 2 ^ 5) (sym here))
+    ∙ sym (tag_is c (get_or tables-TAG_RUN-value i 0 % 2 ^ 5) found)

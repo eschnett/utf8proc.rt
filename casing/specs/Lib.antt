@@ -1,4 +1,5 @@
 -- Case conversion and case folding of characters.
+pub mod Lemmas
 unfoldable pub from Rattle.unicode.specs.Properties use case_fold
 from Prim.Native.Nat use ℕ
 from Rattle.unicode.specs.Properties use titlecase, uppercase

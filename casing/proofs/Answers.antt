@@ -1,0 +1,165 @@
+-- The answers to the program's goals.
+from RattleGenerated.Prelude use ThisTarget
+mod Answers {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.casing.crate.contracts {𝓁} use tables-CLASS-value, tables-PAGE-value, tables-SEQUENCE-value, tables-SHIFT-value
+from Rattle.casing.crate.needs {𝓁} use
+    class_of-in_bounds-value-2-goal, class_of-returns-goal, fold-in_bounds-value-2-goal, fold-returns-goal,
+    fold-returns-then-class-lt102-goal, fold-returns-then-code-ge125248-goal, fold-returns-then-code-lt128-goal
+from Rattle.casing.crate.proofs.Computed {𝓁} use class_at, in_ascii, in_gap, in_table, past_table
+from Rattle.casing.crate.proofs.Folds use ascii, by_class, sequence_of
+from Rattle.unicode.specs.Properties use case_fold
+from native.Bits use bit_and-le_right, bit_and-two-pow-sub-one
+from native.Bool use eqb, leb, ltb
+from native.List use get_elem?, get_or, length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], append-nil, append_assoc, ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+got : (xs : List ℕ) (i x : ℕ) → get_elem? xs i ≡ some x → get_or xs i 0 ≡ x
+got [] i x e = grind
+got (y ∷ xs) zero x e = grind
+got (y ∷ xs) (suc i) x e = got xs i x e
+
+abbrev under : ℕ → List ℕ → Bool
+under n [] = true
+under n (x ∷ xs) = ltb x n && under n xs
+
+bounded : (n : ℕ) (xs : List ℕ) (i : ℕ) → 0 < n → under n xs ≡ true → get_or xs i 0 < n
+bounded n [] i some_ all = some_
+bounded n (x ∷ xs) zero some_ all = grind_qf only (all)
+bounded n (x ∷ xs) (suc i) some_ all = bounded n xs i some_ (grind_qf only (all))
+
+pages_under : under 61 tables-PAGE-value ≡ true
+pages_under = refl
+
+classes_under : under 175 tables-CLASS-value ≡ true
+classes_under = refl
+
+-- ---- The class
+
+pub class_of-in_bounds-value-2 : class_of-in_bounds-value-2-goal
+class_of-in_bounds-value-2 known =
+    let page : get_or tables-PAGE-value (known.args.code / 64) 0 < 61 = bounded 61 tables-PAGE-value (known.args.code / 64) (omega) pages_under in
+    let is = got tables-PAGE-value (known.args.code / 64) known.element-value.value known.element-value.is in
+    omega (page, is, bit_and-le_right known.args.code 63)
+
+pub class_of-returns : class_of-returns-goal
+class_of-returns known =
+    let c = known.args.code in
+    let p = known.element-value.value in
+    let place : p * 64 + bit_and c 63 ≡ get_or tables-PAGE-value (c / 64) 0 * 64 + c % 64 =
+      ap (λ low. p * 64 + low) (bit_and-two-pow-sub-one 6 c)
+      ∙ ap (λ q. q * 64 + c % 64) (sym (got tables-PAGE-value (c / 64) p known.element-value.is)) in
+    sym (got tables-CLASS-value (p * 64 + bit_and c 63) known.element-value-2.value known.element-value-2.is)
+    ∙ ap (λ i. get_or tables-CLASS-value i 0) place
+
+-- ---- The four ways to fold
+
+pub fold-returns-then-code-lt128 : fold-returns-then-code-lt128-goal
+fold-returns-then-code-lt128 known =
+    let c = known.args.code in
+    let value : (known.after-if-code-ge65.value ∷ []) ≡ ascii c =
+      elim known.after-if-code-ge65.branch [
+        | inl way ↦
+          let yes : (ltb 0x40 c && ltb c 0x5B) ≡ true = grind_qf only (way.if-code-ge65.is, way.if-code-le90.is) in
+          ap (λ n. n ∷ []) way.value-is ∙ sym (ap (λ b. cond b ((c + 32) ∷ []) (c ∷ [])) yes)
+        | inr way ↦
+          let no : (ltb 0x40 c && ltb c 0x5B) ≡ false = elim way.not-then-code-ge65.branch [
+            | inl low ↦ grind_qf only (low.if-code-ge65.is)
+            | inr high ↦ grind_qf only (high.if-code-le90.is)
+          ] in
+          ap (λ n. n ∷ []) way.value-is ∙ sym (ap (λ b. cond b ((c + 32) ∷ []) (c ∷ [])) no)
+      ] in
+    known.push.ensures.value ∙ ap (λ l. known.args.out.old ++ l) (value ∙ in_ascii c known.if-code-lt128.is)
+
+pub fold-returns-then-code-ge125248 : fold-returns-then-code-ge125248-goal
+fold-returns-then-code-ge125248 known =
+    let c = known.args.code in
+    let stays : case_fold c ≡ c ∷ [] = elim known.after-if-code-ge11520-2.branch [
+      | inl way ↦ in_gap c way.if-code-ge11520.is way.if-code-lt42560.is
+      | inr way ↦ past_table c way.if-code-ge125248.is
+    ] in
+    known.push-then-code-ge125248.ensures.value ∙ ap (λ l. known.args.out.old ++ l) (sym stays)
+
+-- What a class below 102 does, and what the others do
+one_added : (shifts sequences : List ℕ) (k c d : ℕ) → k < 102 → get_or shifts k 0 ≡ d → (c + d) % 2 ^ 32 ∷ [] ≡ by_class shifts sequences k c
+one_added shifts sequences k c d less is =
+    let yes : ltb k 102 ≡ true = grind_qf only (less) in
+    ap (λ n. (c + n) % 2 ^ 32 ∷ []) (sym is)
+    ∙ sym (ap (λ b. cond b ((c + get_or shifts k 0) % 2 ^ 32 ∷ []) (sequence_of (get_or sequences (k - 102) 0))) yes)
+
+several_put : (shifts sequences : List ℕ) (k c s : ℕ) → 102 ≤ k → get_or sequences (k - 102) 0 ≡ s → sequence_of s ≡ by_class shifts sequences k c
+several_put shifts sequences k c s more is =
+    let no : ltb k 102 ≡ false = grind_qf only (more) in
+    ap sequence_of (sym is)
+    ∙ sym (ap (λ b. cond b ((c + get_or shifts k 0) % 2 ^ 32 ∷ []) (sequence_of (get_or sequences (k - 102) 0))) no)
+
+pub fold-returns-then-class-lt102 : fold-returns-then-class-lt102-goal
+fold-returns-then-class-lt102 known =
+    let c = known.args.code in
+    let k = known.class_of-class.result in
+    let d = known.element-value.value in
+    let sum : known.wrapping_add.result ≡ (c + d) % 2 ^ 32 = known.wrapping_add.ensures.value in
+    known.push-then-class-lt102.ensures.value
+    ∙ ap (λ l. known.args.out.old ++ l)
+      (ap (λ n. n ∷ []) sum
+        ∙ one_added tables-SHIFT-value tables-SEQUENCE-value k c d known.if-class-lt102.is (got tables-SHIFT-value k d known.element-value.is)
+        ∙ ap (λ n. by_class tables-SHIFT-value tables-SEQUENCE-value n c) known.class_of-class.ensures.value
+        ∙ in_table c known.if-code-ge125248.is)
+
+pub fold-in_bounds-value-2 : fold-in_bounds-value-2-goal
+fold-in_bounds-value-2 known =
+    let k = known.class_of-class.result in
+    let c = known.args.code in
+    let small : class_at c < 175 =
+      bounded 175 tables-CLASS-value (get_or tables-PAGE-value (c / 64) 0 * 64 + c % 64) (omega) classes_under in
+    let is : k ≡ class_at c = known.class_of-class.ensures.value in
+    omega (small, is, known.if-class-lt102.is)
+
+last_put : (t : ℕ) → ¬ (t ≡ 0) → t ∷ [] ≡ cond (eqb t 0) [] (t ∷ [])
+last_put t some_ =
+    let no : eqb t 0 ≡ false = grind_qf only (some_) in
+    sym (ap (λ b. cond b [] (t ∷ [])) no)
+
+none_put : (t : ℕ) → t ≡ 0 → [] ≡ cond (eqb t 0) [] (t ∷ [])
+none_put t none_ =
+    let yes : eqb t 0 ≡ true = grind_qf only (none_) in
+    sym (ap (λ b. cond b [] (t ∷ [])) yes)
+
+-- Three pushes one after another, of which the last one is left out if it is 0
+pushed : (old one two new : List ℕ) (s : ℕ) → one ≡ old ++ (s % 2 ^ 21 ∷ []) → two ≡ one ++ (s / 2 ^ 21 % 2 ^ 21 ∷ [])
+    → new ≡ two ++ cond (eqb (s / 2 ^ 42) 0) [] (s / 2 ^ 42 ∷ []) → new ≡ old ++ sequence_of s
+pushed old one two new s first second third =
+    let tail : List ℕ = cond (eqb (s / 2 ^ 42) 0) [] (s / 2 ^ 42 ∷ []) in
+    third ∙ ap (λ l. l ++ tail) (second ∙ ap (λ l. l ++ (s / 2 ^ 21 % 2 ^ 21 ∷ [])) first)
+    ∙ ap (λ l. l ++ tail) (append_assoc old (s % 2 ^ 21 ∷ []) (s / 2 ^ 21 % 2 ^ 21 ∷ []))
+    ∙ append_assoc old (s % 2 ^ 21 ∷ s / 2 ^ 21 % 2 ^ 21 ∷ []) tail
+
+pub fold-returns : fold-returns-goal
+fold-returns known =
+    let c = known.args.code in
+    let k = known.class_of-class.result in
+    let s = known.element-value.value in
+    let one = known.borrow-push-2.new in
+    let two = known.borrow-push-3.new in
+    let first : one ≡ known.args.out.old ++ (s % 2 ^ 21 ∷ []) =
+      known.push-2.ensures.value ∙ ap (λ n. known.args.out.old ++ (n ∷ [])) (bit_and-two-pow-sub-one 21 s) in
+    let second : two ≡ one ++ (s / 2 ^ 21 % 2 ^ 21 ∷ []) =
+      known.push-3.ensures.value ∙ ap (λ n. one ++ (n ∷ [])) (bit_and-two-pow-sub-one 21 (s / 2 ^ 21)) in
+    let third : known.args.out.new ≡ two ++ cond (eqb (s / 2 ^ 42) 0) [] (s / 2 ^ 42 ∷ []) =
+      elim known.if-third-ne0.branch [
+        | inl way ↦
+          way.push-then-third-ne0.ensures.value
+          ∙ ap (λ l. two ++ l) (last_put known.third.result way.if-third-ne0.is ∙ ap (λ t. cond (eqb t 0) [] (t ∷ [])) known.third.is)
+        | inr way ↦
+          way.end-out ∙ sym (append-nil two)
+          ∙ ap (λ l. two ++ l) (none_put known.third.result way.if-third-ne0.is ∙ ap (λ t. cond (eqb t 0) [] (t ∷ [])) known.third.is)
+      ] in
+    pushed known.args.out.old one two known.args.out.new s first second third
+    ∙ ap (λ l. known.args.out.old ++ l)
+      (several_put tables-SHIFT-value tables-SEQUENCE-value k c s known.if-class-lt102.is (got tables-SEQUENCE-value (k - 102) s known.element-value.is)
+        ∙ ap (λ n. by_class tables-SHIFT-value tables-SEQUENCE-value n c) known.class_of-class.ensures.value
+        ∙ in_table c known.if-code-ge125248.is)

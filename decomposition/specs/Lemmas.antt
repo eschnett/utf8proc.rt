@@ -1,0 +1,2 @@
+-- Facts about decomposition that other crates use
+pub mod Scalar

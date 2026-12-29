@@ -1,0 +1,78 @@
+-- Folding a scalar value gives scalar values.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.casing.specs.Lemmas.Rows use fold_by, fold_is, folds
+from Rattle.unicode.specs.Files use case_folding
+from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
+from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
+from Rattle.unicode.specs.Properties use case_fold
+from Rattle.unicode.specs.Read use Row, at, field, hexes
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- Unicode's scalar values are the code points without the surrogates.
+abbrev pub IsScalar : ℕ → Type 0
+IsScalar c = (c < 0xD800) ⊎ ((0xE000 ≤ c) × (c < 0x110000))
+
+abbrev pub AllScalar : List ℕ → Type 0
+AllScalar [] = Unit {0}
+AllScalar (c ∷ codes) = IsScalar c × AllScalar codes
+
+abbrev is_scalar : ℕ → Bool
+is_scalar c = ltb c 0xD800 || (leb 0xE000 c && ltb c 0x110000)
+
+scalar_sound : (c : ℕ) → is_scalar c ≡ true → IsScalar c
+scalar_sound c is =
+    let side : (c < 0xD800) ⊎ (0xD800 ≤ c) = omega in
+    elim side [
+      | inl low ↦ inl low
+      | inr high ↦ inr (grind_qf only (is, high))
+    ]
+
+abbrev are_scalar : List ℕ → Bool
+are_scalar [] = true
+are_scalar (c ∷ codes) = is_scalar c && are_scalar codes
+
+all_sound : (codes : List ℕ) → are_scalar codes ≡ true → AllScalar codes
+all_sound [] is = tt
+all_sound (c ∷ codes) is =
+    let facts : (is_scalar c ≡ true) × (are_scalar codes ≡ true) = both (is_scalar c) (are_scalar codes) is in
+    (scalar_sound c facts.0, all_sound codes facts.1)
+  where
+    both : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+    both a b h = grind_qf only (h)
+
+-- What holds for each line holds for the one that `at` finds.
+abbrev every : (Option String → Bool) → List Row → Bool
+every test [] = test none
+every test ((first, last, line) ∷ more) = test (some line) && every test more
+
+every_at : (test : Option String → Bool) (rows : List Row) → every test rows ≡ true → (c : ℕ) → test (at rows c) ≡ true
+every_at test [] all c = all
+every_at test ((first, last, line) ∷ more) all c =
+    by_row (leb first c && leb c last) (grind_qf only (all)) (every_at test more (grind_qf only (all)) c)
+  where
+    by_row : (b : Bool) → test (some line) ≡ true → test (at more c) ≡ true → test (cond b (some line) (at more c)) ≡ true
+    by_row true x y = x
+    by_row false x y = y
+
+-- What a line folds to. Without a line this is empty, since the character itself stays then.
+abbrev target : Option String → List ℕ
+target none = []
+target (some line) = hexes (field 2 line)
+
+folds_scalar : every (λ o. are_scalar (target o)) folds ≡ true
+unfolding folds case_folding case_folding0 case_folding1
+folds_scalar = refl
+
+pub fold_scalar : (c : ℕ) → IsScalar c → AllScalar (case_fold c)
+fold_scalar c is =
+    subst AllScalar (sym (fold_is c)) (by_line (at folds c) (every_at (λ o. are_scalar (target o)) folds folds_scalar c))
+  where
+    by_line : (o : Option String) → are_scalar (target o) ≡ true → AllScalar (fold_by c o)
+    by_line none all = (is, tt)
+    by_line (some line) all = all_sound (hexes (field 2 line)) all

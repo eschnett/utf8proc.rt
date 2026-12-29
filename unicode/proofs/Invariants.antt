@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.unicode.crate.given use mapping_tag-given
+from Rattle.unicode.crate.contracts use tables-TAG_RUN-value
+from native.List use get_or
+
+-- The runs before `low` end before the code point, and the one at `high` doesn't.
+abbrev pub mapping_tag {𝓁} : mapping_tag-given {𝓁, _}
+mapping_tag = record {
+  loop-low = λ now.
+      (now.low ≤ now.high) × (now.high ≤ 766) × ((j : ℕ) → j < now.low → get_or (tables-TAG_RUN-value {𝓁}) j 0 / 2 ^ 5 < now.code)
+      × (now.code ≤ get_or (tables-TAG_RUN-value {𝓁}) now.high 0 / 2 ^ 5);
+  loop-low-measure = λ now. now.high - now.low;
+}

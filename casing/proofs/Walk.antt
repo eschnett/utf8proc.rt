@@ -1,0 +1,202 @@
+-- A walk over the code points, along the table of classes and the rows of the file. Both are in ascending order. Each step
+-- compares the class of one code point with its row, if there is one.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.unicode.specs.Read use Row, at
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, get_or-drop, length
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Rows of one code point each, in ascending order from `low` on
+
+abbrev pub ascends : ℕ → List Row → Bool
+ascends low [] = true
+ascends low ((first, last, line) ∷ more) = leb low first && eqb first last && ascends (suc last) more
+
+-- In such rows, a search can stop at the first one that is too large.
+abbrev pub find : List Row → ℕ → Option String
+find [] c = none
+find ((first, last, line) ∷ more) c = cond (ltb c first) none (cond (eqb c first) (some line) (find more c))
+
+nothing_before : (low : ℕ) (rows : List Row) → ascends low rows ≡ true → (c : ℕ) → c < low → at rows c ≡ none
+nothing_before low [] up c less = refl
+nothing_before low ((first, last, line) ∷ more) up c less =
+    let parts : (low ≤ first) × (first ≡ last) × (ascends (suc last) more ≡ true) = grind_qf only (up) in
+    let out : (leb first c && leb c last) ≡ false = grind_qf only (parts.0, less) in
+    ap (λ b. cond b (some line) (at more c)) out ∙ nothing_before (suc last) more parts.2 c (omega (parts.0, parts.1, less))
+
+pub found : (low : ℕ) (rows : List Row) → ascends low rows ≡ true → (c : ℕ) → at rows c ≡ find rows c
+found low [] up c = refl
+found low ((first, last, line) ∷ more) up c =
+    let parts : (low ≤ first) × (first ≡ last) × (ascends (suc last) more ≡ true) = grind_qf only (up) in
+    let side : (c < first) ⊎ (c ≡ first) ⊎ (first < c) = omega in
+    elim side [
+      | inl less ↦
+        let yes : ltb c first ≡ true = grind_qf only (less) in
+        nothing_before first ((first, last, line) ∷ more) (grind_qf only (parts.1, parts.2)) c less
+        ∙ sym (ap (λ b. cond b none (cond (eqb c first) (some line) (find more c))) yes)
+      | inr (inl same) ↦
+        let inside : (leb first c && leb c last) ≡ true = grind_qf only (same, parts.1) in
+        let no : ltb c first ≡ false = grind_qf only (same) in
+        let yes : eqb c first ≡ true = grind_qf only (same) in
+        ap (λ b. cond b (some line) (at more c)) inside
+        ∙ sym (ap (λ b. cond b none (cond (eqb c first) (some line) (find more c))) no ∙ ap (λ b. cond b (some line) (find more c)) yes)
+      | inr (inr past) ↦
+        let out : (leb first c && leb c last) ≡ false = grind_qf only (past, parts.1) in
+        let no : ltb c first ≡ false = grind_qf only (past) in
+        let other : eqb c first ≡ false = grind_qf only (past) in
+        ap (λ b. cond b (some line) (at more c)) out ∙ found (suc last) more parts.2 c
+        ∙ sym (ap (λ b. cond b none (cond (eqb c first) (some line) (find more c))) no ∙ ap (λ b. cond b (some line) (find more c)) other)
+    ]
+
+-- No row is about a code point from `low` on and before `high`.
+abbrev pub none_between : (low high : ℕ) → List Row → Bool
+none_between low high [] = true
+none_between low high ((first, last, line) ∷ more) = (ltb last low || leb high first) && none_between low high more
+
+pub none_there : (low high : ℕ) (rows : List Row) → none_between low high rows ≡ true → (c : ℕ) → low ≤ c → c < high → at rows c ≡ none
+none_there low high [] free c from below = refl
+none_there low high ((first, last, line) ∷ more) free c from below =
+    let out : (leb first c && leb c last) ≡ false = grind_qf only (free, from, below) in
+    ap (λ b. cond b (some line) (at more c)) out ∙ none_there low high more (grind_qf only (free)) c from below
+
+-- ---- The walk
+
+-- Whether a class gives what a line says about a code point. Code points without a line have class 0.
+mod _ (right : (class code : ℕ) → String → Bool) where
+  abbrev pub Agrees : (class code : ℕ) → Option String → Type 0
+  Agrees k c none = k ≡ 0
+  Agrees k c (some line) = right k c line ≡ true
+
+  -- The `n` numbers from `pos` on have the classes `f 0`, `f 1` and so on, which agree with the rows. After them, `rest` says what
+  -- `rows` does.
+  abbrev pub Follows : (pos n : ℕ) (f : ℕ → ℕ) (rows rest : List Row) → Type 0
+  Follows pos n f rows rest =
+      ((i : ℕ) → i < n → Agrees (f i) (pos + i) (find rows (pos + i))) × ((c : ℕ) → pos + n ≤ c → find rows c ≡ find rest c)
+
+  joined : (pos n m : ℕ) (f g h : ℕ → ℕ) (a b c : List Row) → Follows pos n f a b → Follows (pos + n) m g b c
+      → ((i : ℕ) → i < n → f i ≡ h i) → ((i : ℕ) → i < m → g i ≡ h (n + i)) → Follows pos (n + m) h a c
+  joined pos n m f g h a b c one two low high = (each, λ x far. one.1 x (omega) ∙ two.1 x (omega))
+    where
+      each : (i : ℕ) → i < n + m → Agrees (h i) (pos + i) (find a (pos + i))
+      each i less =
+        let way : (i < n) ⊎ (n ≤ i) = omega in
+        elim way [
+          | inl near ↦ subst (λ k. Agrees k (pos + i) (find a (pos + i))) (low i near) (one.0 i near)
+          | inr far ↦
+            let j : ℕ = i - n in
+            let split : n + j ≡ i = omega in
+            let place : pos + n + j ≡ pos + i = omega in
+            let there : Agrees (g j) (pos + i) (find b (pos + i)) =
+              subst (λ x. Agrees (g j) x (find b x)) place (two.0 j (omega)) in
+            subst (λ k. Agrees k (pos + i) (find a (pos + i))) (high j (omega) ∙ ap h split)
+              (subst (Agrees (g j) (pos + i)) (sym (one.1 (pos + i) (omega))) there)
+        ]
+
+  abbrev then : Option (List Row) → (List Row → Option (List Row)) → Option (List Row)
+  then none f = none
+  then (some a) f = f a
+
+  from_then : (o : Option (List Row)) (f : List Row → Option (List Row)) (b : List Row) → then o f ≡ some b
+      → (a : List Row) × (o ≡ some a) × (f a ≡ some b)
+  from_then none f b e = grind
+  from_then (some a) f b e = (a, refl, e)
+
+  some_inj : (a b : List Row) → some a ≡ some b → a ≡ b
+  some_inj a b e = grind
+
+  nothing_new : (pos : ℕ) (f : ℕ → ℕ) (rows rest : List Row) → some rows ≡ some rest → Follows pos 0 f rows rest
+  nothing_new pos f rows rest e = (λ i less. absurd (omega (less)), λ c far. ap (λ r. find r c) (some_inj rows rest e))
+
+  -- ---- One number
+
+  abbrev step : (pos k : ℕ) → List Row → Option (List Row)
+  step pos k [] = cond (eqb k 0) (some []) none
+  step pos k ((first, last, line) ∷ more) =
+      cond (ltb pos first) (cond (eqb k 0) (some ((first, last, line) ∷ more)) none)
+        (cond (eqb pos first && right k pos line) (some more) none)
+
+  step_follows : (pos k : ℕ) (rows rest : List Row) → step pos k rows ≡ some rest → Follows pos 1 (λ i. k) rows rest
+  step_follows pos k [] rest e =
+      let facts : (k ≡ 0) × (some [] ≡ some rest) = grind_qf in
+      (λ i less. facts.0, λ c far. ap (λ r. find r c) (some_inj [] rest facts.1))
+  step_follows pos k ((first, last, line) ∷ more) rest is =
+      let here : List Row = (first, last, line) ∷ more in
+      let way : (pos < first) ⊎ (first ≤ pos) = omega in
+      elim way [
+        | inl before ↦
+          let facts : (k ≡ 0) × (some ((first, last, line) ∷ more) ≡ some rest) = grind_qf only (is, before) in
+          (λ i less.
+              let gone : find ((first, last, line) ∷ more) (pos + i) ≡ none = grind_qf only (before, less) in
+              subst (Agrees k (pos + i)) (sym gone) facts.0,
+            λ c far. ap (λ r. find r c) (some_inj here rest facts.1))
+        | inr reached ↦
+          let facts : (pos ≡ first) × (right k pos line ≡ true) × (some more ≡ some rest) = grind_qf only (is, reached) in
+          (λ i less.
+              let place : pos ≡ pos + i = omega only (less) in
+              let there : find ((first, last, line) ∷ more) (pos + i) ≡ some line = grind_qf only (facts.0, less) in
+              subst (Agrees k (pos + i)) (sym there) (subst (λ x. right k x line ≡ true) place facts.1),
+            λ c far.
+              let later : find ((first, last, line) ∷ more) c ≡ find more c = grind_qf only (facts.0, far) in
+              later ∙ ap (λ r. find r c) (some_inj more rest facts.2))
+      ]
+
+  -- ---- A list of numbers
+
+  abbrev over_list : (n pos : ℕ) → List ℕ → List Row → Option (List Row)
+  over_list zero pos xs rows = some rows
+  over_list (suc n) pos [] rows = none
+  over_list (suc n) pos (x ∷ xs) rows = then (step pos x rows) (over_list n (suc pos) xs)
+
+  list_follows : (n pos : ℕ) (xs : List ℕ) (rows rest : List Row) → over_list n pos xs rows ≡ some rest
+      → Follows pos n (λ i. get_or xs i 0) rows rest
+  list_follows zero pos xs rows rest e = nothing_new pos (λ i. get_or xs i 0) rows rest e
+  list_follows (suc n) pos [] rows rest e = grind
+  list_follows (suc n) pos (x ∷ xs) rows rest e =
+      let (mid, first, others) = from_then (step pos x rows) (over_list n (suc pos) xs) rest e in
+      let one = step_follows pos x rows mid first in
+      let two = list_follows n (suc pos) xs mid rest others in
+      let two' : Follows (pos + 1) n (λ i. get_or xs i 0) mid rest =
+        subst (λ p. Follows p n (λ i. get_or xs i 0) mid rest) (omega) two in
+      subst (λ m. Follows pos m (λ i. get_or (x ∷ xs) i 0) rows rest) (omega)
+        (joined pos 1 n (λ i. x) (λ i. get_or xs i 0) (λ i. get_or (x ∷ xs) i 0) rows mid rest one two'
+          (λ i less. ap (λ k. get_or (x ∷ xs) k 0) {x = 0} (omega)) (λ i less. ap (λ k. get_or (x ∷ xs) k 0) {x = suc i} (omega)))
+
+  -- ---- Pages of 64
+
+  abbrev pub place : List ℕ → ℕ → ℕ
+  place pages i = get_or pages (i / 64) 0 * 64 + i % 64
+
+  first_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → i < 64 → p * 64 + i ≡ place (p ∷ pages) i
+  first_page p pages i less =
+      let q : i / 64 ≡ 0 = omega in
+      let r : i % 64 ≡ i = omega in
+      sym (ap (λ n. get_or (p ∷ pages) n 0 * 64 + i % 64) q ∙ ap (λ n. p * 64 + n) r)
+
+  later_page : (p : ℕ) (pages : List ℕ) (i : ℕ) → place pages i ≡ place (p ∷ pages) (64 + i)
+  later_page p pages i =
+      let q : (64 + i) / 64 ≡ suc (i / 64) = omega in
+      let r : (64 + i) % 64 ≡ i % 64 = omega in
+      sym (ap (λ n. get_or (p ∷ pages) n 0 * 64 + (64 + i) % 64) q ∙ ap (λ n. get_or pages (i / 64) 0 * 64 + n) r)
+
+  mod _ (classes : List ℕ) where
+    abbrev pub over_pages : ℕ → List ℕ → List Row → Option (List Row)
+    over_pages pos [] rows = some rows
+    over_pages pos (p ∷ pages) rows = then (over_list 64 pos (drop (p * 64) classes) rows) (over_pages (pos + 64) pages)
+
+    pub pages_follow : (pos : ℕ) (pages : List ℕ) (rows rest : List Row) → over_pages pos pages rows ≡ some rest
+        → Follows pos (length pages * 64) (λ i. get_or classes (place pages i) 0) rows rest
+    pages_follow pos [] rows rest e = nothing_new pos (λ i. get_or classes (place [] i) 0) rows rest e
+    pages_follow pos (p ∷ pages) rows rest e =
+        let (mid, first, others) = from_then (over_list 64 pos (drop (p * 64) classes) rows) (over_pages (pos + 64) pages) rest e in
+        let one = list_follows 64 pos (drop (p * 64) classes) rows mid first in
+        let two = pages_follow (pos + 64) pages mid rest others in
+        subst (λ m. Follows pos m (λ i. get_or classes (place (p ∷ pages) i) 0) rows rest) (omega)
+          (joined pos 64 (length pages * 64) (λ i. get_or (drop (p * 64) classes) i 0) (λ i. get_or classes (place pages i) 0)
+            (λ i. get_or classes (place (p ∷ pages) i) 0) rows mid rest one two
+            (λ i less. get_or-drop (p * 64) classes i 0 ∙ ap (λ k. get_or classes k 0) (first_page p pages i less))
+            (λ i less. ap (λ k. get_or classes k 0) (later_page p pages i)))

@@ -1,0 +1,75 @@
+-- The computations: the table gives what CaseFolding.txt says.
+from RattleGenerated.Prelude use ThisTarget
+mod Computed {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.casing.crate.contracts {𝓁} use tables-CLASS-value, tables-PAGE-value, tables-SEQUENCE-value, tables-SHIFT-value
+from Rattle.casing.crate.proofs.Folds use ascii, by_class, same_list, same_list_sound
+from Rattle.casing.crate.proofs.Walk use Agrees, ascends, find, found, none_between, none_there, over_pages, pages_follow, place
+from Rattle.casing.specs.Lemmas.Rows use fold_by, fold_is, folds
+from Rattle.unicode.specs.Files use case_folding
+from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
+from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
+from Rattle.unicode.specs.Properties use case_fold
+from Rattle.unicode.specs.Read use at
+from native.Bool use all_below, eqb, ltb, of_all_below
+from native.List use get_or, length
+from std.Bool use Bool, cond, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+folds_ascend : ascends 0 folds ≡ true
+unfolding folds case_folding case_folding0 case_folding1
+folds_ascend = refl
+
+abbrev right : (class code : ℕ) → String → Bool
+right k c line = same_list (by_class tables-SHIFT-value tables-SEQUENCE-value k c) (fold_by c (some line))
+
+compared : over_pages right tables-CLASS-value 0 tables-PAGE-value folds ≡ some []
+unfolding folds case_folding case_folding0 case_folding1
+compared = refl
+
+none_stays : (c : ℕ) → c < 2 ^ 32 → by_class tables-SHIFT-value tables-SEQUENCE-value 0 c ≡ c ∷ []
+none_stays c less = ap (λ n. n ∷ []) {x = (c + 0) % 2 ^ 32} (omega (less))
+
+agreed : (k c : ℕ) (line : Option String) → c < 2 ^ 32 → Agrees right k c line
+    → by_class tables-SHIFT-value tables-SEQUENCE-value k c ≡ fold_by c line
+agreed k c none less is = ap (λ n. by_class tables-SHIFT-value tables-SEQUENCE-value n c) is ∙ none_stays c less
+agreed k c (some line) less is =
+    same_list_sound (by_class tables-SHIFT-value tables-SEQUENCE-value k c) (fold_by c (some line)) is
+
+abbrev pub class_at : ℕ → ℕ
+class_at c = get_or tables-CLASS-value (get_or tables-PAGE-value (c / 64) 0 * 64 + c % 64) 0
+
+folds_is : (c : ℕ) → case_fold c ≡ fold_by c (find folds c)
+folds_is c = fold_is c ∙ ap (fold_by c) (found 0 folds folds_ascend c)
+
+pub in_table : (c : ℕ) → c < 0x1E940 → by_class tables-SHIFT-value tables-SEQUENCE-value (class_at c) c ≡ case_fold c
+in_table c less =
+    let all = pages_follow right tables-CLASS-value 0 tables-PAGE-value folds [] compared in
+    let there : Agrees right (class_at c) c (find folds c) =
+      subst (λ x. Agrees right (class_at c) x (find folds x)) {x = 0 + c} (omega) (all.0 c less) in
+    agreed (class_at c) c (find folds c) (omega (less)) there ∙ sym (folds_is c)
+
+pub past_table : (c : ℕ) → 0x1E940 ≤ c → case_fold c ≡ c ∷ []
+past_table c far =
+    let all = pages_follow right tables-CLASS-value 0 tables-PAGE-value folds [] compared in
+    folds_is c ∙ ap (fold_by c) (all.1 c far)
+
+none_in_gap : none_between 0x2D00 0xA640 folds ≡ true
+unfolding folds case_folding case_folding0 case_folding1
+none_in_gap = refl
+
+pub in_gap : (c : ℕ) → 0x2D00 ≤ c → c < 0xA640 → case_fold c ≡ c ∷ []
+in_gap c from below = fold_is c ∙ ap (fold_by c) (none_there 0x2D00 0xA640 folds none_in_gap c from below)
+
+all_ascii : all_below 128 (λ c. same_list (ascii c) (fold_by c (find folds c))) ≡ true
+unfolding folds case_folding case_folding0 case_folding1
+all_ascii = refl
+
+pub in_ascii : (c : ℕ) → c < 128 → ascii c ≡ case_fold c
+in_ascii c less =
+    same_list_sound (ascii c) (fold_by c (find folds c))
+      (of_all_below 128 (λ c. same_list (ascii c) (fold_by c (find folds c))) all_ascii c less)
+    ∙ sym (folds_is c)

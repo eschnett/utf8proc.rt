@@ -1,0 +1,27 @@
+//! Prints each code point that doesn't fold to itself, for `compare.py`: the code point and what it becomes.
+#![dialect(Rust)]
+
+fn main() {
+    let mut count = 0u32;
+    for code in 0..0x110100u32 {
+        // Something is there before, which has to stay.
+        let mut out: Vec<u32> = vec![7];
+        casing::fold(&mut out, code);
+        assert!(out[0] == 7);
+        if out.len() != 2 || out[1] != code {
+            print!("{code}");
+            for i in 1..out.len() {
+                print!(" {}", out[i]);
+            }
+            println!("");
+        }
+        count += 1;
+    }
+    println!("end {count}");
+    // Numbers that aren't code points
+    for code in [0x110100u32, 0x7fffffff, 0x80000000, 0xffffffff] {
+        let mut out: Vec<u32> = Vec::new();
+        casing::fold(&mut out, code);
+        assert!(out.len() == 1 && out[0] == code);
+    }
+}
