@@ -1,11 +1,14 @@
 //! The operations of the protocol.
 
 use graphemes::Breaker;
+use mapping::options::{Error, Form, Newlines, Options};
 use unicode::types::GraphemeBreak;
 
 use crate::streams::push_number;
 
 const INVALID_UTF8: i32 = -3;
+const NOT_ASSIGNED: i32 = -4;
+const INVALID_OPTIONS: i32 = -5;
 
 /// Why the driver has to stop.
 pub struct Failure {
@@ -54,28 +57,33 @@ fn agrees(code: u32, class: unicode::Class) -> bool {
         && unicode::is_ambiguous(code) == class.is_ambiguous()
 }
 
-/// The library has no decomposition type, `islower` and `isupper` yet. These are 0, and the tests know that.
 pub fn properties(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
     for &code in codes {
         let class = unicode::class(code);
         if !agrees(code, class) {
             return Err(Failure { message: format!("a function and a method differ at {code:#x}") });
         }
-        // The enums of categories, bidi classes and conjunct classes have utf8proc's order.
+        // The enums of categories, bidi classes, conjunct classes and mapping tags have utf8proc's order.
         out.push(class.category() as u8);
         out.push(class.combining_class());
         out.push(match class.bidi_class() {
             Some(bidi) => bidi as u8 + 1,
             None => 0,
         });
-        out.push(0);
+        out.push(unicode::mapping_tag(code) as u8);
         out.push(class.width());
         out.push(if class.is_pictographic() { PICTOGRAPHIC } else { boundclass(class.grapheme_break()) });
         out.push(class.conjunct() as u8);
-        out.push(class.is_mirrored() as u8 + class.is_default_ignorable() as u8 * 2 + class.is_ambiguous() as u8 * 4);
-        push_number(out, unicode::uppercase(code));
+        out.push(
+            class.is_mirrored() as u8
+                + class.is_default_ignorable() as u8 * 2
+                + class.is_ambiguous() as u8 * 4
+                + unicode::is_lowercase(code) as u8 * 8
+                + unicode::is_uppercase(code) as u8 * 16,
+        );
+        push_number(out, casing::to_upper(code));
         push_number(out, unicode::lowercase(code));
-        push_number(out, unicode::titlecase(code));
+        push_number(out, casing::to_title(code));
     }
     Ok(0)
 }
@@ -191,4 +199,62 @@ pub fn breaks_without_state(codes: &[u32], out: &mut Vec<u8>) -> i32 {
         out.push(graphemes::is_break_between(codes[i - 1], codes[i]) as u8);
     }
     0
+}
+
+/// utf8proc's options as ours. `None` stands for both forms at once, which ours can't say.
+fn read_options(bits: u32) -> Option<Options> {
+    let has = |bit: u32| bits >> bit & 1 == 1;
+    let form = match (has(3), has(4)) {
+        (false, false) => Form::NoForm,
+        (false, true) => Form::Decomposed,
+        (true, false) => Form::Composed,
+        (true, true) => return None,
+    };
+    let newlines = match (has(7), has(8)) {
+        (false, false) => Newlines::Kept,
+        (true, false) => Newlines::ToLineSeparator,
+        (false, true) => Newlines::ToParagraphSeparator,
+        (true, true) => Newlines::ToLineFeed,
+    };
+    Some(Options {
+        form,
+        compatibly: has(2),
+        fold: has(10),
+        ignore: has(5),
+        strip_unassigned: has(14),
+        reject_unassigned: has(6),
+        strip_marks: has(13),
+        strip_controls: has(9),
+        lump: has(12),
+        newlines,
+        boundaries: has(11),
+    })
+}
+
+pub fn map(data: &[u8], bits: u32, out: &mut Vec<u8>) -> Result<i32, Failure> {
+    let Some(options) = read_options(bits) else { return Ok(INVALID_OPTIONS) };
+    // Ours takes a slice, so it needs no option for a text that ends with a zero byte.
+    let mut end = data.len();
+    if bits & 1 == 1 {
+        end = 0;
+        while end < data.len() && data[end] != 0 {
+            end += 1;
+        }
+    }
+    let text = &data[..end];
+    let result = mapping::map(text, options);
+    if let Some(codes) = utf8::decode_all(text) {
+        if mapping::finish(codes, options) != result {
+            return Err(Failure::new("`map` and `finish` differ"));
+        }
+    }
+    match result {
+        Ok(mapped) => {
+            out.extend_from_slice(&mapped);
+            Ok(0)
+        }
+        Err(Error::InvalidUtf8) => Ok(INVALID_UTF8),
+        Err(Error::Unassigned) => Ok(NOT_ASSIGNED),
+        Err(Error::NotScalar) => Err(Failure::new("`map` found a character that isn't a scalar value")),
+    }
 }

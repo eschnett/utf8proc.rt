@@ -17,8 +17,9 @@ const DECODE: u8 = 2;
 const ENCODE: u8 = 3;
 const BREAKS: u8 = 4;
 const BREAKS_WITHOUT_STATE: u8 = 5;
+const MAP: u8 = 6;
 
-/// The library doesn't have this operation. So far that goes for `map` (6) and `decompose` (7).
+/// The library doesn't have this operation. That goes for `decompose` (7): `mapping::map_codes` has all steps.
 const UNKNOWN_OPERATION: i32 = -100;
 
 fn code_points(data: &[u8], codes: &mut Vec<u32>) -> Result<(), Failure> {
@@ -49,6 +50,7 @@ fn serve(input: &mut Input, output: &mut Output) -> Result<(), Failure> {
             return Err(Failure::new("a request ends too early"));
         }
         let operation = head[0];
+        let options = streams::number(&head, 1);
         let length = streams::number(&head, 5) as usize;
         data.clear();
         input.take(length, &mut data, output)?;
@@ -66,6 +68,7 @@ fn serve(input: &mut Input, output: &mut Output) -> Result<(), Failure> {
             ENCODE => operations::encode(&codes, &mut result)?,
             BREAKS => operations::breaks(&codes, &mut result)?,
             BREAKS_WITHOUT_STATE => operations::breaks_without_state(&codes, &mut result),
+            MAP => operations::map(&data, options, &mut result)?,
             _ => UNKNOWN_OPERATION,
         };
         output.answer(status, &result)?;

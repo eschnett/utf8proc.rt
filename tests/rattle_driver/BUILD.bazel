@@ -5,7 +5,9 @@ rattle_binary(
     o3 = True,
     proved = False,  # It only tests. The crates that it calls have proved builds of their own.
     deps = [
+        "//casing",
         "//graphemes",
+        "//mapping",
         "//unicode",
         "//utf8",
         "@rattle//library/std",

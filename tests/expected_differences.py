@@ -233,6 +233,58 @@ class AllRulesForPairs(Difference):
             return [graphemes.is_break(self.ucd, pair, 1) for pair in zip(text, text[1:])]
 
 
+class ClustersOfResult(Difference):
+    name = "clusters-of-result"
+    kind = CHOICE
+    reason = ("CHARBOUND marks the clusters of the text that comes out. utf8proc looks for them before the marks are put in "
+              "order, line breaks replaced and control characters removed.")
+
+    @staticmethod
+    def applies(ucd, op, options, data):
+        return op == lib.MAP and bool(options & lib.CHARBOUND)
+
+    class Changes:
+        def map(self, data, options):
+            status, result = super().map(data, options & ~lib.CHARBOUND)
+            if status or not options & lib.CHARBOUND:
+                return status, result
+            text = utf8.decode(result)[0]
+            return 0, b"".join(b"\xff" if c == lib.MARKER else utf8.encode_one(c) for c in self.mark_clusters(text))
+
+
+class WellFormedFirst(Difference):
+    name = "well-formed-first"
+    kind = CHOICE
+    reason = ("A text that isn't UTF-8 always gives that error. With REJECTNA utf8proc reports what comes first in the text, "
+              "this or an unassigned character.")
+
+    @staticmethod
+    def applies(ucd, op, options, data):
+        return op == lib.MAP and bool(options & lib.REJECTNA)
+
+    class Changes:
+        def check(self, data, options):
+            status, text = super().check(data, options)
+            if status == lib.NOT_ASSIGNED:
+                status, text = super().check(data, options & ~lib.REJECTNA)
+                return status or lib.NOT_ASSIGNED, None
+            return status, text
+
+
+class StripMarksAlone(Difference):
+    name = "strip-marks-alone"
+    kind = CHOICE
+    reason = "STRIPMARK works without COMPOSE or DECOMPOSE too. utf8proc calls these options invalid."
+
+    @staticmethod
+    def applies(ucd, op, options, data):
+        return op == lib.MAP and bool(options & lib.STRIPMARK) and not options & (lib.COMPOSE | lib.DECOMPOSE)
+
+    class Changes:
+        def check(self, data, options):
+            return super().check(data, options if options & (lib.COMPOSE | lib.DECOMPOSE) else options & ~lib.STRIPMARK)
+
+
 # ---- Libraries -------------------------------------------------------------------
 
 class Profile:
@@ -269,11 +321,9 @@ class Profile:
 UTF8PROC = Profile("utf8proc", [UnassignedIgnorable, UnassignedPictographic, HangulMarkers, ControlsBetweenMarks,
                                 SharpS, UnassignedWidth, UnassignedBidi, EncodeSurrogates, StripTabs])
 
-# Milestone 6 will add SharpS, and has to decide about StripTabs.
-RATTLE = Profile("rattle", [UnassignedWidth, UnassignedBidi, AllRulesForPairs],
-                 missing_operations={lib.MAP: "it comes with a later milestone",
-                                     lib.DECOMPOSE_OP: "it comes with a later milestone"},
-                 missing_fields={"decomposition type": (3, 0xFF), "islower": (7, 8), "isupper": (7, 16)})
+RATTLE = Profile("rattle", [SharpS, UnassignedWidth, UnassignedBidi, StripTabs, AllRulesForPairs, ClustersOfResult,
+                            WellFormedFirst, StripMarksAlone],
+                 missing_operations={lib.DECOMPOSE_OP: "`mapping::map_codes` has all steps, not only the first ones"})
 
 LIBRARIES = {p.name: p for p in (UTF8PROC, RATTLE)}
 
