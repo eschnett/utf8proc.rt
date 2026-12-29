@@ -14,6 +14,22 @@ A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8pr
 
 See [PLAN.md](PLAN.md) for how it was made and which theorems connect it with the standard, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
 
+## What is proved
+
+For every input, not only for tested ones:
+
+- **Safety:** every function ends, without a panic, an overflow or an access outside of its data.
+- **Properties:** each lookup gives what the Unicode files say of that character, or the standard's default. The proofs read the text of the files themselves, so nobody has to trust the programs that make the tables.
+- **UTF-8:** decoding accepts exactly the well-formed texts, and encoding and decoding undo each other.
+- **Grapheme clusters:** there is a break exactly where the rules of UAX #29 have one, in any text.
+- **Normalization:** the results are NFC, NFD, NFKC and NFKD as chapter 3 of the standard defines them. Normalizing twice changes nothing, and canonically equivalent texts have the same result.
+- **Case:** folding is the full folding of CaseFolding.txt. With the right options, `map` gives NFKC_Casefold, and the forms that the standard compares for a caseless match.
+- **`map`:** each option does what its definition says, for every combination of options, and the result is always well-formed UTF-8 (apart from the 0xFF marks of `boundaries`).
+
+The definitions are in the `specs/` folder of each crate, such as [normalization/specs/Lib.antt](normalization/specs/Lib.antt). They are what a reader has to check. The proofs also rest on Rattle's compiler and proof checker.
+
+Not proved: the speed, and that there is enough memory. Where no standard says what is right, such as for the width of a character or for `lump`, the definitions follow utf8proc.
+
 ## Examples
 
 Each of these is a small program in `examples/`. Run one with `bazel run //examples/normalize`.
