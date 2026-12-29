@@ -9,8 +9,10 @@ A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8pr
 | `graphemes/` | Grapheme breaks |
 | `decomposition/`, `composition/` | Decomposing a character, and composing two |
 | `normalization/` | NFC, NFD, NFKC and NFKD |
+| `casing/` | Case folding, upper and title case |
+| `mapping/` | `map` with its options |
 
-Case folding and `map` with its options are next. See [PLAN.md](PLAN.md) for the rest, and [tests/README.md](tests/README.md) for the tests.
+Work on the speed and a last review are next. See [PLAN.md](PLAN.md) for the rest, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
 
 utf8proc is under the MIT license, and the Unicode data files are under the Unicode license. Both allow a translation that keeps their notices, which are in `third_party/` and `data/README.md`.
 

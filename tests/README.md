@@ -23,18 +23,18 @@ These tests compare a library with a model of the Unicode Standard, and with ano
 **Each library has a profile** at the end of that file. `--library` names the one for the driver, and `--against-library` the one for the second driver. The default is `utf8proc` for both. The profile `rattle` says this of our library:
 
 - It has none of the C library's bugs, so they are failures.
-- It shares two choices of utf8proc: the width of unassigned code points, and that they have no bidi class. It doesn't encode surrogates, and U+00DF is its own upper and title case.
+- It shares four choices of utf8proc: the width of unassigned code points, that they have no bidi class, ẞ as the upper case of ß, and what `STRIPCC` does with tabs. It doesn't encode surrogates.
 - Breaks without state follow all rules for the two characters, also GB9c.
-- `map` and `decompose` don't exist yet. The driver answers -100, and these cases are skipped and counted. For any other operation, -100 is a failure.
-- The decomposition type, `islower` and `isupper` don't exist yet. They aren't compared with the standard, but the driver has to send 0.
+- `map` has three choices of its own: `clusters-of-result`, `well-formed-first` and `strip-marks-alone`. `docs/DIFFERENCES.md` has the reasons.
+- `decompose` doesn't exist. The driver answers -100, and these cases are skipped and counted. For any other operation, -100 is a failure.
 
 With `--against`, a case that one driver skips is skipped for both. The output ends with what wasn't tested. When the library gets one of these, take it out of the profile.
 
-**rattle_driver/** calls every public function of `unicode`, `utf8` and `graphemes`. Where two of them should agree, such as `write` and `push`, it compares them. If they differ, it says so and ends with status 2, which the tests count as a failure. It also puts other bytes around a text, to see if the library reads or writes too far.
+**rattle_driver/** calls every public function of `unicode`, `utf8` and `graphemes`, and `map` and `finish` of `mapping`. Where two of them should agree, such as `write` and `push`, it compares them. If they differ, it says so and ends with status 2, which the tests count as a failure. It also puts other bytes around a text, to see if the library reads or writes too far.
 
 **suites.py** has the test cases. Its comments say what each suite covers.
 
-**bench.py** makes its texts from a fixed seed. It takes the best of several runs, does all that twice, and prints how far the two are apart. To measure another library, implement `c_driver/bench.h` and link it with `c_driver/bench.c`. A Rattle crate can't easily offer C functions, so `rattle_bench/` has its own measuring loop. It works on the same texts and prints the same lines, but has no normalization yet. bench.py also compares the results, and ends with status 1 if they differ. For `graphemes` on `random` they do: that text has an unassigned character that is ignorable, where the C library misses a break (`unassigned-ignorable`).
+**bench.py** makes its texts from a fixed seed. It takes the best of several runs, does all that twice, and prints how far the two are apart. To measure another library, implement `c_driver/bench.h` and link it with `c_driver/bench.c`. A Rattle crate can't easily offer C functions, so `rattle_bench/` has its own measuring loop. It works on the same texts and prints the same lines. bench.py also compares the results, and ends with status 1 if they differ. For `graphemes` and `nfkc_casefold` on `random` they do: that text has an unassigned character that is ignorable, which the C library doesn't treat as such (`unassigned-ignorable`).
 
 Not covered in the C library: `utf8proc_map_custom`, the functions with a buffer that is too small, `utf8proc_normalize_utf32` and `utf8proc_reencode` on their own, texts of 2 GB and more, running out of memory, and the fields `comp_exclusion` and `control_boundary`, which the library stores but doesn't use.
 
