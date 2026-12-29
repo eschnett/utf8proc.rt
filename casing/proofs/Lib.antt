@@ -6,5 +6,6 @@ pub mod Computed
 pub mod Answers
 pub from Rattle.casing.crate.proofs.Answers {𝓁} use
     class_of-in_bounds-value-2, class_of-returns, fold-in_bounds-value-2, fold-returns, fold-returns-then-class-lt102,
-    fold-returns-then-code-ge125248, fold-returns-then-code-lt128
+    fold-returns-then-code-ge125248, fold-returns-then-code-lt128,
+    is_folded-returns, is_folded-returns-then-code-ge125248, is_folded-returns-then-code-lt128
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

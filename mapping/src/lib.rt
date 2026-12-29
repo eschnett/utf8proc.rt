@@ -160,6 +160,17 @@ fn round(codes: Vec<u32>, o: Options) -> Vec<u32>
     clean(split, o)
 }
 
+fn are_folded(codes: &[u32]) -> bool
+    ensures { result ≡ true → specs.fold_all codes.now ≡ codes.now }
+{
+    for code in codes {
+        if !casing::is_folded(*code) {
+            return false;
+        }
+    }
+    true
+}
+
 fn replace(codes: Vec<u32>, o: Options) -> Vec<u32>
     ensures { specs.IsReplaced o codes result }
 {
@@ -168,11 +179,10 @@ fn replace(codes: Vec<u32>, o: Options) -> Vec<u32>
         return first;
     }
     // In most texts nothing folds any more, and then the second round changes nothing.
-    let folded = fold_all(&first);
-    if folded == first {
+    if are_folded(&first) {
         return first;
     }
-    clean(split_all(&folded, o.compatibly), o)
+    clean(split_all(&fold_all(&first), o.compatibly), o)
 }
 
 // ---- `newlines` and `strip_controls`

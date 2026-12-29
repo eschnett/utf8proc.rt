@@ -2,7 +2,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
-from Rattle.mapping.crate.given use clean_all-given, convert_all-given, fold_all-given, has_unassigned-given, split_all-given, write_marked-given
+from Rattle.mapping.crate.given use are_folded-given, clean_all-given, convert_all-given, fold_all-given, has_unassigned-given, split_all-given, write_marked-given
 from Rattle.graphemes.specs use HasRead
 from Rattle.mapping.specs use Decomposes, clean, convert, marked
 from Rattle.mapping.specs use fold_all as folded
@@ -15,6 +15,12 @@ from std.Path use ◌≡◌
 -- What is written, and what the rest gives, make up the whole.
 abbrev pub clean_all {𝓁} : clean_all-given {𝓁, _}
 clean_all = record { loop-code = λ now. clean now.o now.args.codes.now ≡ now.out ++ clean now.o now.code-iterator; }
+
+-- If what is left stays the same, so does the whole.
+abbrev pub are_folded {𝓁} : are_folded-given {𝓁, _}
+are_folded = record {
+  loop-code = λ now. folded now.code-iterator ≡ now.code-iterator → folded now.args.codes.now ≡ now.args.codes.now;
+}
 
 abbrev pub fold_all {𝓁} : fold_all-given {𝓁, _}
 fold_all = record { loop-code = λ now. folded now.args.codes.now ≡ now.out ++ folded now.code-iterator; }

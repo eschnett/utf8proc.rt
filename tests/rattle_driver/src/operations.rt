@@ -58,10 +58,16 @@ fn agrees(code: u32, class: unicode::Class) -> bool {
 }
 
 pub fn properties(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
+    let mut folded: Vec<u32> = Vec::new();
     for &code in codes {
         let class = unicode::class(code);
         if !agrees(code, class) {
             return Err(Failure { message: format!("a function and a method differ at {code:#x}") });
+        }
+        folded.clear();
+        casing::fold(&mut folded, code);
+        if casing::is_folded(code) != (folded.len() == 1 && folded[0] == code) {
+            return Err(Failure { message: format!("`is_folded` and `fold` differ at {code:#x}") });
         }
         // The enums of categories, bidi classes, conjunct classes and mapping tags have utf8proc's order.
         out.push(class.category() as u8);

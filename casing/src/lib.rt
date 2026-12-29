@@ -44,6 +44,20 @@ pub fn fold(out: &mut Vec<u32>, code: u32)
     }
 }
 
+/// A quick check: if this is true, `fold` keeps the character. The contract says nothing about `false`.
+#[inline]
+pub fn is_folded(code: u32) -> bool
+    ensures { result ≡ true → specs.case_fold code ≡ code ∷ [] }
+{
+    if code < 0x80 {
+        return !(code >= 0x41 && code <= 0x5a);
+    }
+    if code >= 0x2d00 && code < 0xa640 || code >= 0x1e940 {
+        return true;
+    }
+    class_of(code) == 0
+}
+
 /// The upper case. This is Unicode's simple mapping, except that ß becomes ẞ.
 #[inline]
 pub fn to_upper(code: u32) -> u32

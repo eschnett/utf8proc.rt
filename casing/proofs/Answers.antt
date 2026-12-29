@@ -5,7 +5,8 @@ from Prim.Native.Nat use bit_and, ℕ, suc, zero, ◌%◌, ◌*◌, ◌+◌, ◌
 from Rattle.casing.crate.contracts {𝓁} use tables-CLASS-value, tables-PAGE-value, tables-SEQUENCE-value, tables-SHIFT-value
 from Rattle.casing.crate.needs {𝓁} use
     class_of-in_bounds-value-2-goal, class_of-returns-goal, fold-in_bounds-value-2-goal, fold-returns-goal,
-    fold-returns-then-class-lt102-goal, fold-returns-then-code-ge125248-goal, fold-returns-then-code-lt128-goal
+    fold-returns-then-class-lt102-goal, fold-returns-then-code-ge125248-goal, fold-returns-then-code-lt128-goal,
+    is_folded-returns-goal, is_folded-returns-then-code-ge125248-goal, is_folded-returns-then-code-lt128-goal
 from Rattle.casing.crate.proofs.Computed {𝓁} use class_at, in_ascii, in_gap, in_table, past_table
 from Rattle.casing.crate.proofs.Folds use ascii, by_class, sequence_of
 from Rattle.unicode.specs.Properties use case_fold
@@ -163,3 +164,26 @@ fold-returns known =
       (several_put tables-SHIFT-value tables-SEQUENCE-value k c s known.if-class-lt102.is (got tables-SEQUENCE-value (k - 102) s known.element-value.is)
         ∙ ap (λ n. by_class tables-SHIFT-value tables-SEQUENCE-value n c) known.class_of-class.ensures.value
         ∙ in_table c known.if-code-ge125248.is)
+
+-- ---- `is_folded`
+
+pub is_folded-returns-then-code-lt128 : is_folded-returns-then-code-lt128-goal
+is_folded-returns-then-code-lt128 known yes_ =
+    let c = known.args.code in
+    let other : (ltb 0x40 c && ltb c 0x5B) ≡ false = grind only (known.after-if-code-ge65.branch, yes_) in
+    sym (in_ascii c known.if-code-lt128.is) ∙ ap (λ b. cond b ((c + 32) ∷ []) (c ∷ [])) other
+
+pub is_folded-returns-then-code-ge125248 : is_folded-returns-then-code-ge125248-goal
+is_folded-returns-then-code-ge125248 known _ =
+    let c = known.args.code in
+    elim known.after-if-code-ge11520-2.branch [
+      | inl way ↦ in_gap c way.if-code-ge11520.is way.if-code-lt42560.is
+      | inr way ↦ past_table c way.if-code-ge125248.is
+    ]
+
+pub is_folded-returns : is_folded-returns-goal
+is_folded-returns known yes_ =
+    let c = known.args.code in
+    let none_ : class_at c ≡ 0 = sym known.class_of.ensures.value ∙ grind_qf only (yes_) in
+    sym (in_table c known.if-code-ge125248.is) ∙ ap (λ n. by_class tables-SHIFT-value tables-SEQUENCE-value n c) none_
+      ∙ ap (λ n. n ∷ []) {x = (c + 0) % 2 ^ 32} {y = c} (omega (known.if-code-ge125248.is))
