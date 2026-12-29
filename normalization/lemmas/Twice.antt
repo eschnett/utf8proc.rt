@@ -13,7 +13,7 @@ from std.Logic use inl, inr, ◌⊎◌
 from std.Option use Option, none, some
 from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
-joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+pub joined : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
 joined [] b c = refl
 joined (x ∷ a) b c = ap (λ l. x ∷ l) (joined a b c)
 
@@ -23,7 +23,7 @@ no_more (x ∷ a) = ap (λ l. x ∷ l) (no_more a)
 
 -- ---- Decomposition
 
-side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
+pub side_by_side : (k : Bool) (a x b y : List ℕ) → Decomposes k a x → Decomposes k b y → Decomposes k (a ++ b) (x ++ y)
 side_by_side k _ _ b y Decomposes.finished two = two
 side_by_side k _ _ b y (Decomposes.stays c codes result is one) two =
     Decomposes.stays c (codes ++ b) (result ++ y) is (side_by_side k codes result b y one two)
@@ -58,7 +58,7 @@ one_decomposition k _ a b (Decomposes.maps c codes to result is more) two =
       rest b (subst (λ t. Decomposes k (t ++ codes) b) (same_some to' to (sym is' ∙ is)) more')
 
 -- Characters that have no mapping
-AllStay : Bool → List ℕ → Type 0
+unfoldable pub AllStay : Bool → List ℕ → Type 0
 AllStay k [] = Unit {0}
 AllStay k (c ∷ codes) = (mapped k c ≡ none) × AllStay k codes
 
@@ -67,7 +67,7 @@ unfolding AllStay
 stay_decompose k [] all = Decomposes.finished
 stay_decompose k (c ∷ codes) all = Decomposes.stays c codes codes all.0 (stay_decompose k codes all.1)
 
-decomposed_stay : (k : Bool) (codes result : List ℕ) → Decomposes k codes result → AllStay k result
+pub decomposed_stay : (k : Bool) (codes result : List ℕ) → Decomposes k codes result → AllStay k result
 unfolding AllStay
 decomposed_stay k _ _ Decomposes.finished = tt
 decomposed_stay k _ _ (Decomposes.stays c codes result is more) = (is, decomposed_stay k codes result more)
@@ -78,7 +78,7 @@ unfolding AllStay
 exchanged_stay k [] after a b all = (all.1.0, (all.0, all.1.1))
 exchanged_stay k (c ∷ before) after a b all = (all.0, exchanged_stay k before after a b all.1)
 
-reordered_stay : (k : Bool) (a b : List ℕ) → Reorders a b → AllStay k a → AllStay k b
+pub reordered_stay : (k : Bool) (a b : List ℕ) → Reorders a b → AllStay k a → AllStay k b
 reordered_stay k a b (Reorders.same codes) all = all
 reordered_stay k a b (Reorders.exchange before x y after result pair more) all =
     reordered_stay k _ b more (exchanged_stay k before after x y all)
@@ -168,14 +168,14 @@ decomposed_twice k codes result (full, d, o) =
 -- ---- Undoing a composition
 
 -- The full decomposition of a text is made of those of its parts.
-record Apart (k : Bool) (a b y : List ℕ) : Type 0 where
-  left : List ℕ
-  right : List ℕ
-  is : y ≡ left ++ right
-  one : Decomposes k a left
-  two : Decomposes k b right
+pub record Apart (k : Bool) (a b y : List ℕ) : Type 0 where
+  pub left : List ℕ
+  pub right : List ℕ
+  pub is : y ≡ left ++ right
+  pub one : Decomposes k a left
+  pub two : Decomposes k b right
 
-apart : (k : Bool) (codes y : List ℕ) → Decomposes k codes y → (a b : List ℕ) → codes ≡ a ++ b → Apart k a b y
+pub apart : (k : Bool) (codes y : List ℕ) → Decomposes k codes y → (a b : List ℕ) → codes ≡ a ++ b → Apart k a b y
 apart k codes y whole [] b e =
     record { left = []; right = y; is = refl; one = Decomposes.finished; two = subst (λ l. Decomposes k l y) e whole }
 apart k _ _ Decomposes.finished (x ∷ a) b e = grind
