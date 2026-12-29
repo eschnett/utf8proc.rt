@@ -25,7 +25,7 @@ Not known yet: how fast Rattle's compiled code is compared with C, and how hard 
 
 ## Milestones
 
-Each ends with a proved build, tests against the C library, a comparison of time and memory, a report, and a commit.
+Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties of 6. Each ends with a proved build, tests against the C library, a comparison of time and memory, a report, and a commit.
 
 ### 0. Groundwork
 - The build, the Unicode 18 files with checksums, and the pinned C library as a reference
@@ -86,7 +86,7 @@ Each ends with a proved build, tests against the C library, a comparison of time
 
 **Result on 2026-12-28:** proved, in `composition/` (the pairs) and `normalization/`. `normalization/lemmas/Twice.antt` has the theorems that normalizing twice changes nothing, and that a text has only one form of each kind. All of NormalizationTest.txt passes, and 200,000 random texts agree with the C library. It is 1.5 to 6 times as fast.
 
-One point is an interpretation. D117 composes `<L, C>` to a primary composite that is *canonically equivalent* to it. The spec asks for one that has the *canonical mapping* `<L, C>`. In a text that is decomposed and ordered, that is the same for all primary composites by a comparison, but it isn't proved.
+D117 composes `<L, C>` to a primary composite that is *canonically equivalent* to it. The spec asks for one that has the *canonical mapping* `<L, C>`, which is simpler. `normalization/lemmas/ByEquivalence.antt` proves that both give the same for every text that is decomposed and ordered (added after milestone 7).
 
 ### 6. Case, width and `map`
 - Upper, lower and title case, case folding, width, categories
@@ -111,16 +111,16 @@ That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Cas
 
 A reviewer who hadn't written the specs compared all of them with the standard, and found no wrong rule. It found that the contract of `finish` allowed a result that isn't well-formed, which the code never gave. The contract excludes that now. It also found a false statement about the standard's caseless match and several loose comments, which are corrected.
 
-**Added later:** the option `decompose_first`, for the standard's caseless matches D145 and D147. `mapping/lemmas/Match.antt` proves that `map` has only one result, and that with this option canonically equivalent texts have the same one, whatever the other options are.
+**Added later**, as theorems. The first two are stated in `normalization/specs/Standard.antt`, with the standard's own definitions:
+
+- Canonically equivalent texts (D70) have the same NFC, NFD, NFKC and NFKD (`normalization/lemmas/Equivalent.antt`).
+- Composing by mapping is composing as in D117 (`normalization/lemmas/ByEquivalence.antt`).
+- `map` has only one result, and with the option `decompose_first` canonically equivalent texts have the same one, whatever the other options are (`mapping/lemmas/Match.antt`). The option is for the standard's caseless matches D145 and D147. `docs/DIFFERENCES.md` says how to get D146.
 
 ## What isn't proved
 
-- That composing by canonical mapping is the same as by canonical equivalence (milestone 5). It was compared for all primary composites.
-- That the options for NFKC_Casefold give Unicode's NFKC_Casefold. It was compared for every character and for random texts.
-- That canonically equivalent texts have the same NFKC and NFKD. (For NFD and NFC it follows from the definition D70.)
+- That the options for NFKC_Casefold give Unicode's NFKC_Casefold, that `decompose_first` gives the standard's caseless matches D145 and D147, and that a third round of folding changes nothing. These were compared for every character and for random texts. `mapping/specs/Standard.antt` states them, and the proofs are being written.
 - What no standard defines, such as the width and `lump`, is stated as utf8proc has it.
-
-Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties of 6.
 
 ## How the work is supervised
 
