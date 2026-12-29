@@ -1,2 +1,3 @@
 -- Theorems about the normalization forms
 pub mod Twice
+pub mod ByEquivalence
