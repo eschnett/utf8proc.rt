@@ -21,6 +21,12 @@ IsNfkcCasefold codes result = IsComposed false (nfkc_casefold_all codes) result
 abbrev pub IsCanonicalCasefold : List ℕ → List ℕ → Type 0
 IsCanonicalCasefold codes result = (full : List ℕ) × IsDecomposed false codes full × IsDecomposed false (fold_all full) result
 
+-- One side of D146, a compatibility caseless match: "NFKD(toCasefold(NFKD(toCasefold(NFD(X)))))"
+abbrev pub IsCompatibilityCasefold : List ℕ → List ℕ → Type 0
+IsCompatibilityCasefold codes result =
+    (full : List ℕ) × IsDecomposed false codes full
+    × ((middle : List ℕ) × IsDecomposed true (fold_all full) middle × IsDecomposed true (fold_all middle) result)
+
 -- One side of D147, an identifier caseless match: "toNFKC_Casefold(NFD(X))"
 abbrev pub IsIdentifierCasefold : List ℕ → List ℕ → Type 0
 IsIdentifierCasefold codes result = (full : List ℕ) × IsDecomposed false codes full × IsNfkcCasefold full result
@@ -40,6 +46,12 @@ abbrev pub ForCanonicalCasefold : Options → Type 0
 ForCanonicalCasefold o =
     OnlyFolds o × (o.form ≡ Form.Decomposed) × (o.compatibly ≡ false) × (o.ignore ≡ false) × (o.decompose_first ≡ true)
 
+-- For D146: NFKD, without and with folding
+abbrev pub ForNfkd : (fold : Bool) → Options → Type 0
+ForNfkd fold o =
+    (o.fold ≡ fold) × (o.strip_unassigned ≡ false) × (o.lump ≡ false) × (o.strip_marks ≡ false) × (o.strip_controls ≡ false)
+    × (o.newlines ≡ Newlines.Kept) × (o.form ≡ Form.Decomposed) × (o.compatibly ≡ true) × (o.ignore ≡ false) × (o.decompose_first ≡ false)
+
 -- ---- The theorems
 
 abbrev pub GivesNfkcCasefold : Type 0
@@ -54,6 +66,13 @@ GivesIdentifierCasefold =
 abbrev pub GivesCanonicalCasefold : Type 0
 GivesCanonicalCasefold =
     (o : Options) → ForCanonicalCasefold o → (codes result : List ℕ) → IsMapped o codes result → IsCanonicalCasefold codes result
+
+-- This takes three calls, one after the other: the options for the canonical casefold, NFKD, and NFKD with folding.
+abbrev pub GivesCompatibilityCasefold : Type 0
+GivesCompatibilityCasefold =
+    (one two three : Options) → ForCanonicalCasefold one → ForNfkd false two → ForNfkd true three
+    → (codes first second result : List ℕ) → IsMapped one codes first → IsMapped two first second → IsMapped three second result
+    → IsCompatibilityCasefold codes result
 
 -- After two rounds of folding and decomposing, a third changes nothing, whatever the other options are.
 abbrev pub TwoRoundsAreEnough : Type 0

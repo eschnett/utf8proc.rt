@@ -5,7 +5,8 @@ from Rattle.composition.specs.Lemmas.Unique use is_starter
 from Rattle.decomposition.specs use Decomposes, if_any, is_syllable, jamo, mapped
 from Rattle.normalization.specs use Composes, HasOrder, IsComposed, IsDecomposed, IsReorderable, Reorders
 from Rattle.normalization.specs.Lemmas.Twice use
-    Apart, apart, insert, none_some, one_composition, one_decomposition, ordered_sorted, reordered_sorted, same_some, side_by_side, sorted, swaps
+    Apart, apart, goes_behind, insert, none_some, one_composition, one_decomposition, ordered_sorted, reordered_sorted, same_some, side_by_side, sorted, swaps, then
+from Rattle.decomposition.specs.Lemmas.Table use all_is, all_of as all_split
 from Rattle.normalization.specs.Standard use AreEquivalent, EquivalentHaveSameForms
 from Rattle.unicode.specs.Files use unicode_data
 from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
@@ -239,3 +240,33 @@ equivalent_have_same_forms k codes others a b same_text =
         let (d', is', composes') = two in
         one_composition d [] a b composes
           (subst (λ v. Composes [] v b) (same_decomposed k others codes d' d (same_text.0, same_text.2, same_text.1) is' is) composes'))
+
+-- ---- Decomposing canonically first makes no difference to the decomposition for compatibility.
+
+in_front : (c : ℕ) (a b : List ℕ) → Reorders a b → Reorders (c ∷ a) (c ∷ b)
+in_front c _ _ (Reorders.same codes) = Reorders.same (c ∷ codes)
+in_front c _ _ (Reorders.exchange before a b after result pair more) =
+    Reorders.exchange (c ∷ before) a b after (c ∷ result) pair (in_front c (before ++ (b ∷ a ∷ after)) result more)
+
+inserted : (c : ℕ) (codes : List ℕ) → Reorders (c ∷ codes) (insert c codes)
+inserted c [] = Reorders.same (c ∷ [])
+inserted c (d ∷ codes) = by_case (goes_behind c d) refl (inserted c codes)
+  where
+    by_case : (t : Bool) → goes_behind c d ≡ t → Reorders (c ∷ codes) (insert c codes)
+        → Reorders (c ∷ d ∷ codes) (cond t (d ∷ insert c codes) (c ∷ d ∷ codes))
+    by_case true is more =
+      Reorders.exchange [] c d codes (d ∷ insert c codes) (grind_qf only (is)) (in_front d (c ∷ codes) (insert c codes) more)
+    by_case false is more = Reorders.same (c ∷ d ∷ codes)
+
+sorts : (codes : List ℕ) → Reorders codes (sorted codes)
+sorts [] = Reorders.same []
+sorts (c ∷ codes) = then (c ∷ codes) (c ∷ sorted codes) (insert c (sorted codes)) (in_front c codes (sorted codes) (sorts codes)) (inserted c (sorted codes))
+
+pub canonical_first : (codes full result : List ℕ) → IsDecomposed false codes full → IsDecomposed true full result → IsDecomposed true codes result
+canonical_first codes full result (split, d, o) (x, dx, ox) =
+    let y : List ℕ = all_split true codes in
+    let whole : Decomposes true codes y = all_is true codes in
+    let one = moved true split full y o.0 (refined true codes split y d whole) in
+    let is : result ≡ sorted y =
+      in_order x result ox ∙ ap sorted (one_decomposition true full x one.other dx one.splits) ∙ sym one.same_order in
+    (y, whole, (subst (Reorders y) (sym is) (sorts y), ox.1))

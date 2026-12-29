@@ -24,7 +24,7 @@ pub struct Options {
     /// Decomposes the text canonically (NFD) before the other steps change it. To compare texts without regard to case, use it with
     /// `fold` and a form, for both texts. That is the standard's canonical caseless match (D145), or with `compatibly` and `ignore`
     /// its match for identifiers (D147). It makes a difference only for texts with the Greek iota below a letter (U+0345).
-    /// NFKC_Casefold is defined without it. The compatibility caseless match (D146) takes two calls, see docs/DIFFERENCES.md.
+    /// NFKC_Casefold is defined without it. The compatibility caseless match (D146) takes three calls, see docs/DIFFERENCES.md.
     pub decompose_first: bool,
     /// Removes the characters that are ignorable by default, such as the soft hyphen.
     pub ignore: bool,

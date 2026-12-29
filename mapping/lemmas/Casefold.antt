@@ -44,7 +44,7 @@ round_append a b =
 
 -- ---- What a round gives
 
-round_is : (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (codes result : List ℕ) → IsRound o codes result
+pub round_is : (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (codes result : List ℕ) → IsRound o codes result
     → result ≡ clean o (all_of o.compatibly (fold_all codes))
 round_is o fold form codes result (split, is, cleaned) =
     let folded : cond o.fold (fold_all codes) codes ≡ fold_all codes = ap (λ t. cond t (fold_all codes) codes) fold in
@@ -55,31 +55,31 @@ round_is o fold form codes result (split, is, cleaned) =
         (subst (λ l. Decomposes o.compatibly l split) folded full) (all_is o.compatibly (fold_all codes)))
 
 -- With `fold` and a form there are two rounds.
-two_rounds : (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (start result : List ℕ) → IsReplaced o start result
+pub two_rounds : (o : Options) → o.fold ≡ true → has_form o.form ≡ true → (start result : List ℕ) → IsReplaced o start result
     → (middle : List ℕ) × IsRound o (clean o start) middle × IsRound o middle result
 two_rounds o fold form start result is =
     subst (λ t. cond t ((middle : List ℕ) × IsRound o (clean o start) middle × IsRound o middle result) (IsRound o (clean o start) result))
       (ap (λ t. t && has_form o.form) fold ∙ form) is
 
-unconverted : (o : Options) → o.strip_controls ≡ false → o.newlines ≡ Newlines.Kept → (codes : List ℕ) → converted o codes ≡ codes
+pub unconverted : (o : Options) → o.strip_controls ≡ false → o.newlines ≡ Newlines.Kept → (codes : List ℕ) → converted o codes ≡ codes
 unconverted o controls newlines codes =
     ap (λ t. cond (t || cond (is_kept o.newlines) false true) (convert o codes) codes) controls
     ∙ ap (λ n. cond (cond (is_kept n) false true) (convert o codes) codes) newlines
 
 -- ---- After two rounds nothing folds.
 
-all_hold : (P : ℕ → Type 0) → ((c : ℕ) → P c) → (codes : List ℕ) → All P codes
+pub all_hold : (P : ℕ → Type 0) → ((c : ℕ) → P c) → (codes : List ℕ) → All P codes
 all_hold P each [] = tt
 all_hold P each (c ∷ codes) = (each c, all_hold P each codes)
 
 -- What holds after folding and decomposing each character holds after folding and decomposing the text.
-all_folded : (k : Bool) (P : ℕ → Type 0) (codes : List ℕ) → All (λ c. All P (all_of k (case_fold c))) codes → All P (all_of k (fold_all codes))
+pub all_folded : (k : Bool) (P : ℕ → Type 0) (codes : List ℕ) → All (λ c. All P (all_of k (case_fold c))) codes → All P (all_of k (fold_all codes))
 all_folded k P [] all = tt
 all_folded k P (c ∷ codes) (one, more) =
     subst (All P) (sym (all_append k (case_fold c) (fold_all codes)))
       (all_joined P (all_of k (case_fold c)) (all_of k (fold_all codes)) one (all_folded k P codes more))
 
-stable_folds : (codes : List ℕ) → All IsStable codes → fold_all codes ≡ codes
+pub stable_folds : (codes : List ℕ) → All IsStable codes → fold_all codes ≡ codes
 stable_folds [] all = refl
 stable_folds (c ∷ codes) (one, more) = ap (λ l. l ++ fold_all codes) one ∙ ap (λ l. c ∷ l) (stable_folds codes more)
 
@@ -156,7 +156,7 @@ all_exchanged : (P : ℕ → Type 0) (before after : List ℕ) (a b : ℕ) → A
 all_exchanged P [] after a b (one, (two, more)) = (two, (one, more))
 all_exchanged P (c ∷ before) after a b (one, more) = (one, all_exchanged P before after a b more)
 
-all_reordered : (P : ℕ → Type 0) (a b : List ℕ) → Reorders a b → All P a → All P b
+pub all_reordered : (P : ℕ → Type 0) (a b : List ℕ) → Reorders a b → All P a → All P b
 all_reordered P _ _ (Reorders.same codes) all = all
 all_reordered P _ b (Reorders.exchange before x y after result pair more) all =
     all_reordered P (before ++ (y ∷ x ∷ after)) b more (all_exchanged P before after x y all)

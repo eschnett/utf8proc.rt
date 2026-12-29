@@ -85,12 +85,12 @@ reordered_stay k a b (Reorders.exchange before x y after result pair more) all =
 
 -- ---- Order
 
-then : (a b c : List ℕ) → Reorders a b → Reorders b c → Reorders a c
+pub then : (a b c : List ℕ) → Reorders a b → Reorders b c → Reorders a c
 then a b c (Reorders.same codes) two = two
 then a b c (Reorders.exchange before x y after result pair more) two = Reorders.exchange before x y after c pair (then _ b c more two)
 
 -- Whether `c` goes behind `d`
-abbrev goes_behind : ℕ → ℕ → Bool
+abbrev pub goes_behind : ℕ → ℕ → Bool
 goes_behind c d = ltb 0 (combining_class d) && ltb (combining_class d) (combining_class c)
 
 -- Puts a character into an ordered text that it is before.

@@ -35,7 +35,7 @@ Each of these is fixed, or has a fix proposed, in utf8proc after this version.
 
 ## Choices of utf8proc that are kept
 
-- By default, case folding with a normalization form doesn't decompose the text first. NFKC_Casefold is defined like that. The standard's canonical caseless match (D145) and its match for identifiers (D147) do decompose it first, and `decompose_first` is for that. Its compatibility caseless match (D146) also puts the marks in order between two rounds of folding. That matters only if a mark follows U+037A, and takes two calls: first `decompose_first` with `Form::Decomposed` and `compatibly`, then `fold` with the same form.
+- By default, case folding with a normalization form doesn't decompose the text first. NFKC_Casefold is defined like that. The standard's canonical caseless match (D145) and its match for identifiers (D147) do decompose it first, and `decompose_first` is for that. Its compatibility caseless match (D146) also puts the marks in order between two rounds of folding. The results differ if a mark follows U+037A. D146 takes three calls: `decompose_first` and `fold` with `Form::Decomposed`, then `compatibly` with the same form, then `compatibly` and `fold` with it. That is proved too.
 - The upper and title case of ß is ẞ, in `casing::to_upper` and `to_title`. `unicode::uppercase` and `titlecase` have Unicode's simple mapping, which is ß itself.
 - Unassigned characters have the width 1 and no bidi class.
 - With `strip_controls`, a tab becomes a space, and a vertical tab is a line break. utf8proc's header says that a tab is treated as a line break, and that a vertical tab is removed.

@@ -117,12 +117,12 @@ A reviewer who hadn't written the specs compared all of them with the standard, 
 - Composing by mapping is composing as in D117 (`normalization/lemmas/ByEquivalence.antt`).
 - `map` has only one result, and with the option `decompose_first` canonically equivalent texts have the same one, whatever the other options are (`mapping/lemmas/Match.antt`).
 - The options for it give toNFKC_Casefold (R5), with the property NFKC_CF as DerivedNormalizationProps.txt has it. With `decompose_first` they give one side of the match for identifiers (D147), and the canonical options one side of the canonical caseless match (D145) (`mapping/lemmas/Casefold.antt`).
-- After two rounds of folding and decomposing, a third changes nothing, whatever the other options are (same file).
+- Three calls of `map` give one side of the compatibility caseless match (D146) (`mapping/lemmas/Compatibility.antt`).
+- After two rounds of folding and decomposing, a third changes nothing, whatever the other options are (`mapping/lemmas/Casefold.antt`).
 
 ## What isn't proved
 
-- That the two calls in `docs/DIFFERENCES.md` give the compatibility caseless match D146. They were compared with its definition for random texts.
-- What no standard defines, such as the width and `lump`, is stated as utf8proc has it.
+What no standard defines, such as the width and `lump`, is stated as utf8proc has it. The rest of what the specs and documents claim about results is proved. The speed, the comparisons with the C library and statements about which characters some difference concerns are measured or tested.
 
 ## How the work is supervised
 

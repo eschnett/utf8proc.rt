@@ -1,0 +1,79 @@
+-- The compatibility caseless match (D146) with three calls of `map`
+from Prim.Native.Nat use ℕ
+from Rattle.casing.specs use case_fold
+from Rattle.decomposition.specs.Lemmas.Table use all_is, all_of
+from Rattle.mapping.specs use Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, Splits, clean, converted, fold_all, has_form
+from Rattle.mapping.specs.Lemmas.Casefold use
+    all_folded, all_hold, all_reordered, gives_canonical_casefold, round_is, stable_folds, two_rounds, unconverted
+from Rattle.mapping.specs.Lemmas.Checked use IsStable, Settles, two_settle
+from Rattle.mapping.specs.Lemmas.Rounds use All, clean_same, decomposed_stay, stay_decompose
+from Rattle.mapping.specs.Standard use ForNfkd, GivesCompatibilityCasefold
+from Rattle.mapping.types use options-Form as Form, options-Newlines as Newlines, options-Options as Options
+from Rattle.normalization.specs use HasOrder, IsDecomposed
+from Rattle.normalization.specs.Lemmas.Equivalent use canonical_first
+from Rattle.normalization.specs.Lemmas.Twice use one_decomposition
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+same_start : (o : Options) (codes start : List ℕ) → o.decompose_first ≡ false → cond o.decompose_first (IsDecomposed false codes start) (start ≡ codes)
+    → start ≡ codes
+same_start o codes start first is = subst (λ t. cond t (IsDecomposed false codes start) (start ≡ codes)) first is
+
+in_order_ : (o : Options) (fold : Bool) → ForNfkd fold o → (codes result : List ℕ) → IsInForm o.form (converted o codes) result → HasOrder codes result
+in_order_ o fold for codes result is =
+    let (_, _, _, _, controls, newlines, decomposed, _, _, _) = for in
+    subst (λ f. IsInForm f codes result) decomposed (subst (λ l. IsInForm o.form l result) (unconverted o controls newlines codes) is)
+
+-- NFKD without folding
+only_nfkd : (o : Options) → ForNfkd false o → (codes result : List ℕ) → IsMapped o codes result → IsDecomposed true codes result
+only_nfkd o for codes result (start, is_start, (replacement, is, in_form)) =
+    let (fold, unassigned, lump, marks, controls, newlines, decomposed, compatibly, ignore, first) = for in
+    let same : (l : List ℕ) → clean o l ≡ l = clean_same o ignore unassigned lump marks in
+    let form : has_form o.form ≡ true = ap has_form decomposed in
+    let (split, splits, cleaned) : IsRound o (clean o start) replacement =
+      subst (λ t. cond t ((middle : List ℕ) × IsRound o (clean o start) middle × IsRound o middle replacement) (IsRound o (clean o start) replacement))
+        (ap (λ t. t && has_form o.form) fold) is in
+    let from : cond o.fold (fold_all (clean o start)) (clean o start) ≡ codes =
+      ap (λ t. cond t (fold_all (clean o start)) (clean o start)) fold ∙ same start ∙ same_start o codes start first is_start in
+    let full : Decomposes o.compatibly (cond o.fold (fold_all (clean o start)) (clean o start)) split =
+      subst (λ t. cond t (Decomposes o.compatibly (cond o.fold (fold_all (clean o start)) (clean o start)) split)
+          (split ≡ cond o.fold (fold_all (clean o start)) (clean o start))) form splits in
+    (split, subst (λ k. Decomposes k codes split) compatibly (subst (λ l. Decomposes o.compatibly l split) from full),
+      subst (λ l. HasOrder l result) (cleaned ∙ same split) (in_order_ o false for replacement result in_form))
+
+-- NFKD with folding, for a text that was folded and decomposed before: then the second round changes nothing.
+folded_nfkd : (o : Options) → ForNfkd true o → (codes result : List ℕ) → All (Settles true) codes → IsMapped o codes result
+    → IsDecomposed true (fold_all codes) result
+folded_nfkd o for codes result settled (start, is_start, (replacement, is, in_form)) =
+    let (fold, unassigned, lump, marks, controls, newlines, decomposed, compatibly, ignore, first) = for in
+    let same : (l : List ℕ) → clean o l ≡ l = clean_same o ignore unassigned lump marks in
+    let form : has_form o.form ≡ true = ap has_form decomposed in
+    let a_round : (from after : List ℕ) → IsRound o from after → after ≡ all_of true (fold_all from) =
+      λ from after r. round_is o fold form from after r ∙ same (all_of o.compatibly (fold_all from)) ∙ ap (λ k. all_of k (fold_all from)) compatibly in
+    let (middle, one, two) = two_rounds o fold form start replacement is in
+    let once : List ℕ = all_of true (fold_all codes) in
+    let middle_is : middle ≡ once =
+      a_round (clean o start) middle one ∙ ap (λ l. all_of true (fold_all l)) (same start ∙ same_start o codes start first is_start) in
+    let stable : All IsStable once = all_folded true IsStable codes settled in
+    let once_full : Decomposes true (fold_all codes) once = all_is true (fold_all codes) in
+    let again : all_of true once ≡ once =
+      one_decomposition true once (all_of true once) once (all_is true once) (stay_decompose true once (decomposed_stay true (fold_all codes) once once_full)) in
+    let gives : replacement ≡ once =
+      a_round middle replacement two ∙ ap (λ l. all_of true (fold_all l)) middle_is ∙ ap (all_of true) (stable_folds once stable) ∙ again in
+    (once, once_full, subst (λ l. HasOrder l result) gives (in_order_ o true for replacement result in_form))
+
+-- What comes from folding and decomposing settles in one more round.
+settled_after : (codes result : List ℕ) → IsDecomposed true (fold_all codes) result → All (Settles true) result
+settled_after codes result (full, splits, order) =
+    let is : full ≡ all_of true (fold_all codes) =
+      one_decomposition true (fold_all codes) full (all_of true (fold_all codes)) splits (all_is true (fold_all codes)) in
+    all_reordered (Settles true) full result order.0
+      (subst (All (Settles true)) (sym is)
+        (all_folded true (Settles true) codes (all_hold (λ c. All (Settles true) (all_of true (case_fold c))) (two_settle true) codes)))
+
+pub gives_compatibility_casefold : GivesCompatibilityCasefold
+gives_compatibility_casefold one two three for_one for_two for_three codes first second result is_first is_second is_result =
+    let (full, is_full, folded) = gives_canonical_casefold one for_one codes first is_first in
+    let middle : IsDecomposed true (fold_all full) second = canonical_first (fold_all full) first second folded (only_nfkd two for_two first second is_second) in
+    (full, is_full, (second, middle, folded_nfkd three for_three second result (settled_after full second middle) is_result))

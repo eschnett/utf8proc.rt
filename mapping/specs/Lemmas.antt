@@ -5,3 +5,4 @@ pub mod Search
 pub mod Trees
 pub mod Checked
 pub mod Casefold
+pub mod Compatibility
