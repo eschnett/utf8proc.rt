@@ -111,11 +111,13 @@ That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Cas
 
 A reviewer who hadn't written the specs compared all of them with the standard, and found no wrong rule. It found that the contract of `finish` allowed a result that isn't well-formed, which the code never gave. The contract excludes that now. It also found a false statement about the standard's caseless match and several loose comments, which are corrected.
 
+**Added later:** the option `decompose_first`, for the caseless match of the standard. `mapping/lemmas/Match.antt` proves that `map` has only one result, and that with this option canonically equivalent texts have the same one, whatever the other options are.
+
 ## What isn't proved
 
 - That composing by canonical mapping is the same as by canonical equivalence (milestone 5). It was compared for all primary composites.
 - That the options for NFKC_Casefold give Unicode's NFKC_Casefold. It was compared for every character and for random texts.
-- That canonically equivalent texts have the same normalization form.
+- That canonically equivalent texts have the same NFKC and NFKD. (For NFD and NFC it follows from the definition D70.)
 - What no standard defines, such as the width and `lump`, is stated as utf8proc has it.
 
 Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties of 6.

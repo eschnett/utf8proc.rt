@@ -24,6 +24,7 @@ Each of these is fixed, or has a fix proposed, in utf8proc after this version.
 | `STABLE` has no effect in this version. | There is no such option. | |
 | A function of the caller changes each character first (`utf8proc_map_custom`). | The caller changes the characters between `utf8::decode_all` and `mapping::finish`. | It needs no function pointer, and the contract of `finish` says what happens to any list of characters. |
 | `utf8proc_decompose` gives the characters before control characters are replaced and before the composition. | `mapping::map_codes` gives those after all steps. | |
+| Texts can't be compared without regard to case in one call as the standard defines it. `<03B1 0345 0301>` and `<03B1 0301 0345>` are canonically equivalent, but `CASEFOLD` makes them different. | With `decompose_first`, `fold` and a form, equivalent texts always have the same result. That is proved. | U+0345, the Greek iota below a letter, is a mark that folds to a letter, so the marks have to be in order before. |
 
 ## Other choices
 
@@ -34,7 +35,7 @@ Each of these is fixed, or has a fix proposed, in utf8proc after this version.
 
 ## Choices of utf8proc that are kept
 
-- Case folding with a normalization form doesn't decompose the text first. The standard's definitions of a caseless match (D145, D146) do. The results differ only for texts with U+0345 or a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are canonically equivalent, but fold differently. Who needs that match calls `map` twice, first with `Form::Decomposed` alone. NFKC_Casefold is defined without that step.
+- By default, case folding with a normalization form doesn't decompose the text first. NFKC_Casefold is defined like that. The standard's definitions of a caseless match (D145 to D147) do decompose it first, and `decompose_first` is for that.
 - The upper and title case of ß is ẞ, in `casing::to_upper` and `to_title`. `unicode::uppercase` and `titlecase` have Unicode's simple mapping, which is ß itself.
 - Unassigned characters have the width 1 and no bidi class.
 - With `strip_controls`, a tab becomes a space, and a vertical tab is a line break. utf8proc's header says that a tab is treated as a line break, and that a vertical tab is removed.
