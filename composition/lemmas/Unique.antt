@@ -76,15 +76,15 @@ one_composite p q l c (inr (a, b, d, e, f)) (inr (a', b', d', e', f')) =
 
 -- ---- Decomposing a composite
 
-not_syllables : every (λ e. not (is_syllable e.0)) pairs ≡ true
+pub not_syllables : every (λ e. not (is_syllable e.0)) pairs ≡ true
 unfolding pairs
 not_syllables = refl
 
-syllable_maps : (k : Bool) (p : ℕ) → is_syllable p ≡ true → mapped k p ≡ some (jamo p)
+pub syllable_maps : (k : Bool) (p : ℕ) → is_syllable p ≡ true → mapped k p ≡ some (jamo p)
 unfolding mapped
 syllable_maps k p syllable = ap (λ t. cond t (some (jamo p)) (cond (has_compatibility_mapping p && not k) none (if_any (mapping p)))) syllable
 
-listed_maps : (k : Bool) (p l c : ℕ) → has_compatibility_mapping p ≡ false → mapping p ≡ l ∷ c ∷ [] → is_syllable p ≡ false
+pub listed_maps : (k : Bool) (p l c : ℕ) → has_compatibility_mapping p ≡ false → mapping p ≡ l ∷ c ∷ [] → is_syllable p ≡ false
     → mapped k p ≡ some (l ∷ c ∷ [])
 unfolding mapped
 listed_maps k p l c canonical maps other =
@@ -92,7 +92,7 @@ listed_maps k p l c canonical maps other =
     ∙ ap (λ t. cond (t && not k) none (if_any (mapping p))) canonical ∙ ap if_any maps
 
 -- The jamo of a syllable with a trailing consonant are those of the syllable without it, and the consonant.
-jamo_parts : (p l c : ℕ) → is_syllable p ≡ true → syllable_parts p ≡ (l, c)
+pub jamo_parts : (p l c : ℕ) → is_syllable p ≡ true → syllable_parts p ≡ (l, c)
     → (jamo p ≡ l ∷ c ∷ []) ⊎ ((is_syllable l ≡ true) × (jamo p ≡ jamo l ++ (c ∷ [])))
 jamo_parts p l c syllable parts = by_case (eqb ((p - 0xAC00) % 28) 0) refl parts (in_range p syllable)
   where
@@ -125,7 +125,7 @@ jamo_parts p l c syllable parts = by_case (eqb ((p - 0xAC00) % 28) 0) refl parts
               ((0x1100 + (l - 0xAC00) / 588) ∷ (0x1161 + (l - 0xAC00) % 588 / 28) ∷ (0x11A7 + (l - 0xAC00) % 28) ∷ []) ++ (c ∷ [])) (sym zero_))
 
 -- What a mapped character gives is what its mapping gives.
-from_mapped : (k : Bool) (c : ℕ) (to codes y : List ℕ) → mapped k c ≡ some to → Decomposes k (c ∷ codes) y → Decomposes k (to ++ codes) y
+pub from_mapped : (k : Bool) (c : ℕ) (to codes y : List ℕ) → mapped k c ≡ some to → Decomposes k (c ∷ codes) y → Decomposes k (to ++ codes) y
 from_mapped k c to codes _ is (Decomposes.stays c' codes' result no_ more) = absurd (nothing (sym no_ ∙ is))
   where
     nothing : none ≡ some to → ⊥

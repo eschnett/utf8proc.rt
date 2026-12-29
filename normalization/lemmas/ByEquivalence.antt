@@ -1,0 +1,647 @@
+-- In a text that is decomposed and ordered, "canonically equivalent to <L, C>" (D117) finds the same composites as the mapping <L, C>.
+--
+-- Each starter that the composition has built so far has a full decomposition that is ordered, and stays ordered with the next
+-- character behind it. So a primary composite that is equivalent to <L, C> has just that decomposition, and that determines its mapping.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite, syllable_parts
+from Rattle.composition.specs.Lemmas.AllPairs use firsts, pairs, seconds
+from Rattle.composition.specs.Lemmas.Pairs use Among, Entry, every, every_at, is_composite, is_listed_
+from Rattle.composition.specs.Lemmas.Unique use
+    composite_decomposes, from_mapped, is_starter, jamo_parts, listed_maps, not_syllables, one_composite, syllable_maps
+from Rattle.decomposition.specs use Decomposes, if_any, is_syllable, jamo, mapped
+from Rattle.normalization.specs use
+    AllFrom, Composes, HasOrder, IsOpen, IsOrdered, IsReorderable, Reorders, last_class
+from Rattle.normalization.specs.Lemmas.Twice use
+    AllStay, apart, decomposed_stay, joined, one_decomposition, one_order, reordered_stay, side_by_side
+from Rattle.normalization.specs.Standard use ComposesAsD117, ComposesByEquivalence, IsEquivalentComposite, IsPrimary
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Properties use assigned, combining_class, has_compatibility_mapping, mapping
+from native.Bool use eqb, leb
+from native.List use length, length-append
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Facts about the data, computed over the list of pairs
+
+abbrev is_none : Option (List ℕ) → Bool
+is_none none = true
+is_none (some to) = false
+
+none_sound : (o : Option (List ℕ)) → is_none o ≡ true → o ≡ none
+none_sound none h = refl
+none_sound (some to) h = grind
+
+abbrev class_in : List (ℕ × ℕ) → ℕ → ℕ
+class_in [] c = 0
+class_in ((x, class) ∷ more) c = cond (eqb x c) class (class_in more c)
+
+abbrev is_in : List (ℕ × ℕ) → ℕ → Bool
+is_in [] c = false
+is_in ((x, class) ∷ more) c = eqb x c || is_in more c
+
+abbrev are_seconds : List (ℕ × ℕ) → Bool
+are_seconds [] = true
+are_seconds ((x, class) ∷ more) = (eqb (combining_class x) class && is_none (mapped false x)) && are_seconds more
+
+second_at : (l : List (ℕ × ℕ)) (c : ℕ) → are_seconds l ≡ true → is_in l c ≡ true → (combining_class c ≡ class_in l c) × (mapped false c ≡ none)
+second_at [] c all found = grind
+second_at ((x, class) ∷ more) c all found =
+    by_case (eqb x c) refl found (λ h. second_at more c (grind_qf only (all)) h)
+  where
+    by_case : (t : Bool) → eqb x c ≡ t → (t || is_in more c) ≡ true
+        → (is_in more c ≡ true → (combining_class c ≡ class_in more c) × (mapped false c ≡ none))
+        → (combining_class c ≡ cond t class (class_in more c)) × (mapped false c ≡ none)
+    by_case true h found rest =
+      let same_ : x ≡ c = grind_qf only (h) in
+      let its_class : combining_class x ≡ class = grind_qf only (all) in
+      let its_none : is_none (mapped false x) ≡ true = grind_qf only (all) in
+      (ap combining_class (sym same_) ∙ its_class, ap (mapped false) (sym same_) ∙ none_sound (mapped false x) its_none)
+    by_case false h found rest = rest found
+
+seconds_are : are_seconds seconds ≡ true
+unfolding seconds mapped has_compatibility_mapping mapping combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+seconds_are = refl
+
+all_seconds : every (λ e. is_in seconds e.2) pairs ≡ true
+unfolding pairs seconds
+all_seconds = refl
+
+listed_second : (p l c : ℕ) → Among (p, l, c) pairs → (combining_class c ≡ class_in seconds c) × (mapped false c ≡ none)
+listed_second p l c among = second_at seconds c seconds_are (every_at (λ e. is_in seconds e.2) pairs all_seconds (p, l, c) among)
+
+-- The last character that a first character decomposes to has at most the class of the second one, if that is a mark.
+abbrev is_below : (l class : ℕ) → List Entry → Bool
+is_below l class [] = true
+is_below l class ((p, x, y) ∷ more) = cond (eqb p l) (leb (class_in seconds y) class && is_below l class more) (is_below l class more)
+
+abbrev is_after : (l class : ℕ) → Bool
+is_after l class = cond (eqb class 0) true (is_below l class pairs)
+
+all_after : every (λ e. is_after e.1 (class_in seconds e.2)) pairs ≡ true
+unfolding pairs seconds
+all_after = refl
+
+below_at : (l class : ℕ) (entries : List Entry) → is_below l class entries ≡ true → (x y : ℕ) → Among (l, x, y) entries → class_in seconds y ≤ class
+below_at l class [] all x y among = absurd among
+below_at l class ((p, a, b) ∷ more) all x y among =
+    by_case (eqb p l) refl all among (λ h m. below_at l class more h x y m)
+  where
+    by_case : (t : Bool) → eqb p l ≡ t → cond t (leb (class_in seconds b) class && is_below l class more) (is_below l class more) ≡ true
+        → Among (l, x, y) ((p, a, b) ∷ more) → (is_below l class more ≡ true → Among (l, x, y) more → class_in seconds y ≤ class)
+        → class_in seconds y ≤ class
+    by_case true h all (inl is) rest =
+      let y_is : b ≡ y = ap (λ e. e.2) is in
+      subst (λ v. class_in seconds v ≤ class) y_is (grind_qf only (all))
+    by_case true h all (inr m) rest = rest (grind_qf only (all)) m
+    by_case false h all (inl is) rest =
+      let p_is : p ≡ l = ap (λ e. e.0) is in absurd (grind_qf only (h, p_is))
+    by_case false h all (inr m) rest = rest all m
+
+-- A first character has no mapping, or is a composite itself.
+abbrev is_composed : ℕ → List Entry → Bool
+is_composed a [] = false
+is_composed a ((p, x, y) ∷ more) = eqb p a || is_composed a more
+
+abbrev are_firsts : List ℕ → Bool
+are_firsts [] = true
+are_firsts (a ∷ more) = (is_composed a pairs || is_none (mapped false a)) && are_firsts more
+
+abbrev is_first : ℕ → List ℕ → Bool
+is_first a [] = false
+is_first a (x ∷ more) = eqb x a || is_first a more
+
+first_at : (l : List ℕ) (a : ℕ) → are_firsts l ≡ true → is_first a l ≡ true → (is_composed a pairs || is_none (mapped false a)) ≡ true
+first_at [] a all found = grind
+first_at (x ∷ more) a all found = by_case (eqb x a) refl found (λ h. first_at more a (grind_qf only (all)) h)
+  where
+    by_case : (t : Bool) → eqb x a ≡ t → (t || is_first a more) ≡ true
+        → (is_first a more ≡ true → (is_composed a pairs || is_none (mapped false a)) ≡ true)
+        → (is_composed a pairs || is_none (mapped false a)) ≡ true
+    by_case true h found rest =
+      let same_ : x ≡ a = grind_qf only (h) in
+      let its : (is_composed x pairs || is_none (mapped false x)) ≡ true = grind_qf only (all) in
+      subst (λ v. (is_composed v pairs || is_none (mapped false v)) ≡ true) same_ its
+    by_case false h found rest = rest found
+
+firsts_are : are_firsts firsts ≡ true
+unfolding firsts pairs mapped has_compatibility_mapping mapping assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+firsts_are = refl
+
+all_firsts : every (λ e. is_first e.1 firsts) pairs ≡ true
+unfolding pairs firsts
+all_firsts = refl
+
+composed_at : (a : ℕ) (entries : List Entry) → is_composed a entries ≡ true → (x : ℕ) × (y : ℕ) × Among (a, x, y) entries
+composed_at a [] h = grind
+composed_at a ((p, x, y) ∷ more) h = by_case (eqb p a) refl h (λ r. composed_at a more r)
+  where
+    by_case : (t : Bool) → eqb p a ≡ t → (t || is_composed a more) ≡ true
+        → (is_composed a more ≡ true → (x' : ℕ) × (y' : ℕ) × Among (a, x', y') more)
+        → (x' : ℕ) × (y' : ℕ) × Among (a, x', y') ((p, x, y) ∷ more)
+    by_case true e h rest =
+      let same_ : p ≡ a = grind_qf only (e) in (x, y, inl (ap (λ v. (v, x, y)) same_))
+    by_case false e h rest = let r = rest h in (r.0, r.1, inr r.2)
+
+-- The jamo have no mapping. Vowels and trailing consonants are starters.
+abbrev none_from : ℕ → ℕ → Bool
+none_from first zero = true
+none_from first (suc n) = is_none (mapped false (first + n)) && none_from first n
+
+abbrev start_from : ℕ → ℕ → Bool
+start_from first zero = true
+start_from first (suc n) = eqb (combining_class (first + n)) 0 && start_from first n
+
+leads_none : none_from 0x1100 19 ≡ true
+unfolding mapped has_compatibility_mapping mapping assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+leads_none = refl
+
+others_none : none_from 0x1161 98 ≡ true
+unfolding mapped has_compatibility_mapping mapping assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+others_none = refl
+
+others_start : start_from 0x1161 98 ≡ true
+unfolding combining_class assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+others_start = refl
+
+none_at : (first n i : ℕ) → none_from first n ≡ true → i < n → mapped false (first + i) ≡ none
+none_at first zero i all less = absurd omega
+none_at first (suc n) i all less =
+    let way : (i ≡ n) ⊎ (i < n) = omega in
+    elim way [
+      | inl is ↦ ap (λ v. mapped false (first + v)) is ∙ none_sound (mapped false (first + n)) (grind_qf only (all))
+      | inr more ↦ none_at first n i (grind_qf only (all)) more
+    ]
+
+start_at : (first n i : ℕ) → start_from first n ≡ true → i < n → combining_class (first + i) ≡ 0
+start_at first zero i all less = absurd omega
+start_at first (suc n) i all less =
+    let way : (i ≡ n) ⊎ (i < n) = omega in
+    elim way [
+      | inl is ↦ ap (λ v. combining_class (first + v)) is ∙ grind_qf only (all)
+      | inr more ↦ start_at first n i (grind_qf only (all)) more
+    ]
+
+other_jamo : (p l c : ℕ) → syllable_parts p ≡ (l, c) → (0x1161 ≤ c) × (c < 0x11C3)
+other_jamo p l c parts = grind_qf only (parts)
+
+other_is : (c : ℕ) → (0x1161 ≤ c) × (c < 0x11C3) → (combining_class c ≡ 0) × (mapped false c ≡ none)
+other_is c range =
+    let is : 0x1161 + (c - 0x1161) ≡ c = omega (range) in
+    (subst (λ v. combining_class v ≡ 0) is (start_at 0x1161 98 (c - 0x1161) others_start (omega (range))),
+      subst (λ v. mapped false v ≡ none) is (none_at 0x1161 98 (c - 0x1161) others_none (omega (range))))
+
+-- ---- What they say of composites
+
+-- The second character of a composite never has a canonical mapping.
+second_stays : (p l c : ℕ) → IsComposite p l c → mapped false c ≡ none
+second_stays p l c (inl (syllable, parts)) = (other_is c (other_jamo p l c parts)).1
+second_stays p l c (inr (canonical, maps, kept, zero_, first_zero)) =
+    (listed_second p l c (is_listed_ p l c canonical maps kept zero_ first_zero)).1
+
+-- What can be the first character of a composite
+IsBase : ℕ → Type 0
+IsBase l = (mapped false l ≡ none) ⊎ ((l' : ℕ) × (c' : ℕ) × IsComposite l l' c')
+
+first_is : (p l c : ℕ) → IsComposite p l c → IsBase l
+unfolding IsBase
+first_is p l c (inl (syllable, parts)) = by_case (eqb ((p - 0xAC00) % 28) 0) refl parts
+  where
+    range : (0xAC00 ≤ p) × (p < 0xAC00 + 11172)
+    range = grind_qf only (syllable)
+    by_case : (b : Bool) → eqb ((p - 0xAC00) % 28) 0 ≡ b
+        → ◌≡◌ {A = ℕ × ℕ}
+          (cond b (0x1100 + (p - 0xAC00) / 588, 0x1161 + (p - 0xAC00) % 588 / 28) (p - (p - 0xAC00) % 28, 0x11A7 + (p - 0xAC00) % 28)) (l, c)
+        → (mapped false l ≡ none) ⊎ ((l' : ℕ) × (c' : ℕ) × IsComposite l l' c')
+    by_case true h e =
+      let l_is : 0x1100 + (p - 0xAC00) / 588 ≡ l = ap (λ x. x.0) e in
+      inl (subst (λ v. mapped false v ≡ none) l_is (none_at 0x1100 19 ((p - 0xAC00) / 588) leads_none (omega (range))))
+    by_case false h e =
+      let l_is : p - (p - 0xAC00) % 28 ≡ l = ap (λ x. x.0) e in
+      let l_range : (0xAC00 ≤ l) × (l < 0xAC00 + 11172) = (omega (l_is, range), omega (l_is, range)) in
+      let l_syllable : is_syllable l ≡ true = grind_qf only (l_range) in
+      inr ((syllable_parts l).0, (syllable_parts l).1, inl (l_syllable, refl))
+first_is p l c (inr (canonical, maps, kept, zero_, first_zero)) =
+    by_case (is_composed l pairs) refl
+      (first_at firsts l firsts_are
+        (every_at (λ e. is_first e.1 firsts) pairs all_firsts (p, l, c) (is_listed_ p l c canonical maps kept zero_ first_zero)))
+  where
+    by_case : (t : Bool) → is_composed l pairs ≡ t → (t || is_none (mapped false l)) ≡ true
+        → (mapped false l ≡ none) ⊎ ((l' : ℕ) × (c' : ℕ) × IsComposite l l' c')
+    by_case true h e = let r = composed_at l pairs h in inr (r.0, r.1, inr (is_composite l r.0 r.1 r.2))
+    by_case false h e = inl (none_sound (mapped false l) e)
+
+-- A character `c` may come behind one with the class `class` in an ordered text.
+abbrev MayFollow : (class c : ℕ) → Type 0
+MayFollow class c = (combining_class c ≡ 0) ⊎ (class ≤ combining_class c)
+
+-- The marks of the first character are in order with the second.
+second_follows : (p l c l' c' : ℕ) → IsComposite p l c → IsComposite l l' c' → MayFollow (combining_class c') c
+second_follows p l c l' c' (inl (syllable, parts)) inner = inl (other_is c (other_jamo p l c parts)).0
+second_follows p l c l' c' (inr more) (inl (syllable, parts)) =
+    let zero_ : combining_class c' ≡ 0 = (other_is c' (other_jamo l l' c' parts)).0 in inr (omega (zero_))
+second_follows p l c l' c' (inr (canonical, maps, kept, zero_, first_zero)) (inr (canonical', maps', kept', zero_', first_zero')) =
+    let outer : Among (p, l, c) pairs = is_listed_ p l c canonical maps kept zero_ first_zero in
+    let inner : Among (l, l', c') pairs = is_listed_ l l' c' canonical' maps' kept' zero_' first_zero' in
+    let its : combining_class c ≡ class_in seconds c = (listed_second p l c outer).0 in
+    let its' : combining_class c' ≡ class_in seconds c' = (listed_second l l' c' inner).0 in
+    by_case (eqb (class_in seconds c) 0) refl its
+      (every_at (λ e. is_after e.1 (class_in seconds e.2)) pairs all_after (p, l, c) outer)
+      (λ h. subst (λ n. n ≤ combining_class c) (sym its')
+        (subst (λ n. class_in seconds c' ≤ n) (sym its) (below_at l (class_in seconds c) pairs h l' c' inner)))
+  where
+    by_case : (t : Bool) → eqb (class_in seconds c) 0 ≡ t → combining_class c ≡ class_in seconds c
+        → cond t true (is_below l (class_in seconds c) pairs) ≡ true
+        → (is_below l (class_in seconds c) pairs ≡ true → combining_class c' ≤ combining_class c) → MayFollow (combining_class c') c
+    by_case true h its all rest = let zero_ : class_in seconds c ≡ 0 = grind_qf only (h) in inl (its ∙ zero_)
+    by_case false h its all rest = inr (rest all)
+
+-- ---- Lists
+
+snoc_some : (d : List ℕ) (c : ℕ) → d ++ (c ∷ []) ≡ [] → ⊥
+snoc_some [] c e = grind
+snoc_some (x ∷ d) c e = grind
+
+snoc_same : (d e : List ℕ) (a b : ℕ) → d ++ (a ∷ []) ≡ e ++ (b ∷ []) → (d ≡ e) × (a ≡ b)
+snoc_same [] [] a b is = (refl, grind only (is))
+snoc_same [] (y ∷ e) a b is = absurd (snoc_some e b (grind only (is)))
+snoc_same (x ∷ d) [] a b is = absurd (snoc_some d a (grind only (is)))
+snoc_same (x ∷ d) (y ∷ e) a b is =
+    let both : (x ≡ y) × (d ++ (a ∷ []) ≡ e ++ (b ∷ [])) = grind only (is) in
+    let r = snoc_same d e a b both.1 in
+    (ap (λ v. v ∷ d) both.0 ∙ ap (λ v. y ∷ v) r.0, r.1)
+
+-- What the last character of a list is
+by_last : (l : List ℕ) → (l ≡ []) ⊎ ((front : List ℕ) × (x : ℕ) × (l ≡ front ++ (x ∷ [])))
+by_last [] = inl refl
+by_last (y ∷ l) = go (by_last l)
+  where
+    go : (l ≡ []) ⊎ ((front : List ℕ) × (x : ℕ) × (l ≡ front ++ (x ∷ [])))
+        → (y ∷ l ≡ []) ⊎ ((front : List ℕ) × (x : ℕ) × (y ∷ l ≡ front ++ (x ∷ [])))
+    go (inl is) = inr ([], y, ap (λ v. y ∷ v) is)
+    go (inr (front, x, is)) = inr (y ∷ front, x, ap (λ v. y ∷ v) is)
+
+snoc_class : (d : List ℕ) (c : ℕ) → last_class (d ++ (c ∷ [])) ≡ combining_class c
+snoc_class [] c = refl
+snoc_class (x ∷ []) c = refl
+snoc_class (x ∷ y ∷ d) c = snoc_class (y ∷ d) c
+
+no_pair : (a c : ℕ) → MayFollow (combining_class a) c → IsReorderable a c → ⊥
+no_pair a c (inl zero_) pair = omega (pair.1, zero_)
+no_pair a c (inr up) pair = omega (pair.0, up)
+
+snoc_ordered : (d : List ℕ) (c : ℕ) → IsOrdered d → MayFollow (last_class d) c → IsOrdered (d ++ (c ∷ []))
+snoc_ordered [] c ordered follows = tt
+snoc_ordered (x ∷ []) c ordered follows = (no_pair x c follows, tt)
+snoc_ordered (x ∷ y ∷ d) c ordered follows = (ordered.0, snoc_ordered (y ∷ d) c ordered.1 follows)
+
+marks_snoc : (front : List ℕ) (x : ℕ) → AllFrom 1 (front ++ (x ∷ [])) → AllFrom 1 front × (1 ≤ combining_class x)
+marks_snoc [] x all = (tt, all.0)
+marks_snoc (y ∷ front) x all = let r = marks_snoc front x all.1 in ((all.0, r.0), r.1)
+
+open_marks : (c : ℕ) (between : List ℕ) → IsOpen c between → AllFrom 1 between
+open_marks c [] open_ = tt
+open_marks c (b ∷ between) open_ = (open_.0.0, open_marks c between open_.1)
+
+no_starter : (marks before between : List ℕ) (l : ℕ) → AllFrom 1 marks → combining_class l ≡ 0 → marks ≡ before ++ (l ∷ between) → ⊥
+no_starter [] [] between l all zero_ e = grind
+no_starter [] (x ∷ before) between l all zero_ e = grind
+no_starter (m ∷ marks) [] between l all zero_ e =
+    let is : m ≡ l = grind only (e) in omega (all.0, ap combining_class is, zero_)
+no_starter (m ∷ marks) (x ∷ before) between l all zero_ e = no_starter marks before between l all.1 zero_ (grind only (e))
+
+-- The last starter of a text
+last_starter : (before between before' between' : List ℕ) (l l' : ℕ) → AllFrom 1 between → AllFrom 1 between' → combining_class l ≡ 0
+    → combining_class l' ≡ 0 → before ++ (l ∷ between) ≡ before' ++ (l' ∷ between') → l ≡ l'
+last_starter [] between [] between' l l' o o' z z' e = grind only (e)
+last_starter [] between (x ∷ before') between' l l' o o' z z' e = absurd (no_starter between before' between' l' o z' (grind only (e)))
+last_starter (x ∷ before) between [] between' l l' o o' z z' e = absurd (no_starter between' before between l o' z (sym (grind only (e))))
+last_starter (x ∷ before) between (y ∷ before') between' l l' o o' z z' e =
+    last_starter before between before' between' l l' o o' z z' (grind only (e))
+
+-- ---- Characters that were built by composing
+
+-- `l` has the full decomposition `codes`, and each composite on the way added one character that may follow the ones before it.
+data Grown : (l : ℕ) (codes : List ℕ) → Type 0 where
+  starts : (c : ℕ) → mapped false c ≡ none → Grown c (c ∷ [])
+  grows : (p l c : ℕ) (codes : List ℕ) → Grown l codes → IsComposite p l c → mapped false c ≡ none → MayFollow (last_class codes) c
+      → Grown p (codes ++ (c ∷ []))
+
+grown_some : (l : ℕ) (codes : List ℕ) → Grown l codes → codes ≡ [] → ⊥
+grown_some _ _ (Grown.starts c stays) e = grind only (e)
+grown_some _ _ (Grown.grows p l c codes inner composite stays follows) e = snoc_some codes c e
+
+grown_ordered : (l : ℕ) (codes : List ℕ) → Grown l codes → IsOrdered codes
+grown_ordered _ _ (Grown.starts c stays) = tt
+grown_ordered _ _ (Grown.grows p l c codes inner composite stays follows) = snoc_ordered codes c (grown_ordered l codes inner) follows
+
+alone : (c : ℕ) → mapped false c ≡ none → Decomposes false (c ∷ []) (c ∷ [])
+alone c stays = Decomposes.stays c [] [] stays Decomposes.finished
+
+with_next : (l c : ℕ) (codes : List ℕ) → Decomposes false (l ∷ []) codes → mapped false c ≡ none
+    → Decomposes false (l ∷ c ∷ []) (codes ++ (c ∷ []))
+with_next l c codes one stays = side_by_side false (l ∷ []) codes (c ∷ []) (c ∷ []) one (alone c stays)
+
+grown_decomposes : (l : ℕ) (codes : List ℕ) → Grown l codes → Decomposes false (l ∷ []) codes
+grown_decomposes _ _ (Grown.starts c stays) = alone c stays
+grown_decomposes _ _ (Grown.grows p l c codes inner composite stays follows) =
+    composite_decomposes false p l c [] (codes ++ (c ∷ [])) composite (with_next l c codes (grown_decomposes l codes inner) stays)
+
+-- The full decomposition determines the character.
+one_grown : (a b : ℕ) (d e : List ℕ) → Grown a d → Grown b e → d ≡ e → a ≡ b
+one_grown _ b _ e (Grown.starts a stays) two is = by_two b e two is
+  where
+    by_two : (b : ℕ) (e : List ℕ) → Grown b e → a ∷ [] ≡ e → a ≡ b
+    by_two _ _ (Grown.starts b stays') is = grind only (is)
+    by_two _ _ (Grown.grows p l c codes inner composite stays' follows) is =
+      absurd (grown_some l codes inner (sym (snoc_same [] codes a c is).0))
+one_grown _ b _ e (Grown.grows p l c codes inner composite stays follows) two is =
+    by_two b e two is (λ l' codes' inner' same_. one_grown l l' codes codes' inner inner' same_)
+  where
+    by_two : (b : ℕ) (e : List ℕ) → Grown b e → codes ++ (c ∷ []) ≡ e
+        → ((l' : ℕ) (codes' : List ℕ) → Grown l' codes' → codes ≡ codes' → l ≡ l') → p ≡ b
+    by_two _ _ (Grown.starts b stays') is rest = absurd (grown_some l codes inner (snoc_same codes [] c b is).0)
+    by_two _ _ (Grown.grows p' l' c' codes' inner' composite' stays' follows') is rest =
+      let same_ = snoc_same codes codes' c c' is in
+      let l_is : l ≡ l' = rest l' codes' inner' same_.0 in
+      one_composite p p' l' c' (subst (IsComposite p l') same_.1 (subst (λ v. IsComposite p v c) l_is composite)) composite'
+
+-- What a composite decomposes to is what its two characters decompose to.
+composite_undone : (p l c : ℕ) (y : List ℕ) → IsComposite p l c → Decomposes false (p ∷ []) y → Decomposes false (l ∷ c ∷ []) y
+composite_undone p l c y (inl (syllable, parts)) whole =
+    elim (jamo_parts p l c syllable parts) [
+      | inl is ↦ from_mapped false p (l ∷ c ∷ []) [] y (syllable_maps false p syllable ∙ ap some is) whole
+      | inr (l_syllable, is) ↦
+        let more : Decomposes false ((jamo l ++ (c ∷ [])) ++ []) y =
+          from_mapped false p (jamo l ++ (c ∷ [])) [] y (syllable_maps false p syllable ∙ ap some is) whole in
+        Decomposes.maps l (c ∷ []) (jamo l) y (syllable_maps false l l_syllable)
+          (subst (λ v. Decomposes false v y) (joined (jamo l) (c ∷ []) []) more)
+    ]
+composite_undone p l c y (inr (canonical, maps, kept, zero_, first_zero)) whole =
+    from_mapped false p (l ∷ c ∷ []) [] y (listed_maps false p l c canonical maps other) whole
+  where
+    by_not : (b : Bool) → not b ≡ true → b ≡ false
+    by_not true h = sym h
+    by_not false h = refl
+    other : is_syllable p ≡ false
+    other =
+      by_not (is_syllable p)
+        (every_at (λ e. not (is_syllable e.0)) pairs not_syllables (p, l, c) (is_listed_ p l c canonical maps kept zero_ first_zero))
+
+-- The full decomposition of the first character, for one that decomposes to `y`
+record Parts (l c : ℕ) (y : List ℕ) : Type 0 where
+  codes : List ℕ
+  is : y ≡ codes ++ (c ∷ [])
+  one : Decomposes false (l ∷ []) codes
+
+parts_of : (l c : ℕ) (y : List ℕ) → Decomposes false (l ∷ c ∷ []) y → mapped false c ≡ none → Parts l c y
+parts_of l c y whole stays =
+    let r = apart false (l ∷ c ∷ []) y whole (l ∷ []) (c ∷ []) refl in
+    let last_is : r.right ≡ c ∷ [] = one_decomposition false (c ∷ []) r.right (c ∷ []) r.two (alone c stays) in
+    record { codes = r.left; is = r.is ∙ ap (λ v. r.left ++ v) last_is; one = r.one }
+
+last_of : (l : ℕ) (codes : List ℕ) (P : ℕ → Type 0) → Grown l codes → (mapped false l ≡ none → P (combining_class l))
+    → ((l' c' : ℕ) → IsComposite l l' c' → P (combining_class c')) → P (last_class codes)
+last_of _ _ P (Grown.starts c stays) one two = one stays
+last_of _ _ P (Grown.grows p l c codes inner composite stays follows) one two = subst P (sym (snoc_class codes c)) (two l c composite)
+
+-- What follows a first character that has no mapping
+first_follows : (p l c : ℕ) → IsComposite p l c → MayFollow (combining_class l) c
+first_follows p l c (inl (syllable, parts)) = inl (other_is c (other_jamo p l c parts)).0
+first_follows p l c (inr (canonical, maps, kept, zero_, first_zero)) = inr (omega (first_zero))
+
+-- A primary composite can be built from its full decomposition. `fuel` is at least the length of that.
+all_grown : (fuel : ℕ) (l : ℕ) (codes : List ℕ) → length codes ≤ fuel → IsBase l → Decomposes false (l ∷ []) codes → Grown l codes
+unfolding IsBase
+all_grown fuel l codes size (inl stays) whole =
+    subst (Grown l) (one_decomposition false (l ∷ []) (l ∷ []) codes (alone l stays) whole) (Grown.starts l stays)
+all_grown zero l codes size (inr (l', c', composite)) whole =
+    let q = parts_of l' c' codes (composite_undone l l' c' codes composite whole) (second_stays l l' c' composite) in
+    absurd (omega (size, ap length q.is, length-append q.codes (c' ∷ [])))
+all_grown (suc fuel) l codes size (inr (l', c', composite)) whole =
+    let q = parts_of l' c' codes (composite_undone l l' c' codes composite whole) (second_stays l l' c' composite) in
+    let inner : Grown l' q.codes =
+      all_grown fuel l' q.codes (omega (size, ap length q.is, length-append q.codes (c' ∷ []))) (first_is l l' c' composite) q.one in
+    subst (Grown l) (sym q.is) (Grown.grows l l' c' q.codes inner composite (second_stays l l' c' composite)
+      (last_of l' q.codes (λ n. MayFollow n c') inner (λ stays. first_follows l l' c' composite)
+        (λ l'' c'' inside_. second_follows l l' c' l'' c'' composite inside_)))
+
+-- ---- One pair
+
+primary : (p l c : ℕ) → IsComposite p l c → IsPrimary p
+primary p l c (inl (syllable, parts)) = inl syllable
+primary p l c (inr (canonical, maps, kept, zero_, first_zero)) = inr (canonical, kept, zero_, (l, c, maps, first_zero))
+
+has_parts : (p : ℕ) → IsPrimary p → (l : ℕ) × (c : ℕ) × IsComposite p l c
+has_parts p (inl syllable) = ((syllable_parts p).0, (syllable_parts p).1, inl (syllable, refl))
+has_parts p (inr (canonical, kept, zero_, (l, c, maps, first_zero))) = (l, c, inr (canonical, maps, kept, zero_, first_zero))
+
+by_mapping : (p l c : ℕ) (codes : List ℕ) → Grown l codes → MayFollow (last_class codes) c → mapped false c ≡ none → IsComposite p l c
+    → IsEquivalentComposite p l c
+by_mapping p l c codes grown follows stays composite =
+    let whole : Grown p (codes ++ (c ∷ [])) = Grown.grows p l c codes grown composite stays follows in
+    let order : HasOrder (codes ++ (c ∷ [])) (codes ++ (c ∷ [])) = (Reorders.same (codes ++ (c ∷ [])), grown_ordered p (codes ++ (c ∷ [])) whole) in
+    (primary p l c composite, (codes ++ (c ∷ []), (codes ++ (c ∷ []), grown_decomposes p (codes ++ (c ∷ [])) whole, order),
+      (codes ++ (c ∷ []), with_next l c codes (grown_decomposes l codes grown) stays, order)))
+
+last_step : (p l c : ℕ) (whole codes : List ℕ) → Grown p whole → Grown l codes → whole ≡ codes ++ (c ∷ []) → IsComposite p l c
+last_step _ l c _ codes (Grown.starts p stays) inner is = absurd (grown_some l codes inner (sym (snoc_same [] codes p c is).0))
+last_step _ l c _ codes (Grown.grows p l' c' codes' inner' composite stays follows) inner is =
+    let same_ = snoc_same codes' codes c' c is in
+    let l_is : l' ≡ l = one_grown l' l codes' codes inner' inner same_.0 in
+    subst (IsComposite p l) same_.1 (subst (λ v. IsComposite p v c') l_is composite)
+
+by_equivalence : (p l c : ℕ) (codes : List ℕ) → Grown l codes → MayFollow (last_class codes) c → mapped false c ≡ none
+    → IsEquivalentComposite p l c → IsComposite p l c
+unfolding IsBase
+by_equivalence p l c codes grown follows stays (is_primary, (full, (f, d, o), (f', d', o'))) =
+    let whole : Grown p f = all_grown (length f) p f omega (inr (has_parts p is_primary)) d in
+    let f_is : full ≡ f = one_order f full f o (Reorders.same f, grown_ordered p f whole) in
+    let f'_is : f' ≡ codes ++ (c ∷ []) =
+      one_decomposition false (l ∷ c ∷ []) f' (codes ++ (c ∷ [])) d' (with_next l c codes (grown_decomposes l codes grown) stays) in
+    let there : HasOrder (codes ++ (c ∷ [])) full = subst (λ v. HasOrder v full) f'_is o' in
+    let full_is : full ≡ codes ++ (c ∷ []) =
+      one_order (codes ++ (c ∷ [])) full (codes ++ (c ∷ [])) there
+        (Reorders.same (codes ++ (c ∷ [])), snoc_ordered codes c (grown_ordered l codes grown) follows) in
+    last_step p l c f codes whole grown (sym f_is ∙ full_is)
+
+-- ---- Whole texts
+
+-- The last starter of `done` was built by composing, and its last mark has at most the class `class`.
+IsBuilt : (class : ℕ) → List ℕ → Type 0
+IsBuilt class done =
+    (before between : List ℕ) (l : ℕ) → done ≡ before ++ (l ∷ between) → combining_class l ≡ 0 → AllFrom 1 between
+    → (codes : List ℕ) × Grown l codes × (last_class codes ≤ class)
+
+-- The rest of the text is ordered, also with a character of the class `class` before it.
+IsNext : (class : ℕ) → List ℕ → Type 0
+IsNext class [] = Unit {0}
+IsNext class (c ∷ rest) = MayFollow class c × IsNext (combining_class c) rest
+
+goes_up : (class low c : ℕ) → low ≤ class → MayFollow class c → MayFollow low c
+goes_up class low c less (inl zero_) = inl zero_
+goes_up class low c less (inr up) = inr (omega (less, up))
+
+next_ordered : (c : ℕ) (rest : List ℕ) → IsOrdered (c ∷ rest) → IsNext (combining_class c) rest
+unfolding IsNext
+next_ordered c [] ordered = tt
+next_ordered c (d ∷ rest) ordered = (by_order, next_ordered d rest ordered.1)
+  where
+    by_order : MayFollow (combining_class c) d
+    by_order =
+      let way : (combining_class d ≡ 0) ⊎ (0 < combining_class d) = omega in
+      let side : (combining_class c ≤ combining_class d) ⊎ (combining_class d < combining_class c) = omega in
+      elim way [
+        | inl zero_ ↦ inl zero_
+        | inr some_ ↦ elim side [ inl up ↦ inr up | inr down ↦ absurd (ordered.0 (down, some_)) ]
+      ]
+
+text_next : (text : List ℕ) → IsOrdered text → IsNext 0 text
+unfolding IsNext
+text_next [] ordered = tt
+text_next (c ∷ rest) ordered = (inr omega, next_ordered c rest ordered)
+
+none_built : IsBuilt 0 []
+unfolding IsBuilt
+none_built [] between l e zero_ marks = grind only (e)
+none_built (x ∷ before) between l e zero_ marks = grind only (e)
+
+-- The character `c` was added behind the text.
+stays_built : (class c : ℕ) (done : List ℕ) → IsBuilt class done → MayFollow class c → mapped false c ≡ none
+    → IsBuilt (combining_class c) (done ++ (c ∷ []))
+unfolding IsBuilt
+stays_built class c done built follows stays before between l e zero_ marks = go (by_last between)
+  where
+    go : (between ≡ []) ⊎ ((front : List ℕ) × (x : ℕ) × (between ≡ front ++ (x ∷ [])))
+        → (codes : List ℕ) × Grown l codes × (last_class codes ≤ combining_class c)
+    go (inl is) =
+      let same_ = snoc_same done before c l (e ∙ ap (λ v. before ++ (l ∷ v)) is) in
+      (l ∷ [], Grown.starts l (subst (λ v. mapped false v ≡ none) same_.1 stays), omega (ap combining_class same_.1))
+    go (inr (front, x, is)) =
+      let marks' = marks_snoc front x (subst (AllFrom 1) is marks) in
+      let same_ = snoc_same done (before ++ (l ∷ front)) c x
+            (e ∙ ap (λ v. before ++ (l ∷ v)) is ∙ sym (joined before (l ∷ front) (x ∷ []))) in
+      let r = built before front l same_.0 zero_ marks'.0 in
+      let c_mark : 1 ≤ combining_class c = omega (marks'.1, ap combining_class same_.1) in
+      (r.0, r.1, elim follows [ inl none_ ↦ absurd (omega (none_, c_mark)) | inr up ↦ omega (up, r.2) ])
+
+-- The last starter was replaced by a composite.
+joins_built : (class c l p : ℕ) (before between : List ℕ) → IsBuilt class (before ++ (l ∷ between)) → MayFollow class c
+    → mapped false c ≡ none → combining_class l ≡ 0 → AllFrom 1 between → IsComposite p l c
+    → IsBuilt (combining_class c) (before ++ (p ∷ between))
+unfolding IsBuilt
+joins_built class c l p before between built follows stays zero_ marks composite before' between' l' e zero_' marks' =
+    let r = built before between l refl zero_ marks in
+    let p_is : p ≡ l' = last_starter before between before' between' p l' marks marks' (is_starter p l c composite) zero_' e in
+    let whole : Grown p (r.0 ++ (c ∷ [])) = Grown.grows p l c r.0 r.1 composite stays (goes_up class (last_class r.0) c r.2 follows) in
+    (r.0 ++ (c ∷ []), subst (λ v. Grown v (r.0 ++ (c ∷ []))) p_is whole, omega (snoc_class r.0 c))
+
+-- Both relations agree on the last starter and the next character.
+both_find : (class c l p : ℕ) (done before between : List ℕ) → IsBuilt class done → MayFollow class c → mapped false c ≡ none
+    → done ≡ before ++ (l ∷ between) → combining_class l ≡ 0 → IsOpen c between
+    → (IsComposite p l c → IsEquivalentComposite p l c) × (IsEquivalentComposite p l c → IsComposite p l c)
+unfolding IsBuilt
+both_find class c l p done before between built follows stays e zero_ open_ =
+    let r = built before between l e zero_ (open_marks c between open_) in
+    let follows' : MayFollow (last_class r.0) c = goes_up class (last_class r.0) c r.2 follows in
+    (by_mapping p l c r.0 r.1 follows' stays, by_equivalence p l c r.0 r.1 follows' stays)
+
+to_d117 : (class : ℕ) (done rest result : List ℕ) → Composes done rest result → IsBuilt class done → IsNext class rest → AllStay false rest
+    → ComposesByEquivalence done rest result
+unfolding IsNext AllStay
+to_d117 class _ _ _ (Composes.finished done) built next stays = ComposesByEquivalence.finished done
+to_d117 class _ _ _ (Composes.stays done rest result c cannot more) built next stays =
+    ComposesByEquivalence.stays done rest result c
+      (λ before between l p e zero_ open_ equivalent.
+        cannot before between l p e zero_ open_ ((both_find class c l p done before between built next.0 stays.0 e zero_ open_).1 equivalent))
+      (to_d117 (combining_class c) (done ++ (c ∷ [])) rest result more (stays_built class c done built next.0 stays.0) next.1 stays.1)
+to_d117 class _ _ _ (Composes.joins before between rest result l c p zero_ open_ composite more) built next stays =
+    ComposesByEquivalence.joins before between rest result l c p zero_ open_
+      ((both_find class c l p (before ++ (l ∷ between)) before between built next.0 stays.0 refl zero_ open_).0 composite)
+      (to_d117 (combining_class c) (before ++ (p ∷ between)) rest result more
+        (joins_built class c l p before between built next.0 stays.0 zero_ (open_marks c between open_) composite) next.1 stays.1)
+
+from_d117 : (class : ℕ) (done rest result : List ℕ) → ComposesByEquivalence done rest result → IsBuilt class done → IsNext class rest
+    → AllStay false rest → Composes done rest result
+unfolding IsNext AllStay
+from_d117 class _ _ _ (ComposesByEquivalence.finished done) built next stays = Composes.finished done
+from_d117 class _ _ _ (ComposesByEquivalence.stays done rest result c cannot more) built next stays =
+    Composes.stays done rest result c
+      (λ before between l p e zero_ open_ composite.
+        cannot before between l p e zero_ open_ ((both_find class c l p done before between built next.0 stays.0 e zero_ open_).0 composite))
+      (from_d117 (combining_class c) (done ++ (c ∷ [])) rest result more (stays_built class c done built next.0 stays.0) next.1 stays.1)
+from_d117 class _ _ _ (ComposesByEquivalence.joins before between rest result l c p zero_ open_ equivalent more) built next stays =
+    let composite : IsComposite p l c =
+      (both_find class c l p (before ++ (l ∷ between)) before between built next.0 stays.0 refl zero_ open_).1 equivalent in
+    Composes.joins before between rest result l c p zero_ open_ composite
+      (from_d117 (combining_class c) (before ++ (p ∷ between)) rest result more
+        (joins_built class c l p before between built next.0 stays.0 zero_ (open_marks c between open_) composite) next.1 stays.1)
+
+-- A character without any mapping has no canonical one.
+canonical_too : (k : Bool) (c : ℕ) → mapped k c ≡ none → mapped false c ≡ none
+unfolding mapped
+canonical_too false c e = e
+canonical_too true c e = by_kind (is_syllable c) (has_compatibility_mapping c) e
+  where
+    by_kind : (s n : Bool) → cond s (some (jamo c)) (cond (n && not true) none (if_any (mapping c))) ≡ none
+        → cond s (some (jamo c)) (cond (n && not false) none (if_any (mapping c))) ≡ none
+    by_kind true n e = grind only (e)
+    by_kind false true e = refl
+    by_kind false false e = e
+
+all_canonical : (k : Bool) (codes : List ℕ) → AllStay k codes → AllStay false codes
+unfolding AllStay
+all_canonical k [] all = tt
+all_canonical k (c ∷ codes) all = (canonical_too k c all.0, all_canonical k codes all.1)
+
+pub composes_as_d117 : ComposesAsD117
+composes_as_d117 k codes decomposed result (full, d, o) =
+    let stays : AllStay false decomposed =
+      all_canonical k decomposed (reordered_stay k full decomposed o.0 (decomposed_stay k codes full d)) in
+    let next : IsNext 0 decomposed = text_next decomposed o.1 in
+    (λ composes. to_d117 0 [] decomposed result composes none_built next stays,
+      λ composes. from_d117 0 [] decomposed result composes none_built next stays)

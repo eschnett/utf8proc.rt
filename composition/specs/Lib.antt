@@ -24,8 +24,8 @@ syllable_parts p =
 -- CompositionExclusions.txt (D112), and has no non-starter decomposition (D110b, D111). A singleton maps to one character.
 --
 -- D117 asks for a primary composite that is canonically equivalent to <l, c>. In a text that was decomposed and ordered, these are
--- the same, since the marks that `l` got before are in order with `c`. That was compared for all primary composites, but isn't
--- proved. In a text that isn't ordered they differ: <1FF3, 0342> is equivalent to U+1FF7, whose mapping is <1FF6, 0345>.
+-- the same, since the marks that `l` got before are in order with `c`: normalization/lemmas/ByEquivalence.antt proves that. In a text
+-- that isn't ordered they differ: <1FF3, 0342> is equivalent to U+1FF7, whose mapping is <1FF6, 0345>.
 abbrev pub IsComposite : (p l c : ℕ) → Type 0
 IsComposite p l c =
     ((is_syllable p ≡ true) × (syllable_parts p ≡ (l, c)))

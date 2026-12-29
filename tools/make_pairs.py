@@ -69,6 +69,11 @@ def main():
         firsts = sorted({l for _, l, _ in found})
         for i in range(0, len(firsts), 16):
             out.write('    ' + ' '.join(f'{l} ∷' for l in firsts[i:i + 16]) + '\n')
+        out.write('    []\n\n-- The second characters, each with its combining class\nunfoldable pub seconds : List (ℕ × ℕ)\nseconds =\n')
+        data = characters()
+        seconds = [(c, int(data[c][3])) for c in sorted({c for _, _, c in found})]
+        for i in range(0, len(seconds), 9):
+            out.write('    ' + ' '.join(f'({c}, {k}) ∷' for c, k in seconds[i:i + 9]) + '\n')
         out.write('    []\n')
     print(f'{len(found)} pairs, attempt {attempt}, {2 * BUCKETS + 8 * SLOTS} bytes')
 
