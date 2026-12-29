@@ -5,28 +5,15 @@
 
 use std::str;
 
-use mapping::options::{Error, Form, Newlines, Options};
+use mapping::options::{Error, Form, Options};
 use unicode::types::Category;
 
 /// NFC and nothing else. The functions below start from this.
-const PLAIN: Options = Options {
-    form: Form::Composed,
-    compatibly: false,
-    fold: false,
-    decompose_first: false,
-    ignore: false,
-    strip_unassigned: false,
-    reject_unassigned: false,
-    strip_marks: false,
-    strip_controls: false,
-    lump: false,
-    newlines: Newlines::Kept,
-    boundaries: false,
-};
+const NFC: Options = Options { form: Form::Composed, ..Options::PLAIN };
 
 /// One line without control characters and invisible ones, and with ASCII quotes and dashes.
 fn one_line(text: &[u8]) -> Result<Vec<u8>, Error> {
-    mapping::map(text, Options { ignore: true, strip_controls: true, lump: true, ..PLAIN })
+    mapping::map(text, Options { ignore: true, strip_controls: true, lump: true, ..NFC })
 }
 
 fn is_letter_or_digit(code: u32) -> bool {
@@ -38,13 +25,13 @@ fn is_letter_or_digit(code: u32) -> bool {
 
 /// A name for a file or an address: lower case, without accents, and with `-` for all that is no letter or digit.
 fn slug(text: &[u8]) -> Result<Vec<u8>, Error> {
-    let simple = mapping::map(text, Options { compatibly: true, fold: true, strip_marks: true, ..PLAIN })?;
+    let simple = mapping::map(text, Options { compatibly: true, fold: true, strip_marks: true, ..NFC })?;
     // For a rule of your own, change the characters, and let `finish` do the rest.
     let mut codes: Vec<u32> = Vec::new();
     for code in utf8::decode_all(&simple).ok_or(Error::InvalidUtf8)? {
         codes.push(if is_letter_or_digit(code) { code } else { 0x2d });
     }
-    mapping::finish(codes, PLAIN)
+    mapping::finish(codes, NFC)
 }
 
 fn show(name: &str, result: Result<Vec<u8>, Error>) {

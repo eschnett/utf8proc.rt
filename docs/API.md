@@ -32,7 +32,7 @@ Does everything to a text in one call.
 | `finish(codes: Vec<u32>, o: Options) -> Result<Vec<u8>, Error>` | Maps characters, and writes the result as UTF-8. Use it to change characters by a rule of your own first: `utf8::decode_all`, your change, `finish`. |
 | `map_codes(codes: Vec<u32>, o: Options) -> Vec<u32>` | Maps characters to characters. It ignores `reject_unassigned` and `boundaries`. |
 
-**`options::Options`** has these fields. There is no default, so a program names all of them once, in a constant, and writes `Options { fold: true, ..PLAIN }` after that.
+**`options::Options`** has these fields. The constant `Options::PLAIN` has all of them off, so alone it changes nothing. Name the ones you want, and take the others from it: `Options { fold: true, ..Options::PLAIN }`.
 
 | Field | What it does |
 |---|---|
@@ -53,7 +53,7 @@ The order in which they apply is fixed, and described above `Options` in [option
 
 **`options::Error`** is `InvalidUtf8`, `Unassigned`, or `NotScalar`. The last one comes only from `finish`, if the mapped characters have a number that UTF-8 can't express, such as a surrogate.
 
-Options for common tasks, with all others off:
+Options for common tasks, with all others from `Options::PLAIN`:
 
 | Task | Options |
 |---|---|
@@ -64,24 +64,12 @@ Options for common tasks, with all others off:
 | Comparing identifiers (D147) | those of NFKC_Casefold, and `decompose_first`, for both texts |
 
 ```rust
-const PLAIN: Options = Options {
-    form: Form::Composed,
-    compatibly: false,
-    fold: false,
-    decompose_first: false,
-    ignore: false,
-    strip_unassigned: false,
-    reject_unassigned: false,
-    strip_marks: false,
-    strip_controls: false,
-    lump: false,
-    newlines: Newlines::Kept,
-    boundaries: false,
-};
+let nfc = Options { form: Form::Composed, ..Options::PLAIN };
+assert!(mapping::map("e\u{301}".as_bytes(), nfc) == Ok("é".as_bytes().to_vec()));
 
-let loose = Options { fold: true, strip_marks: true, ..PLAIN };
+let loose = Options { fold: true, strip_marks: true, ..nfc };
 assert!(mapping::map("Crème Brûlée".as_bytes(), loose) == Ok(b"creme brulee".to_vec()));
-assert!(mapping::map(b"\xff", PLAIN) == Err(Error::InvalidUtf8));
+assert!(mapping::map(b"\xff", Options::PLAIN) == Err(Error::InvalidUtf8));
 ```
 
 ## normalization

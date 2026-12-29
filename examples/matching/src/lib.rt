@@ -3,26 +3,13 @@
 //! This crate is proved. It only uses what the contract of `map_codes` and a theorem of `mapping` say, not how they work.
 #![total]
 
-use mapping::options::{Form, Newlines, Options};
+use mapping::options::{Form, Options};
 
 /// The options that make `map` give NFD(toCasefold(NFD(X))).
 fn canonical_casefold() -> Options
     ensures { specs.ForCanonicalCasefold result }
 {
-    Options {
-        form: Form::Decomposed,
-        compatibly: false,
-        fold: true,
-        decompose_first: true,
-        ignore: false,
-        strip_unassigned: false,
-        reject_unassigned: false,
-        strip_marks: false,
-        strip_controls: false,
-        lump: false,
-        newlines: Newlines::Kept,
-        boundaries: false,
-    }
+    Options { form: Form::Decomposed, fold: true, decompose_first: true, ..Options::PLAIN }
 }
 
 /// Whether two names are the same, except for their case and for how their accents are written.

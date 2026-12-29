@@ -8,7 +8,7 @@ use std::time::Instant;
 use std::{env, fs, process};
 
 use graphemes::Breaker;
-use mapping::options::{Form, Newlines, Options};
+use mapping::options::{Form, Options};
 
 /// The sum of the code points.
 #[inline(never)]
@@ -48,20 +48,7 @@ fn lookup(codes: &[u32]) -> u64 {
 /// The length of the mapped text, plus its last byte.
 #[inline(never)]
 fn map(text: &[u8], form: Form, casefold: bool) -> u64 {
-    let options = Options {
-        form,
-        compatibly: casefold,
-        fold: casefold,
-        decompose_first: false,
-        ignore: casefold,
-        strip_unassigned: false,
-        reject_unassigned: false,
-        strip_marks: false,
-        strip_controls: false,
-        lump: false,
-        newlines: Newlines::Kept,
-        boundaries: false,
-    };
+    let options = Options { form, compatibly: casefold, fold: casefold, ignore: casefold, ..Options::PLAIN };
     let Ok(result) = mapping::map(text, options) else { panic!("can't map the text") };
     let last = if result.len() > 0 { result[result.len() - 1] as u64 } else { 0 };
     result.len() as u64 + last

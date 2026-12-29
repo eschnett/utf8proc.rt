@@ -43,6 +43,25 @@ pub struct Options {
     pub boundaries: bool,
 }
 
+impl Options {
+    /// Every option is off, so `map` only checks that a text is UTF-8. Start from this, and name what you want:
+    /// `Options { form: Form::Composed, ..Options::PLAIN }` gives NFC.
+    pub const PLAIN: Options = Options {
+        form: Form::NoForm,
+        compatibly: false,
+        fold: false,
+        decompose_first: false,
+        ignore: false,
+        strip_unassigned: false,
+        reject_unassigned: false,
+        strip_marks: false,
+        strip_controls: false,
+        lump: false,
+        newlines: Newlines::Kept,
+        boundaries: false,
+    };
+}
+
 /// Why a text can't be mapped.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Error {
