@@ -366,7 +366,7 @@ pub fn stays(code: u32, o: Options) -> bool
     is_clean(code, o)
 }
 
-/// Whether `decompose` only decomposes a character and puts the marks in order.
+/// Whether `decompose` only decomposes characters and puts the marks in order.
 fn only_splits(o: Options) -> bool
 {
     has_form(o.form) && !(o.fold || o.ignore || o.strip_unassigned || o.lump || o.strip_marks || o.decompose_first)
@@ -376,10 +376,9 @@ fn only_splits(o: Options) -> bool
 pub fn decompose_one(code: u32, o: Options) -> Vec<u32>
 {
     if only_splits(o) {
-        // Few characters have more than 4 parts.
+        // The marks of a single character are in order already. Few characters have more than 4 parts.
         let mut out: Vec<u32> = Vec::with_capacity(4);
         decomposition::decompose(&mut out, code, o.compatibly);
-        normalization::order(&mut out);
         return out;
     }
     let mut codes: Vec<u32> = Vec::with_capacity(1);

@@ -1,0 +1,237 @@
+-- The full decomposition of a single character is already in the canonical order.
+--
+-- `all_classes` has the combining classes of the characters that are next to another one in a decomposition. A walk along
+-- UnicodeData.txt compares them with the file, and then a search tree of them serves to look at each entry of the decomposition's table.
+-- Only ideographs aren't in the list, since the file has a range for them.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Prim.Native.String use String
+from Rattle.composition.specs.Lemmas.Pairs use range_at, range_starts
+from Rattle.decomposition.specs use Decomposes, is_syllable, jamo
+from Rattle.decomposition.specs.Lemmas.AllEntries use all_entries
+from Rattle.decomposition.specs.Lemmas.Entries use Entry, Tree, at_code, build, find, find_at, flatten, ordered
+from Rattle.decomposition.specs.Lemmas.Rows use ascends, full_by, nothing_before
+from Rattle.decomposition.specs.Lemmas.Table use entries, entry_of, full_is, full_of, rows_ascend, tree
+from Rattle.normalization.specs use HasOrder, IsOrdered, IsReorderable, Reorders
+from Rattle.normalization.specs.Lemmas.AllClasses use all_classes
+from Rattle.normalization.specs.Lemmas.ByEquivalence use other_is
+from Rattle.normalization.specs.Lemmas.Twice use one_decomposition
+from Rattle.unicode.specs.Files use unicode_data
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Properties use assigned, combining_class, data_field_of
+from Rattle.unicode.specs.Read use Row, at, decimal
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- The classes are those of the file
+
+abbrev class_in : Option String → ℕ
+class_in line = decimal (data_field_of 3 line)
+
+-- Both lists are in ascending order. Each entry has the class of its row.
+abbrev agree : List Row → List Entry → Bool
+agree rows [] = true
+agree [] (e ∷ es) = false
+agree ((first, last, line) ∷ rows) (e ∷ es) =
+    cond (eqb first e.0) (eqb (class_in (some line)) e.1 && agree rows es) (agree rows (e ∷ es))
+
+abbrev Has : List Row → (c class : ℕ) → Type 0
+Has rows c class = (line : String) × (at rows c ≡ some line) × (class_in (some line) ≡ class)
+
+-- What a later row has
+later : (low first last c class : ℕ) (line : String) (rows : List Row) → ascends low ((first, last, line) ∷ rows) ≡ true
+    → Has rows c class → Has ((first, last, line) ∷ rows) c class
+later low first last c class line rows up (line', there, its) = (line', by_test (leb c last) refl, its)
+  where
+    by_test : (t : Bool) → leb c last ≡ t → at ((first, last, line) ∷ rows) c ≡ some line'
+    by_test true h =
+      let rest : ascends (suc last) rows ≡ true = grind_qf only (up) in
+      let gone : at rows c ≡ none = nothing_before (suc last) rows rest c (grind_qf only (h)) in
+      grind only (gone, there)
+    by_test false h = grind_qf only (h, there)
+
+class_at : (low : ℕ) (rows : List Row) (es : List Entry) → ascends low rows ≡ true → agree rows es ≡ true → (c : ℕ) (e : Entry)
+    → at_code es c ≡ some e → Has rows c e.1
+class_at low rows [] up all c e found = grind only (found)
+class_at low [] (x ∷ es) up all c e found = grind only (all)
+class_at low ((first, last, line) ∷ rows) (x ∷ es) up all c e found =
+    by_row (eqb first x.0) refl all (λ es' h f. later low first last c e.1 line rows up (class_at (suc last) rows es' (grind_qf only (up)) h c e f))
+  where
+    by_row : (t : Bool) → eqb first x.0 ≡ t
+        → cond t (eqb (class_in (some line)) x.1 && agree rows es) (agree rows (x ∷ es)) ≡ true
+        → ((es' : List Entry) → agree rows es' ≡ true → at_code es' c ≡ some e → Has ((first, last, line) ∷ rows) c e.1)
+        → Has ((first, last, line) ∷ rows) c e.1
+    by_row false h all rest = rest (x ∷ es) all found
+    by_row true h all rest = by_code (eqb c x.0) refl
+      where
+        by_code : (t : Bool) → eqb c x.0 ≡ t → Has ((first, last, line) ∷ rows) c e.1
+        by_code true same_ =
+          let e_is : x ≡ e = grind only (found, same_) in
+          (line, grind_qf only (h, same_, up), subst (λ y. class_in (some line) ≡ y.1) e_is (grind_qf only (all)))
+        by_code false other = rest es (grind_qf only (all)) (grind_qf only (found, other))
+
+classes : Tree
+classes = (build 10 all_classes).0
+
+classes_ordered : ordered 0x110000 classes ≡ true
+unfolding classes all_classes
+classes_ordered = refl
+
+classes_agree : agree assigned (flatten classes) ≡ true
+unfolding classes all_classes assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+classes_agree = refl
+
+-- The file has one row for all of these ideographs.
+ideographs_start : range_starts assigned 0x4E00 0x9FFF ≡ true
+unfolding assigned unicode_data unicode_data0 unicode_data1 unicode_data2 unicode_data3 unicode_data4 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data40 unicode_data41
+ideographs_start = refl
+
+abbrev is_ideograph : ℕ → Bool
+is_ideograph c = leb 0x4E00 c && leb c 0x9FFF
+
+abbrev class_by : Option Entry → Option ℕ
+class_by none = none
+class_by (some e) = some e.1
+
+abbrev class_of : ℕ → Option ℕ
+class_of c = cond (is_ideograph c) (some 0) (class_by (find classes c))
+
+class_found : (c class : ℕ) → class_of c ≡ some class → combining_class c ≡ class
+unfolding combining_class
+class_found c class found = by_kind (is_ideograph c) refl found
+  where
+    listed : (o : Option Entry) → find classes c ≡ o → class_by o ≡ some class → class_in (at assigned c) ≡ class
+    listed none is h = grind only (h)
+    listed (some e) is h =
+      let its = class_at 0 assigned (flatten classes) rows_ascend classes_agree c e (sym (find_at 0x110000 classes classes_ordered c) ∙ is) in
+      let same_ : e.1 ≡ class = grind only (h) in
+      ap class_in its.1 ∙ its.2 ∙ same_
+    by_kind : (t : Bool) → is_ideograph c ≡ t → cond t (some 0) (class_by (find classes c)) ≡ some class → class_in (at assigned c) ≡ class
+    by_kind true is h =
+      let zero_ : 0 ≡ class = grind only (h) in
+      range_at assigned 0x4E00 0x9FFF c ideographs_start (grind_qf only (is)) (grind_qf only (is)) ∙ zero_
+    by_kind false other h = listed (find classes c) refl h
+
+-- ---- The decompositions are in order
+
+abbrev fits : Option ℕ → Option ℕ → Bool
+fits none b = false
+fits (some a) none = false
+fits (some a) (some b) = eqb b 0 || leb a b
+
+abbrev in_order : List ℕ → Bool
+in_order [] = true
+in_order (a ∷ []) = true
+in_order (a ∷ b ∷ codes) = fits (class_of a) (class_of b) && in_order (b ∷ codes)
+
+order_sound : (codes : List ℕ) → in_order codes ≡ true → IsOrdered codes
+order_sound [] h = tt
+order_sound (a ∷ []) h = tt
+order_sound (a ∷ b ∷ codes) h =
+    (by_class (class_of a) (class_of b) refl refl (grind_qf only (h)), order_sound (b ∷ codes) (grind_qf only (h)))
+  where
+    by_class : (x y : Option ℕ) → class_of a ≡ x → class_of b ≡ y → fits x y ≡ true → IsReorderable a b → ⊥
+    by_class none y p q ok pair = grind only (ok)
+    by_class (some x) none p q ok pair = grind only (ok)
+    by_class (some x) (some y) p q ok pair = grind_qf only (class_found a x p, class_found b y q, ok, pair)
+
+abbrev all_in_order : List Entry → Bool
+all_in_order [] = true
+all_in_order (e ∷ es) = in_order e.3 && (in_order e.4 && all_in_order es)
+
+entries_in_order : all_in_order entries ≡ true
+unfolding entries tree all_entries classes all_classes
+entries_in_order = refl
+
+entry_in_order : (es : List Entry) → all_in_order es ≡ true → (c : ℕ) (e : Entry) → at_code es c ≡ some e
+    → (in_order e.3 ≡ true) × (in_order e.4 ≡ true)
+entry_in_order [] all c e found = grind only (found)
+entry_in_order (x ∷ es) all c e found = by_code (eqb c x.0) refl (entry_in_order es (grind_qf only (all)) c e)
+  where
+    by_code : (t : Bool) → eqb c x.0 ≡ t → (at_code es c ≡ some e → (in_order e.3 ≡ true) × (in_order e.4 ≡ true))
+        → (in_order e.3 ≡ true) × (in_order e.4 ≡ true)
+    by_code true same_ more =
+      let e_is : x ≡ e = grind only (found, same_) in
+      subst (λ y. (in_order y.3 ≡ true) × (in_order y.4 ≡ true)) e_is (grind_qf only (all), grind_qf only (all))
+    by_code false other more = more (grind_qf only (found, other))
+
+by_lists : (k : Bool) (c code rank place : ℕ) (own other : List ℕ) → in_order own ≡ true → in_order other ≡ true
+    → IsOrdered (full_by k c (some (code, rank, place, own, other)))
+by_lists true c code rank place [] [] x y = tt
+by_lists true c code rank place (a ∷ own) [] x y = order_sound (a ∷ own) x
+by_lists true c code rank place own (b ∷ other) x y = order_sound (b ∷ other) y
+by_lists false c code rank place [] other x y = tt
+by_lists false c code rank place (a ∷ own) other x y = order_sound (a ∷ own) x
+
+by_entry : (k : Bool) (c : ℕ) (o : Option Entry) → find tree c ≡ o → IsOrdered (full_by k c o)
+by_entry true c none is = tt
+by_entry false c none is = tt
+by_entry k c (some (code, rank, place, own, other)) is =
+    let its = entry_in_order entries entries_in_order c (code, rank, place, own, other) (sym (entry_of c) ∙ is) in
+    by_lists k c code rank place own other its.0 its.1
+
+jamo_ordered : (c : ℕ) → is_syllable c ≡ true → IsOrdered (jamo c)
+jamo_ordered c is = by_last (eqb ((c - 0xAC00) % 28) 0)
+  where
+    not_before : (a b : ℕ) → (0x1161 ≤ b) × (b < 0x11C3) → IsReorderable a b → ⊥
+    not_before a b range pair = absurd (omega ((other_is b range).0, pair))
+    by_last : (t : Bool) → IsOrdered
+        (cond t ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ [])
+          ((0x1100 + (c - 0xAC00) / 588) ∷ (0x1161 + (c - 0xAC00) % 588 / 28) ∷ (0x11A7 + (c - 0xAC00) % 28) ∷ []))
+    by_last true = (not_before _ _ (omega, omega), tt)
+    by_last false = (not_before _ _ (omega, omega), (not_before _ _ (omega, omega), tt))
+
+full_ordered : (k : Bool) (c : ℕ) → IsOrdered (full_of k c)
+unfolding full_of
+full_ordered k c = by_kind (is_syllable c) refl
+  where
+    by_kind : (t : Bool) → is_syllable c ≡ t → IsOrdered (cond t (jamo c) (full_by k c (find tree c)))
+    by_kind true is = jamo_ordered c is
+    by_kind false other = by_entry k c (find tree c) refl
+
+pub in_order_alone : (k : Bool) (c : ℕ) (codes : List ℕ) → Decomposes k (c ∷ []) codes → HasOrder codes codes
+in_order_alone k c codes is =
+    (Reorders.same codes, subst IsOrdered (one_decomposition k (c ∷ []) (full_of k c) codes (full_is k c) is) (full_ordered k c))

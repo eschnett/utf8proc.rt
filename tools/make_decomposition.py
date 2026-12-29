@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes decomposition/src/tables.rt and decomposition/lemmas/AllEntries.antt from the Unicode files. It isn't trusted: proofs compare both with the files' text.
+"""Makes decomposition/src/tables.rt, decomposition/lemmas/AllEntries.antt and normalization/lemmas/AllClasses.antt from the Unicode files. It isn't trusted: proofs compare them with the files' text.
 
 UNITS has the full decompositions, one code point in the low 21 bits of each unit. The first unit of an entry also has the
 length of the canonical decomposition (bits 21 to 23, 0 if it is the character itself) and that of the compatibility one,
@@ -83,6 +83,20 @@ def main():
                   'unfoldable pub all_entries : List Entry\nall_entries =\n')
         for code, depth, at, own, more in listed:
             out.write(f'    ({code:#x}, {depth}, {at}, {codes(own)}, {codes(more)}) ∷\n')
+        out.write('    []\n')
+    # The characters that are next to another one in a decomposition. Those that the file has only as a part of a range
+    # are ideographs from U+4E00 to U+9FFF, for which a proof looks at that range.
+    known = characters()
+    beside = sorted({code for _, _, _, own, more in listed for part in (own, more) if len(part) > 1 for code in part
+                     if not known[code][1].startswith('<')})
+    with open(os.path.join(ROOT, 'normalization/lemmas/AllClasses.antt'), 'w') as out:
+        out.write('-- The combining classes of the characters that are next to another one in a full decomposition, without those that\n'
+                  '-- UnicodeData.txt has only as a part of a range. Made by tools/make_decomposition.py. Proofs check them.\n'
+                  '-- The numbers are the code point and the class. The rest of an entry isn\'t used.\n'
+                  'from Rattle.decomposition.specs.Lemmas.Entries use Entry\nfrom std.List use List, [], ◌∷◌\n\n'
+                  'unfoldable pub all_classes : List Entry\nall_classes =\n')
+        for i in range(0, len(beside), 5):
+            out.write('    ' + ' '.join(f'({code:#x}, {known[code][3]}, 0, [], []) ∷' for code in beside[i:i + 5]) + '\n')
         out.write('    []\n')
     size = len(page) + 8 * len(index_words) + 8 * len(unit_words)
     print(f'{len(listed)} characters, {len(places)} entries, limit {limit:#x}, {len(page)} pages, {len(pages)} different, '

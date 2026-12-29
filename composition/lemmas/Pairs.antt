@@ -369,15 +369,15 @@ is_composite p l c among =
     by_flags true n m e = grind
     by_flags false n m e = (refl, grind_qf only (e))
 
--- ---- Hangul syllables are starters. The file has one row for all of them.
+-- ---- Characters that have one row in the file for all of them, such as Hangul syllables, which are starters
 
-abbrev range_starts : List Row → ℕ → ℕ → Bool
+abbrev pub range_starts : List Row → ℕ → ℕ → Bool
 range_starts [] low high = false
 range_starts ((first, last, line) ∷ rows) low high =
     cond (ltb last low) (range_starts rows low high)
       (leb first low && (leb high last && eqb (decimal (data_field_of 3 (some line))) 0))
 
-range_at : (rows : List Row) (low high p : ℕ) → range_starts rows low high ≡ true → low ≤ p → p ≤ high → decimal (data_field_of 3 (at rows p)) ≡ 0
+pub range_at : (rows : List Row) (low high p : ℕ) → range_starts rows low high ≡ true → low ≤ p → p ≤ high → decimal (data_field_of 3 (at rows p)) ≡ 0
 range_at [] low high p all a b = grind
 range_at ((first, last, line) ∷ rows) low high p all a b =
     by_case (ltb last low) refl all (λ h. range_at rows low high p h a b)

@@ -115,6 +115,7 @@ A reviewer who hadn't written the specs compared all of them with the standard, 
 
 - Canonically equivalent texts (D70) have the same NFC, NFD, NFKC and NFKD (`normalization/lemmas/Equivalent.antt`).
 - Composing by mapping is composing as in D117 (`normalization/lemmas/ByEquivalence.antt`).
+- The full decomposition of a single character is already in the canonical order (`normalization/lemmas/Single.antt`).
 - `map` has only one result, and with the option `decompose_first` canonically equivalent texts have the same one, whatever the other options are (`mapping/lemmas/Match.antt`).
 - The options for it give toNFKC_Casefold (R5), with the property NFKC_CF as DerivedNormalizationProps.txt has it. With `decompose_first` they give one side of the match for identifiers (D147), and the canonical options one side of the canonical caseless match (D145) (`mapping/lemmas/Casefold.antt`).
 - Three calls of `map` give one side of the compatibility caseless match (D146) (`mapping/lemmas/Compatibility.antt`).

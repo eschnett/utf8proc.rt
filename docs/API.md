@@ -185,7 +185,7 @@ assert!(casing::to_upper(0xdf) == 0x1e9e && unicode::uppercase(0xdf) == 0xdf);
 
 | Function | What it does |
 |---|---|
-| `decomposition::decompose(out: &mut Vec<u32>, code: u32, compatibly: bool)` | Appends the full decomposition of a character. |
+| `decomposition::decompose(out: &mut Vec<u32>, code: u32, compatibly: bool)` | Appends the full decomposition of a character. Its marks are in the canonical order. |
 | `decomposition::stays(code: u32) -> bool` | A quick check: if it is true, `decompose` keeps the character, with either `compatibly`. If not, that may still be so. |
 | `composition::pair(l: u32, c: u32) -> Option<u32>` | The character that two compose to, if there is one. |
 

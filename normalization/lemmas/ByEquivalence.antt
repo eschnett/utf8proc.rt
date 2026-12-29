@@ -229,7 +229,7 @@ start_at first (suc n) i all less =
 other_jamo : (p l c : ℕ) → syllable_parts p ≡ (l, c) → (0x1161 ≤ c) × (c < 0x11C3)
 other_jamo p l c parts = grind_qf only (parts)
 
-other_is : (c : ℕ) → (0x1161 ≤ c) × (c < 0x11C3) → (combining_class c ≡ 0) × (mapped false c ≡ none)
+pub other_is : (c : ℕ) → (0x1161 ≤ c) × (c < 0x11C3) → (combining_class c ≡ 0) × (mapped false c ≡ none)
 other_is c range =
     let is : 0x1161 + (c - 0x1161) ≡ c = omega (range) in
     (subst (λ v. combining_class v ≡ 0) is (start_at 0x1161 98 (c - 0x1161) others_start (omega (range))),

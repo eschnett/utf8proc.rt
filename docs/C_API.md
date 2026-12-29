@@ -76,7 +76,7 @@ Time of the C interface divided by that of utf8proc, measured with the same prog
 | Emoji | 1.19 | 0.73 | 1.05 | 0.60 | 1.06 | 0.52 |
 | Random code points | 0.70 | 0.57 | 0.88 | 0.45 | 1.12 | 0.76 |
 
-On single characters, the lookup of a property takes as long as in C, `utf8proc_encode_char` about 0.5 ns longer, and `utf8proc_grapheme_break_stateful` 60% of the time. `utf8proc_decompose_char` takes 15 to 18 ns for a character that stays as it is, against 6 to 7 ns in C. For others it is slower than C, since it makes lists: 41 to 55 ns against 6 to 39 ns if only a decomposition is wanted, and 120 to 160 ns against 6 to 45 ns with `CASEFOLD` or `IGNORE`. Use `utf8proc_decompose` for texts.
+On single characters, the lookup of a property takes as long as in C, `utf8proc_encode_char` about 0.5 ns longer, and `utf8proc_grapheme_break_stateful` 60% of the time. `utf8proc_decompose_char` takes 15 to 18 ns for a character that stays as it is, against 6 to 7 ns in C. For others it is slower than C, since it makes lists: 35 to 41 ns against 6 to 39 ns if only a decomposition is wanted, and 120 to 160 ns against 6 to 45 ns with `CASEFOLD` or `IGNORE`. Use `utf8proc_decompose` for texts.
 
 The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), since it checks indices again.
 
@@ -86,6 +86,6 @@ The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), sin
 - **utf8proc's own test programs** pass with our library, with two exceptions that follow from the differences above. `misc` expects that NFKC_Casefold keeps an unassigned character that is ignorable (utf8proc's issue 383). `custom` expects an error if the caller's function gives another result the second time.
 - **Side by side with utf8proc:** all fields and functions for all code points, single characters with 66 combinations of options, buffers of any size, lists of any numbers, and wrong arguments.
 - **Miri** found no undefined behaviour in a call of every function, on x86-64, i686 and s390x, whose bytes are in the other order. There the struct has the bytes that a C compiler gives it.
-- **Planted bugs:** 21 in the C layer and 21 in the short paths for single characters. The tests notice 38 of them, and the compiler refuses one, a table with a place that doesn't exist. The other three change no result, and the proofs refuse them.
+- **Planted bugs:** 21 in the C layer and 21 in the short paths for single characters. The tests notice 40 of them, and the compiler refuses one, a table with a place that doesn't exist. The last one changes no result, and the proofs refuse it.
 
 [tests/README.md](../tests/README.md) says how to run them.

@@ -9,6 +9,7 @@ from Rattle.mapping.specs use
 from Rattle.mapping.specs.Lemmas.Rounds use no_more
 from Rattle.mapping.types use options-Options as Options
 from Rattle.normalization.specs use HasOrder, IsDecomposed, Reorders
+from Rattle.normalization.specs.Lemmas.Single use in_order_alone
 from std.Bool use Bool, cond, false, true, ◌&&◌
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Logic use inl, inr, ◌⊎◌
@@ -101,11 +102,6 @@ just_split o only_ l split result splits ordered =
 pub decompose_one-returns-then-only_splits : decompose_one-returns-then-only_splits-goal
 decompose_one-returns-then-only_splits known =
     let (split, splits, added) = known.decompose.ensures.value in
-    let start : known.deref_mut.result.old ≡ split =
-      grind only (known.deref_mut.ensures.before, added, known.with_capacity-out.ensures.value) in
-    let after : known.borrow-deref_mut.new ≡ known.deref_mut.result.new = grind only (known.deref_mut.ensures.after) in
-    let ordered : HasOrder split known.borrow-deref_mut.new =
-      subst (λ x. HasOrder split x) (sym after)
-        (subst (λ x. HasOrder x known.deref_mut.result.new) start known.order.ensures.value) in
-    just_split known.args.o (known.only_splits.ensures.value known.if-only_splits.is) (known.args.code ∷ []) split known.borrow-deref_mut.new
-      splits ordered
+    let result_ : known.borrow-decompose.new ≡ split = grind only (added, known.with_capacity-out.ensures.value) in
+    just_split known.args.o (known.only_splits.ensures.value known.if-only_splits.is) (known.args.code ∷ []) split known.borrow-decompose.new
+      splits (subst (HasOrder split) (sym result_) (in_order_alone known.args.o.compatibly known.args.code split splits))

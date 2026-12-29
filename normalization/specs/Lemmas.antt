@@ -2,3 +2,5 @@
 pub mod Twice
 pub mod Equivalent
 pub mod ByEquivalence
+pub mod AllClasses
+pub mod Single
