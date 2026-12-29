@@ -14,7 +14,9 @@ A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8pr
 
 See [PLAN.md](PLAN.md) for how it was made and what isn't proved, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
 
-utf8proc is under the MIT license, and the Unicode data files are under the Unicode license. Both allow a translation that keeps their notices, which are in `third_party/` and `data/README.md`.
+## License
+
+This library is under the MIT license, in [LICENSE](LICENSE). It is a translation of utf8proc, which is under the MIT license too: its notices are in [third_party/utf8proc-LICENSE.md](third_party/utf8proc-LICENSE.md). The Unicode data files, and the copies of their lines in `unicode/specs/Files/`, are under the Unicode license, in [data/UNICODE-LICENSE.txt](data/UNICODE-LICENSE.txt). Keep all three notices in copies.
 
 ## Building
 
