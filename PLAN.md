@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved on 2026-12-28. Milestones 0 to 5 are done.
+Status: approved on 2026-12-28. Milestones 0 to 6 are done.
 
 ## Goal
 
@@ -49,11 +49,13 @@ Each ends with a proved build, tests against the C library, a comparison of time
 | Tables | Size |
 |---|---|
 | Category, combining class, bidi class, mirroring, grapheme and conjunct class, ignorable, pictographic, width | 53.0 KiB |
-| Simple upper, lower and title case | 9.9 KiB |
+| Simple upper, lower and title case, Uppercase and Lowercase | 12.6 KiB |
 | Kinds of characters and states for grapheme breaks | 1.0 KiB |
 | Decomposition | 52.7 KiB |
 | Composition | 8.5 KiB |
-| Case folding | up to 210 KiB left |
+| Tags of compatibility mappings | 3.0 KiB |
+| Case folding | 6.7 KiB |
+| **Together** | **137.5 KiB of 335** |
 
 ### 2. UTF-8
 - Decoding and encoding one character, and whole strings
@@ -92,6 +94,12 @@ One point is an interpretation. D117 composes `<L, C>` to a primary composite th
 - A spec for each option and for the order in which they apply, since the C documentation leaves that open
 
 *Done when* `map` is proved to do what these specs say for each allowed combination, and each difference from the C library is listed with its reason.
+
+**Result on 2026-12-28:** proved, in `casing/` (folding, upper and title case), `unicode/` (Uppercase, Lowercase and the tag of a mapping) and `mapping/`. `mapping/specs/Lib.antt` has one short definition for each option and for their order. The type of the options allows only valid combinations, so `map` is proved for all of them. `docs/DIFFERENCES.md` lists the differences from the C library. The tests found nothing unexpected in 7.4 million cases, compared with the model and with C. Normalizing takes 20 to 55% of C's time, and with case folding 45 to 95%.
+
+There is no function that takes the caller's own mapping. The caller changes the characters between `utf8::decode_all` and `mapping::finish`, and the contract of `finish` holds for any list of characters.
+
+That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Casefold was compared with Unicode's file for every character, but isn't proved.
 
 ### 7. Speed and finish
 - Fast paths, such as for ASCII and for text that is normalized already
