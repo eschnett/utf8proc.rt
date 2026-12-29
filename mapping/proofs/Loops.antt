@@ -14,10 +14,11 @@ from Rattle.mapping.crate.needs {𝓁} use
 from Rattle.graphemes.specs use HasRead, is_break
 from Rattle.utf8.specs use AllScalar, encode
 from Rattle.mapping.crate.proofs.Steps use
-    all_done, clean_same, converts, drop_all, breaks_line, drop_here, is_other, joined, is_plain, no_more, not_feed, one_more, round_again, side_by_side, skips
+    all_done, breaks_line, converts, drop_all, drop_here, is_other, is_plain, not_feed, one_more, skips
 from Rattle.mapping.specs use
     Decomposes, begins_with_feed, clean, clean_one, control_to, convert, is_control, is_mark, is_newline, is_removed, has_form, IsRound, marked, newline_to, replaced
 from Rattle.mapping.specs use fold_all as folded
+from Rattle.mapping.specs.Lemmas.Rounds use clean_same, joined, no_more, round_again, side_by_side
 from Rattle.mapping.types use options-Options as Options
 from Rattle.unicode.specs.Properties use category
 from native.Bool use eqb
