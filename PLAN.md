@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved on 2026-12-28. Milestones 0 to 6 are done.
+Status: approved on 2026-12-28. All milestones are done.
 
 ## Goal
 
@@ -62,7 +62,7 @@ Each ends with a proved build, tests against the C library, a comparison of time
 
 *Done when* it is proved that decoding accepts exactly well-formed UTF-8 (Unicode's table 3-7), and that encoding and decoding are inverse to each other.
 
-**Result on 2026-12-28:** proved, in `utf8/`. That decoding gives back what was encoded follows from the two contracts and the lemma `one_text` in `utf8/proofs/Whole.antt`. Decoding and encoding agree with the C library on 17.9 million byte strings and on every code point, except that the C library also encodes surrogates. Decoding is faster than in C. Encoding takes less than half the time for ASCII, but up to 20% more for characters of two to four bytes, which is left for milestone 7.
+**Result on 2026-12-28:** proved, in `utf8/`. That decoding gives back what was encoded follows from the two contracts and the lemma `one_text` in `utf8/proofs/Whole.antt`. Decoding and encoding agree with the C library on 17.9 million byte strings and on every code point, except that the C library also encodes surrogates. Decoding is faster than in C, and since milestone 7 encoding is too.
 
 ### 3. Grapheme breaks
 - The rules GB1 to GB999 of UAX #29 as a spec that looks at the whole string
@@ -106,6 +106,17 @@ That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Cas
 - A last round of planted bugs, a review of all specs, and the documentation
 
 *Done when* no benchmark is slower than the C library beyond the noise, or we have agreed on the exceptions.
+
+**Result on 2026-12-28:** `docs/SPEED.md` has the measurements. Nothing is slower than C beyond the noise, except in some runs the upper case of code points drawn at random. There is a fast path for ASCII. Text in other scripts that is normalized already has none: it takes 40 to 60% of the time of C, and a quick check would need another table and a harder proof.
+
+A reviewer who hadn't written the specs compared all of them with the standard, and found no wrong rule. It found that the contract of `finish` allowed a result that isn't well-formed, which the code never gave. The contract excludes that now. It also found a false statement about the standard's caseless match and several loose comments, which are corrected.
+
+## What isn't proved
+
+- That composing by canonical mapping is the same as by canonical equivalence (milestone 5). It was compared for all primary composites.
+- That the options for NFKC_Casefold give Unicode's NFKC_Casefold. It was compared for every character and for random texts.
+- That canonically equivalent texts have the same normalization form.
+- What no standard defines, such as the width and `lump`, is stated as utf8proc has it.
 
 Milestones 2 and 3 can run side by side after 1, and so can 4 and the properties of 6.
 
