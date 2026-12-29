@@ -277,7 +277,7 @@ ascii_maps o l keeps is =
     let fine : is_rejected o l ≡ false = by_reject o.reject_unassigned (all_assigned l all) in
     let text : out ≡ written o out = sym (ap (λ t. cond t (marked [] out) (encode_all out)) unmarked ∙ encoded out low) in
     (l, (scalars l all, encoded l all),
-      (fine, (out, (out, is_replaced o off l all, subst (λ x. IsInForm o.form x out) (sym as_is) (in_form o.form out low)), text)))
+      (fine, (out, (out, is_replaced o off l all, subst (λ x. IsInForm o.form x out) (sym as_is) (in_form o.form out low)), scalars out low, text)))
   where
     by_reject : (t : Bool) → has_unassigned l ≡ false → (t && has_unassigned l) ≡ false
     by_reject true no_ = no_

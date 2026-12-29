@@ -17,9 +17,10 @@ pub enum Newlines {
 #[derive(Clone, Copy)]
 pub struct Options {
     pub form: Form,
-    /// Uses compatibility mappings for the form, which lose formatting.
+    /// Uses compatibility mappings for the form, which lose formatting. Without a form this does nothing.
     pub compatibly: bool,
-    /// Folds the case, to compare texts without it.
+    /// Folds the case, to compare texts without it. For the caseless match of the standard (D145, D146) decompose both texts
+    /// first, with another call. That makes a difference for texts with the Greek iota below a letter (U+0345).
     pub fold: bool,
     /// Removes the characters that are ignorable by default, such as the soft hyphen.
     pub ignore: bool,
@@ -42,6 +43,6 @@ pub struct Options {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Error {
     InvalidUtf8, Unassigned,
-    /// One of the characters given to `finish` is no Unicode scalar value.
+    /// Only from `finish`: the mapped text has a number that is no Unicode scalar value, so it has no UTF-8.
     NotScalar,
 }

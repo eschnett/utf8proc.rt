@@ -177,6 +177,16 @@ pub fn encode(codes: &[u32], out: &mut Vec<u8>) -> Result<i32, Failure> {
     if !agree {
         return Err(Failure::new("`encode_all` and `push` differ"));
     }
+    // Without any option, `finish` only encodes. It has to refuse the same characters.
+    if let Some(options) = read_options(0) {
+        let agree = match mapping::finish(codes.to_vec(), options) {
+            Ok(all) => complete && all[..] == out[..],
+            Err(error) => !complete && error == Error::NotScalar,
+        };
+        if !agree {
+            return Err(Failure::new("`finish` and `encode_all` differ"));
+        }
+    }
     Ok(0)
 }
 

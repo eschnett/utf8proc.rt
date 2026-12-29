@@ -292,7 +292,7 @@ fn has_unassigned(codes: &[u32]) -> bool
 fn write_marked(codes: &[u32]) -> Option<Vec<u8>>
     ensures {
         elim result [
-          | Some text ↦ text ≡ specs.marked [] codes.now
+          | Some text ↦ specs.AllScalar codes.now × (text ≡ specs.marked [] codes.now)
           | None ↦ specs.AllScalar codes.now → ⊥
         ]
     }
@@ -313,7 +313,7 @@ fn write_marked(codes: &[u32]) -> Option<Vec<u8>>
 fn write(codes: &[u32], o: Options) -> Option<Vec<u8>>
     ensures {
         elim result [
-          | Some text ↦ text ≡ specs.written o codes.now
+          | Some text ↦ specs.AllScalar codes.now × (text ≡ specs.written o codes.now)
           | None ↦ specs.AllScalar codes.now → ⊥
         ]
     }

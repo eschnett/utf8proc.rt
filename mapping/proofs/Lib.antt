@@ -11,5 +11,5 @@ pub from Rattle.mapping.crate.proofs.Loops {𝓁} use
     convert_all-loop-index-preserved, convert_all-loop-index-preserved-2, convert_all-loop-index-preserved-3,
     convert_all-loop-index-preserved-4, convert_all-loop-index-preserved-5, convert_all-returns,
     write_marked-loop-code-preserved, write_marked-returns
-pub from Rattle.mapping.crate.proofs.Whole {𝓁} use finish-returns, map-returns-then-is_ascii
+pub from Rattle.mapping.crate.proofs.Whole {𝓁} use finish-returns, map-returns, map-returns-then-is_ascii
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

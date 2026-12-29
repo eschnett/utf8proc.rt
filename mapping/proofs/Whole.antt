@@ -5,10 +5,11 @@ from Prim.Native.Nat use ℕ
 from Rattle.casing.specs.Lemmas.Scalar use fold_scalar
 from Rattle.composition.specs.Lemmas.Scalar use composite_scalar
 from Rattle.decomposition.specs.Lemmas.Scalar use mapped_scalar
-from Rattle.mapping.crate.needs {𝓁} use finish-returns-goal, map-returns-then-is_ascii-goal
+from Rattle.mapping.crate.needs {𝓁} use finish-returns-goal, map-returns-goal, map-returns-then-is_ascii-goal
+from Rattle.utf8.specs use IsText
 from Rattle.mapping.crate.proofs.Ascii use ascii_maps
 from Rattle.mapping.specs use Maps
-from Rattle.mapping.crate.proofs.Valid use FoldsWell, JoinsWell, SplitsWell, mapped_ok
+from Rattle.mapping.crate.proofs.Valid use mapped_ok
 from Rattle.mapping.specs use AllScalar, Finishes, IsMapped, is_rejected, written
 from Rattle.mapping.specs use has_unassigned as has_one
 from Rattle.mapping.types use options-Error as Error, options-Options as Options
@@ -20,11 +21,11 @@ from std.Option use Option, none, some
 from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
 
 abbrev Writes : Options → List ℕ → Option (List ℕ) → Type 0
-Writes o codes (some text) = text ≡ written o codes
+Writes o codes (some text) = AllScalar codes × (text ≡ written o codes)
 Writes o codes none = AllScalar codes → ⊥
 
-pub finishes : FoldsWell → SplitsWell → JoinsWell → finish-returns-goal
-finishes f s j known =
+pub finish-returns : finish-returns-goal
+finish-returns known =
     let o = known.args.o in
     let codes = known.args.codes in
     let result = known.map_codes-result.result in
@@ -39,16 +40,35 @@ finishes f s j known =
     ] in
     elim known.match-write.branch [
       | inl way ↦
-        subst (Finishes o codes) (sym way.value-is) (accepted, (result, is_mapped, subst (Writes o result) way.in-Some.is wrote))
+        subst (Finishes o codes) (sym way.value-is)
+          (let (scalar, text) = subst (Writes o result) way.in-Some.is wrote in (accepted, (result, is_mapped, scalar, text)))
       | inr way ↦
-        subst (Finishes o codes) (sym way.value-is) (λ all. subst (Writes o result) way.in-None.is wrote (mapped_ok f s j o codes result is_mapped all))
+        subst (Finishes o codes) (sym way.value-is) (accepted, (result, is_mapped, subst (Writes o result) way.in-None.is wrote))
     ]
 
-pub finish-returns : finish-returns-goal
-finish-returns = finishes fold_scalar mapped_scalar composite_scalar
+-- A text has only scalar values, and mapping keeps them. So `map` never has the error `NotScalar`.
+scalar_stays : (o : Options) (codes result : List ℕ) → IsMapped o codes result → AllScalar codes → AllScalar result
+scalar_stays = mapped_ok fold_scalar mapped_scalar composite_scalar
 
 pub map-returns-then-is_ascii : map-returns-then-is_ascii-goal
 map-returns-then-is_ascii known =
     subst (λ out. Maps known.args.o known.args.text.now (Ok out)) (sym known.copy_ascii.ensures.value)
       (ascii_maps known.args.o known.args.text.now (sym known.keeps_ascii.ensures.value ∙ known.if-keeps_ascii.is)
         (known.is_ascii.ensures.value.0 known.if-is_ascii.is))
+
+from_codes : (o : Options) (bytes codes : List ℕ) (answer : Result (List ℕ) Error) → IsText bytes (some codes) → Finishes o codes answer → Maps o bytes answer
+from_codes o bytes codes (Ok text) is done = (codes, is, done)
+from_codes o bytes codes (Err Error.Unassigned) is done = (codes, is, done)
+from_codes o bytes codes (Err Error.NotScalar) (all, _) (_, (result, mapped, bad)) = absurd (bad (scalar_stays o codes result mapped all))
+from_codes o bytes codes (Err Error.InvalidUtf8) is done = absurd done
+
+pub map-returns : map-returns-goal
+map-returns known =
+    let o = known.args.o in
+    let bytes = known.args.text.now in
+    elim known.match-decode_all.branch [
+      | inl way ↦
+        subst (Maps o bytes) (sym way.value-is)
+          (from_codes o bytes way.in-Some.field-0 way.finish.result (subst (IsText bytes) way.in-Some.is known.decode_all.ensures.value) way.finish.ensures.value)
+      | inr way ↦ subst (Maps o bytes) (sym way.value-is) (subst (IsText bytes) way.in-None.is known.decode_all.ensures.value)
+    ]

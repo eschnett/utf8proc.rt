@@ -1,5 +1,6 @@
 -- The properties of a code point, as the Unicode files give them. Each has the standard's default for a code point that its
--- file doesn't list, and for a number that isn't a code point.
+-- file doesn't list, and for a number that isn't a code point. Two differ, as in utf8proc, and say so: unassigned characters have no
+-- bidi class, and the width is no property of Unicode.
 from Prim.Native.Nat use ℕ, ◌+◌
 from Prim.Native.String use String, [] as empty
 from Rattle.unicode.specs.Files use

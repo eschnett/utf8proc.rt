@@ -1,6 +1,6 @@
 # Where this library differs from utf8proc
 
-Compared with utf8proc 2.12.0. The tests know each of these (`tests/expected_differences.py`), and accept no others.
+Compared with utf8proc at commit f72a402, which is 2.12.0 and four commits. The tests know each of these (`tests/expected_differences.py`), and accept no others.
 
 ## The C library doesn't do what the standard or its own documentation says
 
@@ -34,6 +34,7 @@ Each of these is fixed, or has a fix proposed, in utf8proc after this version.
 
 ## Choices of utf8proc that are kept
 
+- Case folding with a normalization form doesn't decompose the text first. The standard's definitions of a caseless match (D145, D146) do. The results differ only for texts with U+0345 or a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are canonically equivalent, but fold differently. Who needs that match calls `map` twice, first with `Form::Decomposed` alone. NFKC_Casefold is defined without that step.
 - The upper and title case of ß is ẞ, in `casing::to_upper` and `to_title`. `unicode::uppercase` and `titlecase` have Unicode's simple mapping, which is ß itself.
 - Unassigned characters have the width 1 and no bidi class.
 - With `strip_controls`, a tab becomes a space, and a vertical tab is a line break. utf8proc's header says that a tab is treated as a line break, and that a vertical tab is removed.

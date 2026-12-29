@@ -261,10 +261,10 @@ pub write_marked-loop-code-preserved : write_marked-loop-code-preserved-goal
 write_marked-loop-code-preserved known =
     let l = known.args.codes.now in
     let c = known.in-Some.field-0.now in
-    let (_, (back, read, so_far), scalar) = known.loop-code.invariant in
+    let (_, (back, read, so_far), scalar, whole_scalar) = known.loop-code.invariant in
     let left : known.loop-code.code-iterator ≡ c ∷ known.borrow-next.new = grind only (known.next.ensures.value, known.in-Some.is) in
     let (is, now) = known.next-2.ensures.value back read in
-    let (_, pushed) = known.push-2.ensures.right known.if-not-push.is in
+    let (one_scalar, pushed) = known.push-2.ensures.right known.if-not-push.is in
     let mark = cond (is_break back c) (0xFF ∷ []) [] in
     let first : known.if-next.out ≡ known.loop-code.out ++ mark = elim known.if-next.branch [
       | inl way ↦
@@ -276,10 +276,12 @@ write_marked-loop-code-preserved known =
     let whole : marked [] l ≡ known.borrow-push-2.new ++ rest =
       so_far ∙ ap (λ t. known.loop-code.out ++ marked back t) left ∙ sym (joined known.loop-code.out mark (encode c ++ rest))
         ∙ ap (λ t. t ++ (encode c ++ rest)) (sym first) ∙ sym (joined known.if-next.out (encode c) rest) ∙ ap (λ t. t ++ rest) (sym pushed) in
-    (known.next-2.ensures.bound, (c ∷ back, now, whole), λ all. (subst AllScalar left (scalar all)).1)
+    (known.next-2.ensures.bound, (c ∷ back, now, whole), λ all. (subst AllScalar left (scalar all)).1,
+      λ all. whole_scalar (subst AllScalar (sym left) (one_scalar, all)))
 
 pub write_marked-returns : write_marked-returns-goal
 write_marked-returns known =
-    let (_, (back, _, so_far), _) = known.loop-code.invariant in
+    let (_, (back, _, so_far), _, whole_scalar) = known.loop-code.invariant in
     let left : known.loop-code.code-iterator ≡ [] = grind only (known.next.ensures.value, known.in-None.is) in
-    sym (so_far ∙ ap (λ t. known.loop-code.out ++ marked back t) left ∙ no_more known.loop-code.out)
+    (whole_scalar (subst AllScalar (sym left) tt),
+      sym (so_far ∙ ap (λ t. known.loop-code.out ++ marked back t) left ∙ no_more known.loop-code.out))

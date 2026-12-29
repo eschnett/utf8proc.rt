@@ -1,6 +1,6 @@
 # utf8proc in Rattle
 
-A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8proc) (2.12.0, Unicode 18) to Rattle, with proofs that it does what the Unicode Standard says. It is work in progress. These parts are done, with proofs:
+A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8proc) (2.12.0 and the four commits after it, up to f72a402; Unicode 18) to Rattle, with proofs that it does what the Unicode Standard says. Its tables take 137.5 KiB, against 335 KiB in C, and it is faster in almost all measurements ([docs/SPEED.md](docs/SPEED.md)). These are its crates:
 
 | Crate | What it does |
 |---|---|
@@ -12,7 +12,7 @@ A translation of the C library [utf8proc](https://github.com/JuliaStrings/utf8pr
 | `casing/` | Case folding, upper and title case |
 | `mapping/` | `map` with its options |
 
-Work on the speed and a last review are next. See [PLAN.md](PLAN.md) for the rest, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
+See [PLAN.md](PLAN.md) for how it was made and what isn't proved, [docs/DIFFERENCES.md](docs/DIFFERENCES.md) for where it differs from the C library, and [tests/README.md](tests/README.md) for the tests.
 
 utf8proc is under the MIT license, and the Unicode data files are under the Unicode license. Both allow a translation that keeps their notices, which are in `third_party/` and `data/README.md`.
 

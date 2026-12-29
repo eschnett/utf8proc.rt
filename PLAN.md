@@ -10,7 +10,7 @@ A Rattle library that does what utf8proc does: decoding and encoding UTF-8, char
 
 - Rattle's compiler and proof checker.
 - The specs, which people have to read. They are kept short, and quote the rule of the standard that each part states.
-- The text of the Unicode files. It is in the specs word for word, one string for each line, so a script can compare it with the published files. Proofs read that text themselves. So the program that makes the tables needs no trust: if it makes a wrong table, the build fails.
+- The text of the Unicode files. It is in the specs word for word, except for the lines that are comments, with one string for each line, so a script can compare it with the published files. Proofs read that text themselves. So the program that makes the tables needs no trust: if it makes a wrong table, the build fails.
 
 ## What the trial showed (2026-12-28)
 
@@ -38,7 +38,7 @@ Each ends with a proved build, tests against the C library, a comparison of time
 **Result on 2026-12-28:** the tests are in `tests/`. They compare a library with a model of the standard in Python, about 8 million cases in a minute. The C library has the two known bugs, one more that a pull request upstream already covers (`STRIPCC` can leave marks out of order), and no other unexpected difference. The tests found all 44 bugs that their author planted, and all 13 of mine. For the speed, see `docs/SPEED_CHECK.md`.
 
 ### 1. Unicode data and tables
-- Specs that read the seven Unicode files and give each property of each code point, with the standard's defaults for unassigned ones
+- Specs that read the seven Unicode files and give each property of each code point, with the standard's defaults for unassigned ones (except that these have no bidi class, as in utf8proc)
 - The table layout, and the program that makes the tables
 - Lookup functions
 
@@ -62,7 +62,7 @@ Each ends with a proved build, tests against the C library, a comparison of time
 
 *Done when* it is proved that decoding accepts exactly well-formed UTF-8 (Unicode's table 3-7), and that encoding and decoding are inverse to each other.
 
-**Result on 2026-12-28:** proved, in `utf8/`. Decoding and encoding agree with the C library on 17.9 million byte strings and on every code point, except that the C library also encodes surrogates. Decoding is faster than in C. Encoding takes less than half the time for ASCII, but up to 20% more for characters of two to four bytes, which is left for milestone 7.
+**Result on 2026-12-28:** proved, in `utf8/`. That decoding gives back what was encoded follows from the two contracts and the lemma `one_text` in `utf8/proofs/Whole.antt`. Decoding and encoding agree with the C library on 17.9 million byte strings and on every code point, except that the C library also encodes surrogates. Decoding is faster than in C. Encoding takes less than half the time for ASCII, but up to 20% more for characters of two to four bytes, which is left for milestone 7.
 
 ### 3. Grapheme breaks
 - The rules GB1 to GB999 of UAX #29 as a spec that looks at the whole string
@@ -86,7 +86,7 @@ Each ends with a proved build, tests against the C library, a comparison of time
 
 **Result on 2026-12-28:** proved, in `composition/` (the pairs) and `normalization/`. `normalization/lemmas/Twice.antt` has the theorems that normalizing twice changes nothing, and that a text has only one form of each kind. All of NormalizationTest.txt passes, and 200,000 random texts agree with the C library. It is 1.5 to 6 times as fast.
 
-One point is an interpretation. D117 composes `<L, C>` to a primary composite that is *canonically equivalent* to it. The spec asks for one that has the *canonical mapping* `<L, C>`. In a text that is decomposed and ordered, that should be the same, but it isn't proved.
+One point is an interpretation. D117 composes `<L, C>` to a primary composite that is *canonically equivalent* to it. The spec asks for one that has the *canonical mapping* `<L, C>`. In a text that is decomposed and ordered, that is the same for all primary composites by a comparison, but it isn't proved.
 
 ### 6. Case, width and `map`
 - Upper, lower and title case, case folding, width, categories
@@ -95,9 +95,9 @@ One point is an interpretation. D117 composes `<L, C>` to a primary composite th
 
 *Done when* `map` is proved to do what these specs say for each allowed combination, and each difference from the C library is listed with its reason.
 
-**Result on 2026-12-28:** proved, in `casing/` (folding, upper and title case), `unicode/` (Uppercase, Lowercase and the tag of a mapping) and `mapping/`. `mapping/specs/Lib.antt` has one short definition for each option and for their order. The type of the options allows only valid combinations, so `map` is proved for all of them. `docs/DIFFERENCES.md` lists the differences from the C library. The tests found nothing unexpected in 7.4 million cases, compared with the model and with C. Normalizing takes 18 to 57% of the time of C, and with case folding 43 to 95%.
+**Result on 2026-12-28:** proved, in `casing/` (folding, upper and title case), `unicode/` (Uppercase, Lowercase and the tag of a mapping) and `mapping/`. `mapping/specs/Lib.antt` has one short definition for each option and for their order. The type of the options allows no contradiction, such as two forms at once, and `map` is proved for every value of it. `docs/DIFFERENCES.md` lists the differences from the C library. The tests found nothing unexpected in 7.4 million cases, compared with the model and with C. Normalizing takes 18 to 57% of the time of C, and with case folding 43 to 95%.
 
-There is no function that takes the caller's own mapping. The caller changes the characters between `utf8::decode_all` and `mapping::finish`, and the contract of `finish` holds for any list of characters.
+There is no function that takes the caller's own mapping. The caller changes the characters between `utf8::decode_all` and `mapping::finish`, and the contract of `finish` holds for any list of numbers. It refuses a result that isn't all scalar values.
 
 That `compatibly`, `fold`, `ignore` and the composed form together give NFKC_Casefold was compared with Unicode's file for every character, but isn't proved.
 

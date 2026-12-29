@@ -94,8 +94,12 @@ Splits o codes result = cond (has_form o.form) (Decomposes o.compatibly codes re
 abbrev pub IsRound : Options → List ℕ → List ℕ → Type 0
 IsRound o codes result = (split : List ℕ) × Splits o (cond o.fold (fold_all codes) codes) split × (result ≡ clean o split)
 
--- With both, it takes two rounds, since a decomposition can have characters that fold. D146 of the standard does the same, and
--- after two rounds nothing changes any more. With `compatibly` and `ignore` this gives NFKC_Casefold.
+-- With both, it takes two rounds, since a decomposition can have characters that fold. A third round would change nothing. With
+-- `compatibly` and `ignore` the steps are those of toNFKC_Casefold (R5), by a comparison for every character and not by a proof.
+--
+-- D145 and D146, which define when texts match without regard to case, decompose the text before all of this. That matters only for
+-- texts with U+0345, or with a character that decomposes to it: <03B1 0345 0301> and <03B1 0301 0345> are canonically equivalent,
+-- but have different results here, as in utf8proc.
 abbrev pub IsReplaced : Options → List ℕ → List ℕ → Type 0
 IsReplaced o codes result =
     cond (o.fold && has_form o.form) ((middle : List ℕ) × IsRound o (clean o codes) middle × IsRound o middle result)
@@ -167,11 +171,13 @@ written o codes = cond o.boundaries (marked [] codes) (encode_all codes)
 abbrev pub is_rejected : Options → List ℕ → Bool
 is_rejected o codes = o.reject_unassigned && has_unassigned codes
 
--- What becomes of characters. The last error is only for a list that isn't a text.
+-- What becomes of characters. The result is always well-formed: if the mapped characters aren't all scalar values, that is an error.
 abbrev pub Finishes : Options → List ℕ → Result (List ℕ) Error → Type 0
-Finishes o codes (Ok text) = (is_rejected o codes ≡ false) × ((result : List ℕ) × IsMapped o codes result × (text ≡ written o result))
+Finishes o codes (Ok text) =
+    (is_rejected o codes ≡ false) × ((result : List ℕ) × IsMapped o codes result × AllScalar result × (text ≡ written o result))
 Finishes o codes (Err Error.Unassigned) = is_rejected o codes ≡ true
-Finishes o codes (Err Error.NotScalar) = AllScalar codes → ⊥
+Finishes o codes (Err Error.NotScalar) =
+    (is_rejected o codes ≡ false) × ((result : List ℕ) × IsMapped o codes result × (AllScalar result → ⊥))
 Finishes o codes (Err Error.InvalidUtf8) = ⊥
 
 -- What becomes of bytes: an error if they aren't UTF-8, and otherwise what becomes of the characters that they encode. These are

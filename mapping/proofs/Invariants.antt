@@ -46,5 +46,5 @@ write_marked = record {
   loop-code = λ now.
       (now.breaker.state < 24)
       × ((back : List ℕ) × HasRead now.breaker back × (marked [] now.args.codes.now ≡ now.out ++ marked back now.code-iterator))
-      × (AllScalar now.args.codes.now → AllScalar now.code-iterator);
+      × (AllScalar now.args.codes.now → AllScalar now.code-iterator) × (AllScalar now.code-iterator → AllScalar now.args.codes.now);
 }
