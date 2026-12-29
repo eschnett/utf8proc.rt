@@ -3,3 +3,4 @@ pub mod AllPairs
 pub mod Pairs
 pub mod Unique
 pub mod Scalar
+pub mod Seconds

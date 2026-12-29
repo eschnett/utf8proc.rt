@@ -1,0 +1,284 @@
+-- ASCII text passes through the steps unchanged, except for its case.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.casing.specs use case_fold
+from Rattle.composition.specs use IsComposite
+from Rattle.composition.specs.Lemmas.Seconds use second_is
+from Rattle.core.specs.Text.Char use to_ascii_lowercase
+from Rattle.core.specs.Text.Str use IsAscii, in_lowercase
+from Rattle.decomposition.specs use mapped
+from Rattle.mapping.crate.proofs.Steps use AllStay, is_none, is_nothing, no_more, stay_decompose
+from Rattle.mapping.specs use
+    AllScalar, Decomposes, IsInForm, IsMapped, IsReplaced, IsRound, Maps, Splits, clean, clean_one, converted, convert, fold_all, folded_ascii, has_form,
+    has_unassigned, is_kept, is_mark, is_rejected, is_removed, is_unassigned, marked, replaced, written
+from Rattle.mapping.types use options-Form as Form, options-Options as Options
+from Rattle.normalization.specs use CannotJoin, Composes, IsOrdered, Reorders
+from Rattle.unicode.specs.Files use case_folding
+from Rattle.unicode.specs.Files.CaseFolding0 use lines as case_folding0
+from Rattle.unicode.specs.Files.CaseFolding1 use lines as case_folding1
+from Rattle.unicode.specs.Files use derived_core_properties, unicode_data
+from Rattle.unicode.specs.Files.DerivedCoreProperties0 use lines as derived_core_properties0
+from Rattle.unicode.specs.Files.DerivedCoreProperties1 use lines as derived_core_properties1
+from Rattle.unicode.specs.Files.DerivedCoreProperties10 use lines as derived_core_properties10
+from Rattle.unicode.specs.Files.DerivedCoreProperties11 use lines as derived_core_properties11
+from Rattle.unicode.specs.Files.DerivedCoreProperties12 use lines as derived_core_properties12
+from Rattle.unicode.specs.Files.DerivedCoreProperties13 use lines as derived_core_properties13
+from Rattle.unicode.specs.Files.DerivedCoreProperties2 use lines as derived_core_properties2
+from Rattle.unicode.specs.Files.DerivedCoreProperties3 use lines as derived_core_properties3
+from Rattle.unicode.specs.Files.DerivedCoreProperties4 use lines as derived_core_properties4
+from Rattle.unicode.specs.Files.DerivedCoreProperties5 use lines as derived_core_properties5
+from Rattle.unicode.specs.Files.DerivedCoreProperties6 use lines as derived_core_properties6
+from Rattle.unicode.specs.Files.DerivedCoreProperties7 use lines as derived_core_properties7
+from Rattle.unicode.specs.Files.DerivedCoreProperties8 use lines as derived_core_properties8
+from Rattle.unicode.specs.Files.DerivedCoreProperties9 use lines as derived_core_properties9
+from Rattle.unicode.specs.Files.UnicodeData0 use lines as unicode_data0
+from Rattle.unicode.specs.Files.UnicodeData1 use lines as unicode_data1
+from Rattle.unicode.specs.Files.UnicodeData10 use lines as unicode_data10
+from Rattle.unicode.specs.Files.UnicodeData11 use lines as unicode_data11
+from Rattle.unicode.specs.Files.UnicodeData12 use lines as unicode_data12
+from Rattle.unicode.specs.Files.UnicodeData13 use lines as unicode_data13
+from Rattle.unicode.specs.Files.UnicodeData14 use lines as unicode_data14
+from Rattle.unicode.specs.Files.UnicodeData15 use lines as unicode_data15
+from Rattle.unicode.specs.Files.UnicodeData16 use lines as unicode_data16
+from Rattle.unicode.specs.Files.UnicodeData17 use lines as unicode_data17
+from Rattle.unicode.specs.Files.UnicodeData18 use lines as unicode_data18
+from Rattle.unicode.specs.Files.UnicodeData19 use lines as unicode_data19
+from Rattle.unicode.specs.Files.UnicodeData2 use lines as unicode_data2
+from Rattle.unicode.specs.Files.UnicodeData20 use lines as unicode_data20
+from Rattle.unicode.specs.Files.UnicodeData21 use lines as unicode_data21
+from Rattle.unicode.specs.Files.UnicodeData22 use lines as unicode_data22
+from Rattle.unicode.specs.Files.UnicodeData23 use lines as unicode_data23
+from Rattle.unicode.specs.Files.UnicodeData24 use lines as unicode_data24
+from Rattle.unicode.specs.Files.UnicodeData25 use lines as unicode_data25
+from Rattle.unicode.specs.Files.UnicodeData26 use lines as unicode_data26
+from Rattle.unicode.specs.Files.UnicodeData27 use lines as unicode_data27
+from Rattle.unicode.specs.Files.UnicodeData28 use lines as unicode_data28
+from Rattle.unicode.specs.Files.UnicodeData29 use lines as unicode_data29
+from Rattle.unicode.specs.Files.UnicodeData3 use lines as unicode_data3
+from Rattle.unicode.specs.Files.UnicodeData30 use lines as unicode_data30
+from Rattle.unicode.specs.Files.UnicodeData31 use lines as unicode_data31
+from Rattle.unicode.specs.Files.UnicodeData32 use lines as unicode_data32
+from Rattle.unicode.specs.Files.UnicodeData33 use lines as unicode_data33
+from Rattle.unicode.specs.Files.UnicodeData34 use lines as unicode_data34
+from Rattle.unicode.specs.Files.UnicodeData35 use lines as unicode_data35
+from Rattle.unicode.specs.Files.UnicodeData36 use lines as unicode_data36
+from Rattle.unicode.specs.Files.UnicodeData37 use lines as unicode_data37
+from Rattle.unicode.specs.Files.UnicodeData38 use lines as unicode_data38
+from Rattle.unicode.specs.Files.UnicodeData39 use lines as unicode_data39
+from Rattle.unicode.specs.Files.UnicodeData4 use lines as unicode_data4
+from Rattle.unicode.specs.Files.UnicodeData40 use lines as unicode_data40
+from Rattle.unicode.specs.Files.UnicodeData41 use lines as unicode_data41
+from Rattle.unicode.specs.Files.UnicodeData5 use lines as unicode_data5
+from Rattle.unicode.specs.Files.UnicodeData6 use lines as unicode_data6
+from Rattle.unicode.specs.Files.UnicodeData7 use lines as unicode_data7
+from Rattle.unicode.specs.Files.UnicodeData8 use lines as unicode_data8
+from Rattle.unicode.specs.Files.UnicodeData9 use lines as unicode_data9
+from Rattle.unicode.specs.Properties use
+    assigned, category, combining_class, derived, has_compatibility_mapping, is_default_ignorable, mapping
+from Rattle.utf8.specs use IsText, encode, encode_all
+from RattleGenerated.Prelude use Ok
+from native.Bool use eqb, ltb
+from native.List use get_elem?, length
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use inl, inr
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- What the files say of the 128 characters
+
+abbrev is_only : List ℕ → ℕ → Bool
+is_only [] c = false
+is_only (x ∷ []) c = eqb x c
+is_only (x ∷ y ∷ l) c = false
+
+abbrev is_quiet : ℕ → Bool
+is_quiet c =
+    is_none (mapped false c) && is_none (mapped true c) && not (is_default_ignorable c) && not (is_unassigned (category c)) && not (is_mark (category c))
+    && eqb (combining_class c) 0 && is_only (case_fold c) (to_ascii_lowercase c)
+
+abbrev all_below : ℕ → (ℕ → Bool) → Bool
+all_below zero test = true
+all_below (suc n) test = test n && all_below n test
+
+below : (n : ℕ) (test : ℕ → Bool) (c : ℕ) → all_below n test ≡ true → c < n → test c ≡ true
+below zero test c all low = absurd (omega (low))
+below (suc n) test c all low = by_case (eqb c n) refl (λ less. below n test c (grind_qf only (all)) less)
+  where
+    by_case : (t : Bool) → eqb c n ≡ t → (c < n → test c ≡ true) → test c ≡ true
+    by_case true is rest = ap test {x = c} {y = n} (grind_qf only (is)) ∙ grind_qf only (all)
+    by_case false is rest = rest (grind_qf only (is, low))
+
+ascii_quiet : all_below 128 is_quiet ≡ true
+unfolding mapped mapping has_compatibility_mapping category is_default_ignorable assigned derived derived_core_properties derived_core_properties0 derived_core_properties1 derived_core_properties10 derived_core_properties11 derived_core_properties12 derived_core_properties13 derived_core_properties2 derived_core_properties3 derived_core_properties4 derived_core_properties5 derived_core_properties6 derived_core_properties7 derived_core_properties8 derived_core_properties9 unicode_data unicode_data0 unicode_data1 unicode_data10 unicode_data11 unicode_data12 unicode_data13 unicode_data14 unicode_data15 unicode_data16 unicode_data17 unicode_data18 unicode_data19 unicode_data2 unicode_data20 unicode_data21 unicode_data22 unicode_data23 unicode_data24 unicode_data25 unicode_data26 unicode_data27 unicode_data28 unicode_data29 unicode_data3 unicode_data30 unicode_data31 unicode_data32 unicode_data33 unicode_data34 unicode_data35 unicode_data36 unicode_data37 unicode_data38 unicode_data39 unicode_data4 unicode_data40 unicode_data41 unicode_data5 unicode_data6 unicode_data7 unicode_data8 unicode_data9 combining_class case_fold case_folding case_folding0 case_folding1
+ascii_quiet = refl
+
+record Quiet (c : ℕ) : Type 0 where
+  canonical : mapped false c ≡ none
+  compatible : mapped true c ≡ none
+  visible : is_default_ignorable c ≡ false
+  has_category : is_unassigned (category c) ≡ false
+  no_mark : is_mark (category c) ≡ false
+  starter : combining_class c ≡ 0
+  folds_to : case_fold c ≡ to_ascii_lowercase c ∷ []
+
+only_is : (l : List ℕ) (c : ℕ) → is_only l c ≡ true → l ≡ c ∷ []
+only_is [] c e = grind
+only_is (x ∷ []) c e = ap (λ y. y ∷ []) {x = x} {y = c} (grind_qf only (e))
+only_is (x ∷ y ∷ l) c e = grind
+
+quiet : (c : ℕ) → c < 128 → Quiet c
+quiet c low =
+    let all = below 128 is_quiet c ascii_quiet low in
+    record {
+      canonical = is_nothing (mapped false c) (grind_qf only (all));
+      compatible = is_nothing (mapped true c) (grind_qf only (all));
+      visible = grind_qf only (all);
+      has_category = grind_qf only (all);
+      no_mark = grind_qf only (all);
+      starter = grind_qf only (all);
+      folds_to = only_is (case_fold c) (to_ascii_lowercase c) (grind_qf only (all))
+    }
+
+lower_low : (c : ℕ) → c < 128 → to_ascii_lowercase c < 128
+lower_low c low = grind
+
+lower_twice : (c : ℕ) → to_ascii_lowercase (to_ascii_lowercase c) ≡ to_ascii_lowercase c
+lower_twice c = grind
+
+-- ---- Lists
+
+abbrev pub AllLow : List ℕ → Type 0
+AllLow [] = Unit {0}
+AllLow (c ∷ codes) = (c < 128) × AllLow codes
+
+pub all_low : (l : List ℕ) → IsAscii l → AllLow l
+all_low [] is = tt
+all_low (c ∷ l) is = (is 0 c (omega) refl, all_low l (λ i x inside_ at_. is (suc i) x (omega (inside_)) at_))
+
+lowered_low : (l : List ℕ) → AllLow l → AllLow (in_lowercase l)
+lowered_low [] all = tt
+lowered_low (c ∷ l) (one, more) = (lower_low c one, lowered_low l more)
+
+lowered_twice : (l : List ℕ) → in_lowercase (in_lowercase l) ≡ in_lowercase l
+lowered_twice [] = refl
+lowered_twice (c ∷ l) = λ i. lower_twice c i ∷ lowered_twice l i
+
+scalars : (l : List ℕ) → AllLow l → AllScalar l
+scalars [] all = tt
+scalars (c ∷ l) (one, more) = (inl (omega (one)), scalars l more)
+
+encoded : (l : List ℕ) → AllLow l → encode_all l ≡ l
+encoded [] all = refl
+encoded (c ∷ l) (one, more) = ap (λ x. x ++ encode_all l) (alone c one) ∙ ap (λ r. c ∷ r) (encoded l more)
+  where
+    alone : (c : ℕ) → c < 128 → encode c ≡ c ∷ []
+    alone c low = ap (λ t. cond t (c ∷ []) (cond (ltb c 0x800) ((0xC0 + c / 0x40) ∷ (0x80 + c % 0x40) ∷ [])
+        (cond (ltb c 0x10000) ((0xE0 + c / 0x1000) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ [])
+          ((0xF0 + c / 0x40000) ∷ (0x80 + c / 0x1000 % 0x40) ∷ (0x80 + c / 0x40 % 0x40) ∷ (0x80 + c % 0x40) ∷ []))))
+        {x = ltb c 0x80} {y = true} (grind_qf only (low))
+
+all_assigned : (l : List ℕ) → AllLow l → has_unassigned l ≡ false
+all_assigned [] all = refl
+all_assigned (c ∷ l) (one, more) = ap (λ t. t || has_unassigned l) (quiet c one).has_category ∙ all_assigned l more
+
+stays : (k : Bool) (l : List ℕ) → AllLow l → AllStay k l
+stays k [] all = tt
+stays true (c ∷ l) (one, more) = ((quiet c one).compatible, stays true l more)
+stays false (c ∷ l) (one, more) = ((quiet c one).canonical, stays false l more)
+
+cleaned : (o : Options) → o.lump ≡ false → (l : List ℕ) → AllLow l → clean o l ≡ l
+cleaned o off [] all = refl
+cleaned o off (c ∷ l) (one, more) = ap (λ x. x ++ clean o l) kept ∙ ap (λ r. c ∷ r) (cleaned o off l more)
+  where
+    q : Quiet c
+    q = quiet c one
+    same_ : replaced o c ≡ c
+    same_ = grind_qf only (off)
+    there : is_removed o c ≡ false
+    there = grind_qf only (q.visible, q.has_category)
+    kept : clean_one o c ≡ c ∷ []
+    kept = ap (λ x. cond (is_removed o c || (o.strip_marks && is_mark (category x))) [] (x ∷ [])) same_
+        ∙ ap (λ t. cond (is_removed o c || (o.strip_marks && t)) [] (c ∷ [])) q.no_mark
+        ∙ grind_qf only (there)
+
+folded : (l : List ℕ) → AllLow l → fold_all l ≡ in_lowercase l
+folded [] all = refl
+folded (c ∷ l) (one, more) = ap (λ x. x ++ fold_all l) (quiet c one).folds_to ∙ ap (λ r. to_ascii_lowercase c ∷ r) (folded l more)
+
+-- ---- The steps
+
+result_low : (fold : Bool) (l : List ℕ) → AllLow l → AllLow (folded_ascii fold l)
+result_low true l all = lowered_low l all
+result_low false l all = all
+
+fold_step : (fold : Bool) (l : List ℕ) → AllLow l → cond fold (fold_all l) l ≡ folded_ascii fold l
+fold_step true l all = folded l all
+fold_step false l all = refl
+
+fold_again : (fold : Bool) (l : List ℕ) → folded_ascii fold (folded_ascii fold l) ≡ folded_ascii fold l
+fold_again true l = lowered_twice l
+fold_again false l = refl
+
+one_round : (o : Options) → o.lump ≡ false → (l : List ℕ) → AllLow l → IsRound o l (folded_ascii o.fold l)
+one_round o off l all =
+    let out = folded_ascii o.fold l in
+    let low = result_low o.fold l all in
+    (out, subst (λ x. Splits o x out) (sym (fold_step o.fold l all)) (by_form (has_form o.form) out low), sym (cleaned o off out low))
+  where
+    by_form : (t : Bool) (out : List ℕ) → AllLow out → cond t (Decomposes o.compatibly out out) (out ≡ out)
+    by_form true out low = stay_decompose o.compatibly out (stays o.compatibly out low)
+    by_form false out low = refl
+
+is_replaced : (o : Options) → o.lump ≡ false → (l : List ℕ) → AllLow l → IsReplaced o l (folded_ascii o.fold l)
+is_replaced o off l all =
+    let out = folded_ascii o.fold l in
+    let first : IsRound o (clean o l) out = subst (λ x. IsRound o x out) (sym (cleaned o off l all)) (one_round o off l all) in
+    let second : IsRound o out out = subst (IsRound o out) (fold_again o.fold l) (one_round o off out (result_low o.fold l all)) in
+    by_case (o.fold && has_form o.form) out first second
+  where
+    by_case : (t : Bool) (out : List ℕ) → IsRound o (clean o l) out → IsRound o out out
+        → cond t ((middle : List ℕ) × IsRound o (clean o l) middle × IsRound o middle out) (IsRound o (clean o l) out)
+    by_case true out first second = (out, first, second)
+    by_case false out first second = first
+
+ordered : (l : List ℕ) → AllLow l → IsOrdered l
+ordered [] all = tt
+ordered (a ∷ []) all = tt
+ordered (a ∷ b ∷ l) (one, (two, more)) = (λ swap. omega (swap.1, (quiet b two).starter), ordered (b ∷ l) (two, more))
+
+cannot : (done : List ℕ) (c : ℕ) → c < 128 → CannotJoin done c
+cannot done c low before between l p _ _ _ composite = absurd (omega (second_is p l c composite, low))
+
+joined : (a : List ℕ) (c : ℕ) (b : List ℕ) → (a ++ (c ∷ [])) ++ b ≡ a ++ (c ∷ b)
+joined [] c b = refl
+joined (x ∷ a) c b = ap (λ l. x ∷ l) (joined a c b)
+
+composes : (done l : List ℕ) → AllLow l → Composes done l (done ++ l)
+composes done [] all = subst (Composes done []) (sym (no_more done)) (Composes.finished done)
+composes done (c ∷ l) (one, more) =
+    Composes.stays done l (done ++ (c ∷ l)) c (cannot done c one)
+      (subst (Composes (done ++ (c ∷ [])) l) (joined done c l) (composes (done ++ (c ∷ [])) l more))
+
+in_form : (form : Form) (l : List ℕ) → AllLow l → IsInForm form l l
+in_form Form.NoForm l all = refl
+in_form Form.Decomposed l all = (Reorders.same l, ordered l all)
+in_form Form.Composed l all = (l, (Reorders.same l, ordered l all), composes [] l all)
+
+pub ascii_maps : (o : Options) (l : List ℕ) → (not o.lump && not o.strip_controls && not o.boundaries && is_kept o.newlines) ≡ true → IsAscii l
+    → Maps o l (Ok (folded_ascii o.fold l))
+ascii_maps o l keeps is =
+    let all = all_low l is in
+    let out = folded_ascii o.fold l in
+    let low = result_low o.fold l all in
+    let off : o.lump ≡ false = grind_qf only (keeps) in
+    let unmarked : o.boundaries ≡ false = grind_qf only (keeps) in
+    let controls : (o.strip_controls || cond (is_kept o.newlines) false true) ≡ false = grind_qf only (keeps) in
+    let as_is : converted o out ≡ out = ap (λ t. cond t (convert o out) out) controls in
+    let fine : is_rejected o l ≡ false = by_reject o.reject_unassigned (all_assigned l all) in
+    let text : out ≡ written o out = sym (ap (λ t. cond t (marked [] out) (encode_all out)) unmarked ∙ encoded out low) in
+    (l, (scalars l all, encoded l all),
+      (fine, (out, (out, is_replaced o off l all, subst (λ x. IsInForm o.form x out) (sym as_is) (in_form o.form out low)), text)))
+  where
+    by_reject : (t : Bool) → has_unassigned l ≡ false → (t && has_unassigned l) ≡ false
+    by_reject true no_ = no_
+    by_reject false no_ = refl

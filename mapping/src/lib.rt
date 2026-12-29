@@ -326,10 +326,32 @@ pub fn finish(codes: Vec<u32>, o: Options) -> Result<Vec<u8>, Error>
     }
 }
 
+/// Whether these options don't change ASCII, except for its case.
+fn keeps_ascii(o: Options) -> bool
+    ensures { result ≡ (not o.lump && not o.strip_controls && not o.boundaries && specs.is_kept o.newlines) }
+{
+    !o.lump && !o.strip_controls && !o.boundaries && is_kept(o.newlines)
+}
+
+/// An ASCII text, in lower case if `fold`. Both work on whole words at a time.
+fn copy_ascii(text: &[u8], fold: bool) -> Vec<u8>
+    ensures { result ≡ specs.folded_ascii fold text.now }
+{
+    let mut out: Vec<u8> = Vec::new();
+    out.extend_from_slice(text);
+    if fold {
+        out.make_ascii_lowercase();
+    }
+    out
+}
+
 /// Maps a text.
 pub fn map(text: &[u8], o: Options) -> Result<Vec<u8>, Error>
     ensures { specs.Maps o text.now result }
 {
+    if keeps_ascii(o) && text.is_ascii() {
+        return Ok(copy_ascii(text, o.fold));
+    }
     match utf8::decode_all(text) {
         Some(codes) => finish(codes, o),
         None => Err(Error::InvalidUtf8),

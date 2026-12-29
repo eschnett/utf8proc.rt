@@ -2,6 +2,7 @@
 -- lump.md and, for the order of the steps, from what it does.
 from Prim.Native.Nat use ℕ
 from Rattle.casing.specs use case_fold
+from Rattle.core.specs.Text.Str use in_lowercase
 pub from Rattle.decomposition.specs use Decomposes
 from Rattle.graphemes.specs use is_break
 from Rattle.mapping.types use
@@ -180,3 +181,8 @@ Maps o bytes (Ok text) = (codes : List ℕ) × IsText bytes (some codes) × Fini
 Maps o bytes (Err Error.Unassigned) = (codes : List ℕ) × IsText bytes (some codes) × Finishes o codes (Err Error.Unassigned)
 Maps o bytes (Err Error.NotScalar) = ⊥
 Maps o bytes (Err Error.InvalidUtf8) = IsText bytes none
+
+-- ---- For the function that isn't public
+
+abbrev pub folded_ascii : (fold : Bool) → List ℕ → List ℕ
+folded_ascii fold text = cond fold (in_lowercase text) text

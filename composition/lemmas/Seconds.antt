@@ -1,0 +1,20 @@
+-- The second character of a pair that composes is never before U+0300.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.composition.specs use IsComposite, syllable_parts
+from Rattle.composition.specs.Lemmas.AllPairs use pairs
+from Rattle.composition.specs.Lemmas.Pairs use every, every_at, is_listed_
+from native.Bool use leb
+from std.Bool use true
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pairs_seconds : every (λ e. leb 0x300 e.2) pairs ≡ true
+unfolding pairs
+pairs_seconds = refl
+
+pub second_is : (p l c : ℕ) → IsComposite p l c → 0x300 ≤ c
+second_is p l c (inl (syllable, parts)) = grind_qf only (parts)
+second_is p l c (inr (canonical, maps, kept, zero_, first_zero)) =
+    let found : leb 0x300 c ≡ true =
+      every_at (λ e. leb 0x300 e.2) pairs pairs_seconds (p, l, c) (is_listed_ p l c canonical maps kept zero_ first_zero) in
+    grind_qf only (found)

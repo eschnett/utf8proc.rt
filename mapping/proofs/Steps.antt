@@ -156,11 +156,11 @@ not_feed l i (inr (x, found, other)) = ap begins_with_feed (drop_here l i x foun
 
 -- ---- When nothing folds any more, a second round changes nothing.
 
-abbrev AllStay : Bool → List ℕ → Type 0
+abbrev pub AllStay : Bool → List ℕ → Type 0
 AllStay k [] = Unit {0}
 AllStay k (c ∷ codes) = (mapped k c ≡ none) × AllStay k codes
 
-stay_decompose : (k : Bool) (codes : List ℕ) → AllStay k codes → Decomposes k codes codes
+pub stay_decompose : (k : Bool) (codes : List ℕ) → AllStay k codes → Decomposes k codes codes
 stay_decompose k [] all = Decomposes.finished
 stay_decompose k (c ∷ codes) all = Decomposes.stays c codes codes all.0 (stay_decompose k codes all.1)
 
@@ -177,7 +177,7 @@ abbrev is_in : ℕ → List ℕ → Bool
 is_in c [] = false
 is_in c (x ∷ l) = eqb c x || is_in c l
 
-abbrev is_none : Option (List ℕ) → Bool
+abbrev pub is_none : Option (List ℕ) → Bool
 is_none none = true
 is_none (some _) = false
 
@@ -275,7 +275,7 @@ clean_twice o (c ∷ codes) = by_case (is_gone o c) refl (clean_twice o codes)
     by_case true is rest = rest
     by_case false is rest = ap (λ l. l ++ clean o (clean o codes)) (kept_again o c is) ∙ ap (λ l. replaced o c ∷ l) rest
 
-is_nothing : (t : Option (List ℕ)) → is_none t ≡ true → t ≡ none
+pub is_nothing : (t : Option (List ℕ)) → is_none t ≡ true → t ≡ none
 is_nothing none e = refl
 is_nothing (some x) e = grind
 

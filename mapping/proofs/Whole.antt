@@ -5,7 +5,9 @@ from Prim.Native.Nat use ℕ
 from Rattle.casing.specs.Lemmas.Scalar use fold_scalar
 from Rattle.composition.specs.Lemmas.Scalar use composite_scalar
 from Rattle.decomposition.specs.Lemmas.Scalar use mapped_scalar
-from Rattle.mapping.crate.needs {𝓁} use finish-returns-goal
+from Rattle.mapping.crate.needs {𝓁} use finish-returns-goal, map-returns-then-is_ascii-goal
+from Rattle.mapping.crate.proofs.Ascii use ascii_maps
+from Rattle.mapping.specs use Maps
 from Rattle.mapping.crate.proofs.Valid use FoldsWell, JoinsWell, SplitsWell, mapped_ok
 from Rattle.mapping.specs use AllScalar, Finishes, IsMapped, is_rejected, written
 from Rattle.mapping.specs use has_unassigned as has_one
@@ -44,3 +46,9 @@ finishes f s j known =
 
 pub finish-returns : finish-returns-goal
 finish-returns = finishes fold_scalar mapped_scalar composite_scalar
+
+pub map-returns-then-is_ascii : map-returns-then-is_ascii-goal
+map-returns-then-is_ascii known =
+    subst (λ out. Maps known.args.o known.args.text.now (Ok out)) (sym known.copy_ascii.ensures.value)
+      (ascii_maps known.args.o known.args.text.now (sym known.keeps_ascii.ensures.value ∙ known.if-keeps_ascii.is)
+        (known.is_ascii.ensures.value.0 known.if-is_ascii.is))
