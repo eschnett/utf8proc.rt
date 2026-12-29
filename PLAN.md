@@ -95,7 +95,7 @@ One point is an interpretation. D117 composes `<L, C>` to a primary composite th
 
 *Done when* `map` is proved to do what these specs say for each allowed combination, and each difference from the C library is listed with its reason.
 
-**Result on 2026-12-28:** proved, in `casing/` (folding, upper and title case), `unicode/` (Uppercase, Lowercase and the tag of a mapping) and `mapping/`. `mapping/specs/Lib.antt` has one short definition for each option and for their order. The type of the options allows only valid combinations, so `map` is proved for all of them. `docs/DIFFERENCES.md` lists the differences from the C library. The tests found nothing unexpected in 7.4 million cases, compared with the model and with C. Normalizing takes 20 to 55% of C's time, and with case folding 45 to 95%.
+**Result on 2026-12-28:** proved, in `casing/` (folding, upper and title case), `unicode/` (Uppercase, Lowercase and the tag of a mapping) and `mapping/`. `mapping/specs/Lib.antt` has one short definition for each option and for their order. The type of the options allows only valid combinations, so `map` is proved for all of them. `docs/DIFFERENCES.md` lists the differences from the C library. The tests found nothing unexpected in 7.4 million cases, compared with the model and with C. Normalizing takes 18 to 57% of the time of C, and with case folding 43 to 95%.
 
 There is no function that takes the caller's own mapping. The caller changes the characters between `utf8::decode_all` and `mapping::finish`, and the contract of `finish` holds for any list of characters.
 
