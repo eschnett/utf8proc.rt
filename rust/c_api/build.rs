@@ -162,9 +162,24 @@ fn main() {
     let folder = env::var("OUT_DIR").unwrap();
     fs::write(Path::new(&folder).join("properties.rs"), tables()).unwrap();
 
-    // Programs that were linked with utf8proc 2.x look for this name.
+    // The shared library calls itself what utf8proc's does, so programs that were linked with that one find it.
     let system = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    if ["linux", "android", "freebsd", "netbsd", "openbsd", "dragonfly"].contains(&system.as_str()) {
-        println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,libutf8proc.so.3");
+    match system.as_str() {
+        "linux" | "android" | "freebsd" | "netbsd" | "openbsd" | "dragonfly" => link("-Wl,-soname,libutf8proc.so.3"),
+        "macos" => {
+            link("-Wl,-install_name,@rpath/libutf8proc.3.dylib");
+            link("-Wl,-compatibility_version,3,-current_version,3.3.0");
+        }
+        "windows" if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") => {
+            // Rust would call it utf8proc.dll.
+            let definitions = Path::new(&folder).join("name.def");
+            fs::write(&definitions, "LIBRARY libutf8proc.dll\n").unwrap();
+            link(definitions.to_str().unwrap());
+        }
+        _ => {}
     }
+}
+
+fn link(argument: &str) {
+    println!("cargo:rustc-cdylib-link-arg={argument}");
 }
