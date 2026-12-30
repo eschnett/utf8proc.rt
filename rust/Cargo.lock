@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "c_api"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "casing",
  "composition",
@@ -18,22 +18,22 @@ dependencies = [
 
 [[package]]
 name = "casing"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "unicode",
 ]
 
 [[package]]
 name = "composition"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "decomposition"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "driver"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "casing",
  "graphemes",
@@ -44,14 +44,14 @@ dependencies = [
 
 [[package]]
 name = "graphemes"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "unicode",
 ]
 
 [[package]]
 name = "mapping"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "casing",
  "decomposition",
@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "normalization"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "composition",
  "decomposition",
@@ -72,8 +72,8 @@ dependencies = [
 
 [[package]]
 name = "unicode"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "utf8"
-version = "0.1.0"
+version = "1.0.0"

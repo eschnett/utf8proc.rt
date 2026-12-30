@@ -32,6 +32,10 @@ The definitions are in the `specs/` folder of each crate, such as [normalization
 
 Not proved: the speed, that there is enough memory, that the Rust and C versions mean the same as the text that they are made from, and the thin layer of C functions. Where no standard says what is right, such as for the width of a character or for `lump`, the definitions follow utf8proc.
 
+## Versions
+
+This is version 1.0.0. From here on the version numbers promise a stable **C interface**: until 2.0.0, a program that uses the C library keeps working with later versions, without compiling it again. The Rattle, Rust and C-source versions carry the same number without that promise, so their functions may still change. The C library reports another version to programs, that of utf8proc whose interface it has ([docs/C_API.md](docs/C_API.md#which-version-it-is)).
+
 ## Examples
 
 Each of these is a small program in `examples/`. Run one with `bazel run //examples/normalize`.

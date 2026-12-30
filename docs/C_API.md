@@ -39,7 +39,7 @@ It has all functions of utf8proc 2.12 with the same types and the same struct, s
 - **The option `UTF8PROC_DECOMPOSE_FIRST`** decomposes the text before everything else. With it one call per text compares texts without regard to case as the standard defines it, see `decompose_first` in [API.md](API.md).
 - **The error `UTF8PROC_ERROR_INVALIDARG`** (-6) is for arguments that make the C library crash.
 
-The number is our own. If the utf8proc project releases a 2.13, that will be something else.
+The number is our own, and isn't that of our releases, which began with 1.0.0. If the utf8proc project releases a 2.13, that will be something else.
 
 ## What it checks
 
