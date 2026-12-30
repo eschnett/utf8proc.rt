@@ -5,11 +5,16 @@
  * arguments.  "Theirs" has to be utf8proc at commit f72a402.  Every difference that is accepted is written down here, with its reason.
  */
 #define _GNU_SOURCE
-#include <dlfcn.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 #include "utf8proc.h"
 
@@ -39,6 +44,17 @@ static void fail(const char *format, ...) {
   va_end(args);
 }
 #define CHECK(condition, ...) do { cases++; if (!(condition)) fail(__VA_ARGS__); } while (0)
+
+#ifdef _WIN32
+enum { RTLD_NOW, RTLD_LOCAL };
+static void *dlopen(const char *path, int mode) { return (void)mode, (void *)LoadLibraryA(path); }
+static void *dlsym(void *handle, const char *name) { return (void *)(intptr_t)GetProcAddress((HMODULE)handle, name); }
+static const char *dlerror(void) {
+  static char message[50];
+  snprintf(message, sizeof message, "Windows error %lu", GetLastError());
+  return message;
+}
+#endif
 
 static void *find(void *handle, const char *name) {
   void *result = dlsym(handle, name);

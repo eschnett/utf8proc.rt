@@ -1,0 +1,108 @@
+# Tests the Rust version and the C library on several systems. The Rust files are in the repository, so this needs neither Rattle nor Bazel,
+# and it doesn't check the proofs: `bazel build //...` does that.
+name: Rust and C
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push stops the tests of the one before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  UTF8PROC_REPO: ${{ github.workspace }}/upstream
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x86-64, runner: ubuntu-latest, rust: stable }
+          # 1.97 is the version that builds the package for Julia.
+          - { name: "Linux x86-64, Rust 1.97", runner: ubuntu-latest, rust: "1.97" }
+          - { name: Linux ARM, runner: ubuntu-26.04-arm, rust: stable }
+          - { name: macOS ARM, runner: macos-latest, rust: stable, library: dylib }
+          - { name: macOS x86-64, runner: macos-15-intel, rust: stable, library: dylib }
+          - { name: Windows x86-64 with MinGW, runner: windows-latest, rust: stable-x86_64-pc-windows-gnu, library: dll }
+          - { name: "Windows x86-64 with MinGW, Rust 1.97", runner: windows-latest, rust: 1.97-x86_64-pc-windows-gnu, library: dll }
+          - { name: "Windows x86 with MinGW, Rust 1.97", runner: windows-latest, rust: 1.97-i686-pc-windows-gnu, library: dll, mingw: mingw32 }
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - name: Keep the ends of lines as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - name: Get utf8proc, to compare with
+        uses: actions/checkout@v7
+        with:
+          repository: JuliaStrings/utf8proc
+          ref: f72a4023617e2d879f2ca93086fd02bc7e3149fe
+          path: upstream
+      # GitHub's machines have gcc for 64 bits only.
+      - name: Install gcc for 32 bits
+        if: matrix.mingw == 'mingw32'
+        run: |
+          /c/msys64/usr/bin/pacman -Sy --noconfirm --needed mingw-w64-i686-gcc
+          echo 'C:\msys64\mingw32\bin' >> "$GITHUB_PATH"
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update --force-non-host
+          rustc -vV
+          gcc --version
+      - name: Are the translations up to date?
+        if: runner.os == 'Linux'
+        run: |
+          tools/to_rust.py --check
+          tools/to_c.py --check
+      - name: Build utf8proc
+        run: tests/c_driver/build.sh out/c
+      - name: Build our library
+        run: tests/c_api/build.sh out
+      - name: Call every function from Rust
+        run: cd rust && cargo test --release --locked -p c_api
+      - name: utf8proc's own tests
+        run: tests/c_api/upstream.sh out
+      - name: Side by side with utf8proc
+        run: out/side_by_side out/libutf8proc.${{ matrix.library || 'so' }} out/c/libutf8proc.so "$GITHUB_RUN_NUMBER"
+      - name: Does it have utf8proc's names?
+        run: tests/c_api/names.sh out/libutf8proc.${{ matrix.library || 'so' }} out/c/libutf8proc.so
+      # compare.py needs fork, which Windows doesn't have.
+      - name: The C library against the model of the standard, and against utf8proc
+        if: runner.os != 'Windows'
+        run: tests/compare.py out/driver --library c_api --against out/c/driver
+      - name: The Rust crates against the model of the standard, and against utf8proc
+        if: runner.os != 'Windows'
+        run: tests/compare.py out/rust_driver --library rattle --against out/c/driver
+      - name: The C version against the Rust version
+        if: runner.os == 'Linux'
+        run: tests/c_version/run.sh out/c_version
+
+  msvc:
+    name: Windows with MSVC, 64 and 32 bits
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update --target x86_64-pc-windows-msvc,i686-pc-windows-msvc
+          rustup default stable
+      - name: Call every function from Rust, 64 bits
+        run: cd rust && cargo test --release --locked -p c_api --target x86_64-pc-windows-msvc
+      - name: Call every function from Rust, 32 bits
+        run: cd rust && cargo test --release --locked -p c_api --target i686-pc-windows-msvc

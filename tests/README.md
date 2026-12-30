@@ -65,6 +65,18 @@ Not covered by these tests: `utf8proc_map_custom`, the functions with a buffer t
 
 [docs/C_VERSION.md](../docs/C_VERSION.md) says what these do.
 
+## On other systems
+
+    export UTF8PROC_REPO=...                     # a clone of utf8proc
+    tests/c_driver/build.sh OUT/c                # the C library, also as OUT/c/libutf8proc.so
+    tests/c_api/build.sh OUT                     # ours; .dylib on macOS and .dll on Windows
+    tests/c_api/names.sh OUT/libutf8proc.so OUT/c/libutf8proc.so          # the same names, so that it can take the other's place?
+    tests/c_api/upstream.sh OUT                  # utf8proc's own tests
+    OUT/side_by_side OUT/libutf8proc.so OUT/c/libutf8proc.so
+    cd rust && cargo test --release -p c_api     # a call of every function
+
+GitHub runs these after every push on Linux, macOS and Windows ([test.yml](../.github/workflows/test.yml)), and `compare.py` on Linux and macOS. They need neither Rattle nor Bazel, and don't check the proofs.
+
 ## Smaller tests
 
 Each of these folders has a program in Rattle, and most have the same in C beside it. They need less than a minute.

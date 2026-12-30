@@ -30,7 +30,7 @@ This makes `libutf8proc.so` (or `.dylib`, `.dll`) and `libutf8proc.a` in `rust/t
 | macOS | `@rpath/libutf8proc.3.dylib` | `libutf8proc.3.dylib`, and a link from `libutf8proc.dylib` |
 | Windows, with MinGW | `libutf8proc.dll` | `libutf8proc.dll` |
 
-Cargo names its file `libutf8proc.so`, `libutf8proc.dylib` or `utf8proc.dll`, so rename it when you install it. `rust/c_api/libutf8proc.pc` is for `pkg-config`, and belongs into `lib/pkgconfig`. Load only one of the two libraries in a program. To link the static library, add `-lpthread -ldl -lm`.
+Cargo names its file `libutf8proc.so`, `libutf8proc.dylib` or `utf8proc.dll`, so rename it when you install it. `rust/c_api/libutf8proc.pc` is for `pkg-config`, and belongs into `lib/pkgconfig`. Load only one of the two libraries in a program. To link the static library, add `-lpthread -ldl -lm`, or with MinGW `-lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization`.
 
 ## Which version it is
 
@@ -93,7 +93,8 @@ The Rust version is slower than Rattle's own program ([SPEED.md](SPEED.md)), sin
 - **Our tests against the model and the C library:** no unexpected difference in 5 to 7 million cases for each of these: the Rust crates and the C interface on x86-64, both again with checks for overflow, and the Rust crates on 32-bit x86, and on 64-bit and 32-bit ARM in an emulator.
 - **utf8proc's own test programs** pass with our library, with two exceptions that follow from the differences above. `misc` expects that NFKC_Casefold keeps an unassigned character that is ignorable (utf8proc's issue 383). `custom` expects an error if the caller's function gives another result the second time.
 - **Side by side with utf8proc:** all fields and functions for all code points, single characters with 66 combinations of options, buffers of any size, lists of any numbers, and wrong arguments.
-- **On other machines,** side by side with the C library in an emulator: 32-bit x86, 64-bit ARM, ARMv6 and ARMv7, POWER and RISC-V, with glibc and musl. For FreeBSD and Windows the library was built but never run, and for macOS it was only linked against empty system libraries.
+- **On other machines,** side by side with the C library in an emulator: 32-bit x86, 64-bit ARM, ARMv6 and ARMv7, POWER and RISC-V, with glibc and musl. For FreeBSD the library was built but never run.
+- **On GitHub, after every push** ([test.yml](../.github/workflows/test.yml)): utf8proc's own tests and side by side with utf8proc, on Linux (x86-64 and ARM), macOS (ARM and x86-64) and Windows with MinGW (64 and 32 bits). With Microsoft's compiler, only a call of every function.
 - **Miri** found no undefined behaviour in a call of every function, on x86-64, i686 and s390x, whose bytes are in the other order. There the struct has the bytes that a C compiler gives it.
 - **Planted bugs:** 21 in the C layer and 21 in the short paths for single characters. The tests notice 40 of them, and the compiler refuses one, a table with a place that doesn't exist. The last one changes no result, and the proofs refuse it.
 

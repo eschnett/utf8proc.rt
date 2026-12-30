@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the test driver and the benchmark for the C library.
+# Builds the test driver and the benchmark for the C library, and the library itself as OUTPUT_DIR/libutf8proc.so, on any system.
 #
 #   build.sh [--sanitize] [--library FOLDER] OUTPUT_DIR
 #
@@ -42,4 +42,5 @@ cc=${CC:-gcc}
 $cc $flags -I "$library" -c "$library/utf8proc.c" -o "$output/utf8proc.o"
 $cc $flags -I "$library" "$here/driver.c" "$output/utf8proc.o" -o "$output/driver"
 $cc $flags -I "$library" "$here/bench.c" "$here/bench_utf8proc.c" "$output/utf8proc.o" -o "$output/bench"
+[[ $flags = *-fsanitize* ]] || $cc $flags -fPIC -shared -I "$library" "$library/utf8proc.c" -o "$output/libutf8proc.so"
 echo "$output/driver"

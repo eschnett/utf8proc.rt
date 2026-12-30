@@ -23,12 +23,16 @@ run() {
 run normtest "$data/NormalizationTest.txt"
 run graphemetest "$data/GraphemeBreakTest.txt"
 run iscase "$programs/Lowercase.txt" "$programs/Uppercase.txt"
-for name in case charwidth iterate maxdecomposition misc valid; do run $name; done
+for name in case iterate maxdecomposition misc valid; do run $name; done
+case $(uname -s) in
+  MINGW*|MSYS*) echo "left out  charwidth, since Windows has no wcwidth" ;;
+  *) run charwidth ;;
+esac
 run printproperty 41 e9 ac00 1f600 378 110000
 
 # This one ends with a function that gives another result when it is called again for the same character, and expects an error, because utf8proc
 # calls it twice. Ours calls it once, so nothing can go wrong. Everything before that has to pass.
-"$programs/custom" > "$programs/custom.log" 2>&1
+"$programs/custom" 2>&1 | tr -d '\r' > "$programs/custom.log"
 expected="FAILED: inconsistent custom_func must fail, not overflow the buffer (got 1)"
 if grep -q "^map_custom tests SUCCEEDED" "$programs/custom.log" && grep -qxF "$expected" "$programs/custom.log"; then
   echo "passed  custom, except for the function that changes its mind (see docs/C_API.md)"
